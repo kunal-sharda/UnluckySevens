@@ -289,11 +289,11 @@ struct LobbyCocktailTableView: View {
     }
 }
 
-private struct CocktailLobbyTableScene: View {
+struct CocktailLobbyTableScene: View {
     let model: LobbyScreenModel
     let boardStrategy: BoardGenStrategyV1
 
-    private var boardModel: GameBoardRenderModel {
+    var boardModel: GameBoardRenderModel {
         let topology = StandardBoardTopologyV1.standard()
         let board = StandardBoardGeneratorV1.generate(
             boardSeed: 70_707,
@@ -422,7 +422,7 @@ private struct CocktailLobbySlot {
     }
 }
 
-private struct CocktailTableTop: View {
+struct CocktailTableTop: View {
     let renderModel: GameBoardRenderModel
 
     var body: some View {

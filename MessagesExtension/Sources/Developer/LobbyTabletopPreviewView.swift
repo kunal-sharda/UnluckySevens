@@ -1,0 +1,154 @@
+#if DEBUG
+import SwiftUI
+import ULS_CoreGame
+
+/// Visual checkpoint only. Never publishes lobby changes or starts a match.
+struct LobbyTabletopPreviewView: View {
+    let model: LobbyScreenModel
+    let boardStrategy: BoardGenStrategyV1
+    let settings: () -> Void
+    let tutorial: () -> Void
+    let games: () -> Void
+    @State private var showsRobber = false
+
+    private var localName: String {
+        model.participants.first(where: \.isLocalActor)?.displayName ?? "Kunal"
+    }
+
+    private var guests: [String] {
+        model.participants.filter { !$0.isLocalActor }.map(\.displayName)
+    }
+
+    var body: some View {
+        GeometryReader { geometry in
+            VStack(spacing: 0) {
+                ZStack {
+                    Text("Unlucky Sevens")
+                        .font(GameTheme.titleFont)
+                        .onLongPressGesture { showsRobber.toggle() }
+                        .accessibilityValue(showsRobber ? "With robber" : "Without robber")
+                        .accessibilityIdentifier("uls.lobbyPreview.title")
+                    HStack {
+                        utility("Player Record", symbol: "chart.bar.xaxis", action: games)
+                        Spacer()
+                        utility("Settings", symbol: "gearshape.fill", action: settings)
+                            .accessibilityIdentifier("uls.lobbyPreview.settings")
+                    }
+                }
+                .frame(height: 52)
+
+                Color.clear.frame(height: 28)
+
+                table
+                    .frame(height: min(390, geometry.size.width + 8))
+
+                VStack(spacing: 12) {
+                    Button("Start Game") {}
+                        .font(GameTheme.headingFont)
+                        .frame(width: 252, height: 52)
+                        .background(GamePhysicalTurnPalette.nameTileFill, in: RoundedRectangle(cornerRadius: 10))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 10)
+                                .stroke(GameTheme.surface.opacity(0.25), lineWidth: 1)
+                        }
+                        .accessibilityHint("Visual preview only")
+                        .accessibilityIdentifier("uls.lobbyPreview.start")
+
+                    Button(action: tutorial) {
+                        Text("Tutorial")
+                            .font(GameTheme.metaFont.weight(.semibold))
+                            .frame(width: 180, height: 44)
+                            .background(GameTheme.feltRaised, in: RoundedRectangle(cornerRadius: 8))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 8)
+                                    .stroke(GameTheme.surface.opacity(0.25), lineWidth: 1)
+                            }
+                    }
+                    .accessibilityIdentifier("uls.lobbyPreview.tutorial")
+                }
+                .padding(.top, 24)
+
+                Spacer(minLength: 24)
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .frame(width: geometry.size.width, height: geometry.size.height)
+        }
+        .foregroundStyle(GamePhysicalTurnPalette.primaryText)
+        .buttonStyle(.plain)
+        .background(GameTheme.appBackground.ignoresSafeArea())
+        .dynamicTypeSize(.large)
+    }
+
+    private var table: some View {
+        GeometryReader { geometry in
+            let side = min(geometry.size.width - 60, geometry.size.height - 68)
+            let center = CGPoint(x: geometry.size.width / 2, y: geometry.size.height / 2)
+            ZStack {
+                CocktailTableTop(renderModel: CocktailLobbyTableScene(model: model, boardStrategy: boardStrategy).boardModel)
+                    .frame(width: side, height: side)
+                    .position(center)
+
+                if showsRobber {
+                    RobberIdentityMark()
+                        .frame(width: 40, height: 64)
+                        .shadow(color: GameTheme.trayShadow, radius: 3, y: 3)
+                        .position(x: center.x + side * 0.30, y: center.y - side / 2 - 22)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+
+                nameplate(guests.first ?? "Maya")
+                    .position(x: center.x, y: center.y - side / 2 - 8)
+                nameplate(guests.dropFirst().first ?? "Theo")
+                    .position(x: center.x - side / 2 + 2, y: center.y)
+                Image(systemName: "plus")
+                    .font(.system(size: 24, weight: .regular))
+                    .foregroundStyle(GamePhysicalTurnPalette.primaryText.opacity(0.72))
+                    .frame(width: 44, height: 44)
+                    .background(GameTheme.feltRaised, in: RoundedRectangle(cornerRadius: 8))
+                    .accessibilityLabel("Open fourth seat")
+                    .position(x: center.x + side / 2 - 2, y: center.y)
+                HStack(spacing: 8) {
+                    Text(localName)
+                    Image(systemName: "pencil")
+                        .font(.system(size: 12, weight: .semibold))
+                }
+                .font(GameTheme.metaFont.weight(.semibold))
+                .padding(.horizontal, 16)
+                .frame(height: 40)
+                .background(GameTheme.feltRaised, in: RoundedRectangle(cornerRadius: 8))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 8)
+                        .stroke(GameTheme.surface.opacity(0.35), lineWidth: 1)
+                }
+                .accessibilityLabel("\(localName), your name, edit preview")
+                .position(x: center.x, y: center.y + side / 2 + 8)
+            }
+        }
+    }
+
+    private func nameplate(_ name: String) -> some View {
+        Text(name)
+            .font(GameTheme.chipFont)
+            .lineLimit(1)
+            .padding(.horizontal, 10)
+            .frame(height: 34)
+            .background(GameTheme.feltRaised, in: RoundedRectangle(cornerRadius: 7))
+            .overlay {
+                RoundedRectangle(cornerRadius: 7)
+                    .stroke(GameTheme.surface.opacity(0.18), lineWidth: 1)
+            }
+    }
+
+    private func utility(_ label: String, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 22, weight: .semibold))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(label)
+    }
+}
+#endif

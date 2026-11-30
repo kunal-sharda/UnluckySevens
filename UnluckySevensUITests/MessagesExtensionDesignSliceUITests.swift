@@ -10,6 +10,51 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         expectedTurnActionWellFrame = nil
     }
 
+    func testLobbyTabletopVariantsPreview() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Lobby ready")
+        hideUXLabChromeWithoutChangingFixture()
+        let start = messages.buttons["uls.lobbyPreview.start"].firstMatch
+        let tutorial = messages.buttons["uls.lobbyPreview.tutorial"].firstMatch
+        let settings = messages.buttons["uls.lobbyPreview.settings"].firstMatch
+        let title = messages.staticTexts["uls.lobbyPreview.title"].firstMatch
+        XCTAssertTrue(start.waitForExistence(timeout: 8))
+        XCTAssertTrue(start.isHittable && tutorial.isHittable && settings.isHittable)
+        XCTAssertGreaterThan(tutorial.frame.minY, start.frame.maxY)
+        XCTAssertEqual(title.frame.midX, messages.frame.midX, accuracy: 3)
+        let boardFrame = messages.descendants(matching: .any)["uls.lobbyPreview.title"].firstMatch.frame
+        XCTAssertEqual(title.value as? String, "Without robber")
+        attachScreenshot(named: "Lobby A - Clean Table")
+        title.press(forDuration: 1.1)
+        XCTAssertEqual(title.value as? String, "With robber")
+        XCTAssertEqual(title.frame, boardFrame)
+        XCTAssertTrue(start.isHittable && tutorial.isHittable && settings.isHittable)
+        attachScreenshot(named: "Lobby B - Robber on Rim")
+    }
+
+    func testLobbyTabletopCompositionPreview() throws {
+        openUnluckySevensExtension(automaticallyOpensCompactLaunch: false)
+        let entrance = messages.buttons["uls.compactLaunch.openLobby"].firstMatch
+        XCTAssertTrue(entrance.waitForExistence(timeout: 8))
+        XCTAssertTrue(waitForCompactLaunchPhase("landed", timeout: 4))
+        attachScreenshot(named: "Lobby Preview 01 - Actual Compact Entrance")
+        entrance.tap()
+        XCTAssertTrue(entrance.waitForNonExistence(timeout: 8))
+        openUXLabPanel()
+        activateUXLabNestedQuickState(title: "Ready", identifier: "uls.uxLab.cleanShot.lobbyReady")
+        let start = messages.buttons["uls.lobbyPreview.start"].firstMatch
+        let tutorial = messages.buttons["uls.lobbyPreview.tutorial"].firstMatch
+        let settings = messages.buttons["uls.lobbyPreview.settings"].firstMatch
+        XCTAssertTrue(start.waitForExistence(timeout: 8))
+        XCTAssertTrue(start.isHittable)
+        XCTAssertTrue(tutorial.isHittable)
+        XCTAssertTrue(settings.isHittable)
+        XCTAssertGreaterThan(tutorial.frame.minY, start.frame.maxY)
+        let title = messages.staticTexts["uls.lobbyPreview.title"].firstMatch
+        XCTAssertEqual(title.frame.midX, messages.frame.midX, accuracy: 3)
+        attachScreenshot(named: "Lobby Preview 02 - Native Tabletop Ready")
+    }
+
     func testOpenMessagesExtensionAndCaptureDesignSlices() throws {
         openUnluckySevensExtension()
 

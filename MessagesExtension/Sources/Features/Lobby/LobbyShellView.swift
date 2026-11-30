@@ -21,7 +21,21 @@ struct LobbyShellView: View {
     var body: some View {
         let model = viewModel.lobbyScreenModel
 
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "uls.debug.lobbyTabletopPreview") {
+            LobbyTabletopPreviewView(
+                model: model,
+                boardStrategy: viewModel.boardStrategy,
+                settings: onSettingsTap,
+                tutorial: onTutorialTap,
+                games: onGamesTap
+            )
+        } else {
+            cocktailTable(model: model)
+        }
+        #else
         cocktailTable(model: model)
+        #endif
     }
 
     private func cocktailTable(model: LobbyScreenModel) -> some View {
