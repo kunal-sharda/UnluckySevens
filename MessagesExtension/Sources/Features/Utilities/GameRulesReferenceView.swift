@@ -25,7 +25,7 @@ struct GameRulesReferenceView: View {
                     rule("Seven and the robber", text: "Hands above seven discard half, rounded down. Move the robber, then steal from an eligible opponent.")
                     rule("Development cards", text: "Play at most one non-VP card per turn. Newly bought cards wait until a later turn.")
                     rule("Awards and winning", text: "Settlements score 1 VP and cities score 2. Longest Road and Largest Army add 2 VP each. First to 10 wins.")
-                    strategyButton
+                    if !paperPreview { strategyButton }
                 }
                 .padding(paperPreview ? 20 : GameTheme.shellPadding)
                 .padding(.bottom, paperPreview ? 0 : 52)

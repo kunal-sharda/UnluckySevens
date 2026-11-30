@@ -30,14 +30,18 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertNotEqual(popups.value as? String, original)
         popups.tap()
         XCTAssertEqual(popups.value as? String, original)
-        XCTAssertTrue(messages.buttons["uls.settings.chooseTutorialTips"].firstMatch.isHittable)
-        XCTAssertTrue(messages.buttons["uls.settings.reliability"].firstMatch.exists)
-        XCTAssertTrue(messages.descendants(matching: .any)["uls.settings.privacyPolicy"].firstMatch.exists)
+        let tips = messages.buttons["uls.settings.chooseTutorialTips"].firstMatch
+        XCTAssertTrue(tips.isHittable)
+        XCTAssertGreaterThanOrEqual(tips.frame.height, 44)
+        XCTAssertTrue(messages.descendants(matching: .any)["uls.settings.privacyPolicy"].firstMatch.isHittable)
+        XCTAssertFalse(messages.buttons["uls.settings.resendUpdate"].firstMatch.exists)
+        XCTAssertFalse(messages.buttons["uls.settings.reliability"].firstMatch.exists)
         attachScreenshot(named: "Preview 01 - Settings")
+        tips.tap()
+        XCTAssertTrue(messages.switches["uls.settings.tip.devPurchase"].firstMatch.waitForExistence(timeout: 4))
+        messages.navigationBars["Tutorial Tips"].buttons.firstMatch.tap()
+
         let rules = messages.buttons["uls.settings.showRules"].firstMatch
-        for _ in 0..<3 where !rules.isHittable {
-            messages.descendants(matching: .any)["uls.settings.surface"].firstMatch.swipeUp()
-        }
         XCTAssertTrue(rules.isHittable)
         rules.tap()
         let setup = messages.buttons["uls.rules.topic.Setup"].firstMatch
@@ -45,20 +49,41 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         setup.tap()
         XCTAssertTrue(messages.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", "Place a settlement and connected road twice.")).firstMatch.exists)
         setup.tap()
-        attachScreenshot(named: "Preview 02 - Rules")
-        let strategy = messages.buttons["uls.rules.showStrategy"].firstMatch
-        for _ in 0..<4 where !strategy.isHittable {
-            messages.descendants(matching: .any)["uls.rules.surface"].firstMatch.swipeUp()
-        }
-        XCTAssertTrue(strategy.isHittable)
-        strategy.tap()
-        let close = messages.buttons["uls.strategy.close"].firstMatch
-        XCTAssertTrue(close.waitForExistence(timeout: 4))
-        XCTAssertTrue(close.isHittable)
-        XCTAssertFalse(strategy.isHittable)
-        attachScreenshot(named: "Preview 03 - Strategy")
-        close.tap()
-        XCTAssertTrue(messages.descendants(matching: .any)["uls.rules.surface"].firstMatch.waitForExistence(timeout: 4))
+        XCTAssertFalse(messages.buttons["uls.rules.showStrategy"].firstMatch.exists)
+        messages.buttons["Back to Settings"].firstMatch.tap()
+
+        let help = messages.buttons["uls.settings.help"].firstMatch
+        XCTAssertTrue(help.isHittable)
+        help.tap()
+        let gameUpdate = messages.buttons["uls.settings.help.gameUpdate"].firstMatch
+        XCTAssertTrue(gameUpdate.waitForExistence(timeout: 4))
+        let report = messages.buttons["uls.settings.reliability"].firstMatch
+        XCTAssertTrue(gameUpdate.isHittable && report.isHittable)
+        attachScreenshot(named: "Preview 02 - Help")
+        report.tap()
+        XCTAssertTrue(messages.descendants(matching: .any)["uls.reliability.surface"].firstMatch.waitForExistence(timeout: 4))
+        messages.navigationBars["Reliability Report"].buttons.firstMatch.tap()
+        XCTAssertTrue(gameUpdate.waitForExistence(timeout: 4))
+        gameUpdate.tap()
+        let explanation = messages.staticTexts["uls.settings.gameUpdateHelp.explanation"].firstMatch
+        XCTAssertTrue(explanation.waitForExistence(timeout: 4))
+        XCTAssertTrue(explanation.label.contains("latest turn"))
+        let resend = messages.buttons["uls.settings.resendUpdate"].firstMatch
+        XCTAssertTrue(resend.isHittable && resend.isEnabled)
+        XCTAssertEqual(resend.label, "Send update again")
+        XCTAssertGreaterThanOrEqual(resend.frame.height, 44)
+        attachScreenshot(named: "Preview 03 - Game not updating")
+        // Navigation proof only: never send, export or clear during this visual route.
+        let backToHelp = messages.buttons["Back to Help"].firstMatch
+        XCTAssertGreaterThanOrEqual(backToHelp.frame.width, 44)
+        XCTAssertGreaterThanOrEqual(backToHelp.frame.height, 44)
+        backToHelp.tap()
+        XCTAssertTrue(gameUpdate.waitForExistence(timeout: 4))
+        let backToSettings = messages.buttons["Back to Settings"].firstMatch
+        XCTAssertGreaterThanOrEqual(backToSettings.frame.width, 44)
+        XCTAssertGreaterThanOrEqual(backToSettings.frame.height, 44)
+        backToSettings.tap()
+        XCTAssertTrue(help.waitForExistence(timeout: 4))
     }
 
     private func openCurrentUtilitySettings() {

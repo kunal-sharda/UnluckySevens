@@ -5,6 +5,8 @@ struct AppSettingsView: View {
         case tutorialTips
         case rules
         case reliability
+        case help
+        case gameUpdateHelp
     }
 
     @State private var path: [Destination] = []
@@ -104,12 +106,28 @@ struct AppSettingsView: View {
                         )
                     case .rules:
                         GameRulesReferenceView {
-                            showsStrategy = true
+                            if !paperPreview { showsStrategy = true }
                         }
+                    case .help:
+                        UtilityHelpPreviewView(
+                            page: .help,
+                            canResendUpdate: canResendUpdate,
+                            onResendUpdate: onResendUpdate,
+                            onGameUpdate: { path.append(.gameUpdateHelp) },
+                            onReliability: { path.append(.reliability) }
+                        )
+                    case .gameUpdateHelp:
+                        UtilityHelpPreviewView(
+                            page: .gameUpdate,
+                            canResendUpdate: canResendUpdate,
+                            onResendUpdate: onResendUpdate,
+                            onGameUpdate: {},
+                            onReliability: {}
+                        )
                     }
                 }
             }
-            .frame(maxWidth: 420, maxHeight: paperPreview ? (path.isEmpty ? 568 : 620) : 440)
+            .frame(maxWidth: 420, maxHeight: paperPreview ? previewSheetHeight : 440)
             .background(sheetFill)
             .clipShape(RoundedRectangle(cornerRadius: GameTheme.mediumRadius))
             .overlay {
@@ -122,13 +140,22 @@ struct AppSettingsView: View {
             .allowsHitTesting(!showsStrategy)
             .accessibilityHidden(showsStrategy)
 
-            if showsStrategy {
+            if showsStrategy && !paperPreview {
                 GameTutorialStrategyCardView(showsBackdrop: !paperPreview, onDismiss: dismissStrategy)
                     .zIndex(1)
             }
         }
         .tint(paperPreview ? UtilityReferencePreviewStyle.accent : GameTheme.accent)
         .accessibilityIdentifier("uls.settings.surface")
+    }
+
+    private var previewSheetHeight: CGFloat {
+        switch path.last {
+        case nil: 544
+        case .help: 232
+        case .gameUpdateHelp: canResendUpdate ? 232 : 272
+        case .rules, .tutorialTips, .reliability: 620
+        }
     }
 
     private var previewSettingsContent: some View {
@@ -141,7 +168,17 @@ struct AppSettingsView: View {
                     .frame(minHeight: 50)
                     .accessibilityIdentifier("uls.settings.tutorialPopups")
                 NavigationLink(value: Destination.tutorialTips) {
-                    previewLinkLabel("Choose which tips appear", symbol: "slider.horizontal.3")
+                    HStack {
+                        Text("Choose which tips appear")
+                        Spacer(minLength: 8)
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                    }
+                    .font(GameTheme.metaFont)
+                    .foregroundStyle(secondaryForeground)
+                    .frame(minHeight: 44)
+                    .padding(.leading, 18)
+                    .contentShape(Rectangle())
                 }
                 .accessibilityIdentifier("uls.settings.chooseTutorialTips")
                 divider.padding(.vertical, 14)
@@ -157,16 +194,11 @@ struct AppSettingsView: View {
                 .padding(.bottom, 6)
                 divider.padding(.vertical, 14)
                 rulesRow
-                if canResendUpdate {
-                    Button(action: onResendUpdate) {
-                        previewLinkLabel("Resend Game Update", symbol: "arrow.clockwise", accessory: nil)
-                    }
-                    .accessibilityIdentifier("uls.settings.resendUpdate")
+                divider.padding(.vertical, 12)
+                NavigationLink(value: Destination.help) {
+                    previewLinkLabel("Help", symbol: "questionmark.circle")
                 }
-                NavigationLink(value: Destination.reliability) {
-                    previewLinkLabel("Reliability Report", symbol: "doc.text.magnifyingglass")
-                }
-                .accessibilityIdentifier("uls.settings.reliability")
+                .accessibilityIdentifier("uls.settings.help")
                 privacyPolicyRow
             }
             .padding(.horizontal, 20)
