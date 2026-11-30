@@ -24,6 +24,10 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(title.frame.midX, messages.frame.midX, accuracy: 3)
         XCTAssertTrue(start.isHittable && tutorial.isHittable && settings.isHittable)
         XCTAssertGreaterThan(tutorial.frame.minY, start.frame.maxY)
+        XCTAssertEqual(tutorial.frame.midY, settings.frame.midY, accuracy: 1)
+        XCTAssertLessThan(tutorial.frame.maxX, settings.frame.minX)
+        XCTAssertGreaterThanOrEqual(tutorial.frame.height, 44)
+        XCTAssertGreaterThanOrEqual(settings.frame.height, 44)
         XCTAssertLessThan(messages.frame.maxY - tutorial.frame.maxY, 90)
         attachScreenshot(named: "Lobby - Full Height with Hopping Robber")
         // Retain a full idle cycle in the harness video after all setup chrome is gone.

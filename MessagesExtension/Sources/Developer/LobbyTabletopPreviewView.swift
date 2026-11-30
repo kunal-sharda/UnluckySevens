@@ -38,8 +38,6 @@ struct LobbyTabletopPreviewView: View {
                     HStack {
                         utility("Player Record", symbol: "chart.bar.xaxis", action: games)
                         Spacer()
-                        utility("Settings", symbol: "gearshape.fill", action: settings)
-                            .accessibilityIdentifier("uls.lobbyPreview.settings")
                     }
                 }
                 .frame(height: 100)
@@ -63,17 +61,13 @@ struct LobbyTabletopPreviewView: View {
                         .accessibilityHint("Visual preview only")
                         .accessibilityIdentifier("uls.lobbyPreview.start")
 
-                    Button(action: tutorial) {
-                        Text("Tutorial")
-                            .font(GameTheme.metaFont.weight(.semibold))
-                            .frame(width: 180, height: 44)
-                            .background(GameTheme.feltRaised, in: RoundedRectangle(cornerRadius: 8))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 8)
-                                    .stroke(GameTheme.surface.opacity(0.25), lineWidth: 1)
-                            }
+                    HStack(spacing: 12) {
+                        secondaryAction("Tutorial", symbol: "book.closed", action: tutorial)
+                            .accessibilityIdentifier("uls.lobbyPreview.tutorial")
+                        secondaryAction("Settings", symbol: "gearshape", action: settings)
+                            .accessibilityIdentifier("uls.lobbyPreview.settings")
                     }
-                    .accessibilityIdentifier("uls.lobbyPreview.tutorial")
+                    .frame(width: 252)
                 }
 
                 Color.clear.frame(height: 24)
@@ -140,6 +134,20 @@ struct LobbyTabletopPreviewView: View {
             .padding(.horizontal, 10)
             .frame(height: 34)
             .background(seatFace, in: RoundedRectangle(cornerRadius: 7))
+    }
+
+    private func secondaryAction(_ label: String, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(label, systemImage: symbol)
+                .font(GameTheme.metaFont.weight(.semibold))
+                .frame(maxWidth: .infinity)
+                .frame(height: 44)
+                .background(GameTheme.feltRaised, in: RoundedRectangle(cornerRadius: 8))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 8)
+                        .stroke(GameTheme.surface.opacity(0.25), lineWidth: 1)
+                }
+        }
     }
 
     private func utility(_ label: String, symbol: String, action: @escaping () -> Void) -> some View {
