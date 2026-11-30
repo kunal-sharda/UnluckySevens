@@ -48,21 +48,22 @@ struct LobbyTabletopPreviewView: View {
                 }
                 .frame(height: 100)
 
-                Color.clear.frame(height: 32)
+                Color.clear.frame(height: 64)
 
                 table
-                    .frame(height: min(geometry.size.width + 16, geometry.size.height - 308))
+                    .frame(height: min(geometry.size.width + 16, geometry.size.height - 340))
 
                 Spacer(minLength: 16)
 
                 VStack(spacing: 12) {
                     Button("Start Game") {}
                         .font(GameTheme.headingFont)
+                        .foregroundStyle(GameTheme.ink)
                         .frame(width: 252, height: 52)
-                        .background(GamePhysicalTurnPalette.nameTileFill, in: RoundedRectangle(cornerRadius: 10))
+                        .background(GameTheme.surfaceRaised, in: RoundedRectangle(cornerRadius: 10))
                         .overlay {
                             RoundedRectangle(cornerRadius: 10)
-                                .stroke(GameTheme.surface.opacity(0.25), lineWidth: 1)
+                                .stroke(GameTheme.surface, lineWidth: 1)
                         }
                         .accessibilityHint("Visual preview only")
                         .accessibilityIdentifier("uls.lobbyPreview.start")
@@ -70,11 +71,12 @@ struct LobbyTabletopPreviewView: View {
                     Button(action: tutorial) {
                         Text("Tutorial")
                             .font(GameTheme.metaFont.weight(.semibold))
+                            .foregroundStyle(GameTheme.surface)
                             .frame(width: 180, height: 44)
-                            .background(GameTheme.feltRaised, in: RoundedRectangle(cornerRadius: 8))
+                            .background(GameTheme.felt, in: RoundedRectangle(cornerRadius: 8))
                             .overlay {
                                 RoundedRectangle(cornerRadius: 8)
-                                    .stroke(GameTheme.surface.opacity(0.25), lineWidth: 1)
+                                    .stroke(GameTheme.surface, lineWidth: 1)
                             }
                     }
                     .accessibilityIdentifier("uls.lobbyPreview.tutorial")
@@ -103,8 +105,8 @@ struct LobbyTabletopPreviewView: View {
                     .position(center)
 
                 if showsRobber {
-                    LobbyPreviewHoppingRobber()
-                        .position(x: center.x + side * 0.19, y: center.y - tableHeight / 2 - 22)
+                    LobbyPreviewHoppingRobber(travelDistance: side * 0.64)
+                        .position(x: center.x - side * 0.32, y: center.y - tableHeight / 2 - 18)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                 }
@@ -166,6 +168,7 @@ struct LobbyTabletopPreviewView: View {
 
 /// The timeline invalidates only the small ornament, never the SpriteKit board.
 private struct LobbyPreviewHoppingRobber: View {
+    let travelDistance: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @State private var startedAt = Date()
@@ -174,18 +177,18 @@ private struct LobbyPreviewHoppingRobber: View {
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || !isVisible)) { timeline in
             let phase = reduceMotion || !isVisible
-                ? 0 : timeline.date.timeIntervalSince(startedAt).truncatingRemainder(dividingBy: 8)
-            let outward = min(max((phase - 2) / 0.55, 0), 1)
-            let homeward = min(max((phase - 5) / 0.55, 0), 1)
+                ? 0 : timeline.date.timeIntervalSince(startedAt).truncatingRemainder(dividingBy: 10)
+            let outward = min(max((phase - 2) / 1.1, 0), 1)
+            let homeward = min(max((phase - 6) / 1.1, 0), 1)
             let travel = outward - homeward
             let lift = sin(outward * .pi) + sin(homeward * .pi)
             RobberIdentityMark()
-                .frame(width: 40, height: 64)
+                .frame(width: 36, height: 56)
                 .shadow(color: GameTheme.trayShadow, radius: 3, y: 3)
                 .rotationEffect(.degrees(5 * (sin(outward * .pi) - sin(homeward * .pi))), anchor: .bottom)
-                .offset(x: 48 * travel, y: -12 * lift)
+                .offset(x: travelDistance * travel, y: -54 * lift)
         }
-        .frame(width: 40, height: 64)
+        .frame(width: 36, height: 56)
         .onAppear {
             startedAt = Date()
             isVisible = true
