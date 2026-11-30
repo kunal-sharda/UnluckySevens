@@ -29,6 +29,12 @@ struct LobbyTabletopPreviewView: View {
                         .lineSpacing(-5)
                         .multilineTextAlignment(.center)
                         .foregroundStyle(GameTheme.surface)
+                        .frame(width: 220, height: 100)
+                        .background(GameTheme.felt.opacity(0.55), in: RoundedRectangle(cornerRadius: 14))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 14)
+                                .strokeBorder(GameTheme.surfaceRaised.opacity(0.62), lineWidth: 1)
+                        }
                         .accessibilityLabel("Unlucky Sevens")
                         .onLongPressGesture { showsRobber.toggle() }
                         .accessibilityValue(showsRobber ? "With robber" : "Without robber")
@@ -40,12 +46,12 @@ struct LobbyTabletopPreviewView: View {
                             .accessibilityIdentifier("uls.lobbyPreview.settings")
                     }
                 }
-                .frame(height: 84)
+                .frame(height: 100)
 
-                Color.clear.frame(height: 12)
+                Color.clear.frame(height: 32)
 
                 table
-                    .frame(height: min(geometry.size.width + 16, geometry.size.height - 272))
+                    .frame(height: min(geometry.size.width + 16, geometry.size.height - 308))
 
                 Spacer(minLength: 16)
 
@@ -98,7 +104,7 @@ struct LobbyTabletopPreviewView: View {
 
                 if showsRobber {
                     LobbyPreviewHoppingRobber()
-                        .position(x: center.x + side * 0.23, y: center.y - tableHeight / 2 - 22)
+                        .position(x: center.x + side * 0.19, y: center.y - tableHeight / 2 - 22)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                 }
@@ -177,7 +183,7 @@ private struct LobbyPreviewHoppingRobber: View {
                 .frame(width: 40, height: 64)
                 .shadow(color: GameTheme.trayShadow, radius: 3, y: 3)
                 .rotationEffect(.degrees(5 * (sin(outward * .pi) - sin(homeward * .pi))), anchor: .bottom)
-                .offset(x: 32 * travel, y: -12 * lift)
+                .offset(x: 48 * travel, y: -12 * lift)
         }
         .frame(width: 40, height: 64)
         .onAppear {
