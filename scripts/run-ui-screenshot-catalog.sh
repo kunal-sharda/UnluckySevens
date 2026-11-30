@@ -213,7 +213,7 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
   fi
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.referenceCopyPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.lobbyTabletopPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-  if [[ "$TEST_NAME" == testLobbyTabletopCompositionPreview || "$TEST_NAME" == testLobbyTabletopVariantsPreview ]]; then
+  if [[ "$TEST_NAME" == testLobbyTabletopCompositionPreview || "$TEST_NAME" == testLobbyTabletopVariantsPreview || "$TEST_NAME" == testLobbyTabletopMotionPreview ]]; then
     /usr/libexec/PlistBuddy -c 'Add :uls.debug.lobbyTabletopPreview bool true' "$PREFERENCES_PATH"
   fi
   if [[ "$TEST_NAME" == testTableReferenceCopyPreview ]]; then

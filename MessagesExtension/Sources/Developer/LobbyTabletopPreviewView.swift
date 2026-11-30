@@ -40,7 +40,7 @@ struct LobbyTabletopPreviewView: View {
                 Color.clear.frame(height: 28)
 
                 table
-                    .frame(height: min(390, geometry.size.width + 8))
+                    .frame(maxHeight: .infinity)
 
                 VStack(spacing: 12) {
                     Button("Start Game") {}
@@ -68,7 +68,7 @@ struct LobbyTabletopPreviewView: View {
                 }
                 .padding(.top, 24)
 
-                Spacer(minLength: 24)
+                Color.clear.frame(height: 24)
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
@@ -83,23 +83,22 @@ struct LobbyTabletopPreviewView: View {
     private var table: some View {
         GeometryReader { geometry in
             let side = min(geometry.size.width - 60, geometry.size.height - 68)
+            let tableHeight = max(side, geometry.size.height - 68)
             let center = CGPoint(x: geometry.size.width / 2, y: geometry.size.height / 2)
             ZStack {
                 CocktailTableTop(renderModel: CocktailLobbyTableScene(model: model, boardStrategy: boardStrategy).boardModel)
-                    .frame(width: side, height: side)
+                    .frame(width: side, height: tableHeight)
                     .position(center)
 
                 if showsRobber {
-                    RobberIdentityMark()
-                        .frame(width: 40, height: 64)
-                        .shadow(color: GameTheme.trayShadow, radius: 3, y: 3)
-                        .position(x: center.x + side * 0.30, y: center.y - side / 2 - 22)
+                    LobbyPreviewHoppingRobber()
+                        .position(x: center.x + side * 0.23, y: center.y - tableHeight / 2 - 22)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                 }
 
                 nameplate(guests.first ?? "Maya")
-                    .position(x: center.x, y: center.y - side / 2 - 8)
+                    .position(x: center.x, y: center.y - tableHeight / 2 - 8)
                 nameplate(guests.dropFirst().first ?? "Theo")
                     .position(x: center.x - side / 2 + 2, y: center.y)
                 Image(systemName: "plus")
@@ -123,7 +122,7 @@ struct LobbyTabletopPreviewView: View {
                         .stroke(GameTheme.surface.opacity(0.35), lineWidth: 1)
                 }
                 .accessibilityLabel("\(localName), your name, edit preview")
-                .position(x: center.x, y: center.y + side / 2 + 8)
+                .position(x: center.x, y: center.y + tableHeight / 2 + 8)
             }
         }
     }
@@ -149,6 +148,40 @@ struct LobbyTabletopPreviewView: View {
                 .contentShape(Rectangle())
         }
         .accessibilityLabel(label)
+    }
+}
+
+/// The timeline invalidates only the small ornament, never the SpriteKit board.
+private struct LobbyPreviewHoppingRobber: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var startedAt = Date()
+    @State private var isVisible = false
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || !isVisible)) { timeline in
+            let phase = reduceMotion || !isVisible
+                ? 0 : timeline.date.timeIntervalSince(startedAt).truncatingRemainder(dividingBy: 8)
+            let outward = min(max((phase - 2) / 0.55, 0), 1)
+            let homeward = min(max((phase - 5) / 0.55, 0), 1)
+            let travel = outward - homeward
+            let lift = sin(outward * .pi) + sin(homeward * .pi)
+            RobberIdentityMark()
+                .frame(width: 40, height: 64)
+                .shadow(color: GameTheme.trayShadow, radius: 3, y: 3)
+                .rotationEffect(.degrees(5 * (sin(outward * .pi) - sin(homeward * .pi))), anchor: .bottom)
+                .offset(x: 32 * travel, y: -12 * lift)
+        }
+        .frame(width: 40, height: 64)
+        .onAppear {
+            startedAt = Date()
+            isVisible = true
+        }
+        .onDisappear { isVisible = false }
+        .onChange(of: scenePhase) { _, phase in
+            isVisible = phase == .active
+            if isVisible { startedAt = Date() }
+        }
     }
 }
 #endif

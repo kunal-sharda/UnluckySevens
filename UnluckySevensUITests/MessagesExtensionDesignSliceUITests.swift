@@ -10,6 +10,26 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         expectedTurnActionWellFrame = nil
     }
 
+    func testLobbyTabletopMotionPreview() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Lobby ready")
+        hideUXLabChromeWithoutChangingFixture()
+        let title = messages.staticTexts["uls.lobbyPreview.title"].firstMatch
+        let start = messages.buttons["uls.lobbyPreview.start"].firstMatch
+        let tutorial = messages.buttons["uls.lobbyPreview.tutorial"].firstMatch
+        let settings = messages.buttons["uls.lobbyPreview.settings"].firstMatch
+        XCTAssertTrue(start.waitForExistence(timeout: 8))
+        title.press(forDuration: 1.1)
+        XCTAssertEqual(title.value as? String, "With robber")
+        XCTAssertEqual(title.frame.midX, messages.frame.midX, accuracy: 3)
+        XCTAssertTrue(start.isHittable && tutorial.isHittable && settings.isHittable)
+        XCTAssertGreaterThan(tutorial.frame.minY, start.frame.maxY)
+        XCTAssertLessThan(messages.frame.maxY - tutorial.frame.maxY, 90)
+        attachScreenshot(named: "Lobby - Full Height with Hopping Robber")
+        // Retain a full idle cycle in the harness video after all setup chrome is gone.
+        Thread.sleep(forTimeInterval: 10)
+    }
+
     func testLobbyTabletopVariantsPreview() throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Lobby ready")
