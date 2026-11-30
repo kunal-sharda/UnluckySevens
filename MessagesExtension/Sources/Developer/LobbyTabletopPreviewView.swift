@@ -48,22 +48,21 @@ struct LobbyTabletopPreviewView: View {
                 }
                 .frame(height: 100)
 
-                Color.clear.frame(height: 64)
+                Color.clear.frame(height: 32)
 
                 table
-                    .frame(height: min(geometry.size.width + 16, geometry.size.height - 340))
+                    .frame(height: min(geometry.size.width + 16, geometry.size.height - 308))
 
                 Spacer(minLength: 16)
 
                 VStack(spacing: 12) {
                     Button("Start Game") {}
                         .font(GameTheme.headingFont)
-                        .foregroundStyle(GameTheme.ink)
                         .frame(width: 252, height: 52)
-                        .background(GameTheme.surfaceRaised, in: RoundedRectangle(cornerRadius: 10))
+                        .background(GamePhysicalTurnPalette.nameTileFill, in: RoundedRectangle(cornerRadius: 10))
                         .overlay {
                             RoundedRectangle(cornerRadius: 10)
-                                .stroke(GameTheme.surface, lineWidth: 1)
+                                .stroke(GameTheme.surface.opacity(0.25), lineWidth: 1)
                         }
                         .accessibilityHint("Visual preview only")
                         .accessibilityIdentifier("uls.lobbyPreview.start")
@@ -71,12 +70,11 @@ struct LobbyTabletopPreviewView: View {
                     Button(action: tutorial) {
                         Text("Tutorial")
                             .font(GameTheme.metaFont.weight(.semibold))
-                            .foregroundStyle(GameTheme.surface)
                             .frame(width: 180, height: 44)
-                            .background(GameTheme.felt, in: RoundedRectangle(cornerRadius: 8))
+                            .background(GameTheme.feltRaised, in: RoundedRectangle(cornerRadius: 8))
                             .overlay {
                                 RoundedRectangle(cornerRadius: 8)
-                                    .stroke(GameTheme.surface, lineWidth: 1)
+                                    .stroke(GameTheme.surface.opacity(0.25), lineWidth: 1)
                             }
                     }
                     .accessibilityIdentifier("uls.lobbyPreview.tutorial")
@@ -106,20 +104,20 @@ struct LobbyTabletopPreviewView: View {
 
                 if showsRobber {
                     LobbyPreviewHoppingRobber(travelDistance: side * 0.64)
-                        .position(x: center.x - side * 0.32, y: center.y - tableHeight / 2 - 18)
+                        .position(x: center.x - side * 0.32, y: center.y - tableHeight / 2 - 23)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                 }
 
                 nameplate(guests.first ?? "Maya")
-                    .position(x: center.x, y: center.y - tableHeight / 2 - 8)
+                    .position(x: center.x, y: center.y - tableHeight / 2 + 22)
                 nameplate(guests.dropFirst().first ?? "Theo")
                     .position(x: center.x - side / 2 + 2, y: center.y)
                 Image(systemName: "plus")
                     .font(.system(size: 24, weight: .regular))
-                    .foregroundStyle(GamePhysicalTurnPalette.primaryText.opacity(0.72))
+                    .foregroundStyle(GameTheme.ink)
                     .frame(width: 44, height: 44)
-                    .background(GameTheme.feltRaised, in: RoundedRectangle(cornerRadius: 8))
+                    .background(GameTheme.surface, in: RoundedRectangle(cornerRadius: 8))
                     .accessibilityLabel("Open fourth seat")
                     .position(x: center.x + side / 2 - 2, y: center.y)
                 HStack(spacing: 8) {
@@ -128,12 +126,13 @@ struct LobbyTabletopPreviewView: View {
                         .font(.system(size: 12, weight: .semibold))
                 }
                 .font(GameTheme.metaFont.weight(.semibold))
+                .foregroundStyle(GameTheme.ink)
                 .padding(.horizontal, 16)
                 .frame(height: 40)
-                .background(GameTheme.feltRaised, in: RoundedRectangle(cornerRadius: 8))
+                .background(GameTheme.surfaceRaised, in: RoundedRectangle(cornerRadius: 8))
                 .overlay {
                     RoundedRectangle(cornerRadius: 8)
-                        .stroke(GameTheme.surface.opacity(0.35), lineWidth: 1)
+                        .stroke(GameTheme.surface, lineWidth: 1)
                 }
                 .accessibilityLabel("\(localName), your name, edit preview")
                 .position(x: center.x, y: center.y + tableHeight / 2 + 8)
@@ -144,13 +143,14 @@ struct LobbyTabletopPreviewView: View {
     private func nameplate(_ name: String) -> some View {
         Text(name)
             .font(GameTheme.chipFont)
+            .foregroundStyle(GameTheme.ink)
             .lineLimit(1)
             .padding(.horizontal, 10)
             .frame(height: 34)
-            .background(GameTheme.feltRaised, in: RoundedRectangle(cornerRadius: 7))
+            .background(GameTheme.surfaceRaised, in: RoundedRectangle(cornerRadius: 7))
             .overlay {
                 RoundedRectangle(cornerRadius: 7)
-                    .stroke(GameTheme.surface.opacity(0.18), lineWidth: 1)
+                    .stroke(GameTheme.surface, lineWidth: 1)
             }
     }
 
@@ -177,16 +177,16 @@ private struct LobbyPreviewHoppingRobber: View {
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || !isVisible)) { timeline in
             let phase = reduceMotion || !isVisible
-                ? 0 : timeline.date.timeIntervalSince(startedAt).truncatingRemainder(dividingBy: 10)
-            let outward = min(max((phase - 2) / 1.1, 0), 1)
-            let homeward = min(max((phase - 6) / 1.1, 0), 1)
-            let travel = outward - homeward
-            let lift = sin(outward * .pi) + sin(homeward * .pi)
+                ? 0 : timeline.date.timeIntervalSince(startedAt).truncatingRemainder(dividingBy: 12)
+            let outward = hopSequence(elapsed: phase - 1)
+            let homeward = hopSequence(elapsed: phase - 7)
+            let travel = outward.travel - homeward.travel
+            let lift = outward.lift + homeward.lift
             RobberIdentityMark()
                 .frame(width: 36, height: 56)
                 .shadow(color: GameTheme.trayShadow, radius: 3, y: 3)
-                .rotationEffect(.degrees(5 * (sin(outward * .pi) - sin(homeward * .pi))), anchor: .bottom)
-                .offset(x: travelDistance * travel, y: -54 * lift)
+                .rotationEffect(.degrees(3 * (outward.lift - homeward.lift)), anchor: .bottom)
+                .offset(x: travelDistance * travel, y: -8 * lift)
         }
         .frame(width: 36, height: 56)
         .onAppear {
@@ -198,6 +198,13 @@ private struct LobbyPreviewHoppingRobber: View {
             isVisible = phase == .active
             if isVisible { startedAt = Date() }
         }
+    }
+
+    private func hopSequence(elapsed: Double) -> (travel: Double, lift: Double) {
+        let step = min(max(elapsed / 0.6, 0), 6)
+        let landedSteps = floor(step)
+        let flight = min((step - landedSteps) / 0.7, 1)
+        return ((landedSteps + flight) / 6, sin(flight * .pi))
     }
 }
 #endif

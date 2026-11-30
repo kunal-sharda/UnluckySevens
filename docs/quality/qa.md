@@ -207,7 +207,7 @@ The lobby composition checkpoint uses `scripts/ui-screenshot-catalog-lobby-table
 
 The follow-up `scripts/ui-screenshot-catalog-lobby-variants-preview.txt` seeds `lobby-ready` directly and captures the clean layout and native robber-on-rim alternative. A DEBUG-only long press on the centered title switches variants. This route deliberately does not establish fresh-entrance navigation or animation proof.
 
-The motion/full-height follow-up uses `scripts/ui-screenshot-catalog-lobby-motion-preview.txt` with `UI_SCREENSHOT_RECORD_VIDEO=1`. It verifies the footer's bottom proximity and retains ten seconds of the clean lobby for a normal-speed motion excerpt. The isolated robber timeline starts on view appearance, pauses on disappearance, inactive scene transitions, or Reduce Motion; these policies are source-checked at the visual checkpoint, with system-setting runtime proof deferred to production acceptance.
+The motion/full-height follow-up uses `scripts/ui-screenshot-catalog-lobby-motion-preview.txt` with `UI_SCREENSHOT_RECORD_VIDEO=1`. It verifies the footer's bottom proximity and retains fourteen seconds of the clean lobby for a normal-speed motion excerpt, covering the current twelve-second small-hop cycle. The isolated robber timeline starts on view appearance, pauses on disappearance, inactive scene transitions, or Reduce Motion; these policies are source-checked at the visual checkpoint, with system-setting runtime proof deferred to production acceptance.
 
 Durable lessons and detailed runbooks continue in the linked guides above; keep this file as the short validation index.
 
