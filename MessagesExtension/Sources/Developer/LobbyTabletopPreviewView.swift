@@ -23,8 +23,13 @@ struct LobbyTabletopPreviewView: View {
         GeometryReader { geometry in
             VStack(spacing: 0) {
                 ZStack {
-                    Text("Unlucky Sevens")
-                        .font(GameTheme.titleFont)
+                    Text("Unlucky\nSevens")
+                        .font(.system(size: 30, weight: .bold, design: .serif))
+                        .tracking(-0.6)
+                        .lineSpacing(-5)
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(GameTheme.surface)
+                        .accessibilityLabel("Unlucky Sevens")
                         .onLongPressGesture { showsRobber.toggle() }
                         .accessibilityValue(showsRobber ? "With robber" : "Without robber")
                         .accessibilityIdentifier("uls.lobbyPreview.title")
@@ -35,12 +40,14 @@ struct LobbyTabletopPreviewView: View {
                             .accessibilityIdentifier("uls.lobbyPreview.settings")
                     }
                 }
-                .frame(height: 52)
+                .frame(height: 84)
 
-                Color.clear.frame(height: 28)
+                Color.clear.frame(height: 12)
 
                 table
-                    .frame(maxHeight: .infinity)
+                    .frame(height: min(geometry.size.width + 16, geometry.size.height - 272))
+
+                Spacer(minLength: 16)
 
                 VStack(spacing: 12) {
                     Button("Start Game") {}
@@ -66,7 +73,6 @@ struct LobbyTabletopPreviewView: View {
                     }
                     .accessibilityIdentifier("uls.lobbyPreview.tutorial")
                 }
-                .padding(.top, 24)
 
                 Color.clear.frame(height: 24)
             }
@@ -82,8 +88,8 @@ struct LobbyTabletopPreviewView: View {
 
     private var table: some View {
         GeometryReader { geometry in
-            let side = min(geometry.size.width - 60, geometry.size.height - 68)
-            let tableHeight = max(side, geometry.size.height - 68)
+            let side = min(geometry.size.width - 48, geometry.size.height - 68)
+            let tableHeight = side
             let center = CGPoint(x: geometry.size.width / 2, y: geometry.size.height / 2)
             ZStack {
                 CocktailTableTop(renderModel: CocktailLobbyTableScene(model: model, boardStrategy: boardStrategy).boardModel)
@@ -143,7 +149,8 @@ struct LobbyTabletopPreviewView: View {
     private func utility(_ label: String, symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 22, weight: .semibold))
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(GameTheme.surfaceRaised)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
