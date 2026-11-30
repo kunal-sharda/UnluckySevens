@@ -10,6 +10,67 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         expectedTurnActionWellFrame = nil
     }
 
+    func testUtilityCurrentSettingsCapture() throws {
+        openCurrentUtilitySettings()
+        XCTAssertTrue(messages.switches["uls.settings.tutorialPopups"].firstMatch.exists)
+        XCTAssertTrue(messages.buttons["uls.settings.chooseTutorialTips"].firstMatch.exists)
+        attachScreenshot(named: "Current Settings - Preferences")
+        let surface = messages.descendants(matching: .any)["uls.settings.surface"].firstMatch
+        surface.swipeUp()
+        XCTAssertTrue(messages.buttons["uls.settings.reliability"].firstMatch.exists)
+        attachScreenshot(named: "Current Settings - Reference and Support")
+    }
+
+    func testUtilityReferencePreview() throws {
+        openCurrentUtilitySettings()
+        let popups = messages.switches["uls.settings.tutorialPopups"].firstMatch
+        XCTAssertTrue(popups.isHittable)
+        let original = popups.value as? String
+        popups.tap()
+        XCTAssertNotEqual(popups.value as? String, original)
+        popups.tap()
+        XCTAssertEqual(popups.value as? String, original)
+        XCTAssertTrue(messages.buttons["uls.settings.chooseTutorialTips"].firstMatch.isHittable)
+        XCTAssertTrue(messages.buttons["uls.settings.reliability"].firstMatch.exists)
+        XCTAssertTrue(messages.descendants(matching: .any)["uls.settings.privacyPolicy"].firstMatch.exists)
+        attachScreenshot(named: "Preview 01 - Settings")
+        let rules = messages.buttons["uls.settings.showRules"].firstMatch
+        for _ in 0..<3 where !rules.isHittable {
+            messages.descendants(matching: .any)["uls.settings.surface"].firstMatch.swipeUp()
+        }
+        XCTAssertTrue(rules.isHittable)
+        rules.tap()
+        let setup = messages.buttons["uls.rules.topic.Setup"].firstMatch
+        XCTAssertTrue(setup.waitForExistence(timeout: 4))
+        setup.tap()
+        XCTAssertTrue(messages.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", "Place a settlement and connected road twice.")).firstMatch.exists)
+        setup.tap()
+        attachScreenshot(named: "Preview 02 - Rules")
+        let strategy = messages.buttons["uls.rules.showStrategy"].firstMatch
+        for _ in 0..<4 where !strategy.isHittable {
+            messages.descendants(matching: .any)["uls.rules.surface"].firstMatch.swipeUp()
+        }
+        XCTAssertTrue(strategy.isHittable)
+        strategy.tap()
+        let close = messages.buttons["uls.strategy.close"].firstMatch
+        XCTAssertTrue(close.waitForExistence(timeout: 4))
+        XCTAssertTrue(close.isHittable)
+        XCTAssertFalse(strategy.isHittable)
+        attachScreenshot(named: "Preview 03 - Strategy")
+        close.tap()
+        XCTAssertTrue(messages.descendants(matching: .any)["uls.rules.surface"].firstMatch.waitForExistence(timeout: 4))
+    }
+
+    private func openCurrentUtilitySettings() {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Lobby ready")
+        hideUXLabChromeWithoutChangingFixture()
+        let settings = messages.buttons["uls.lobbyPreview.settings"].firstMatch
+        XCTAssertTrue(settings.waitForExistence(timeout: 8))
+        settings.tap()
+        XCTAssertTrue(messages.descendants(matching: .any)["uls.settings.surface"].firstMatch.waitForExistence(timeout: 4))
+    }
+
     func testLobbyTabletopMotionPreview() throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Lobby ready")

@@ -22,6 +22,11 @@ struct AppSettingsView: View {
     @AppStorage("uls.preview.tutorialPopupsEnabled") private var previewTutorialPopupsEnabled = true
     #endif
 
+    private var paperPreview: Bool { UtilityReferencePreviewStyle.isEnabled }
+    private var foreground: Color { paperPreview ? UtilityReferencePreviewStyle.ink : GameTheme.surface }
+    private var secondaryForeground: Color { paperPreview ? UtilityReferencePreviewStyle.secondaryInk : GameTheme.surface.opacity(0.72) }
+    private var sheetFill: Color { paperPreview ? UtilityReferencePreviewStyle.paper : GameTheme.feltRaised }
+
     var body: some View {
         ZStack {
             Color.black.opacity(0.30)
@@ -31,57 +36,61 @@ struct AppSettingsView: View {
                 VStack(spacing: 0) {
                     titleBar
 
-                    ScrollView(.vertical, showsIndicators: true) {
-                        VStack(alignment: .leading, spacing: 0) {
-                            skipAnimationsRow
-                            divider
-                            Toggle("Tutorial pop-ups", isOn: $preferences.tutorialPopupsEnabled)
-                                .font(GameTheme.headingFont)
-                                .foregroundStyle(GameTheme.surface)
-                                .padding(.vertical, 18)
-                                .accessibilityIdentifier("uls.settings.tutorialPopups")
-                            NavigationLink("Choose which tips appear", value: Destination.tutorialTips)
-                                .font(GameTheme.headingFont)
-                                .foregroundStyle(GameTheme.surface)
-                                .frame(minHeight: 44)
-                                .accessibilityIdentifier("uls.settings.chooseTutorialTips")
-                            #if DEBUG
-                            if showsTutorialPopupPreviewSetting {
+                    if paperPreview {
+                        previewSettingsContent
+                    } else {
+                        ScrollView(.vertical, showsIndicators: true) {
+                            VStack(alignment: .leading, spacing: 0) {
+                                skipAnimationsRow
                                 divider
-                                Toggle("Tutorial pop-ups", isOn: $previewTutorialPopupsEnabled)
-                                    .font(GameTheme.headingFont)
-                                    .foregroundStyle(GameTheme.surface)
-                                    .padding(.vertical, 18)
-                                    .accessibilityIdentifier("uls.settings.previewTutorialPopups")
-                            }
-                            #endif
-                            divider
-                            currentGameSection
-                            if canResendUpdate {
+                                Toggle("Tutorial pop-ups", isOn: $preferences.tutorialPopupsEnabled)
+                                    .font(paperPreview ? GameTheme.bodyFont : GameTheme.headingFont)
+                                    .foregroundStyle(foreground)
+                                    .padding(.vertical, paperPreview ? 10 : 18)
+                                    .accessibilityIdentifier("uls.settings.tutorialPopups")
+                                NavigationLink("Choose which tips appear", value: Destination.tutorialTips)
+                                    .font(paperPreview ? GameTheme.bodyFont : GameTheme.headingFont)
+                                    .foregroundStyle(foreground)
+                                    .frame(minHeight: 44)
+                                    .accessibilityIdentifier("uls.settings.chooseTutorialTips")
+                                #if DEBUG
+                                if showsTutorialPopupPreviewSetting {
+                                    divider
+                                    Toggle("Tutorial pop-ups", isOn: $previewTutorialPopupsEnabled)
+                                        .font(paperPreview ? GameTheme.bodyFont : GameTheme.headingFont)
+                                        .foregroundStyle(foreground)
+                                        .padding(.vertical, paperPreview ? 10 : 18)
+                                        .accessibilityIdentifier("uls.settings.previewTutorialPopups")
+                                }
+                                #endif
                                 divider
-                                Button("Resend Game Update", systemImage: "arrow.clockwise", action: onResendUpdate)
-                                    .font(GameTheme.headingFont)
-                                    .foregroundStyle(GameTheme.surface)
-                                    .frame(minHeight: 60)
-                                    .accessibilityIdentifier("uls.settings.resendUpdate")
+                                currentGameSection
+                                if canResendUpdate {
+                                    divider
+                                    Button("Resend Game Update", systemImage: "arrow.clockwise", action: onResendUpdate)
+                                        .font(paperPreview ? GameTheme.bodyFont : GameTheme.headingFont)
+                                        .foregroundStyle(foreground)
+                                        .frame(minHeight: 60)
+                                        .accessibilityIdentifier("uls.settings.resendUpdate")
+                                }
+                                divider
+                                rulesRow
+                                divider
+                                NavigationLink(value: Destination.reliability) {
+                                    Label("Reliability Report", systemImage: "doc.text.magnifyingglass")
+                                        .font(paperPreview ? GameTheme.bodyFont : GameTheme.headingFont)
+                                        .foregroundStyle(foreground)
+                                        .frame(minHeight: 60)
+                                }
+                                .accessibilityIdentifier("uls.settings.reliability")
+                                divider
+                                privacyPolicyRow
                             }
-                            divider
-                            rulesRow
-                            divider
-                            NavigationLink(value: Destination.reliability) {
-                                Label("Reliability Report", systemImage: "doc.text.magnifyingglass")
-                                    .font(GameTheme.headingFont)
-                                    .foregroundStyle(GameTheme.surface)
-                                    .frame(minHeight: 60)
-                            }
-                            .accessibilityIdentifier("uls.settings.reliability")
-                            divider
-                            privacyPolicyRow
+                            .padding(16)
                         }
-                        .padding(16)
                     }
                 }
-                .background(GameTheme.feltRaised)
+                .background(sheetFill)
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: Destination.self) { destination in
                     switch destination {
@@ -100,25 +109,94 @@ struct AppSettingsView: View {
                     }
                 }
             }
-            .frame(maxWidth: 420, maxHeight: 440)
-            .background(GameTheme.feltRaised)
+            .frame(maxWidth: 420, maxHeight: paperPreview ? (path.isEmpty ? 568 : 620) : 440)
+            .background(sheetFill)
             .clipShape(RoundedRectangle(cornerRadius: GameTheme.mediumRadius))
             .overlay {
                 RoundedRectangle(cornerRadius: GameTheme.mediumRadius)
-                    .stroke(GameTheme.surface.opacity(0.16), lineWidth: 1)
+                    .stroke(paperPreview ? .clear : GameTheme.surface.opacity(0.16), lineWidth: 1)
             }
             .shadow(color: .black.opacity(0.28), radius: 10, y: 6)
-            .padding(24)
+            .padding(paperPreview ? 16 : 24)
+            .opacity(paperPreview && showsStrategy ? 0 : 1)
             .allowsHitTesting(!showsStrategy)
             .accessibilityHidden(showsStrategy)
 
             if showsStrategy {
-                GameTutorialStrategyCardView(onDismiss: dismissStrategy)
+                GameTutorialStrategyCardView(showsBackdrop: !paperPreview, onDismiss: dismissStrategy)
                     .zIndex(1)
             }
         }
-        .tint(GameTheme.accent)
+        .tint(paperPreview ? UtilityReferencePreviewStyle.accent : GameTheme.accent)
         .accessibilityIdentifier("uls.settings.surface")
+    }
+
+    private var previewSettingsContent: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                skipAnimationsRow
+                Toggle("Tutorial pop-ups", isOn: $preferences.tutorialPopupsEnabled)
+                    .font(GameTheme.bodyFont)
+                    .foregroundStyle(foreground)
+                    .frame(minHeight: 50)
+                    .accessibilityIdentifier("uls.settings.tutorialPopups")
+                NavigationLink(value: Destination.tutorialTips) {
+                    previewLinkLabel("Choose which tips appear", symbol: "slider.horizontal.3")
+                }
+                .accessibilityIdentifier("uls.settings.chooseTutorialTips")
+                divider.padding(.vertical, 14)
+                Text("Current game")
+                    .font(GameTheme.metaFont)
+                    .foregroundStyle(secondaryForeground)
+                HStack(alignment: .top, spacing: 12) {
+                    previewFact("Rules", value: summary.rules)
+                    previewFact("Board", value: summary.board)
+                    previewFact("Victory", value: summary.victory)
+                }
+                .padding(.top, 12)
+                .padding(.bottom, 6)
+                divider.padding(.vertical, 14)
+                rulesRow
+                if canResendUpdate {
+                    Button(action: onResendUpdate) {
+                        previewLinkLabel("Resend Game Update", symbol: "arrow.clockwise", accessory: nil)
+                    }
+                    .accessibilityIdentifier("uls.settings.resendUpdate")
+                }
+                NavigationLink(value: Destination.reliability) {
+                    previewLinkLabel("Reliability Report", symbol: "doc.text.magnifyingglass")
+                }
+                .accessibilityIdentifier("uls.settings.reliability")
+                privacyPolicyRow
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 16)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func previewLinkLabel(_ title: String, symbol: String, accessory: String? = "chevron.right") -> some View {
+        HStack(spacing: 10) {
+            Label(title, systemImage: symbol)
+            Spacer(minLength: 8)
+            if let accessory {
+                Image(systemName: accessory)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(secondaryForeground)
+            }
+        }
+        .font(GameTheme.bodyFont)
+        .foregroundStyle(foreground)
+        .frame(minHeight: 48)
+        .contentShape(Rectangle())
+    }
+
+    private func previewFact(_ title: String, value: String) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(title).font(GameTheme.metaFont).foregroundStyle(secondaryForeground)
+            Text(value).font(GameTheme.metaFont.bold()).foregroundStyle(foreground)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func dismissStrategy() {
@@ -129,28 +207,28 @@ struct AppSettingsView: View {
         HStack(spacing: GameTheme.inlineSpacing) {
             Text("Settings")
                 .font(GameTheme.titleFont)
-                .foregroundStyle(GameTheme.surface)
+                .foregroundStyle(foreground)
 
             Spacer()
 
             Button("Done", action: onDismiss)
                 .font(GameTheme.bodyFont.bold())
-                .foregroundStyle(GameTheme.accent)
+                .foregroundStyle(paperPreview ? UtilityReferencePreviewStyle.accent : GameTheme.accent)
                 .frame(minWidth: 44, minHeight: 44)
         }
         .padding(.horizontal, 16)
         .frame(minHeight: 52)
-        .background(GameTheme.felt)
+        .background(paperPreview ? UtilityReferencePreviewStyle.paper : GameTheme.felt)
     }
 
     private var skipAnimationsRow: some View {
         Toggle(isOn: $preferences.skipsAnimations) {
             Text("Skip animations")
-                .font(GameTheme.headingFont)
-                .foregroundStyle(GameTheme.surface)
+                .font(paperPreview ? GameTheme.bodyFont : GameTheme.headingFont)
+                .foregroundStyle(foreground)
         }
-        .tint(GameTheme.accent)
-        .padding(.vertical, 18)
+        .tint(paperPreview ? UtilityReferencePreviewStyle.accent : GameTheme.accent)
+        .padding(.vertical, paperPreview ? 10 : 18)
         .frame(minHeight: 60)
         .accessibilityIdentifier("uls.settings.skipAnimations")
     }
@@ -169,46 +247,58 @@ struct AppSettingsView: View {
 
     private var rulesRow: some View {
         NavigationLink(value: Destination.rules) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Rules")
-                        .font(GameTheme.headingFont)
-                        .foregroundStyle(GameTheme.surface)
-                    Text("Setup, turns, trading, and winning")
-                        .font(GameTheme.metaFont)
-                        .foregroundStyle(GameTheme.surface.opacity(0.72))
+            if paperPreview {
+                previewLinkLabel("Rules", symbol: "book.closed")
+            } else {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Rules")
+                            .font(paperPreview ? GameTheme.bodyFont : GameTheme.headingFont)
+                            .foregroundStyle(foreground)
+                        if !paperPreview {
+                            Text("Setup, turns, trading, and winning")
+                                .font(GameTheme.metaFont)
+                                .foregroundStyle(secondaryForeground)
+                        }
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(paperPreview ? UtilityReferencePreviewStyle.secondaryInk : GameTheme.surface.opacity(0.58))
                 }
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(GameTheme.surface.opacity(0.58))
+                .frame(minHeight: paperPreview ? 48 : 60)
+                .padding(.vertical, paperPreview ? 0 : 10)
+                .contentShape(Rectangle())
             }
-            .frame(minHeight: 60)
-            .padding(.vertical, 10)
-            .contentShape(Rectangle())
         }
         .accessibilityIdentifier("uls.settings.showRules")
     }
 
     private var privacyPolicyRow: some View {
         Link(destination: AppWebLinks.privacyPolicyURL) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Privacy Policy")
-                        .font(GameTheme.headingFont)
-                        .foregroundStyle(GameTheme.surface)
-                    Text("How Unlucky Sevens handles your data")
-                        .font(GameTheme.metaFont)
-                        .foregroundStyle(GameTheme.surface.opacity(0.72))
+            if paperPreview {
+                previewLinkLabel("Privacy Policy", symbol: "hand.raised", accessory: "arrow.up.right")
+            } else {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Privacy Policy")
+                            .font(paperPreview ? GameTheme.bodyFont : GameTheme.headingFont)
+                            .foregroundStyle(foreground)
+                        if !paperPreview {
+                            Text("How Unlucky Sevens handles your data")
+                                .font(GameTheme.metaFont)
+                                .foregroundStyle(secondaryForeground)
+                        }
+                    }
+                    Spacer()
+                    Image(systemName: "arrow.up.right")
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(paperPreview ? UtilityReferencePreviewStyle.secondaryInk : GameTheme.surface.opacity(0.58))
                 }
-                Spacer()
-                Image(systemName: "arrow.up.right")
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(GameTheme.surface.opacity(0.58))
+                .frame(minHeight: paperPreview ? 48 : 60)
+                .padding(.vertical, paperPreview ? 0 : 10)
+                .contentShape(Rectangle())
             }
-            .frame(minHeight: 60)
-            .padding(.vertical, 10)
-            .contentShape(Rectangle())
         }
         .accessibilityHint("Opens in your browser")
         .accessibilityIdentifier("uls.settings.privacyPolicy")
@@ -234,7 +324,7 @@ struct AppSettingsView: View {
             Spacer()
             Text(value)
                 .font(GameTheme.bodyFont.bold())
-                .foregroundStyle(GameTheme.surface)
+                .foregroundStyle(foreground)
         }
         .font(GameTheme.bodyFont)
         .frame(minHeight: 40)
@@ -242,7 +332,7 @@ struct AppSettingsView: View {
 
     private var divider: some View {
         Rectangle()
-            .fill(GameTheme.surface.opacity(0.14))
+            .fill(paperPreview ? UtilityReferencePreviewStyle.divider : GameTheme.surface.opacity(0.14))
             .frame(height: 1)
     }
 }

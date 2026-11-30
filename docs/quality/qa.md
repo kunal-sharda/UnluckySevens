@@ -209,6 +209,8 @@ The follow-up `scripts/ui-screenshot-catalog-lobby-variants-preview.txt` seeds `
 
 The motion/full-height follow-up uses `scripts/ui-screenshot-catalog-lobby-motion-preview.txt` with `UI_SCREENSHOT_RECORD_VIDEO=1`. It verifies the footer's bottom proximity and the adjacent, nonoverlapping Tutorial/Settings row and retains eighteen seconds of the clean lobby for a normal-speed motion excerpt, covering the current sixteen-second small-hop cycle. The isolated robber timeline starts on view appearance, pauses on disappearance, inactive scene transitions, or Reduce Motion; these policies are source-checked at the visual checkpoint, with system-setting runtime proof deferred to production acceptance.
 
+The Settings/Rules/Strategy visual checkpoint uses `scripts/ui-screenshot-catalog-utility-current.txt` for the actual current Settings top/bottom, then `scripts/ui-screenshot-catalog-utility-preview.txt` for three candidate states. Both seed the ready lobby and use the lobby preview's real Settings action. Only the candidate route enables `uls.debug.utilityPaperPreview`; the runner resets that flag for every other route. The candidate checks a tutorial preference round trip, Rules topic expansion/navigation and Strategy dismissal. These are bounded normal-size iPhone preview proofs, not production or full accessibility acceptance.
+
 Durable lessons and detailed runbooks continue in the linked guides above; keep this file as the short validation index.
 
 ## Reliability diagnostic model tests
