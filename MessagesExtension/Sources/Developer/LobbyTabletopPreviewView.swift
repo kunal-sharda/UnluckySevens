@@ -94,7 +94,7 @@ struct LobbyTabletopPreviewView: View {
             let tableHeight = side
             let center = CGPoint(x: geometry.size.width / 2, y: geometry.size.height / 2)
             ZStack {
-                LobbyPreviewQuietTable(renderModel: CocktailLobbyTableScene(model: model, boardStrategy: boardStrategy).boardModel)
+                LobbyPreviewOceanTable(renderModel: CocktailLobbyTableScene(model: model, boardStrategy: boardStrategy).boardModel)
                     .frame(width: side, height: tableHeight)
                     .position(center)
 
@@ -154,14 +154,15 @@ struct LobbyTabletopPreviewView: View {
     }
 }
 
-/// Quiet only the sea area; keep the production tile artwork and table geometry untouched.
-private struct LobbyPreviewQuietTable: View {
+/// Deepen the native blue sea with a translucent tint; preserve tile art and table geometry.
+private struct LobbyPreviewOceanTable: View {
     let renderModel: GameBoardRenderModel
 
     var body: some View {
         CocktailTableTop(renderModel: renderModel)
             .overlay {
-                GameTheme.felt
+                Color(red: 0.08, green: 0.18, blue: 0.29)
+                    .opacity(0.28)
                     .mask {
                         Canvas { context, size in
                             let layout = GameBoardLayout(size: size, geometry: renderModel.geometry)
