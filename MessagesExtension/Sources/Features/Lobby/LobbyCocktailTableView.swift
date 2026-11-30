@@ -537,7 +537,7 @@ private struct CocktailPlayerStation: View {
     }
 }
 
-private struct CocktailTableShape: Shape {
+struct CocktailTableShape: Shape {
     let cornerCut: CGFloat
 
     func path(in rect: CGRect) -> Path {

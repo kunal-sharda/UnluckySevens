@@ -10,6 +10,7 @@ struct LobbyTabletopPreviewView: View {
     let tutorial: () -> Void
     let games: () -> Void
     @State private var showsRobber = false
+    private let seatFace = Color(red: 0.95, green: 0.94, blue: 0.90)
 
     private var localName: String {
         model.participants.first(where: \.isLocalActor)?.displayName ?? "Kunal"
@@ -30,11 +31,6 @@ struct LobbyTabletopPreviewView: View {
                         .multilineTextAlignment(.center)
                         .foregroundStyle(GameTheme.surface)
                         .frame(width: 220, height: 100)
-                        .background(GameTheme.felt.opacity(0.55), in: RoundedRectangle(cornerRadius: 14))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 14)
-                                .strokeBorder(GameTheme.surfaceRaised.opacity(0.62), lineWidth: 1)
-                        }
                         .accessibilityLabel("Unlucky Sevens")
                         .onLongPressGesture { showsRobber.toggle() }
                         .accessibilityValue(showsRobber ? "With robber" : "Without robber")
@@ -98,7 +94,7 @@ struct LobbyTabletopPreviewView: View {
             let tableHeight = side
             let center = CGPoint(x: geometry.size.width / 2, y: geometry.size.height / 2)
             ZStack {
-                CocktailTableTop(renderModel: CocktailLobbyTableScene(model: model, boardStrategy: boardStrategy).boardModel)
+                LobbyPreviewQuietTable(renderModel: CocktailLobbyTableScene(model: model, boardStrategy: boardStrategy).boardModel)
                     .frame(width: side, height: tableHeight)
                     .position(center)
 
@@ -117,7 +113,7 @@ struct LobbyTabletopPreviewView: View {
                     .font(.system(size: 24, weight: .regular))
                     .foregroundStyle(GameTheme.ink)
                     .frame(width: 44, height: 44)
-                    .background(GameTheme.surface, in: RoundedRectangle(cornerRadius: 8))
+                    .background(seatFace, in: RoundedRectangle(cornerRadius: 8))
                     .accessibilityLabel("Open fourth seat")
                     .position(x: center.x + side / 2 - 2, y: center.y)
                 HStack(spacing: 8) {
@@ -129,11 +125,7 @@ struct LobbyTabletopPreviewView: View {
                 .foregroundStyle(GameTheme.ink)
                 .padding(.horizontal, 16)
                 .frame(height: 40)
-                .background(GameTheme.surfaceRaised, in: RoundedRectangle(cornerRadius: 8))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 8)
-                        .stroke(GameTheme.surface, lineWidth: 1)
-                }
+                .background(seatFace, in: RoundedRectangle(cornerRadius: 8))
                 .accessibilityLabel("\(localName), your name, edit preview")
                 .position(x: center.x, y: center.y + tableHeight / 2 + 8)
             }
@@ -147,11 +139,7 @@ struct LobbyTabletopPreviewView: View {
             .lineLimit(1)
             .padding(.horizontal, 10)
             .frame(height: 34)
-            .background(GameTheme.surfaceRaised, in: RoundedRectangle(cornerRadius: 7))
-            .overlay {
-                RoundedRectangle(cornerRadius: 7)
-                    .stroke(GameTheme.surface, lineWidth: 1)
-            }
+            .background(seatFace, in: RoundedRectangle(cornerRadius: 7))
     }
 
     private func utility(_ label: String, symbol: String, action: @escaping () -> Void) -> some View {
@@ -166,6 +154,47 @@ struct LobbyTabletopPreviewView: View {
     }
 }
 
+/// Quiet only the sea area; keep the production tile artwork and table geometry untouched.
+private struct LobbyPreviewQuietTable: View {
+    let renderModel: GameBoardRenderModel
+
+    var body: some View {
+        CocktailTableTop(renderModel: renderModel)
+            .overlay {
+                GameTheme.felt
+                    .mask {
+                        Canvas { context, size in
+                            let layout = GameBoardLayout(size: size, geometry: renderModel.geometry)
+                            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.white))
+                            context.blendMode = .destinationOut
+                            for tile in renderModel.topology.tiles {
+                                let points = tile.nodes.map { layout.nodePoint(for: $0) }
+                                let center = CGPoint(
+                                    x: points.map(\.x).reduce(0, +) / CGFloat(points.count),
+                                    y: points.map(\.y).reduce(0, +) / CGFloat(points.count)
+                                )
+                                let ordered = points.sorted {
+                                    atan2($0.y - center.y, $0.x - center.x)
+                                        < atan2($1.y - center.y, $1.x - center.x)
+                                }
+                                let hex = Path { path in
+                                    path.addLines(ordered)
+                                    path.closeSubpath()
+                                }
+                                context.fill(hex, with: .color(.white))
+                                // Preserve the native edge ink, which straddles the topology boundary.
+                                context.stroke(hex, with: .color(.white), lineWidth: max(layout.tileRadius * 0.12, 4.2))
+                            }
+                        }
+                    }
+                    .clipShape(CocktailTableShape(cornerCut: 0.08))
+                    .padding(17)
+                    .allowsHitTesting(false)
+            }
+            .accessibilityHidden(true)
+    }
+}
+
 /// The timeline invalidates only the small ornament, never the SpriteKit board.
 private struct LobbyPreviewHoppingRobber: View {
     let travelDistance: CGFloat
@@ -175,11 +204,11 @@ private struct LobbyPreviewHoppingRobber: View {
     @State private var isVisible = false
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || !isVisible)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 60, paused: reduceMotion || !isVisible)) { timeline in
             let phase = reduceMotion || !isVisible
-                ? 0 : timeline.date.timeIntervalSince(startedAt).truncatingRemainder(dividingBy: 12)
+                ? 0 : timeline.date.timeIntervalSince(startedAt).truncatingRemainder(dividingBy: 16)
             let outward = hopSequence(elapsed: phase - 1)
-            let homeward = hopSequence(elapsed: phase - 7)
+            let homeward = hopSequence(elapsed: phase - 9)
             let travel = outward.travel - homeward.travel
             let lift = outward.lift + homeward.lift
             RobberIdentityMark()
@@ -201,10 +230,12 @@ private struct LobbyPreviewHoppingRobber: View {
     }
 
     private func hopSequence(elapsed: Double) -> (travel: Double, lift: Double) {
-        let step = min(max(elapsed / 0.6, 0), 6)
+        let step = min(max(elapsed / 0.9, 0), 6)
         let landedSteps = floor(step)
-        let flight = min((step - landedSteps) / 0.7, 1)
-        return ((landedSteps + flight) / 6, sin(flight * .pi))
+        let flight = min((step - landedSteps) / 0.88, 1)
+        let easedTravel = flight * flight * (3 - 2 * flight)
+        let lift = pow(sin(flight * .pi), 2)
+        return ((landedSteps + easedTravel) / 6, lift)
     }
 }
 #endif

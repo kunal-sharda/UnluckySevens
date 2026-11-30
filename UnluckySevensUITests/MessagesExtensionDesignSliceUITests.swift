@@ -27,7 +27,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertLessThan(messages.frame.maxY - tutorial.frame.maxY, 90)
         attachScreenshot(named: "Lobby - Full Height with Hopping Robber")
         // Retain a full idle cycle in the harness video after all setup chrome is gone.
-        Thread.sleep(forTimeInterval: 14)
+        Thread.sleep(forTimeInterval: 18)
     }
 
     func testLobbyTabletopVariantsPreview() throws {
