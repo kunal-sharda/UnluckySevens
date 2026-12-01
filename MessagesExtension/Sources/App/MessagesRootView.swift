@@ -105,7 +105,8 @@ struct MessagesRootView: View {
                                 viewModel: viewModel,
                                 onSettingsTap: showSettings,
                                 onTutorialTap: showTutorial,
-                                onGamesTap: showGames
+                                onGamesTap: showGames,
+                                pausesMotion: appPreferences.skipsAnimations || utilityRoute != nil
                             )
                         case .game:
                     #if DEBUG

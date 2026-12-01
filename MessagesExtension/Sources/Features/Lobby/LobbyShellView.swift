@@ -5,47 +5,37 @@ struct LobbyShellView: View {
     let onSettingsTap: () -> Void
     let onTutorialTap: () -> Void
     let onGamesTap: () -> Void
+    let pausesMotion: Bool
 
     init(
         viewModel: LobbyDriverViewModel,
         onSettingsTap: @escaping () -> Void = {},
         onTutorialTap: @escaping () -> Void = {},
-        onGamesTap: @escaping () -> Void = {}
+        onGamesTap: @escaping () -> Void = {},
+        pausesMotion: Bool = false
     ) {
         self.viewModel = viewModel
         self.onSettingsTap = onSettingsTap
         self.onTutorialTap = onTutorialTap
         self.onGamesTap = onGamesTap
+        self.pausesMotion = pausesMotion
     }
 
     var body: some View {
         let model = viewModel.lobbyScreenModel
 
-        #if DEBUG
-        if UserDefaults.standard.bool(forKey: "uls.debug.lobbyTabletopPreview") {
-            LobbyTabletopPreviewView(
-                model: model,
-                boardStrategy: viewModel.boardStrategy,
-                settings: onSettingsTap,
-                tutorial: onTutorialTap,
-                games: onGamesTap
-            )
-        } else {
-            cocktailTable(model: model)
-        }
-        #else
         cocktailTable(model: model)
-        #endif
     }
 
     private func cocktailTable(model: LobbyScreenModel) -> some View {
-        LobbyCocktailTableView(
+        LobbyTabletopView(
             model: model,
             settingsSummary: GameSettingsSummary(boardStrategy: viewModel.boardStrategy),
             boardStrategy: viewModel.boardStrategy,
             isSendingInvite: viewModel.isSendingInvite,
             displayNameDraft: $viewModel.lobbyDisplayNameDraft,
             canSaveDisplayName: viewModel.canPublishLobbyDisplayName,
+            pausesMotion: pausesMotion,
             settings: onSettingsTap,
             tutorial: onTutorialTap,
             games: onGamesTap,

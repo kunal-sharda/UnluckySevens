@@ -42,6 +42,12 @@ final class GameBoardScene: SKScene {
     private var bottomOcclusionHeight: CGFloat = 0
     private var bottomOcclusionViewportSize: CGSize = .zero
     private var boardWorldSize: CGSize
+    // A lobby-only treatment; nil preserves the ordinary gameplay ocean.
+    var oceanTint: UIColor? {
+        didSet {
+            if oldValue != oceanTint { cachedBackdropKey = nil }
+        }
+    }
     private var cachedBackdropKey: BackdropLayerKey?
     private var cachedTileKey: TileLayerKey?
     private var cachedGridKey: GridLayerKey?
@@ -344,6 +350,10 @@ final class GameBoardScene: SKScene {
                     endRadius: max(size.width, size.height) * 0.72,
                     options: [.drawsAfterEndLocation]
                 )
+            }
+            if let oceanTint {
+                context.setFillColor(oceanTint.cgColor)
+                context.fill(CGRect(origin: .zero, size: size))
             }
         }
         let texture = SKTexture(image: image)

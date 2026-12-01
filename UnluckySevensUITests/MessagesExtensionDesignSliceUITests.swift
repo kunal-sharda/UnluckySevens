@@ -111,6 +111,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
     private func openCurrentUtilitySettings() {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Lobby ready")
+        prepareExpandedScreenshot()
         hideUXLabChromeWithoutChangingFixture()
         let settings = messages.buttons.matching(NSPredicate(
             format: "identifier == %@ OR label == %@", "uls.lobby.gameSettings",
@@ -121,73 +122,69 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(messages.descendants(matching: .any)["uls.settings.surface"].firstMatch.waitForExistence(timeout: 4))
     }
 
-    func testLobbyTabletopMotionPreview() throws {
+    func testLobbyIntegratedReadyAndActions() throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Lobby ready")
+        prepareExpandedScreenshot()
         hideUXLabChromeWithoutChangingFixture()
-        let title = messages.staticTexts["uls.lobbyPreview.title"].firstMatch
-        let start = messages.buttons["uls.lobbyPreview.start"].firstMatch
-        let tutorial = messages.buttons["uls.lobbyPreview.tutorial"].firstMatch
-        let settings = messages.buttons["uls.lobbyPreview.settings"].firstMatch
+        let title = messages.staticTexts["uls.lobby.inviteTitle"].firstMatch
+        let start = messages.buttons["uls.lobby.action.Start Game"].firstMatch
+        let tutorial = messages.buttons["uls.lobby.tutorial"].firstMatch
+        let settings = messages.buttons["uls.lobby.gameSettings"].firstMatch
         XCTAssertTrue(start.waitForExistence(timeout: 8))
-        title.press(forDuration: 1.1)
-        XCTAssertEqual(title.value as? String, "With robber")
-        XCTAssertEqual(title.frame.midX, messages.frame.midX, accuracy: 3)
+        XCTAssertEqual(title.frame.midX, start.frame.midX, accuracy: 3)
         XCTAssertTrue(start.isHittable && tutorial.isHittable && settings.isHittable)
         XCTAssertGreaterThan(tutorial.frame.minY, start.frame.maxY)
         XCTAssertEqual(tutorial.frame.midY, settings.frame.midY, accuracy: 1)
         XCTAssertLessThan(tutorial.frame.maxX, settings.frame.minX)
         XCTAssertGreaterThanOrEqual(tutorial.frame.height, 44)
         XCTAssertGreaterThanOrEqual(settings.frame.height, 44)
-        XCTAssertLessThan(messages.frame.maxY - tutorial.frame.maxY, 90)
-        attachScreenshot(named: "Lobby - Full Height with Hopping Robber")
-        // Retain a full idle cycle in the harness video after all setup chrome is gone.
-        Thread.sleep(forTimeInterval: 18)
+        attachScreenshot(named: "Integrated Lobby - Ready")
+        settings.tap()
+        let skip = messages.switches["uls.settings.skipAnimations"].firstMatch
+        XCTAssertTrue(skip.waitForExistence(timeout: 4))
+        let original = skip.value as? String
+        skip.tap()
+        XCTAssertNotEqual(skip.value as? String, original)
+        skip.tap()
+        XCTAssertEqual(skip.value as? String, original)
+        messages.buttons["Done"].firstMatch.tap()
+        let name = messages.buttons["uls.lobby.editName"].firstMatch
+        XCTAssertTrue(name.isHittable)
+        name.tap()
+        let field = messages.alerts.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 4))
+        field.tap()
+        field.typeText(" Q")
+        messages.alerts.buttons["Save Name"].firstMatch.tap()
+        _ = waitForGameplayActionEvidence(containing: "status=Saved name in lobby", timeout: 8)
+        XCTAssertTrue(messages.buttons["uls.lobby.editName"].firstMatch.label.contains("Q"))
+        start.tap()
+        _ = waitForGameplayActionEvidence(containing: "phase=setup", timeout: 8)
+        XCTAssertTrue(turnElement(identifier: "uls.setup.pieceRail", labels: []).waitForExistence(timeout: 8))
     }
 
-    func testLobbyTabletopVariantsPreview() throws {
+    func testLobbyIntegratedJoinAndInvite() throws {
         openUnluckySevensExtension()
-        assertLaunchFixtureLoaded(title: "Lobby ready")
+        assertLaunchFixtureLoaded(title: "Lobby invite")
+        prepareExpandedScreenshot()
         hideUXLabChromeWithoutChangingFixture()
-        let start = messages.buttons["uls.lobbyPreview.start"].firstMatch
-        let tutorial = messages.buttons["uls.lobbyPreview.tutorial"].firstMatch
-        let settings = messages.buttons["uls.lobbyPreview.settings"].firstMatch
-        let title = messages.staticTexts["uls.lobbyPreview.title"].firstMatch
-        XCTAssertTrue(start.waitForExistence(timeout: 8))
-        XCTAssertTrue(start.isHittable && tutorial.isHittable && settings.isHittable)
-        XCTAssertGreaterThan(tutorial.frame.minY, start.frame.maxY)
-        XCTAssertEqual(title.frame.midX, messages.frame.midX, accuracy: 3)
-        let boardFrame = messages.descendants(matching: .any)["uls.lobbyPreview.title"].firstMatch.frame
-        XCTAssertEqual(title.value as? String, "Without robber")
-        attachScreenshot(named: "Lobby A - Clean Table")
-        title.press(forDuration: 1.1)
-        XCTAssertEqual(title.value as? String, "With robber")
-        XCTAssertEqual(title.frame, boardFrame)
-        XCTAssertTrue(start.isHittable && tutorial.isHittable && settings.isHittable)
-        attachScreenshot(named: "Lobby B - Robber on Rim")
-    }
-
-    func testLobbyTabletopCompositionPreview() throws {
-        openUnluckySevensExtension(automaticallyOpensCompactLaunch: false)
-        let entrance = messages.buttons["uls.compactLaunch.openLobby"].firstMatch
-        XCTAssertTrue(entrance.waitForExistence(timeout: 8))
-        XCTAssertTrue(waitForCompactLaunchPhase("landed", timeout: 4))
-        attachScreenshot(named: "Lobby Preview 01 - Actual Compact Entrance")
-        entrance.tap()
-        XCTAssertTrue(entrance.waitForNonExistence(timeout: 8))
-        openUXLabPanel()
-        activateUXLabNestedQuickState(title: "Ready", identifier: "uls.uxLab.cleanShot.lobbyReady")
-        let start = messages.buttons["uls.lobbyPreview.start"].firstMatch
-        let tutorial = messages.buttons["uls.lobbyPreview.tutorial"].firstMatch
-        let settings = messages.buttons["uls.lobbyPreview.settings"].firstMatch
-        XCTAssertTrue(start.waitForExistence(timeout: 8))
-        XCTAssertTrue(start.isHittable)
-        XCTAssertTrue(tutorial.isHittable)
-        XCTAssertTrue(settings.isHittable)
-        XCTAssertGreaterThan(tutorial.frame.minY, start.frame.maxY)
-        let title = messages.staticTexts["uls.lobbyPreview.title"].firstMatch
-        XCTAssertEqual(title.frame.midX, messages.frame.midX, accuracy: 3)
-        attachScreenshot(named: "Lobby Preview 02 - Native Tabletop Ready")
+        let join = messages.buttons["uls.lobby.action.Join Game"].firstMatch
+        XCTAssertTrue(join.waitForExistence(timeout: 8))
+        XCTAssertTrue(messages.buttons["uls.lobby.editName"].firstMatch.isHittable)
+        attachScreenshot(named: "Integrated Lobby - Join")
+        join.tap()
+        _ = waitForGameplayActionEvidence(containing: "status=Joined lobby", timeout: 8)
+        XCTAssertFalse(join.exists)
+        restoreUXLabChrome()
+        activateUXLabNestedQuickState(title: "Invitation", identifier: "uls.uxLab.cleanShot.lobbyInvite")
+        let invite = messages.buttons["uls.lobby.action.Send Invite"].firstMatch
+        XCTAssertTrue(invite.waitForExistence(timeout: 8))
+        XCTAssertTrue(invite.isHittable)
+        attachScreenshot(named: "Integrated Lobby - Invite")
+        // The fixture keeps publication inside the DEBUG transport seam.
+        invite.tap()
+        XCTAssertTrue(invite.waitForNonExistence(timeout: 8))
     }
 
     func testOpenMessagesExtensionAndCaptureDesignSlices() throws {
@@ -229,10 +226,10 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         openUnluckySevensExtension()
         openUXLabPanel()
         activateUXLabNestedQuickState(title: "Ready", identifier: "uls.uxLab.cleanShot.lobbyReady")
-        XCTAssertTrue(messages.staticTexts["Ready to Start"].firstMatch.waitForExistence(timeout: 8))
+        XCTAssertTrue(messages.staticTexts.matching(NSPredicate(format: "value == %@", "Ready to Start")).firstMatch.waitForExistence(timeout: 8))
         let gameSettings = messages.buttons.matching(NSPredicate(
             format: "identifier == %@ AND label == %@",
-            "uls.lobby.tableSurface", "Game Settings, Standard rules, Balanced board, 10 points"
+            "uls.lobby.gameSettings", "Game Settings, Standard rules, Balanced board, 10 points"
         ))
         XCTAssertEqual(gameSettings.count, 1)
         XCTAssertTrue(gameSettings.firstMatch.isHittable)
@@ -346,7 +343,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             identifier: "uls.uxLab.cleanShot.lobbyJoin"
         )
         XCTAssertTrue(messages.buttons["uls.lobby.games"].firstMatch.waitForExistence(timeout: 4))
-        XCTAssertTrue(messages.staticTexts["Join the Table"].firstMatch.waitForExistence(timeout: 8))
+        XCTAssertTrue(messages.staticTexts.matching(NSPredicate(format: "value == %@", "Join the Table")).firstMatch.waitForExistence(timeout: 8))
         let joinRoster = messages.descendants(matching: .any)["uls.lobby.roster"].firstMatch
         XCTAssertTrue(joinRoster.exists)
         XCTAssertFalse(joinRoster.staticTexts["1 player at the table"].firstMatch.exists)
@@ -361,7 +358,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             identifier: "uls.uxLab.cleanShot.lobbyReady"
         )
         XCTAssertTrue(messages.buttons["uls.lobby.games"].firstMatch.waitForExistence(timeout: 4))
-        XCTAssertTrue(messages.staticTexts["Ready to Start"].firstMatch.waitForExistence(timeout: 8))
+        XCTAssertTrue(messages.staticTexts.matching(NSPredicate(format: "value == %@", "Ready to Start")).firstMatch.waitForExistence(timeout: 8))
         let readyRoster = messages.descendants(matching: .any)["uls.lobby.roster"].firstMatch
         XCTAssertTrue(readyRoster.exists)
         XCTAssertFalse(readyRoster.staticTexts["3 players at the table"].firstMatch.exists)
@@ -384,13 +381,13 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         assertMinimumTarget(games, message: "The direct lobby Games control must remain tappable.")
         let tutorial = messages.buttons["uls.lobby.tutorial"].firstMatch
         assertMinimumTarget(tutorial, message: "Tutorial must be a visible, tappable lobby option.")
-        XCTAssertTrue(messages.staticTexts["Game Settings"].firstMatch.exists)
-        XCTAssertTrue(messages.staticTexts["Playing as"].firstMatch.exists)
+        XCTAssertTrue(messages.buttons["uls.lobby.gameSettings"].firstMatch.exists)
+        XCTAssertTrue(messages.buttons["uls.lobby.editName"].firstMatch.exists)
         let lobbySurface = messages.descendants(matching: .any)["uls.lobby.tableSurface"].firstMatch
         let sendInvite = messages.buttons["uls.lobby.action.Send Invite"].firstMatch
         assertVisibleLobbyAction(sendInvite, title: "Send Invite")
         XCTAssertLessThanOrEqual(
-            lobbySurface.frame.maxY - sendInvite.frame.maxY,
+            lobbySurface.frame.maxY - messages.buttons["uls.lobby.tutorial"].firstMatch.frame.maxY,
             72,
             "Invite identity and action controls should finish at the bottom of the lobby canvas."
         )
@@ -413,13 +410,13 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             title: "Join",
             identifier: "uls.uxLab.cleanShot.lobbyJoin"
         )
-        XCTAssertTrue(messages.staticTexts["Playing as"].firstMatch.waitForExistence(timeout: 8))
-        let nameField = messages.descendants(matching: .any)["uls.lobby.nameField"].firstMatch
+        XCTAssertTrue(messages.buttons["uls.lobby.editName"].firstMatch.waitForExistence(timeout: 8))
+        let nameField = messages.buttons["uls.lobby.editName"].firstMatch
         XCTAssertTrue(nameField.exists)
         let joinGame = messages.buttons["uls.lobby.action.Join Game"].firstMatch
         assertVisibleLobbyAction(joinGame, title: "Join Game")
         XCTAssertLessThanOrEqual(
-            lobbySurface.frame.maxY - joinGame.frame.maxY,
+            lobbySurface.frame.maxY - messages.buttons["uls.lobby.tutorial"].firstMatch.frame.maxY,
             72,
             "Join identity and action controls should finish at the bottom of the lobby canvas."
         )
@@ -4603,6 +4600,8 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
     func testDrawerRelaunchStartsFreshLobbyWithoutDiscardingSavedGames() throws {
         openUnluckySevensExtension()
         loadRecoveryGamesSlice()
+        let savedBefore = evidenceField("savedGames", in: gameplayActionEvidenceValue()) ?? ""
+        XCTAssertGreaterThanOrEqual(savedBefore.split(separator: ",").count, 2)
 
         messages.terminate()
         reopenUnluckySevensAfterMessagesTermination(automaticallyOpensCompactLaunch: false)
@@ -4630,7 +4629,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(openLobby.waitForExistence(timeout: 4))
         openLobby.tap()
 
-        let inviteTitle = exactLabelElement("Invite Friends to Table", timeout: 8)
+        let inviteTitle = messages.buttons["uls.lobby.action.Send Invite"].firstMatch
         XCTAssertTrue(inviteTitle.exists, "Open Lobby must reveal the fresh invitation lobby.")
         let freshLobbyEvidence = gameplayActionEvidenceValue()
         XCTAssertTrue(
@@ -4640,13 +4639,11 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         attachScreenshot(named: "Drawer Relaunch - Fresh Invitation Lobby")
 
         openGamesLibraryFromCurrentSurface()
-        XCTAssertGreaterThanOrEqual(
-            messages.buttons.matching(
-                NSPredicate(format: "label BEGINSWITH %@", "Actions for")
-            ).count,
-            2,
-            "Fresh drawer entry must not discard games that remain available through Your Games."
+        XCTAssertEqual(
+            evidenceField("savedGames", in: freshLobbyEvidence), savedBefore,
+            "Fresh drawer entry must preserve the same persisted game identities."
         )
+        XCTAssertTrue(messages.descendants(matching: .any)["uls.playerRecord"].firstMatch.waitForExistence(timeout: 4))
         attachScreenshot(named: "Drawer Relaunch - Saved Games Preserved")
     }
 

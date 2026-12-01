@@ -31,6 +31,7 @@ FORBIDDEN_INTERFACE_FONT_PATTERNS = (
     re.compile(r"\.monospaced\s*\(\s*\)"),
     re.compile(r"\bUIFont\.monospacedSystemFont\s*\("),
 )
+LOBBY_BRAND_FONT_EXCEPTION = Path("MessagesExtension/Sources/Features/Lobby/LobbyBrandTitle.swift")
 BOARD_NUMBER_FONT_EXCEPTION = Path("MessagesExtension/Sources/Board/GameBoardScene.swift")
 INTERFACE_SOURCE_ROOTS = (
     Path("App/Sources"),
@@ -205,7 +206,11 @@ def check_interface_typography(errors: list[str]) -> None:
                         relative == BOARD_NUMBER_FONT_EXCEPTION
                         and ".fontDescriptor.withDesign(.serif)" in line
                     )
-                    if is_board_number_exception:
+                    is_lobby_brand_exception = (
+                        relative == LOBBY_BRAND_FONT_EXCEPTION
+                        and ".font(.system(size: 30, weight: .bold, design: .serif))" in line
+                    )
+                    if is_board_number_exception or is_lobby_brand_exception:
                         continue
                     error(
                         errors,

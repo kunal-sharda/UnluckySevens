@@ -154,6 +154,7 @@ final class LobbyDriverViewModel: ObservableObject {
             "status=\(selectionStatus)",
             "error=\(lastError)",
             "rawError=\(uxTestingLastRawError)",
+            "savedGames=\(recoveredGames.map(\.gameId).sorted().joined(separator: ","))",
         ]
         .joined(separator: ";")
     }

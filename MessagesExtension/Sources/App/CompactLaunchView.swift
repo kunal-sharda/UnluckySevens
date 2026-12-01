@@ -54,6 +54,10 @@ struct CompactLaunchView: View {
         .accessibilityIdentifier("uls.compactLaunch")
         .accessibilityLabel("Unlucky Sevens compact launch")
         .accessibilityValue(accessibilityPlacementValue)
+        // A background tap settles the entrance; simultaneous recognition keeps
+        // Open Lobby's button action immediate rather than consuming that tap.
+        .contentShape(Rectangle())
+        .simultaneousGesture(TapGesture().onEnded { settleImmediately() })
         .onAppear(perform: beginPlacement)
         .onChange(of: reduceMotion) { _, _ in
             if !motionPolicy.animatesSpatialMotion {

@@ -1,0 +1,3 @@
+testLobbyIntegratedJoinAndInvite|lobby-invite|alice
+testLobbyIntegratedReadyAndActions|lobby-ready|host
+testDrawerRelaunchStartsFreshLobbyWithoutDiscardingSavedGames

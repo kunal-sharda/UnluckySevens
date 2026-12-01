@@ -62,7 +62,7 @@ Additional requirements:
 - If no custom name exists, deterministic per-game aliases are used.
 - Reopening a real lobby bubble shows the normal roster/start surface even when only the host has joined.
 - New games default to the seeded balanced board strategy that avoids adjacent `6` and `8` tokens.
-- Every lobby state exposes explicit Game Settings and Tutorial rows directly. A compact chart control opens the read-only Player Record without crowding the lobby identity bar.
+- Every lobby state exposes adjacent Settings and Tutorial buttons directly. A compact chart control opens the read-only Player Record without crowding the lobby identity bar.
 - The canonical publication chain is one invite `STATE`, joined/renamed lobby `STATE` updates, any required host-published reconciliation `STATE`, then one host-published start `STATE`.
 - Concurrent sibling joins are retained as validated local evidence until the original inviter publishes one canonical union. Evidence does not appear in the roster or feed Start directly.
 - Existing canonical players retain their seats. Remaining seats through the four-player limit use deterministic descending claim-state-hash priority; an excluded guest sees `Lobby Full` and cannot join that lobby again.
@@ -70,7 +70,7 @@ Additional requirements:
 
 ### Presentation Direction
 
-The first-invite surface is a full-canvas cocktail-table invitation rather than a generic form. A real numberless board sits inside the physical table, four attached stations communicate the roster, and compact identity, explicit Game Settings and Tutorial rows, a direct die control for Games, and one primary action complete the surface. Invite, Join, Ready, and waiting states share this composition and keep one obvious next action. Invite and Join both use `Playing as` as the visible identity label and anchor the identity editor plus primary action near the bottom of the available canvas so the table remains the visual focus.
+The lobby uses a centered warm two-line Unlucky Sevens title above the native numberless island and blue ocean. Four matching off-white stations show the actual roster and plus-only open seats; the local name station opens native editing, using the existing draft/save behavior. Invite, Join, Ready and waiting states share this composition. The canonical primary action stays above adjacent Tutorial and Settings controls; Player Record is upper left. Full or waiting states show their actual state rather than an enabled placeholder action. Short available hosts scroll without stretching the square table. The isolated robber ornament makes slow small hops above the top tag and pauses for motion preferences or covered/inactive/disappeared presentation.
 
 ## Initial Setup
 
@@ -277,6 +277,8 @@ Player Trade requirements:
 - Game Information keeps only the short previous-turn recap described above.
 - Canonical audit data may continue to support determinism, validation, and internal state interpretation without becoming a browsing surface.
 - A skippable animation that replays the immediately previous turn after a player opens a bubble on their turn is a deferred concept, not part of the current contract. If pursued, it requires a separate interaction, privacy, recovery, and animation specification.
+
+The compact fresh-launch robber entrance replays on each fresh activation, subject to Skip Animations and Reduce Motion. A tap outside the Open Lobby control settles the entrance; Open Lobby immediately consumes the prepared token and opens the lobby even while motion is playing. It never consumes the first button tap solely to skip animation.
 
 ## Settings, Rules, and Tutorial
 

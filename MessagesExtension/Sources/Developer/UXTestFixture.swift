@@ -870,7 +870,7 @@ enum UXTestFixtures {
             stateHash: "",
             roster: roster,
             currentPlayer: currentPlayer,
-            playerDisplayNamesByPlayer: displayNames,
+            playerDisplayNamesByPlayer: displayNames.filter { roster.contains($0.key) },
             phase: phase,
             seed: seed,
             diceRngState: diceRngState,

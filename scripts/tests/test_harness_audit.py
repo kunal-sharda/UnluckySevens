@@ -121,7 +121,7 @@ class HarnessAuditTests(unittest.TestCase):
         check_harness.check_interface_typography(errors)
         self.assertTrue(any("non-SF-Pro interface typography" in item for item in errors))
 
-    def test_board_number_serif_is_the_only_typography_exception(self) -> None:
+    def test_board_number_serif_exception(self) -> None:
         self.write(
             "MessagesExtension/Sources/Board/GameBoardScene.swift",
             "let descriptor = systemFont.fontDescriptor.withDesign(.serif)\n",
@@ -133,6 +133,21 @@ class HarnessAuditTests(unittest.TestCase):
         errors: list[str] = []
         check_harness.check_interface_typography(errors)
         self.assertEqual(errors, [])
+
+    def test_approved_lobby_brand_exception_is_narrow(self) -> None:
+        self.write(
+            "MessagesExtension/Sources/Features/Lobby/LobbyBrandTitle.swift",
+            'Text("Unlucky Sevens").font(.system(size: 30, weight: .bold, design: .serif))\n',
+        )
+        errors: list[str] = []
+        check_harness.check_interface_typography(errors)
+        self.assertEqual(errors, [])
+        self.write(
+            "MessagesExtension/Sources/Features/Lobby/LobbyBrandTitle.swift",
+            'Text("Other").font(.system(.body, design: .serif))\n',
+        )
+        check_harness.check_interface_typography(errors)
+        self.assertTrue(errors)
 
     def test_additional_serif_usage_is_reported(self) -> None:
         self.write(

@@ -9,6 +9,7 @@ struct BoardSceneView: View, Equatable {
     let bottomOcclusionHeight: CGFloat
     let onInteractionChanged: ((Bool) -> Void)?
     let onTargetTap: ((GameBoardTarget, Int) -> Void)?
+    var oceanTint: Color? = nil
 
     @State private var scene = GameBoardScene(size: CGSize(width: 320, height: 240))
     @State private var interactionController = BoardSceneInteractionController()
@@ -30,6 +31,7 @@ struct BoardSceneView: View, Equatable {
             && lhs.overlayModel == rhs.overlayModel
             && lhs.interactionMode == rhs.interactionMode
             && lhs.bottomOcclusionHeight == rhs.bottomOcclusionHeight
+            && lhs.oceanTint == rhs.oceanTint
     }
 
     var body: some View {
@@ -95,6 +97,14 @@ struct BoardSceneView: View, Equatable {
                     viewportSize: newValue,
                     renderModel: renderModel,
                     overlayModel: overlayModel
+                )
+            }
+            .onChange(of: oceanTint) { _, _ in
+                applySceneUpdate(
+                    renderModel: renderModel,
+                    overlayModel: overlayModel,
+                    referenceSize: resolvedReferenceSize(for: geometry.size),
+                    viewportSize: geometry.size
                 )
             }
             .onChange(of: oceanStyleRawValue) { _, newValue in
@@ -195,6 +205,7 @@ struct BoardSceneView: View, Equatable {
         referenceSize: CGSize,
         viewportSize: CGSize
     ) {
+        scene.oceanTint = oceanTint.map { UIColor($0) }
         scene.updateBase(
             renderModel: renderModel,
             referenceSize: referenceSize,
