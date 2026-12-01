@@ -1,42 +1,60 @@
-# Settings and Help visual checkpoint
+# Approved Settings, Rules and Help integration
 
 ## Purpose and Outcome
-Refine the accepted paper Settings/Rules candidate: nest individual tutorial controls, remove standalone Strategy, and explain update recovery under Help alongside Reliability Report. Preserve tutorial teaching and the approved Rules appearance.
+Ship the user-approved paper Settings, expandable Rules and Help flow through ordinary lobby/game Settings. Recovery says “Resend the previous game update to continue.” Remove the extra reassurance and standalone Strategy destination; retain embedded tutorial teaching.
 
 ## Execution Settings
 - Validation profile: `standard`
-- Delivery posture: `checkpointed`
-- Scope: opt-in DEBUG visual candidate, real preferences and current reference content. No production redesign until owner feedback.
-- Locked proof for the Settings/Help refinement: one canonical isolated iPhone `testUtilityReferencePreview` route, `lobby-ready`, large text, three screenshots (Settings, Help, Game not updating). Assert tutorial toggle round trip, subordinate individual-tip entry/navigation, unchanged Rules expansion with no standalone Strategy, report navigation/back, and enabled resend explanation/action without sending/exporting/clearing. Source checks preserve rule/cost wording, preference bindings, resend callback and capability gate. Initial capture plus at most one diagnosed correction; stop/report beyond that. Inspect all three captures, source/layout and contrast scan, whitespace and `make doc-freshness`. No production integration, fresh review, completion gate, iPad or accessibility-size acceptance in this round.
+- Rationale: production UI and navigation changes.
+- Delivery posture: `direct`
+- Posture rationale: user approved the shown candidate and explicitly requested wiring on 2026-12-01.
+- Scope: utility surfaces and affected navigation tests only. Preserve gameplay/transport semantics and unrelated dirty build-guide work.
+- Locked proof: canonical iPhone harness `scripts/ui-screenshot-catalog-utility-integration.txt` for ordinary ready-lobby utility navigation plus `testGameplaySettingsOpensOverTheLiveTable`; both preview flags absent. Capture Settings, Rules and revised recovery. A separate `scripts/ui-screenshot-catalog-utility-accessibility.txt` route at accessibility-medium checks scroll reachability and captures the same three surfaces. Source checks preserve rule/cost wording, real preference bindings, resend gate/callback and tutorial teaching. Existing affected catalog expectations are updated, without running unrelated catalogs. Run doc-freshness, whitespace, one fresh constraint/product-UX/behavioral review and standard completion gate. Initial capture plus at most one diagnosed correction per route. No new engine/transport, physical multiplayer, distribution or iPad acceptance claims.
 
 ## Context and Boundaries
-[DESIGN](../../../DESIGN.md) owns production felt/paper typography; [QA](../../quality/qa.md) owns capture commands. [Tutorial controls](beta-1.2-tutorial-controls.md) owns preference semantics; retain all existing toggles, individual tip choices, reset, conditional resend, diagnostics and privacy destinations. Rules wording remains unchanged. Standalone Strategy is absent only from the opt-in candidate; the shared embedded tutorial teaching scene and release behavior remain unchanged pending integration. Reuse real native components and the lobby's off-white tone. Other dirty source/assets and plans are unrelated and must not be staged or reverted.
+[DESIGN](../../../DESIGN.md) owns paper utility style; [UI flows](../../product-specs/ui-flows.md) owns Settings/Help navigation; [QA](../../quality/qa.md) owns validation. Preserve individual-tip settings and report bodies. The accepted lobby remains a separate preview: this slice promotes utilities only. No send, export or clear during capture. Disabled recovery remains governed by the unchanged canonical capability gate.
 
 ## Plan of Work
-1. Group tutorial details beneath the master preference and separate Rules from support.
-2. Add Help and the explained Game not updating route, retaining real report/recovery handlers.
-3. Capture three native states and return screenshots to the parent for independent visual inspection before user feedback.
+1. Promote paper utilities without DEBUG selection; remove dead legacy utility paths and standalone Strategy hook, preserving tutorial rendering.
+2. Apply requested recovery copy and update affected harness expectations/owner docs.
+3. Run contracted native captures, inspect results, obtain fresh review, run completion gate and commit/push.
 
 ## Approval Gate
-User judges the native candidate. Stop before productionization, fresh independent review and completion gate. Do not mistake the user's request to explore a nicer treatment for approval of an unseen implementation.
+Passed: user said “this looks good wire it up” with the exact recovery-copy correction on 2026-12-01. No further visual approval required for this settled integration.
 
 ## Verification Contract and Fresh Review
 <!-- verification-contract:start -->
 | ID | Class | Source | Acceptance | Verification | Evidence | Status | Rationale |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| UTIL-001 | mechanical | user; current code | DEBUG-only refinement; no standalone Strategy in candidate; unchanged Rules text, preferences and recovery gates | Source diff; canonical build | artifact:output/utility-help-preview-correction; file:MessagesExtension/Sources/Features/Utilities/UtilityHelpPreviewView.swift | pass | Build passed; DEBUG opt-in and original resend gate/callback retained; Rules/cost text unchanged; embedded teaching untouched |
-| UTIL-002 | observable | user | Nested tutorial controls; Settings/Help/recovery navigation; real report reachable; explicit resend action explained without execution | Scoped harness; inspect three captures | artifact:output/utility-help-preview-correction | pass | Corrected canonical route passed all navigation/availability assertions without send/export/clear; worker and parent inspected all three images |
-| UTIL-003 | judgment | user | Owner accepts candidate appearance | User screenshot feedback | report:pending | pending | Visual gate |
+| UTIL-001 | mechanical | user; existing contracts | Paper utilities available without DEBUG flag; Strategy link absent; Rules/costs, preferences, resend gate and tutorial teaching preserved | Source diff and canonical build | file:MessagesExtension/Sources/Features/Utilities/AppSettingsView.swift; artifact:output/utility-integration; artifact:DerivedData/LobbyTabletopPreview/Logs/Build | pass | Flag removed, canonical build/runtime passed; exact rule/cost and tutorial comparisons; unchanged real gates/bindings; final tint correction compiled by separate canonical make build after unrelated audit blocked gate |
+| UTIL-002 | observable | user; UI flows | Normal lobby and gameplay Settings reach approved flow, tips/report/back navigation and revised recovery; AX-size scroll reachability | Two scoped catalogs and inspected captures | artifact:output/utility-integration; artifact:output/utility-accessibility-correction | pass | Normal utility/live-game routes passed first attempt; corrected AX route passed within budget; all six final images inspected by parent and reviewer |
+| UTIL-003 | judgment | user | Approved appearance and requested recovery copy retained | User approval and product-UX review of final captures | report:user-approval-2026-12-01 | pass | User explicitly approved wiring; final fidelity reviewed before completion |
 <!-- verification-contract:end -->
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
 | --- | --- | --- | --- |
-| constraint-auditor | yes | pending | Deferred until integration |
-| product-ux | yes | pending | Deferred until integration |
+| constraint-auditor | yes | pass | report:utility_fresh_review-2026-12-01; artifact:output/utility-integration; artifact:output/utility-accessibility-correction |
+| product-ux | yes | pass | report:utility_fresh_review-2026-12-01; artifact:output/utility-integration; artifact:output/utility-accessibility-correction |
+| behavioral | yes | pass | report:utility_fresh_review-2026-12-01; file:MessagesExtension/Sources/Features/Lobby/LobbyDriverViewModel.swift |
 <!-- fresh-review:end -->
 
 ## Living Record
-Latest user request accepts the paper direction and explicitly removes standalone Strategy. Rules appearance is approved and stays unchanged except its Strategy link. Tutorial detail controls become subordinate to Tutorial pop-ups. Main Settings retains Rules, Help and Privacy; Help contains Game not updating and Reliability Report. Recovery wording explains when to use Send update again without promising delivery or replaying a move. Existing embedded tutorial Strategy teaching remains because it is part of the guided tutorial rather than the redundant standalone reference.
+2026-12-01: visual gate approved. Promoting utilities only; lobby remains separately checkpointed. Recovery copy is user-authored. Production owner docs now need the paper treatment, expandable Rules and Help navigation. No protocol changes.
+
+## Integration Evidence
+Canonical build passed. `testUtilitySettingsIntegration` passed first attempt with both preview flags absent; inspected Settings `1576716E-0CF0-4FC7-B6EA-3BBF4A7643AF.png`, Rules `DF4AB0FC-4E5A-4C57-B5FB-DFF34149ED5E.png` and recovery `020A1967-E7F3-491D-B6E5-376046AFAD13.png` under `output/utility-integration/attachments/testUtilitySettingsIntegration/`. Approved styling and requested copy fit without clipping. Source comparison confirms all Rules/build-cost strings unchanged and embedded tutorial card exactly matches pre-experiment production source at `c4a1c88`. Actual canonical resend gate and callback remain unchanged. Normal gameplay overlay proof also passed. Corrected larger-text proof and all fresh reviews passed; the final canonical build passed; overall completion gate is blocked by unrelated audit findings.
+
+The normal catalog also passed the live-game overlay journey. Initial AX catalog passed navigation, and all three images were inspected. Settings fact values broke midword in three narrow columns at accessibility-medium; the one diagnosed correction stacks facts only for accessibility sizes. Rules and recovery remain unchanged. Corrected AX proof goes to `output/utility-accessibility-correction`; normal-size evidence remains applicable because its layout branch is unchanged. No extra journey or scope was added.
+
+Source boundary review found the new parent green tint would leak into unchanged dark Tutorial Tips/Report destinations (contrast 1.75:1/1.46:1 versus original gold 6.13:1/5.12:1 on felt/feltRaised). Explicit per-destination gold tint restores their prior appearance without changing their bodies, controls or handlers. This closes the existing preserved-destination/contrast constraint; final standard build passed with this two-modifier correction. Captured paper surfaces and their navigation behavior are unaffected.
+
+Corrected AX route passed within its locked two-attempt ceiling. Parent and fresh reviewer inspected Settings `5237CD4C-1ECF-4781-891B-A9A8B182517E.png`, Rules `F06DBC3C-5260-417D-9B40-4EFDE6EEDC49.png`, recovery `18FFC62D-1697-48EF-B5E8-052A5FB51397.png` in `output/utility-accessibility-correction/attachments/testUtilitySettingsAccessibility/`; values now fit without midword breaks and lower navigation is reachable by scrolling. Both final catalogs retain matching built/installed hashes and omit utility/lobby preview flags. No send/export/clear ran.
+
+Fresh reviewer `utility_fresh_review` independently opened source, owner docs, build metadata, raw manifests/launch plists/xcresult summaries and all six final PNGs. Constraint-auditor, product-UX and behavioral verdicts are pass, with no unresolved findings. It confirmed the unchanged rule/cost strings, exact original embedded Strategy source, actual resend gate and preference storage. Final destination-local tint modifiers were source-reviewed as restoration of the previous contrast; the separate canonical final build compiled them successfully.
+
+Doc freshness: updated DESIGN, decisions, UI flows, QA and this plan. PRODUCT, README, architecture, MVP rules/protocol contracts and historical/reference docs are intentionally unaffected; no historical cleanup is required. Task simulator shutdown and absence of booted simulators/Simulator GUI verified. Initial completion gate stopped at plan parsing because its profile line included an inline rationale; moved rationale to the required standalone `Rationale` field to match the schema, with no profile/contract change. After these schema-format corrections, the selected plan contract passed. The repository audit then blocked the gate on existing issues outside this slice: `lobby-tabletop-preview.md` lacks a Rationale field; its DEBUG lobby uses non-SF-Pro typography; four pre-existing unowned iPad workbench artifacts remain. These were not changed or deleted. The gate was not rerun after that unrelated failure. `make build` separately passed, including canonical generation, doc-freshness and compilation of the final tint correction; evidence is `output/utility-integration/final-build.log`. Full completion is not claimed while the repository gate is blocked. Scoped integration is implemented and verified; commit/push contains only this utility slice.
+
+The earlier sections below describe historical preview evidence, superseded by this integration contract.
 
 ## Retained earlier evidence
 The historical PDF is not current Settings evidence. Current code includes Tutorial pop-ups, individual tip choices, Reliability Report, Privacy Policy and conditional Resend Game Update in addition to Skip animations/current-game facts/Rules. Baseline capture preceded UI edits and passed in `output/utility-current-settings`; inspected Preferences and Reference/Support images. The ready fixture also exposes Resend Game Update, so the candidate must retain that action.

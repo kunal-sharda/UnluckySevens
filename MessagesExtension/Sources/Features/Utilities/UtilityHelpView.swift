@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Reachable only from the opt-in paper Settings preview.
-struct UtilityHelpPreviewView: View {
+/// Support navigation and explicit recovery for the current game.
+struct UtilityHelpView: View {
     enum Page {
         case help
         case gameUpdate
@@ -21,6 +21,8 @@ struct UtilityHelpPreviewView: View {
         VStack(spacing: 0) {
             ZStack {
                 Text(title).font(GameTheme.titleFont)
+                    .padding(.horizontal, 44)
+                    .fixedSize(horizontal: false, vertical: true)
                 HStack {
                     Button {
                         dismiss()
@@ -35,9 +37,9 @@ struct UtilityHelpPreviewView: View {
                     Spacer()
                 }
             }
-            .foregroundStyle(UtilityReferencePreviewStyle.ink)
+            .foregroundStyle(UtilityStyle.ink)
             .padding(.horizontal, 12)
-            .frame(height: 56)
+            .frame(minHeight: 56)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
@@ -52,7 +54,7 @@ struct UtilityHelpPreviewView: View {
                 .padding(.bottom, 20)
             }
         }
-        .background(UtilityReferencePreviewStyle.paper)
+        .background(UtilityStyle.paper)
         .navigationTitle(title)
         .toolbar(.hidden, for: .navigationBar)
         .accessibilityIdentifier("\(identifier).surface")
@@ -65,7 +67,7 @@ struct UtilityHelpPreviewView: View {
             }
             .accessibilityIdentifier("uls.settings.help.gameUpdate")
             Rectangle()
-                .fill(UtilityReferencePreviewStyle.divider)
+                .fill(UtilityStyle.divider)
                 .frame(height: 1)
                 .padding(.vertical, 8)
             Button(action: onReliability) {
@@ -78,20 +80,17 @@ struct UtilityHelpPreviewView: View {
 
     private var recoveryContents: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("If someone can’t see the latest turn, send your game update to the chat again.")
+            Text("Resend the previous game update to continue.")
                 .font(GameTheme.bodyFont)
-                .foregroundStyle(UtilityReferencePreviewStyle.ink)
+                .foregroundStyle(UtilityStyle.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("uls.settings.gameUpdateHelp.explanation")
-            Text("This won’t repeat a move.")
-                .font(GameTheme.metaFont)
-                .foregroundStyle(UtilityReferencePreviewStyle.secondaryInk)
             Button(action: onResendUpdate) {
                 Text("Send update again")
                     .font(GameTheme.bodyFont.weight(.semibold))
-                    .foregroundStyle(UtilityReferencePreviewStyle.paper)
+                    .foregroundStyle(UtilityStyle.paper)
                     .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(UtilityReferencePreviewStyle.accent, in: RoundedRectangle(cornerRadius: 10))
+                    .background(UtilityStyle.accent, in: RoundedRectangle(cornerRadius: 10))
             }
             .buttonStyle(.plain)
             .disabled(!canResendUpdate)
@@ -100,7 +99,7 @@ struct UtilityHelpPreviewView: View {
             if !canResendUpdate {
                 Text("An update isn’t available for this game right now.")
                     .font(GameTheme.metaFont)
-                    .foregroundStyle(UtilityReferencePreviewStyle.secondaryInk)
+                    .foregroundStyle(UtilityStyle.secondaryInk)
             }
         }
     }
@@ -114,15 +113,15 @@ struct UtilityHelpPreviewView: View {
                 if let subtitle {
                     Text(subtitle)
                         .font(GameTheme.metaFont)
-                        .foregroundStyle(UtilityReferencePreviewStyle.secondaryInk)
+                        .foregroundStyle(UtilityStyle.secondaryInk)
                 }
             }
             Spacer(minLength: 8)
             Image(systemName: "chevron.right")
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(UtilityReferencePreviewStyle.secondaryInk)
+                .foregroundStyle(UtilityStyle.secondaryInk)
         }
-        .foregroundStyle(UtilityReferencePreviewStyle.ink)
+        .foregroundStyle(UtilityStyle.ink)
         .frame(minHeight: 52)
         .contentShape(Rectangle())
     }

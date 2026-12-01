@@ -283,10 +283,10 @@ Player Trade requirements:
 ### Settings and Rules
 
 - Settings opens as a centered tabletop overlay over the exact lobby or game surface that invoked it.
-- The overlay is one compact felt utility panel: grouping comes from spacing and dividers rather than nested light cards.
-- Rules uses text-only section headings, keeps visible scroll indicators, and shows an initial text-only `Scroll for more` cue so below-fold sections are unmistakable.
-- After the final rule, Rules offers a Strategy row that opens the existing three-tip Strategy card as its own focused overlay. Closing Strategy returns to the same place in Rules.
-- Settings contains a direct Skip animations toggle without a redundant category heading, read-only Standard/Balanced/10-point facts, and a Rules destination immediately after those facts without a separate Help heading.
+- The overlay is one compact paper utility panel: grouping comes from spacing and dividers rather than nested light cards.
+- Rules uses expandable text topics with visible scroll indicators; the objective remains visible above the topics.
+- Rules has no standalone Strategy destination. Strategy teaching remains in the guided tutorial.
+- Settings contains Skip animations, Tutorial pop-ups with subordinate individual-tip choices, read-only Standard/Balanced/10-point facts, Rules, Help and Privacy Policy. Its paper panel retains the invoking lobby/game beneath a restrained scrim. Help groups Game not updating? and Reliability Report; back navigation stays inside Settings.
 - Rules remains inside the same utility context.
 - Tutorial is a separate lobby destination, not a Settings row.
 - Skip Animations is device-local and never enters canonical state, hashes, or transport.
@@ -450,11 +450,11 @@ These tests prove current implementation behavior. Remaining beta observations a
 
 ### Reliability report utility
 
-Settings offers Reliability Report for the currently open game in lobby and gameplay. The view explains bounded local collection and exclusions, previews the exact frozen JSON, and offers explicit system file export. Closing/canceling sends nothing. Clear Local Reports requires confirmation and clears diagnostic history for all local games without altering canonical state or exported files; unavailable storage/deletion is disclosed. No report is available without an open game. No automatic upload or account is required. See [report scope and operator procedure](../quality/reliability-reports.md).
+Settings → Help offers Reliability Report for the currently open game in lobby and gameplay. The view explains bounded local collection and exclusions, previews the exact frozen JSON, and offers explicit system file export. Closing/canceling sends nothing. Clear Local Reports requires confirmation and clears diagnostic history for all local games without altering canonical state or exported files; unavailable storage/deletion is disclosed. No report is available without an open game. No automatic upload or account is required. See [report scope and operator procedure](../quality/reliability-reports.md).
 
 ### Retrying a game update
 
-Settings (including lobby, setup and game over) and Game Information offer Resend Game Update when a validated game and its bound Messages session are available in the compatible conversation. This republishes the same latest known state; it does not repeat a move. A failed local send leaves canonical gameplay unchanged so the original action can be retried. A successful local handoff is not a delivery receipt from the other phone.
+Settings → Help → Game not updating? (including lobby, setup and game over) explains “Resend the previous game update to continue.” Its Send update again action is enabled when a validated game and its bound Messages session are available in the compatible conversation; otherwise it is disabled with an availability explanation. Game Information retains its existing Resend Game Update entry. This republishes the same latest known state; it does not repeat a move. A failed local send leaves canonical gameplay unchanged so the original action can be retried. A successful local handoff is not a delivery receipt from the other phone.
 
 An open trade/counter draft resets when its canonical state or visible hand changes. Selected draft quantities are local choices, never actual holdings; replacement offers require a fresh counter draft.
 

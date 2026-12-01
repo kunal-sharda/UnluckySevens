@@ -4,8 +4,6 @@ struct GameTutorialStrategyCardView: View {
     var showsBackdrop = true
     var onDismiss: (() -> Void)? = nil
 
-    private var paperPreview: Bool { UtilityReferencePreviewStyle.isEnabled }
-
     var body: some View {
         ZStack {
             if showsBackdrop {
@@ -13,19 +11,12 @@ struct GameTutorialStrategyCardView: View {
                     .ignoresSafeArea()
             }
 
-            VStack(alignment: .leading, spacing: paperPreview ? 24 : 13) {
+            VStack(alignment: .leading, spacing: 13) {
                 HStack(spacing: GameTheme.inlineSpacing) {
-                    if paperPreview {
-                        Text("Strategy")
-                            .font(GameTheme.titleFont)
-                            .foregroundStyle(UtilityReferencePreviewStyle.ink)
-                            .accessibilityAddTraits(.isHeader)
-                    } else {
-                        Text("QUICK TIPS")
-                            .font(.caption2.weight(.bold))
-                            .tracking(1.2)
-                            .foregroundStyle(paperPreview ? UtilityReferencePreviewStyle.secondaryInk : GameTheme.mutedInk)
-                    }
+                    Text("QUICK TIPS")
+                        .font(.caption2.weight(.bold))
+                        .tracking(1.2)
+                        .foregroundStyle(GameTheme.mutedInk)
 
                     Spacer()
 
@@ -33,24 +24,21 @@ struct GameTutorialStrategyCardView: View {
                         Button("Close Strategy", systemImage: "xmark", action: onDismiss)
                             .labelStyle(.iconOnly)
                             .font(.body.bold())
-                            .foregroundStyle(paperPreview ? UtilityReferencePreviewStyle.secondaryInk : GameTheme.mutedInk)
+                            .foregroundStyle(GameTheme.mutedInk)
                             .frame(minWidth: 44, minHeight: 44)
                             .contentShape(Rectangle())
                             .accessibilityIdentifier("uls.strategy.close")
                     }
                 }
 
-                if !paperPreview {
-                    Text("Strategy")
-                        .font(GameTheme.titleFont)
-                        .foregroundStyle(paperPreview ? UtilityReferencePreviewStyle.ink : GameTheme.ink)
-                        .accessibilityAddTraits(.isHeader)
+                Text("Strategy")
+                    .font(GameTheme.titleFont)
+                    .foregroundStyle(GameTheme.ink)
+                    .accessibilityAddTraits(.isHeader)
 
-                    Rectangle()
-                        .fill(GameTheme.outline.opacity(0.42))
-                        .frame(height: 1)
-
-                }
+                Rectangle()
+                    .fill(GameTheme.outline.opacity(0.42))
+                    .frame(height: 1)
 
                 tip(
                     title: "Follow the dots",
@@ -70,16 +58,15 @@ struct GameTutorialStrategyCardView: View {
                     icon: Image(systemName: "star.fill")
                 )
             }
-            .padding(.horizontal, paperPreview ? 20 : 17)
-            .padding(.vertical, paperPreview ? 20 : 15)
+            .padding(.horizontal, 17)
+            .padding(.vertical, 15)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(paperPreview ? UtilityReferencePreviewStyle.paper : GameTheme.surface, in: RoundedRectangle(cornerRadius: paperPreview ? 16 : 8))
+            .background(GameTheme.surface, in: RoundedRectangle(cornerRadius: 8))
             .overlay {
                 RoundedRectangle(cornerRadius: 8)
-                    .stroke(paperPreview ? .clear : GameTheme.outline.opacity(0.72), lineWidth: 1.5)
+                    .stroke(GameTheme.outline.opacity(0.72), lineWidth: 1.5)
             }
-            .frame(maxWidth: paperPreview ? 420 : .infinity)
-            .padding(.horizontal, paperPreview ? 16 : 22)
+            .padding(.horizontal, 22)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .allowsHitTesting(onDismiss != nil)
@@ -93,24 +80,23 @@ struct GameTutorialStrategyCardView: View {
         description: String,
         icon: Icon
     ) -> some View {
-        VStack(alignment: .leading, spacing: paperPreview ? 8 : 5) {
+        VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 11) {
                 icon
-                    .foregroundStyle(paperPreview ? UtilityReferencePreviewStyle.accent : GameTheme.accent)
+                    .foregroundStyle(GameTheme.accent)
                     .frame(width: 34, height: 34)
                     .accessibilityHidden(true)
 
                 Text(title)
                     .font(GameTheme.headingFont)
-                    .foregroundStyle(paperPreview ? UtilityReferencePreviewStyle.ink : GameTheme.ink)
+                    .foregroundStyle(GameTheme.ink)
             }
 
             Text(description)
                 .font(GameTheme.metaFont)
-                .foregroundStyle(paperPreview ? UtilityReferencePreviewStyle.secondaryInk : GameTheme.mutedInk)
+                .foregroundStyle(GameTheme.mutedInk)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.leading, paperPreview ? 45 : 0)
         }
         .accessibilityElement(children: .combine)
     }

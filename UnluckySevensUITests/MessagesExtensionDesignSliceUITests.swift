@@ -10,18 +10,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         expectedTurnActionWellFrame = nil
     }
 
-    func testUtilityCurrentSettingsCapture() throws {
-        openCurrentUtilitySettings()
-        XCTAssertTrue(messages.switches["uls.settings.tutorialPopups"].firstMatch.exists)
-        XCTAssertTrue(messages.buttons["uls.settings.chooseTutorialTips"].firstMatch.exists)
-        attachScreenshot(named: "Current Settings - Preferences")
-        let surface = messages.descendants(matching: .any)["uls.settings.surface"].firstMatch
-        surface.swipeUp()
-        XCTAssertTrue(messages.buttons["uls.settings.reliability"].firstMatch.exists)
-        attachScreenshot(named: "Current Settings - Reference and Support")
-    }
-
-    func testUtilityReferencePreview() throws {
+    func testUtilitySettingsIntegration() throws {
         openCurrentUtilitySettings()
         let popups = messages.switches["uls.settings.tutorialPopups"].firstMatch
         XCTAssertTrue(popups.isHittable)
@@ -36,7 +25,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(messages.descendants(matching: .any)["uls.settings.privacyPolicy"].firstMatch.isHittable)
         XCTAssertFalse(messages.buttons["uls.settings.resendUpdate"].firstMatch.exists)
         XCTAssertFalse(messages.buttons["uls.settings.reliability"].firstMatch.exists)
-        attachScreenshot(named: "Preview 01 - Settings")
+        attachScreenshot(named: "Settings - Integrated")
         tips.tap()
         XCTAssertTrue(messages.switches["uls.settings.tip.devPurchase"].firstMatch.waitForExistence(timeout: 4))
         messages.navigationBars["Tutorial Tips"].buttons.firstMatch.tap()
@@ -50,6 +39,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(messages.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", "Place a settlement and connected road twice.")).firstMatch.exists)
         setup.tap()
         XCTAssertFalse(messages.buttons["uls.rules.showStrategy"].firstMatch.exists)
+        attachScreenshot(named: "Rules - Integrated")
         messages.buttons["Back to Settings"].firstMatch.tap()
 
         let help = messages.buttons["uls.settings.help"].firstMatch
@@ -59,7 +49,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(gameUpdate.waitForExistence(timeout: 4))
         let report = messages.buttons["uls.settings.reliability"].firstMatch
         XCTAssertTrue(gameUpdate.isHittable && report.isHittable)
-        attachScreenshot(named: "Preview 02 - Help")
+
         report.tap()
         XCTAssertTrue(messages.descendants(matching: .any)["uls.reliability.surface"].firstMatch.waitForExistence(timeout: 4))
         messages.navigationBars["Reliability Report"].buttons.firstMatch.tap()
@@ -67,12 +57,13 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         gameUpdate.tap()
         let explanation = messages.staticTexts["uls.settings.gameUpdateHelp.explanation"].firstMatch
         XCTAssertTrue(explanation.waitForExistence(timeout: 4))
-        XCTAssertTrue(explanation.label.contains("latest turn"))
+        XCTAssertEqual(explanation.label, "Resend the previous game update to continue.")
+        XCTAssertFalse(messages.staticTexts["This won’t repeat a move."].firstMatch.exists)
         let resend = messages.buttons["uls.settings.resendUpdate"].firstMatch
         XCTAssertTrue(resend.isHittable && resend.isEnabled)
         XCTAssertEqual(resend.label, "Send update again")
         XCTAssertGreaterThanOrEqual(resend.frame.height, 44)
-        attachScreenshot(named: "Preview 03 - Game not updating")
+        attachScreenshot(named: "Recovery - Integrated")
         // Navigation proof only: never send, export or clear during this visual route.
         let backToHelp = messages.buttons["Back to Help"].firstMatch
         XCTAssertGreaterThanOrEqual(backToHelp.frame.width, 44)
@@ -86,11 +77,45 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(help.waitForExistence(timeout: 4))
     }
 
+    func testUtilitySettingsAccessibility() throws {
+        openCurrentUtilitySettings()
+        attachScreenshot(named: "Accessibility - Settings")
+        let surface = messages.descendants(matching: .any)["uls.settings.surface"].firstMatch
+        let rules = messages.buttons["uls.settings.showRules"].firstMatch
+        for _ in 0..<5 where !rules.isHittable { surface.scrollViews.firstMatch.swipeUp() }
+        XCTAssertTrue(rules.isHittable)
+        rules.tap()
+        let setup = messages.buttons["uls.rules.topic.Setup"].firstMatch
+        let rulesSurface = messages.descendants(matching: .any)["uls.rules.surface"].firstMatch
+        for _ in 0..<5 where !setup.isHittable { rulesSurface.scrollViews.firstMatch.swipeUp() }
+        XCTAssertTrue(setup.isHittable)
+        setup.tap()
+        attachScreenshot(named: "Accessibility - Rules")
+        messages.buttons["Back to Settings"].firstMatch.tap()
+        let help = messages.buttons["uls.settings.help"].firstMatch
+        for _ in 0..<5 where !help.isHittable { surface.scrollViews.firstMatch.swipeUp() }
+        XCTAssertTrue(help.isHittable)
+        help.tap()
+        messages.buttons["uls.settings.help.gameUpdate"].firstMatch.tap()
+        let resend = messages.buttons["uls.settings.resendUpdate"].firstMatch
+        let recovery = messages.descendants(matching: .any)["uls.settings.gameUpdateHelp.surface"].firstMatch
+        for _ in 0..<5 where !resend.isHittable { recovery.scrollViews.firstMatch.swipeUp() }
+        XCTAssertTrue(resend.isHittable && resend.isEnabled)
+        XCTAssertGreaterThanOrEqual(resend.frame.height, 44)
+        attachScreenshot(named: "Accessibility - Recovery")
+        messages.buttons["Back to Help"].firstMatch.tap()
+        messages.buttons["Back to Settings"].firstMatch.tap()
+        messages.buttons["Done"].firstMatch.tap()
+    }
+
     private func openCurrentUtilitySettings() {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Lobby ready")
         hideUXLabChromeWithoutChangingFixture()
-        let settings = messages.buttons["uls.lobbyPreview.settings"].firstMatch
+        let settings = messages.buttons.matching(NSPredicate(
+            format: "identifier == %@ OR label == %@", "uls.lobby.gameSettings",
+            "Game Settings, Standard rules, Balanced board, 10 points"
+        )).firstMatch
         XCTAssertTrue(settings.waitForExistence(timeout: 8))
         settings.tap()
         XCTAssertTrue(messages.descendants(matching: .any)["uls.settings.surface"].firstMatch.waitForExistence(timeout: 4))
@@ -214,6 +239,10 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         gameSettings.firstMatch.tap()
         let settings = messages.descendants(matching: .any)["uls.settings.surface"].firstMatch
         XCTAssertTrue(settings.waitForExistence(timeout: 4))
+        let help = messages.buttons["uls.settings.help"].firstMatch
+        for _ in 0..<3 where !help.isHittable { settings.scrollViews.firstMatch.swipeUp() }
+        XCTAssertTrue(help.isHittable)
+        help.tap()
         let entry = messages.buttons["uls.settings.reliability"].firstMatch
         for _ in 0..<3 where !entry.isHittable {
             settings.scrollViews.firstMatch.swipeUp()
@@ -404,7 +433,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(messages.buttons["uls.settings.showRules"].firstMatch.exists)
         XCTAssertTrue(messages.staticTexts["Skip animations"].firstMatch.exists)
         XCTAssertFalse(messages.staticTexts["Experience"].firstMatch.exists)
-        XCTAssertFalse(messages.staticTexts["Help"].firstMatch.exists)
+        XCTAssertTrue(messages.buttons["uls.settings.help"].firstMatch.exists)
         XCTAssertFalse(
             messages.staticTexts["Show game changes immediately. Rules and dice results stay the same."]
                 .firstMatch.exists
@@ -416,35 +445,16 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             messages.descendants(matching: .any)["uls.rules.surface"]
                 .firstMatch.waitForExistence(timeout: 4)
         )
-        let scrollCue = messages.buttons["Scroll for more"].firstMatch
-        XCTAssertTrue(scrollCue.waitForExistence(timeout: 4))
+        XCTAssertFalse(messages.buttons["uls.rules.showStrategy"].firstMatch.exists)
         attachScreenshot(named: "Polish 04 - Rules")
-        messages.descendants(matching: .any)["uls.rules.surface"].firstMatch.swipeUp()
-        XCTAssertTrue(messages.staticTexts["Build costs"].firstMatch.exists)
-        XCTAssertFalse(scrollCue.exists)
-        attachScreenshot(named: "Polish 05 - Rules Scrolled")
-
-        let strategy = messages.buttons["uls.rules.showStrategy"].firstMatch
-        for _ in 0..<4 where !strategy.isHittable {
+        let costs = messages.buttons["uls.rules.topic.Build costs"].firstMatch
+        for _ in 0..<4 where !costs.isHittable {
             messages.descendants(matching: .any)["uls.rules.surface"].firstMatch.swipeUp()
         }
-        XCTAssertTrue(strategy.waitForExistence(timeout: 4))
-        XCTAssertTrue(strategy.isHittable)
-        strategy.tap()
-        let closeStrategy = messages.buttons["uls.strategy.close"].firstMatch
-        XCTAssertTrue(closeStrategy.waitForExistence(timeout: 4))
-        XCTAssertTrue(messages.staticTexts["Strategy"].firstMatch.exists)
-        XCTAssertFalse(
-            messages.buttons["uls.rules.showStrategy"].firstMatch.isHittable,
-            "The Rules destination must be inactive behind the focused Strategy card."
-        )
-        XCTAssertTrue(closeStrategy.isHittable)
-        attachScreenshot(named: "Polish 06 - Standalone Strategy Card")
-        closeStrategy.tap()
-        XCTAssertTrue(
-            messages.descendants(matching: .any)["uls.rules.surface"]
-                .firstMatch.waitForExistence(timeout: 4)
-        )
+        XCTAssertTrue(costs.isHittable)
+        costs.tap()
+        XCTAssertTrue(messages.staticTexts["1 wood · 1 brick"].firstMatch.exists)
+        attachScreenshot(named: "Polish 05 - Build Costs Expanded")
     }
 
     func testApprovedProductionJourneyUsesPhysicalPropsOnly() throws {
@@ -631,12 +641,14 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
 
         messages.buttons["uls.settings.showRules"].firstMatch.tap()
         XCTAssertTrue(messages.descendants(matching: .any)["uls.rules.surface"].firstMatch.waitForExistence(timeout: 4))
-        let scrollCue = messages.staticTexts["Scroll for more"].firstMatch
-        XCTAssertTrue(scrollCue.waitForExistence(timeout: 4))
-        messages.descendants(matching: .any)["uls.rules.surface"].firstMatch.swipeUp()
-        XCTAssertTrue(messages.staticTexts["Build costs"].firstMatch.exists)
+        let costs = messages.buttons["uls.rules.topic.Build costs"].firstMatch
+        for _ in 0..<4 where !costs.isHittable {
+            messages.descendants(matching: .any)["uls.rules.surface"].firstMatch.swipeUp()
+        }
+        XCTAssertTrue(costs.isHittable)
+        costs.tap()
         attachScreenshot(named: "Settings Rules Tutorial - Rules")
-        messages.navigationBars["Rules"].buttons.firstMatch.tap()
+        messages.buttons["Back to Settings"].firstMatch.tap()
         XCTAssertTrue(messages.descendants(matching: .any)["uls.settings.surface"].firstMatch.waitForExistence(timeout: 4))
         messages.buttons["Done"].firstMatch.tap()
 
@@ -3179,9 +3191,13 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let settings = messages.buttons["uls.endScreen.settings"].firstMatch
         XCTAssertTrue(settings.waitForExistence(timeout: 4))
         settings.tap()
+        messages.buttons["uls.settings.help"].firstMatch.tap()
+        messages.buttons["uls.settings.help.gameUpdate"].firstMatch.tap()
         let resend = messages.buttons["uls.settings.resendUpdate"].firstMatch
         XCTAssertTrue(resend.waitForExistence(timeout: 4))
         resend.tap()
+        messages.buttons["Back to Help"].firstMatch.tap()
+        messages.buttons["Back to Settings"].firstMatch.tap()
         messages.buttons["Done"].firstMatch.tap()
         let resent = waitForGameplayActionEvidence(containing: "status=Resent game update", timeout: 6)
         XCTAssertEqual(evidenceField("hash", in: resent), evidenceField("hash", in: after))
