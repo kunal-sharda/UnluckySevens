@@ -1600,6 +1600,53 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             .tap()
     }
 
+    func testBuildSupplyVariantsResting() throws {
+        captureBuildSupplyVariants(open: false)
+    }
+
+    func testBuildSupplyVariantsOpen() throws {
+        captureBuildSupplyVariants(open: true)
+    }
+
+    private func captureBuildSupplyVariants(open: Bool) {
+        openUnluckySevensExtension()
+        for name in ["A", "B", "C"] {
+            if name != "A" { restoreUXLabChrome() }
+            loadDirectGameplayActionFixture(
+                identifier: "uls.uxLab.buildSupply.\(name)",
+                label: "Build supply \(name)"
+            )
+            _ = waitForGameplayActionEvidence(
+                containing: "status=UX Lab loaded End turn action", timeout: 6
+            )
+            let teachingClose = messages.buttons["uls.purchase.close"].firstMatch
+            if teachingClose.waitForExistence(timeout: 1) { teachingClose.tap() }
+            let build = messages.buttons["uls.turnObject.build"].firstMatch
+            let hand = turnElement(identifier: "uls.physicalProps.hand", labels: ["Hand"])
+            let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+            let road = messages.buttons["uls.physicalProps.build.buildRoad"].firstMatch
+            XCTAssertTrue(build.waitForExistence(timeout: 8))
+            XCTAssertTrue(build.isHittable)
+            XCTAssertGreaterThanOrEqual(build.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(build.frame.height, 44)
+            let boardFrame = board.frame
+            let handFrame = hand.frame
+            let before = gameplayActionEvidenceValue()
+            if !open { attachScreenshot(named: "Supply \(name) - Resting") }
+            build.tap()
+            XCTAssertTrue(road.waitForExistence(timeout: 5))
+            XCTAssertEqual(build.label, "Put away pieces")
+            assertFrame(of: board, matches: boardFrame, message: "Supply \(name) must preserve the board.")
+            assertFrame(of: hand, matches: handFrame, message: "Supply \(name) must preserve Hand's home.")
+            XCTAssertEqual(gameplayActionEvidenceValue(), before)
+            if open { attachScreenshot(named: "Supply \(name) - Open") }
+            build.tap()
+            XCTAssertTrue(road.waitForNonExistence(timeout: 5))
+            XCTAssertEqual(build.label, "Build")
+            XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        }
+    }
+
     func testGroupedBuildSupplyPreview() throws {
         openCanonicalPostRollActionFixture()
         let build = turnElement(identifier: "uls.turnObject.build", labels: ["Build"])

@@ -12,6 +12,7 @@ struct GamePhysicalTurnPropRailView: View {
     let onSelectDock: (GameActionDockItem.Kind) -> Void
     let onToggleHand: () -> Void
     var previewsGroupedBuildSupply = false
+    var buildSupplyVariant = 0
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
@@ -71,14 +72,41 @@ struct GamePhysicalTurnPropRailView: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier(accessibilityIdentifier(for: slot))
-            .accessibilityLabel(accessibilityLabel(for: slot.kind))
+            .accessibilityLabel(
+                previewsGroupedBuildSupply && buildSupplyVariant > 0 && slot.kind == .build && isSelected
+                    ? "Put away pieces" : accessibilityLabel(for: slot.kind)
+            )
             .accessibilityValue(accessibilityValue(for: slot.kind))
             .accessibilityHint(isSelected ? "Closes \(title(for: slot.kind))" : "Opens \(title(for: slot.kind))")
             .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
     }
 
+    @ViewBuilder
     private func propLabel(
+        for slot: GameTurnObjectRailSlot,
+        isSelected: Bool
+    ) -> some View {
+        #if DEBUG
+        if previewsGroupedBuildSupply && slot.kind == .build && (1...3).contains(buildSupplyVariant) {
+            Group {
+                switch buildSupplyVariant {
+                case 1: GameBuildSupplyVariantA(playerColor: playerColor, isOpen: isSelected)
+                case 2: GameBuildSupplyVariantB(playerColor: playerColor, isOpen: isSelected)
+                default: GameBuildSupplyVariantC(playerColor: playerColor, isOpen: isSelected)
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 58, maxHeight: 58, alignment: .top)
+            .contentShape(Rectangle())
+        } else {
+            defaultPropLabel(for: slot, isSelected: isSelected)
+        }
+        #else
+        defaultPropLabel(for: slot, isSelected: isSelected)
+        #endif
+    }
+
+    private func defaultPropLabel(
         for slot: GameTurnObjectRailSlot,
         isSelected: Bool
     ) -> some View {

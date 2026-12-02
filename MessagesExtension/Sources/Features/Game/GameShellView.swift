@@ -12,6 +12,7 @@ struct GameShellView: View {
     }
 
     #if DEBUG
+    @AppStorage("uls.debug.buildSupplyVariant") private var buildSupplyVariant = 0
     @AppStorage("uls.preview.tutorialPopupsEnabled") private var previewTutorialPopupsEnabled = true
     @State private var devTimingPreviewDismissed = false
     @State private var roadPreviewDraft = GameRoadBuildingPreviewDraft()
@@ -83,6 +84,14 @@ struct GameShellView: View {
         viewModel.uxTestingIsActive && UserDefaults.standard.bool(forKey: "uls.debug.groupedBuildSupply")
         #else
         false
+        #endif
+    }
+
+    private var activeBuildSupplyVariant: Int {
+        #if DEBUG
+        usesGroupedBuildSupplyPreview ? buildSupplyVariant : 0
+        #else
+        0
         #endif
     }
 
@@ -646,7 +655,8 @@ struct GameShellView: View {
                                             )
                                         },
                                         onToggleHand: handleHandToggle,
-                                        previewsGroupedBuildSupply: usesGroupedBuildSupplyPreview
+                                        previewsGroupedBuildSupply: usesGroupedBuildSupplyPreview,
+                                        buildSupplyVariant: activeBuildSupplyVariant
                                     )
                                     .scaleEffect(physicalLayout.contentScale, anchor: .bottom)
                                 }

@@ -298,6 +298,24 @@ struct UXTestingControlsView: View {
         VStack(alignment: .leading, spacing: 10) {
             header
 
+            if UserDefaults.standard.bool(forKey: "uls.debug.groupedBuildSupply") {
+                HStack(spacing: 8) {
+                    ForEach(1...3, id: \.self) { variant in
+                        let name = ["A", "B", "C"][variant - 1]
+                        cleanShotChipButton(
+                            title: "Supply \(name)",
+                            systemImage: "square.stack.3d.up",
+                            accessibilityLabel: "Build supply \(name)",
+                            accessibilityIdentifier: "uls.uxLab.buildSupply.\(name)"
+                        ) {
+                            UserDefaults.standard.set(variant, forKey: "uls.debug.buildSupplyVariant")
+                            viewModel.onRequestExpanded?()
+                            activateCleanFixture(id: UXTestFixtures.endTurnActionID)
+                        }
+                    }
+                }
+            }
+
             cleanShotChipButton(
                 title: "Pre-roll",
                 systemImage: "map",
