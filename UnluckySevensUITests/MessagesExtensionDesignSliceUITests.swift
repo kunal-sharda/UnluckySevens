@@ -1600,6 +1600,55 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             .tap()
     }
 
+    func testGatheredBuildSupplyPreview() throws {
+        openCanonicalPostRollActionFixture()
+        let hand = messages.buttons["uls.physicalProps.hand"].firstMatch
+        if hand.isSelected { hand.tap() }
+        let open = messages.buttons["uls.gatheredSupply.open"].firstMatch
+        let close = messages.buttons["uls.gatheredSupply.close"].firstMatch
+        let road = messages.buttons["uls.gatheredSupply.buildRoad"].firstMatch
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        XCTAssertTrue(open.waitForExistence(timeout: 8))
+        XCTAssertTrue(open.isHittable)
+        XCTAssertGreaterThanOrEqual(open.frame.width, 44)
+        XCTAssertGreaterThanOrEqual(open.frame.height, 44)
+        let boardFrame = board.frame
+        let handFrame = hand.frame
+        let before = gameplayActionEvidenceValue()
+        open.tap()
+        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        XCTAssertTrue(waitForHittable(road, timeout: 3), road.debugDescription)
+        XCTAssertGreaterThanOrEqual(close.frame.width, 44)
+        XCTAssertGreaterThanOrEqual(close.frame.height, 44)
+        XCTAssertGreaterThan(close.frame.minY, boardFrame.maxY)
+        XCTAssertLessThan(close.frame.maxY, hand.frame.minY)
+        assertFrame(of: board, matches: boardFrame, message: "The spread must not move the board.")
+        assertFrame(of: hand, matches: handFrame, message: "The utility rail must remain fixed.")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        close.tap()
+        XCTAssertTrue(open.waitForExistence(timeout: 5))
+        XCTAssertTrue(road.waitForNonExistence(timeout: 3))
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        hand.tap()
+        XCTAssertTrue(open.waitForNonExistence(timeout: 3))
+        XCTAssertTrue(hand.isSelected)
+        hand.tap()
+        XCTAssertTrue(open.waitForExistence(timeout: 5))
+
+        // The final three attachments also bound the clean native motion clip.
+        attachScreenshot(named: "Gathered Supply 1 - Together")
+        Thread.sleep(forTimeInterval: 1)
+        open.tap()
+        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        attachScreenshot(named: "Gathered Supply 2 - Spread")
+        Thread.sleep(forTimeInterval: 1)
+        close.tap()
+        XCTAssertTrue(open.waitForExistence(timeout: 5))
+        attachScreenshot(named: "Gathered Supply 3 - Together Again")
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
     func testBuildSupplyVariantsResting() throws {
         captureBuildSupplyVariants(open: false)
     }

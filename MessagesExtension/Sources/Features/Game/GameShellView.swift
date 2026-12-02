@@ -95,6 +95,15 @@ struct GameShellView: View {
         #endif
     }
 
+    private var usesGatheredSupplyPreview: Bool {
+        #if DEBUG
+        viewModel.uxTestingIsActive && viewModel.isNormalPostRollActiveTurn
+            && UserDefaults.standard.bool(forKey: "uls.debug.gatheredSupply")
+        #else
+        false
+        #endif
+    }
+
     #if DEBUG
     @State private var showsSetupChooserPreview = true
     #endif
@@ -656,7 +665,8 @@ struct GameShellView: View {
                                         },
                                         onToggleHand: handleHandToggle,
                                         previewsGroupedBuildSupply: usesGroupedBuildSupplyPreview,
-                                        buildSupplyVariant: activeBuildSupplyVariant
+                                        buildSupplyVariant: activeBuildSupplyVariant,
+                                        separatesBuildSupply: usesGatheredSupplyPreview
                                     )
                                     .scaleEffect(physicalLayout.contentScale, anchor: .bottom)
                                 }
@@ -694,6 +704,32 @@ struct GameShellView: View {
                         }
 
 #if DEBUG
+                        if usesGatheredSupplyPreview, !isHandOpen, resolvedMode == .idle,
+                           shellRoute == .none || shellRoute == .build {
+                            GameGatheredBuildSupplyPreview(
+                                items: screenModel.actionDock.buildShelfItems,
+                                playerColor: physicalPlayerColor,
+                                isOpen: shellRoute == .build,
+                                motionPolicy: motionPolicy,
+                                onToggle: {
+                                    handleActionSelection(
+                                        .build, currentMode: resolvedMode,
+                                        availability: screenModel.modeAvailability,
+                                        actionDock: screenModel.actionDock
+                                    )
+                                },
+                                onSelect: handleBuildShelfSelection,
+                                onOpenCosts: openBuildReference
+                            )
+                            .scaleEffect(physicalLayout.contentScale)
+                            .frame(height: actionSurfaceHeight)
+                            .frame(maxWidth: lowerRailWidth)
+                            .padding(.horizontal, GameTheme.shellPadding)
+                            .padding(.bottom, GameTheme.shellPadding + reservedTrayHeight)
+                            .allowsHitTesting(!showsBuildReference && !showsDevPurchase)
+                            .accessibilityHidden(showsBuildReference || showsDevPurchase)
+                            .zIndex(0.75)
+                        }
                         if usesPieceChooserPreview, isPhysicalSetup,
                            let setupPlacementModel, showsSetupChooserPreview {
                             GamePieceChooserPreview(
@@ -785,7 +821,7 @@ struct GameShellView: View {
                                 .allowsHitTesting(!showsBuildReference && !showsDevPurchase)
                                 .accessibilityHidden(showsBuildReference || showsDevPurchase)
                                 .zIndex(0.75)
-                            } else if shellRoute == .build, resolvedMode == .idle {
+                            } else if shellRoute == .build, resolvedMode == .idle, !usesGatheredSupplyPreview {
                                 let buildSpread = GamePhysicalTurnActionSpreadView(
                                     content: .build,
                                     hand: screenModel.handTray,

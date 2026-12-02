@@ -219,6 +219,14 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
   fi
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.setupBuildChooser' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.groupedBuildSupply' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
+  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.gatheredSupply' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
+  if [[ "$TEST_NAME" == testGatheredBuildSupplyPreview ]]; then
+    /usr/libexec/PlistBuddy -c 'Add :uls.debug.gatheredSupply bool true' "$PREFERENCES_PATH"
+    /usr/libexec/PlistBuddy -c 'Delete :uls.skipAnimations' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
+    /usr/libexec/PlistBuddy -c 'Add :uls.skipAnimations bool false' "$PREFERENCES_PATH"
+    /usr/libexec/PlistBuddy -c 'Delete :uls.tutorialPopupsEnabled' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
+    /usr/libexec/PlistBuddy -c 'Add :uls.tutorialPopupsEnabled bool false' "$PREFERENCES_PATH"
+  fi
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.buildSupplyVariant' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   if [[ "$TEST_NAME" == testGroupedBuildSupplyPreview || "$TEST_NAME" == testBuildSupplyVariants* ]]; then
     /usr/libexec/PlistBuddy -c 'Add :uls.debug.groupedBuildSupply bool true' "$PREFERENCES_PATH"
@@ -261,6 +269,7 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
   printf 'running=%s\n' "$TEST_NAME" | tee -a "$RESULT_ROOT/run-manifest.txt"
   VIDEO_PID=""
   if [[ "${UI_SCREENSHOT_RECORD_VIDEO:-0}" == "1" ]]; then
+    python3 -c 'import time; print(time.time())' > "$RESULT_ROOT/videos/$TEST_NAME.started-at"
     xcrun simctl io "$DEVICE_ID" recordVideo \
       --codec=h264 \
       "$RESULT_ROOT/videos/$TEST_NAME.mp4" \

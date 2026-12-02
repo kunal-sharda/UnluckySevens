@@ -13,6 +13,7 @@ struct GamePhysicalTurnPropRailView: View {
     let onToggleHand: () -> Void
     var previewsGroupedBuildSupply = false
     var buildSupplyVariant = 0
+    var separatesBuildSupply = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
@@ -43,9 +44,10 @@ struct GamePhysicalTurnPropRailView: View {
     }
 
     private var layoutSlots: [GameTurnObjectRailSlot] {
-        centersAvailableProps
+        let slots = centersAvailableProps
             ? physicalSlots.filter(\.isAvailable)
             : physicalSlots
+        return separatesBuildSupply ? slots.filter { $0.kind != .build } : slots
     }
 
     @ViewBuilder
