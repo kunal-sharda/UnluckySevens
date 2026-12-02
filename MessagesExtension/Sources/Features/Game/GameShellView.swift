@@ -78,6 +78,14 @@ struct GameShellView: View {
         #endif
     }
 
+    private var usesGroupedBuildSupplyPreview: Bool {
+        #if DEBUG
+        viewModel.uxTestingIsActive && UserDefaults.standard.bool(forKey: "uls.debug.groupedBuildSupply")
+        #else
+        false
+        #endif
+    }
+
     #if DEBUG
     @State private var showsSetupChooserPreview = true
     #endif
@@ -637,7 +645,8 @@ struct GameShellView: View {
                                                 actionDock: screenModel.actionDock
                                             )
                                         },
-                                        onToggleHand: handleHandToggle
+                                        onToggleHand: handleHandToggle,
+                                        previewsGroupedBuildSupply: usesGroupedBuildSupplyPreview
                                     )
                                     .scaleEffect(physicalLayout.contentScale, anchor: .bottom)
                                 }

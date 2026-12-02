@@ -1600,6 +1600,31 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             .tap()
     }
 
+    func testGroupedBuildSupplyPreview() throws {
+        openCanonicalPostRollActionFixture()
+        let build = turnElement(identifier: "uls.turnObject.build", labels: ["Build"])
+        let hand = turnElement(identifier: "uls.physicalProps.hand", labels: ["Hand"])
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let spread = messages.buttons["uls.physicalProps.build.buildRoad"].firstMatch
+        XCTAssertTrue(build.waitForExistence(timeout: 8))
+        XCTAssertTrue(build.isHittable)
+        XCTAssertGreaterThanOrEqual(build.frame.width, 44)
+        XCTAssertGreaterThanOrEqual(build.frame.height, 44)
+        let boardFrame = board.frame
+        let handFrame = hand.frame
+        let before = gameplayActionEvidenceValue()
+        attachScreenshot(named: "Build Supply 1 - Resting")
+        build.tap()
+        XCTAssertTrue(spread.waitForExistence(timeout: 5))
+        assertFrame(of: board, matches: boardFrame, message: "Opening the supply must preserve the playable board.")
+        assertFrame(of: hand, matches: handFrame, message: "Opening the supply must preserve Hand's home.")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        attachScreenshot(named: "Build Supply 2 - Open")
+        build.tap()
+        XCTAssertTrue(spread.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
     func testSetupBuildChooserPreview() throws {
         openUnluckySevensExtension()
         waitForUXLabChrome()

@@ -11,6 +11,7 @@ struct GamePhysicalTurnPropRailView: View {
     let isHandInteractive: Bool
     let onSelectDock: (GameActionDockItem.Kind) -> Void
     let onToggleHand: () -> Void
+    var previewsGroupedBuildSupply = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
@@ -154,13 +155,23 @@ struct GamePhysicalTurnPropRailView: View {
             .frame(width: 44, height: GamePhysicalTurnLayout.propVisualHeight, alignment: .bottom)
             .scaleEffect(0.96, anchor: .bottom)
         case .build:
-            GameTabletopPiecePropView(
+            let original = GameTabletopPiecePropView(
                 kind: .settlement,
                 color: playerColor,
                 isSelected: isSelected
             )
             .frame(width: 34, height: GamePhysicalTurnLayout.propVisualHeight)
             .scaleEffect(1.23, anchor: .bottom)
+            Group {
+                #if DEBUG
+                if previewsGroupedBuildSupply {
+                    GameBuildSupplyPropPreview(playerColor: playerColor)
+                        .opacity(isSelected ? 0 : 1)
+                } else { original }
+                #else
+                original
+                #endif
+            }
         case .trade:
             GameMerchantShipPropView(isSelected: isSelected)
                 .frame(width: 44, height: GamePhysicalTurnLayout.propVisualHeight)
@@ -225,7 +236,7 @@ struct GamePhysicalTurnPropRailView: View {
     ) -> CGFloat {
         switch kind {
         case .hand: return -3.6
-        case .build: return 5.6
+        case .build: return previewsGroupedBuildSupply ? 0 : 5.6
         case .trade, .devCards: return 0
         case .endTurn: return 1.3
         }

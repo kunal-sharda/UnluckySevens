@@ -209,6 +209,8 @@ The approved lobby integration uses `scripts/ui-screenshot-catalog-lobby-integra
 
 `scripts/ui-screenshot-catalog-setup-chooser-preview.txt` opts into a DEBUG comparison of setup settlement, setup road and normal Build. It checks active/queued selection, dock toggle, stable setup board and shared chooser slot positions. It makes no placement/publication claim and stops for visual judgment before integration.
 
+`scripts/ui-screenshot-catalog-build-supply-preview.txt` opts into the DEBUG grouped Build supply. Its resting/open captures check the Build target, unchanged board/Hand frames and no publication on open/close. It is a visual checkpoint, not production acceptance or an unfolding-animation proof.
+
 `scripts/ui-screenshot-catalog-next-critique.txt` captures the existing settlement, connected-road and first-turn handoff states for grouped review. Capturing these states does not authorize gameplay changes.
 
 The integrated Settings/Rules/Help flow uses `scripts/ui-screenshot-catalog-utility-integration.txt` for ordinary ready-lobby navigation and live-game overlay preservation. The runner leaves lobby and utility preview flags absent. It checks the tutorial preference round trip, individual tips, Rules expansion without standalone Strategy, Help/report/back navigation, and revised resend copy/availability without sending/exporting/clearing. `scripts/ui-screenshot-catalog-utility-accessibility.txt` with `UI_SCREENSHOT_CONTENT_SIZE=accessibility-medium` checks scroll reachability and captures Settings, Rules and recovery. These scoped simulator checks do not establish physical multiplayer or distribution acceptance.
