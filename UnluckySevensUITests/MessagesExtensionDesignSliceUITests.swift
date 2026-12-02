@@ -1600,6 +1600,59 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             .tap()
     }
 
+    func testSetupBuildChooserPreview() throws {
+        openUnluckySevensExtension()
+        waitForUXLabChrome()
+        loadCleanSetupGameplaySlice()
+        let chooser = messages.descendants(matching: .any)["uls.preview.pieceChooser"].firstMatch
+        let settlement = messages.buttons["uls.preview.chooser.buildSettlement"].firstMatch
+        let road = messages.buttons["uls.preview.chooser.buildRoad"].firstMatch
+        let dock = messages.buttons["uls.preview.setup.build"].firstMatch
+        XCTAssertTrue(chooser.waitForExistence(timeout: 8))
+        XCTAssertTrue(settlement.isEnabled && settlement.isHittable)
+        XCTAssertFalse(road.isEnabled)
+        XCTAssertEqual(settlement.value as? String, "Place now")
+        XCTAssertEqual(road.value as? String, "Next")
+        XCTAssertGreaterThanOrEqual(settlement.frame.height, 44)
+        XCTAssertLessThan(chooser.frame.maxY, dock.frame.minY + 4)
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let boardFrame = board.frame
+        let chooserFrame = chooser.frame
+        let roadX = road.frame.midX
+        let settlementX = settlement.frame.midX
+        let before = gameplayActionEvidenceValue()
+        settlement.tap()
+        XCTAssertEqual(gameplayActionEvidenceValue(), before, "Choosing the current setup piece must not publish a move.")
+        dock.tap()
+        XCTAssertTrue(chooser.waitForNonExistence(timeout: 4))
+        dock.tap()
+        XCTAssertTrue(chooser.waitForExistence(timeout: 4))
+        assertFrame(of: board, matches: boardFrame, message: "Opening Build must preserve the board.")
+        attachScreenshot(named: "Chooser 1 - Setup Settlement")
+
+        restoreUXLabChrome()
+        activateUXLabQuickState(title: "Setup Road", identifier: "uls.uxLab.cleanShot.setupRoadPlacement")
+        XCTAssertTrue(road.waitForExistence(timeout: 8))
+        XCTAssertTrue(road.isEnabled && road.isHittable)
+        XCTAssertFalse(settlement.isEnabled)
+        XCTAssertEqual(road.value as? String, "Place now")
+        XCTAssertEqual(settlement.value as? String, "Placed")
+        assertFrame(of: board, matches: boardFrame, message: "Setup steps must preserve the playable ocean.")
+        assertFrame(of: chooser, matches: chooserFrame, message: "Setup steps must keep the chooser in place.")
+        attachScreenshot(named: "Chooser 2 - Setup Road")
+
+        openCanonicalPostRollActionFixture()
+        let build = turnElement(identifier: "uls.turnObject.build", labels: ["Build"])
+        XCTAssertTrue(build.waitForExistence(timeout: 8))
+        build.tap()
+        XCTAssertTrue(chooser.waitForExistence(timeout: 8))
+        XCTAssertTrue(messages.buttons["uls.preview.chooser.buildCity"].firstMatch.exists)
+        XCTAssertEqual(road.frame.midX, roadX, accuracy: 2)
+        XCTAssertEqual(settlement.frame.midX, settlementX, accuracy: 2)
+        XCTAssertEqual(chooser.frame.midY, chooserFrame.midY, accuracy: 2)
+        attachScreenshot(named: "Chooser 3 - Normal Build")
+    }
+
     func testOpenMessagesExtensionAndCaptureCleanSetupGameplaySlice() throws {
         openUnluckySevensExtension()
         waitForUXLabChrome()

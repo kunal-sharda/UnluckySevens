@@ -70,6 +70,18 @@ struct GameShellView: View {
     }
     #endif
 
+    private var usesPieceChooserPreview: Bool {
+        #if DEBUG
+        viewModel.uxTestingIsActive && UserDefaults.standard.bool(forKey: "uls.debug.setupBuildChooser")
+        #else
+        false
+        #endif
+    }
+
+    #if DEBUG
+    @State private var showsSetupChooserPreview = true
+    #endif
+
     private static let displayCoordinateSpaceName = "uls.gameShell.display"
 
     let viewModel: LobbyDriverViewModel
@@ -585,10 +597,23 @@ struct GameShellView: View {
                            resolvedMode != .devCardRoadBuildingFirst, resolvedMode != .devCardRoadBuildingSecond {
                             Group {
                                 if let setupPlacementModel, isPhysicalSetup {
-                                    GamePhysicalSetupPieceRailView(
+                                    let setupRail = GamePhysicalSetupPieceRailView(
                                         model: setupPlacementModel,
                                         playerColor: physicalPlayerColor
                                     )
+                                    Group {
+                                        #if DEBUG
+                                        if usesPieceChooserPreview {
+                                            GameSetupBuildDockPreview(
+                                                playerColor: physicalPlayerColor,
+                                                isOpen: showsSetupChooserPreview,
+                                                onToggle: { showsSetupChooserPreview.toggle() }
+                                            )
+                                        } else { setupRail }
+                                        #else
+                                        setupRail
+                                        #endif
+                                    }
                                     .scaleEffect(physicalLayout.contentScale, anchor: .bottom)
                                 } else {
                                     GamePhysicalTurnPropRailView(
@@ -650,6 +675,21 @@ struct GameShellView: View {
                         }
 
 #if DEBUG
+                        if usesPieceChooserPreview, isPhysicalSetup,
+                           let setupPlacementModel, showsSetupChooserPreview {
+                            GamePieceChooserPreview(
+                                setup: setupPlacementModel, buildItems: [],
+                                playerColor: physicalPlayerColor,
+                                onSelect: { _ in showsSetupChooserPreview = true },
+                                onOpenBuildCosts: {}
+                            )
+                            .scaleEffect(physicalLayout.contentScale)
+                            .frame(height: actionSurfaceHeight)
+                            .frame(maxWidth: lowerRailWidth)
+                            .padding(.horizontal, GameTheme.shellPadding)
+                            .padding(.bottom, GameTheme.shellPadding + reservedTrayHeight)
+                            .zIndex(0.75)
+                        }
                         if !isGameOver, isPhysicalGameplayTurn {
                             Rectangle()
                                 .fill(Color.clear)
@@ -727,7 +767,7 @@ struct GameShellView: View {
                                 .accessibilityHidden(showsBuildReference || showsDevPurchase)
                                 .zIndex(0.75)
                             } else if shellRoute == .build, resolvedMode == .idle {
-                                GamePhysicalTurnActionSpreadView(
+                                let buildSpread = GamePhysicalTurnActionSpreadView(
                                     content: .build,
                                     hand: screenModel.handTray,
                                     ownedDevelopmentCards: screenModel.ownedDevCards,
@@ -740,6 +780,21 @@ struct GameShellView: View {
                                     onSelectDevCard: handleDevCardSelection,
                                     onOpenBuildCosts: openBuildReference
                                 )
+                                Group {
+                                    #if DEBUG
+                                    if usesPieceChooserPreview {
+                                        GamePieceChooserPreview(
+                                            setup: nil,
+                                            buildItems: screenModel.actionDock.buildShelfItems,
+                                            playerColor: physicalPlayerColor,
+                                            onSelect: handleBuildShelfSelection,
+                                            onOpenBuildCosts: openBuildReference
+                                        )
+                                    } else { buildSpread }
+                                    #else
+                                    buildSpread
+                                    #endif
+                                }
                                 .scaleEffect(physicalLayout.contentScale)
                                 .frame(height: actionSurfaceHeight)
                                 .frame(maxWidth: lowerRailWidth)
