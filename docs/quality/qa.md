@@ -221,6 +221,9 @@ The subsequent `scripts/ui-screenshot-catalog-supply-rack.txt` keeps a shallow c
 
 `scripts/ui-screenshot-catalog-player-tool-mat.txt` previews the player strip, top End action and flat collapsible tool mat under `uls.debug.playerToolMat`. Three captures cover stored tools, open Hand and open Build. Checks cover 44pt controls, show/tuck/put-away, recovered action-area height, fixed board/End frames, player details, End confirmation/cancel and no publication. This is an owner visual checkpoint on one iPhone; Trade retains its current chooser with the mat expanded.
 
+`scripts/ui-screenshot-catalog-persistent-hand-build.txt` uses the `build-bowl-affordable` fixture and default-off `uls.debug.buildBowl` composition. The independent reference retains all costs/VP above a visible hand; the chooser filters only Core-enabled builds and displays costs without VP. Three captures cover reference, chooser and Road placement. Checks cover omitted unaffordable Settlement, canonical cost labels, legal edge targets, fixed bottom Cancel Build, cancel/hand restoration, stable board and no publication. This remains a native visual checkpoint.
+
+
 
 `scripts/ui-screenshot-catalog-next-critique.txt` captures the existing settlement, connected-road and first-turn handoff states for grouped review. Capturing these states does not authorize gameplay changes.
 

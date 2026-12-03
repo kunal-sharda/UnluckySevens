@@ -72,6 +72,23 @@ struct GameShellView: View {
     }
     #endif
 
+    private var usesBuildBowlPreview: Bool {
+        #if DEBUG
+        viewModel.uxTestingIsActive && viewModel.isNormalPostRollActiveTurn
+            && UserDefaults.standard.bool(forKey: "uls.debug.buildBowl")
+        #else
+        false
+        #endif
+    }
+
+    private func cancelBuildBowlPreview() {
+        currentMode = .idle
+        shellRoute = .none
+        devCardDraft = nil
+        clearBoardSelection()
+        isHandOpen = true
+    }
+
     private var usesPlayerMatPreview: Bool {
         #if DEBUG
         viewModel.uxTestingIsActive && viewModel.isNormalPostRollActiveTurn
@@ -610,6 +627,18 @@ struct GameShellView: View {
                                 height: boardViewportLayout.size.height
                             )
                             .allowsHitTesting(!isGameInfoOpen && !showsBuildReference && !showsDevPurchase)
+                            .overlay {
+                                #if DEBUG
+                                if usesBuildBowlPreview, shellRoute == .build, resolvedMode == .idle {
+                                    GameAvailableBuildChooserPreview(
+                                        items: screenModel.actionDock.buildShelfItems,
+                                        playerColor: physicalPlayerColor,
+                                        onSelect: handleBuildShelfSelection
+                                    )
+                                    .clipShape(RoundedRectangle(cornerRadius: GameTheme.largeRadius + 8))
+                                }
+                                #endif
+                            }
                             .gameTutorialTarget(.board)
                             .accessibilityHidden(isPhysicalStartTurn && !isInspectingPreRollBoard && designPreviewID != "preview-map-inspection")
                             .clipShape(RoundedRectangle(cornerRadius: GameTheme.largeRadius + 8))
@@ -709,7 +738,27 @@ struct GameShellView: View {
                                 } else {
                                     Group {
                                         #if DEBUG
-                                        if playerMatIsTucked {
+                                        if usesBuildBowlPreview {
+                                            GameBuildBowlFooterPreview(
+                                                isBuilding: shellRoute == .build,
+                                                playerColor: physicalPlayerColor,
+                                                canBuild: screenModel.actionDock.buildShelfItems.contains(where: \.isEnabled),
+                                                onBuild: {
+                                                    handleActionSelection(.build, currentMode: resolvedMode,
+                                                        availability: screenModel.modeAvailability, actionDock: screenModel.actionDock)
+                                                },
+                                                onCosts: openBuildReference,
+                                                onTrade: {
+                                                    handleActionSelection(.trade, currentMode: resolvedMode,
+                                                        availability: screenModel.modeAvailability, actionDock: screenModel.actionDock)
+                                                },
+                                                onEnd: {
+                                                    handleActionSelection(.endTurn, currentMode: resolvedMode,
+                                                        availability: screenModel.modeAvailability, actionDock: screenModel.actionDock)
+                                                },
+                                                onCancel: cancelBuildBowlPreview
+                                            )
+                                        } else if playerMatIsTucked {
                                             Button(action: { setPreviewToolsExpanded(true) }) {
                                                 VStack(spacing: 3) {
                                                     Image(systemName: "chevron.up").font(.caption.weight(.semibold))
@@ -959,9 +1008,9 @@ struct GameShellView: View {
                                 .padding(.bottom, GameTheme.shellPadding + previewReservedTrayHeight)
                                 .transition(.opacity)
                                 .allowsHitTesting(!showsBuildReference && !showsDevPurchase)
-                                .accessibilityHidden(showsBuildReference || showsDevPurchase)
+                                .accessibilityHidden((showsBuildReference && !usesBuildBowlPreview) || showsDevPurchase)
                                 .zIndex(0.75)
-                            } else if shellRoute == .build, resolvedMode == .idle, !usesGatheredSupplyPreview {
+                            } else if shellRoute == .build, resolvedMode == .idle, !usesGatheredSupplyPreview, !usesBuildBowlPreview {
                                 let buildSpread = GamePhysicalTurnActionSpreadView(
                                     content: .build,
                                     hand: screenModel.handTray,
@@ -1348,7 +1397,8 @@ struct GameShellView: View {
                                 }
                                 .padding(.horizontal, 12)
                                 .padding(.top, physicalLayout.topBarHeight + publicRailHeight + 20)
-                                .padding(.bottom, bottomTrayHeight + physicalLayout.bottomRailPadding + 12)
+                                .padding(.bottom, bottomTrayHeight + physicalLayout.bottomRailPadding + 12
+                                    + (usesBuildBowlPreview && showsBuildReference ? actionSurfaceHeight + 12 : 0))
                                 .transition(motionPolicy.animatesSpatialMotion ? .move(edge: .bottom).combined(with: .opacity) : .opacity)
                             }
                             .frame(width: shellSize.width, height: shellSize.height)
@@ -1463,7 +1513,7 @@ struct GameShellView: View {
         }
         return shell
         .onAppear {
-            if shellRoute == .build, !previewsPortraitReference, preferences.shouldShowTip(.buildCosts) { openBuildReference() }
+            if shellRoute == .build, !usesBuildBowlPreview, !previewsPortraitReference, preferences.shouldShowTip(.buildCosts) { openBuildReference() }
             synchronizeMode(with: screenModel.modeAvailability)
             synchronizeBoardSelection(mode: resolvedMode)
             synchronizeHandTrayVisibility(for: resolvedMode)
@@ -1547,7 +1597,8 @@ struct GameShellView: View {
             }
         }
         .onChange(of: shellRoute) { _, newRoute in
-            if newRoute == .build, !previewsPortraitReference, preferences.shouldShowTip(.buildCosts) { openBuildReference() }
+            if usesBuildBowlPreview && newRoute == .none { isHandOpen = true }
+            if newRoute == .build, !usesBuildBowlPreview, !previewsPortraitReference, preferences.shouldShowTip(.buildCosts) { openBuildReference() }
             if newRoute != .build { showsBuildReference = false }
             NotificationCenter.default.post(
                 name: .gameBoardPanelOcclusionChanged,
@@ -2264,6 +2315,7 @@ struct GameShellView: View {
     }
 
     private func handleBuildShelfSelection(_ buildKind: GameBuildShelfItem.Kind) {
+        if usesBuildBowlPreview { isHandOpen = false }
         showsBuildReference = false
         shellRoute = .build
         switch buildKind {

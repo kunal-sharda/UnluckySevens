@@ -107,6 +107,7 @@ enum UXTestFixtures {
         UXTestFixture(id: "preview-road-building", title: "Preview Road Building", detail: "Local two-road draft only", defaultActorID: host, state: turnAfterRoll.state),
         drawVote,
         endTurnAction,
+        buildBowlAffordable,
         cityAtSettlementLimit,
         waitingOnAlice,
         waitingOnDiscard,
@@ -449,6 +450,24 @@ enum UXTestFixtures {
         detail: "Active draw proposal awaiting another player's vote.",
         defaultActorID: alice,
         state: makeDrawVoteState()
+    )
+
+    private static let buildBowlAffordable = UXTestFixture(
+        id: "build-bowl-affordable",
+        title: "Available builds",
+        detail: "Road and City affordable; no sheep for Settlement. Reference retains every cost.",
+        defaultActorID: host,
+        state: makeTurnFixture(
+            rev: 9, currentPlayer: host,
+            resourcesByPlayer: [
+                host: ResourceHandV1(wood: 3, brick: 3, sheep: 0, wheat: 2, ore: 3),
+                alice: ResourceHandV1(wood: 1, brick: 2, sheep: 3, wheat: 1, ore: 1),
+                ben: ResourceHandV1(wood: 2, brick: 1, sheep: 1, wheat: 3)
+            ],
+            largestArmyOwner: nil, largestArmySize: 0,
+            longestRoadOwner: nil, longestRoadLength: 0,
+            turnState: TurnStateV1(step: .afterRoll, lastRoll: DiceRollV1(d1: 3, d2: 5))
+        )
     )
 
     private static let endTurnAction = UXTestFixture(

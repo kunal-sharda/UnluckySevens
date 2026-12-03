@@ -1732,6 +1732,75 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(gameplayActionEvidenceValue(), before)
     }
 
+    func testPersistentHandAvailableBuildPreview() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Available builds")
+        hideUXLabChromeWithoutChangingFixture()
+        let costs = messages.buttons["uls.buildCosts.open"].firstMatch
+        let build = messages.buttons["uls.turnObject.build"].firstMatch
+        let cancel = messages.buttons["uls.preview.build.cancel"].firstMatch
+        let chooser = turnElement(identifier: "uls.preview.build.chooser", labels: [])
+        let road = messages.buttons["uls.preview.build.choice.buildRoad"].firstMatch
+        let city = messages.buttons["uls.preview.build.choice.buildCity"].firstMatch
+        let settlement = messages.buttons["uls.preview.build.choice.buildSettlement"].firstMatch
+        let wood = messages.descendants(matching: .any)["uls.physicalProps.handCard.wood"].firstMatch
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        XCTAssertTrue(costs.waitForExistence(timeout: 8))
+        XCTAssertTrue(wood.waitForExistence(timeout: 5))
+        let boardFrame = board.frame
+        let before = gameplayActionEvidenceValue()
+        costs.tap()
+        let reference = turnElement(identifier: "uls.buildCosts.reference", labels: [])
+        XCTAssertTrue(reference.waitForExistence(timeout: 5))
+        XCTAssertTrue(wood.exists)
+        XCTAssertTrue(messages.staticTexts["0 VP"].firstMatch.exists)
+        XCTAssertTrue(messages.staticTexts["1 VP"].firstMatch.exists)
+        XCTAssertTrue(messages.staticTexts["2 VP · replaces a settlement"].firstMatch.exists)
+        for kind in ["buildRoad", "buildSettlement", "buildCity"] {
+            XCTAssertTrue(messages.buttons["uls.tutorial.build.\(kind)"].firstMatch.exists)
+        }
+        XCTAssertFalse(messages.buttons["uls.tutorial.build.buildSettlement"].firstMatch.isEnabled)
+        XCTAssertLessThanOrEqual(reference.frame.maxY, wood.frame.minY)
+        assertFrame(of: board, matches: boardFrame, message: "Reading costs must preserve the board.")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        attachScreenshot(named: "Persistent Hand 1 - Costs and VP reference")
+        messages.buttons["uls.purchase.close"].firstMatch.tap()
+        XCTAssertTrue(reference.waitForNonExistence(timeout: 5))
+        build.tap()
+        XCTAssertTrue(chooser.waitForExistence(timeout: 5))
+        XCTAssertTrue(road.isHittable)
+        XCTAssertTrue(city.isHittable)
+        XCTAssertFalse(settlement.exists)
+        XCTAssertTrue((road.value as? String ?? "").contains("1 Wood"))
+        XCTAssertTrue((road.value as? String ?? "").contains("1 Brick"))
+        XCTAssertTrue((city.value as? String ?? "").contains("3 Ore"))
+        XCTAssertEqual(chooser.staticTexts.matching(NSPredicate(format: "label CONTAINS 'VP'")).count, 0)
+        XCTAssertGreaterThanOrEqual(cancel.frame.height, 44)
+        XCTAssertTrue(cancel.isHittable)
+        let cancelFrame = cancel.frame
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        attachScreenshot(named: "Persistent Hand 2 - Available builds")
+        cancel.tap()
+        XCTAssertTrue(chooser.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(wood.waitForExistence(timeout: 5))
+        XCTAssertTrue(costs.isHittable)
+        build.tap()
+        XCTAssertTrue(road.waitForExistence(timeout: 5))
+        road.tap()
+        XCTAssertTrue(chooser.waitForNonExistence(timeout: 5))
+        XCTAssertNotNil(try boardTargetCoordinate(kind: "edge", timeout: 5))
+        assertFrame(of: cancel, matches: cancelFrame, message: "Cancel Build must remain in the same bottom position.")
+        assertFrame(of: board, matches: boardFrame, message: "Choosing a piece must preserve the board.")
+        XCTAssertTrue(cancel.isHittable)
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        attachScreenshot(named: "Persistent Hand 3 - Cancel placement")
+        cancel.tap()
+        XCTAssertTrue(wood.waitForExistence(timeout: 5))
+        XCTAssertTrue(costs.isHittable && build.isHittable)
+        XCTAssertFalse(cancel.exists)
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
     func testPlayerStripToolMatPreview() throws {
         openCanonicalPostRollActionFixture()
         let show = messages.buttons["uls.preview.tools.show"].firstMatch
