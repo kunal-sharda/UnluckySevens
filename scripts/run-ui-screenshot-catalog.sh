@@ -219,6 +219,12 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
   fi
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.setupBuildChooser' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.groupedBuildSupply' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
+  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.sharedPropTray' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
+  if [[ "$TEST_NAME" == testSharedPropTrayPreview ]]; then
+    /usr/libexec/PlistBuddy -c 'Add :uls.debug.sharedPropTray bool true' "$PREFERENCES_PATH"
+    /usr/libexec/PlistBuddy -c 'Delete :uls.tutorialPopupsEnabled' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
+    /usr/libexec/PlistBuddy -c 'Add :uls.tutorialPopupsEnabled bool false' "$PREFERENCES_PATH"
+  fi
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.gatheredSupply' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   if [[ "$TEST_NAME" == testGatheredBuildSupplyPreview ]]; then
     /usr/libexec/PlistBuddy -c 'Add :uls.debug.gatheredSupply bool true' "$PREFERENCES_PATH"

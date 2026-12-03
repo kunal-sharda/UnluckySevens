@@ -1732,6 +1732,57 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(gameplayActionEvidenceValue(), before)
     }
 
+    func testSharedPropTrayPreview() throws {
+        openCanonicalPostRollActionFixture()
+        let build = messages.buttons["uls.turnObject.build"].firstMatch
+        let hand = messages.buttons["uls.physicalProps.hand"].firstMatch
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let road = messages.buttons["uls.physicalProps.build.buildRoad"].firstMatch
+        let wood = messages.descendants(matching: .any)["uls.physicalProps.handCard.wood"].firstMatch
+        XCTAssertTrue(build.waitForExistence(timeout: 8))
+        XCTAssertTrue(wood.waitForExistence(timeout: 5), "The shared tray must coexist with the visible hand.")
+        XCTAssertTrue(hand.isSelected)
+        XCTAssertTrue(build.isHittable)
+        XCTAssertGreaterThanOrEqual(build.frame.width, 44)
+        XCTAssertGreaterThanOrEqual(build.frame.height, 44)
+        XCTAssertLessThanOrEqual(build.frame.width, 79.5)
+        let trade = messages.buttons["uls.turnObject.trade"].firstMatch
+        let end = messages.buttons["uls.turnObject.endTurn"].firstMatch
+        let controls = [hand, build, trade, end]
+        for control in controls {
+            XCTAssertTrue(control.isHittable)
+            XCTAssertGreaterThanOrEqual(control.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(control.frame.height, 44)
+            XCTAssertEqual(control.frame.width, 79, accuracy: 0.5)
+        }
+        for index in 1..<controls.count {
+            XCTAssertEqual(controls[index].frame.midX - controls[index - 1].frame.midX, 79, accuracy: 0.5)
+        }
+        let endFrame = end.frame
+        let boardFrame = board.frame
+        let handFrame = hand.frame
+        let before = gameplayActionEvidenceValue()
+        attachScreenshot(named: "Shared Tray 1 - Hand visible")
+        build.tap()
+        XCTAssertTrue(road.waitForExistence(timeout: 5))
+        XCTAssertEqual(build.label, "Put away pieces")
+        assertFrame(of: board, matches: boardFrame, message: "The shared tray must preserve the playable board.")
+        assertFrame(of: hand, matches: handFrame, message: "The shared tray must preserve Hand's original slot.")
+        assertFrame(of: end, matches: endFrame, message: "End must remain outside the shared tray in its original slot.")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        attachScreenshot(named: "Shared Tray 2 - Build open")
+        build.tap()
+        XCTAssertTrue(road.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(build.label, "Build")
+        hand.tap()
+        XCTAssertTrue(wood.waitForExistence(timeout: 5))
+        XCTAssertTrue(hand.isSelected)
+        assertFrame(of: board, matches: boardFrame, message: "Returning to Hand must preserve the board.")
+        assertFrame(of: hand, matches: handFrame, message: "Returning to Hand must preserve its slot.")
+        assertFrame(of: end, matches: endFrame, message: "End must remain outside the shared tray in its original slot.")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
     func testGroupedBuildSupplyPreview() throws {
         openCanonicalPostRollActionFixture()
         let build = turnElement(identifier: "uls.turnObject.build", labels: ["Build"])

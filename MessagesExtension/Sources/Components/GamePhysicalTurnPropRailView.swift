@@ -14,8 +14,32 @@ struct GamePhysicalTurnPropRailView: View {
     var previewsGroupedBuildSupply = false
     var buildSupplyVariant = 0
     var separatesBuildSupply = false
+    var previewsSharedTray = false
 
     var body: some View {
+        Group {
+            #if DEBUG
+            if previewsSharedTray {
+                GameSharedPropTrayPreview(
+                    labels: layoutSlots.prefix(3).map { visibleTitle(for: $0.kind) },
+                    selectedIndex: layoutSlots.prefix(3).firstIndex(where: selectionState)
+                ) {
+                    railContents
+                }
+            } else {
+                railContents
+            }
+            #else
+            railContents
+            #endif
+        }
+        .frame(maxWidth: 316, maxHeight: .infinity, alignment: .bottom)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("uls.turn.objectRail")
+        .accessibilityLabel("Turn objects")
+    }
+
+    private var railContents: some View {
         HStack(alignment: .top, spacing: 0) {
             ForEach(layoutSlots) { slot in
                 if slot.isAvailable {
@@ -31,10 +55,6 @@ struct GamePhysicalTurnPropRailView: View {
                 }
             }
         }
-        .frame(maxWidth: 316, maxHeight: .infinity, alignment: .bottom)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("uls.turn.objectRail")
-        .accessibilityLabel("Turn objects")
     }
 
     private var physicalSlots: [GameTurnObjectRailSlot] {
@@ -75,7 +95,7 @@ struct GamePhysicalTurnPropRailView: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier(accessibilityIdentifier(for: slot))
             .accessibilityLabel(
-                previewsGroupedBuildSupply && buildSupplyVariant > 0 && slot.kind == .build && isSelected
+                (previewsSharedTray || (previewsGroupedBuildSupply && buildSupplyVariant > 0)) && slot.kind == .build && isSelected
                     ? "Put away pieces" : accessibilityLabel(for: slot.kind)
             )
             .accessibilityValue(accessibilityValue(for: slot.kind))
@@ -90,7 +110,26 @@ struct GamePhysicalTurnPropRailView: View {
         isSelected: Bool
     ) -> some View {
         #if DEBUG
-        if previewsGroupedBuildSupply && slot.kind == .build && (1...4).contains(buildSupplyVariant) {
+        if previewsSharedTray && slot.kind != .endTurn {
+            VStack(spacing: 0) {
+                Group {
+                    if slot.kind == .build {
+                        GameSharedTrayBuildPiecesPreview(playerColor: playerColor, isOpen: isSelected)
+                    } else {
+                        prop(for: slot, isSelected: isSelected)
+                            .frame(width: 48, height: GamePhysicalTurnLayout.propVisualHeight)
+                            .offset(
+                                x: opticalHorizontalOffset(for: slot.kind),
+                                y: opticalVerticalOffset(for: slot.kind) + (isSelected ? -2 : 0)
+                            )
+                    }
+                }
+                .frame(height: 40, alignment: .bottom)
+                Color.clear.frame(height: 18)
+            }
+            .frame(maxWidth: .infinity, minHeight: 58, maxHeight: 58, alignment: .top)
+            .contentShape(Rectangle())
+        } else if previewsGroupedBuildSupply && slot.kind == .build && (1...4).contains(buildSupplyVariant) {
             Group {
                 switch buildSupplyVariant {
                 case 1: GameBuildSupplyVariantA(playerColor: playerColor, isOpen: isSelected)

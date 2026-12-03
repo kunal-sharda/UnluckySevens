@@ -95,6 +95,15 @@ struct GameShellView: View {
         #endif
     }
 
+    private var usesSharedPropTrayPreview: Bool {
+        #if DEBUG
+        viewModel.uxTestingIsActive && viewModel.isNormalPostRollActiveTurn
+            && UserDefaults.standard.bool(forKey: "uls.debug.sharedPropTray")
+        #else
+        false
+        #endif
+    }
+
     private var usesGatheredSupplyPreview: Bool {
         #if DEBUG
         viewModel.uxTestingIsActive && viewModel.isNormalPostRollActiveTurn
@@ -666,7 +675,8 @@ struct GameShellView: View {
                                         onToggleHand: handleHandToggle,
                                         previewsGroupedBuildSupply: usesGroupedBuildSupplyPreview,
                                         buildSupplyVariant: activeBuildSupplyVariant,
-                                        separatesBuildSupply: usesGatheredSupplyPreview
+                                        separatesBuildSupply: usesGatheredSupplyPreview,
+                                        previewsSharedTray: usesSharedPropTrayPreview
                                     )
                                     .scaleEffect(physicalLayout.contentScale, anchor: .bottom)
                                 }
