@@ -217,7 +217,7 @@ After owner rejection of A/B/C, `scripts/ui-screenshot-catalog-gathered-supply.t
 
 The subsequent `scripts/ui-screenshot-catalog-supply-rack.txt` keeps a shallow chip-style rack in the original Build slot. It captures Hand with a full rack and Build with an empty rack, then verifies close/return-to-Hand, the original slot width, 44pt target, stable board/Hand frames and no publication. The gathered-supply flag stays absent; this remains a visual checkpoint.
 
-`scripts/ui-screenshot-catalog-shared-prop-tray.txt` previews one shallow holder for Hand/Build/Trade, with End outside. Its two captures show Hand and Build open; checks cover all four original 79pt slots and 44pt targets, stable board/Hand/End frames, return to Hand and no publication. Only `uls.debug.sharedPropTray` is enabled; this default-off DEBUG composition remains a visual checkpoint.
+`scripts/ui-screenshot-catalog-shared-prop-tray.txt` previews one shallow holder for Hand/Build/Trade, with End outside. Its three captures show all tools stored, Hand open and Build open. Checks cover all four original 79pt slots and 44pt targets, stable board/Hand/End frames, explicit return labels and open/close for Hand/Build/Trade, return to Hand and no publication. The current refinement uses arrow-only selected slots and a standalone End flag without a wood tag. Only `uls.debug.sharedPropTray` is enabled; this default-off DEBUG composition remains a visual checkpoint.
 
 `scripts/ui-screenshot-catalog-next-critique.txt` captures the existing settlement, connected-road and first-turn handoff states for grouped review. Capturing these states does not authorize gameplay changes.
 

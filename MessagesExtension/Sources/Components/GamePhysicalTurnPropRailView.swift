@@ -95,7 +95,9 @@ struct GamePhysicalTurnPropRailView: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier(accessibilityIdentifier(for: slot))
             .accessibilityLabel(
-                (previewsSharedTray || (previewsGroupedBuildSupply && buildSupplyVariant > 0)) && slot.kind == .build && isSelected
+                previewsSharedTray && isSelected && slot.kind != .endTurn
+                    ? sharedTrayReturnLabel(for: slot.kind)
+                    : (previewsGroupedBuildSupply && buildSupplyVariant > 0) && slot.kind == .build && isSelected
                     ? "Put away pieces" : accessibilityLabel(for: slot.kind)
             )
             .accessibilityValue(accessibilityValue(for: slot.kind))
@@ -110,11 +112,20 @@ struct GamePhysicalTurnPropRailView: View {
         isSelected: Bool
     ) -> some View {
         #if DEBUG
-        if previewsSharedTray && slot.kind != .endTurn {
+        if previewsSharedTray && slot.kind == .endTurn {
+            GameSharedTrayEndPreview(playerColor: playerColor, isSelected: isSelected)
+        } else if previewsSharedTray {
             VStack(spacing: 0) {
                 Group {
-                    if slot.kind == .build {
-                        GameSharedTrayBuildPiecesPreview(playerColor: playerColor, isOpen: isSelected)
+                    if isSelected {
+                        Image(systemName: "arrow.down")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(GamePhysicalTurnPalette.primaryText)
+                            .frame(width: 48, height: 36)
+                            .offset(y: 5)
+                            .accessibilityHidden(true)
+                    } else if slot.kind == .build {
+                        GameSharedTrayBuildPiecesPreview(playerColor: playerColor)
                     } else {
                         prop(for: slot, isSelected: isSelected)
                             .frame(width: 48, height: GamePhysicalTurnLayout.propVisualHeight)
@@ -285,6 +296,15 @@ struct GamePhysicalTurnPropRailView: View {
             return selectedDockKind == .devCards
         case .endTurn:
             return selectedDockKind == .endTurn
+        }
+    }
+
+    private func sharedTrayReturnLabel(for kind: GameTurnObjectRailSlot.Kind) -> String {
+        switch kind {
+        case .hand: "Put away cards"
+        case .build: "Put away pieces"
+        case .trade: "Close trade"
+        case .devCards, .endTurn: accessibilityLabel(for: kind)
         }
     }
 
