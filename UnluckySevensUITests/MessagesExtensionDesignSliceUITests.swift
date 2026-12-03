@@ -1732,6 +1732,82 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(gameplayActionEvidenceValue(), before)
     }
 
+    func testPlayerActionRowReferencePreview() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Available builds")
+        hideUXLabChromeWithoutChangingFixture()
+        let players = messages.buttons["uls.preview.players"].firstMatch
+        let wood = messages.descendants(matching: .any)["uls.physicalProps.handCard.wood"].firstMatch
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let costs = messages.buttons["uls.buildCosts.open"].firstMatch
+        let build = messages.buttons["uls.turnObject.build"].firstMatch
+        let end = messages.buttons["uls.turnObject.endTurn"].firstMatch
+        XCTAssertTrue(players.waitForExistence(timeout: 8))
+        XCTAssertTrue(wood.exists)
+        let boardFrame = board.frame
+        let before = gameplayActionEvidenceValue()
+        for control in [players, costs, build, messages.buttons["uls.turnObject.trade"].firstMatch] {
+            XCTAssertTrue(control.isHittable)
+            XCTAssertGreaterThanOrEqual(control.frame.minY, wood.frame.maxY)
+            XCTAssertGreaterThanOrEqual(control.frame.height, 44)
+        }
+        XCTAssertLessThan(end.frame.maxY, board.frame.minY)
+        attachScreenshot(named: "Action Row 1 - Below the hand")
+        players.tap()
+        let roster = turnElement(identifier: "uls.turn.gameInfo", labels: [])
+        XCTAssertTrue(roster.waitForExistence(timeout: 5))
+        for name in ["Kunal", "Maya", "Theo"] {
+            XCTAssertTrue(roster.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch.exists)
+        }
+        assertFrame(of: board, matches: boardFrame, message: "Roster must preserve the board.")
+        attachScreenshot(named: "Action Row 2 - Full roster")
+        messages.buttons["uls.gameInfo.close"].firstMatch.tap()
+        XCTAssertTrue(wood.waitForExistence(timeout: 5))
+        end.tap()
+        let endCancel = messages.buttons["uls.turn.endConfirmation.cancel"].firstMatch
+        XCTAssertTrue(endCancel.waitForExistence(timeout: 5))
+        endCancel.tap()
+        XCTAssertTrue(wood.waitForExistence(timeout: 5))
+        build.tap()
+        let road = messages.buttons["uls.preview.build.choice.buildRoad"].firstMatch
+        XCTAssertTrue(road.waitForExistence(timeout: 5))
+        messages.buttons["uls.preview.build.cancel"].firstMatch.tap()
+        XCTAssertTrue(wood.waitForExistence(timeout: 5))
+        costs.tap()
+        let reference = turnElement(identifier: "uls.buildCosts.reference", labels: [])
+        XCTAssertTrue(reference.waitForExistence(timeout: 5))
+        let extras = messages.buttons["uls.buildCosts.extras"].firstMatch
+        let scroll = messages.scrollViews["uls.buildCosts.scroll"].firstMatch
+        if !extras.isHittable { scroll.swipeUp() }
+        XCTAssertTrue(extras.isHittable)
+        extras.tap()
+        XCTAssertEqual(extras.value as? String, "Expanded")
+        scroll.swipeUp()
+        let monopoly = messages.descendants(matching: .any)["uls.buildCosts.deck.monopoly"].firstMatch
+        if !monopoly.isHittable { scroll.swipeUp() }
+        for (card, count) in [("knight", "14"), ("victoryPoint", "5"), ("roadBuilding", "2"), ("yearOfPlenty", "2"), ("monopoly", "2")] {
+            let category = messages.descendants(matching: .any)["uls.buildCosts.deck.\(card)"].firstMatch
+            XCTAssertTrue(category.exists)
+            XCTAssertEqual(category.value as? String, count)
+        }
+        XCTAssertTrue(messages.staticTexts["Longest Road"].firstMatch.exists)
+        XCTAssertTrue(messages.staticTexts["Largest Army"].firstMatch.exists)
+        XCTAssertTrue(messages.staticTexts.matching(NSPredicate(format: "label CONTAINS 'At least 5 roads'")).firstMatch.exists)
+        XCTAssertTrue(messages.staticTexts.matching(NSPredicate(format: "label CONTAINS 'at least 3 Knights'")).firstMatch.exists)
+        XCTAssertEqual(reference.staticTexts.matching(NSPredicate(format: "label == '2 VP'")).count, 2)
+        XCTAssertTrue(wood.exists)
+        XCTAssertLessThanOrEqual(reference.frame.maxY, wood.frame.minY)
+        assertFrame(of: board, matches: boardFrame, message: "Reference must preserve the board.")
+        attachScreenshot(named: "Action Row 3 - Awards and original deck")
+        if !extras.isHittable { scroll.swipeDown() }
+        extras.tap()
+        XCTAssertEqual(extras.value as? String, "Collapsed")
+        messages.buttons["uls.purchase.close"].firstMatch.tap()
+        XCTAssertTrue(wood.waitForExistence(timeout: 5))
+        XCTAssertTrue(players.isHittable)
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
     func testPersistentHandAvailableBuildPreview() throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Available builds")

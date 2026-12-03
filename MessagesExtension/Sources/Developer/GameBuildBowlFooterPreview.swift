@@ -11,6 +11,9 @@ struct GameBuildBowlFooterPreview: View {
     let onEnd: () -> Void
     let onCancel: () -> Void
 
+    var localPlayer: GameInfoPlayerSummary? = nil
+    var onPlayers: () -> Void = {}
+
     var body: some View {
         Group {
             if isBuilding {
@@ -22,15 +25,27 @@ struct GameBuildBowlFooterPreview: View {
                     .accessibilityIdentifier("uls.preview.build.cancel")
             } else {
                 HStack(alignment: .bottom, spacing: 0) {
-                    Button(action: onCosts) {
-                        VStack(spacing: 3) {
-                            Image(systemName: "list.bullet.rectangle.portrait")
-                                .font(.system(size: 25, weight: .regular))
-                                .frame(height: 36)
-                            Text("Build Costs").font(.caption.weight(.semibold))
-                        }.frame(width: 79, height: 58).contentShape(Rectangle())
+                    if let localPlayer {
+                        Button(action: onPlayers) {
+                            VStack(spacing: 3) {
+                                ZStack {
+                                    Circle().fill(GameTheme.surface)
+                                    Circle().strokeBorder(playerColor, lineWidth: 3)
+                                    Text(String(localPlayer.displayName.prefix(1)).uppercased())
+                                        .font(.headline).foregroundStyle(GameTheme.felt)
+                                }.frame(width: 34, height: 36)
+                                HStack(spacing: 3) {
+                                    Text(localPlayer.displayName).lineLimit(1)
+                                    Image(systemName: "chevron.up").font(.system(size: 8, weight: .bold))
+                                }.font(.caption.weight(.semibold))
+                            }.frame(width: 79, height: 58).contentShape(Rectangle())
+                        }
+                        .accessibilityLabel("Players, " + localPlayer.displayName)
+                        .accessibilityHint("Opens the full roster")
+                        .accessibilityIdentifier("uls.preview.players")
+                    } else {
+                        costsButton
                     }
-                    .accessibilityIdentifier("uls.buildCosts.open")
                     Button(action: onBuild) {
                         VStack(spacing: 0) {
                             ZStack {
@@ -54,18 +69,33 @@ struct GameBuildBowlFooterPreview: View {
                             Text("Trade").font(.caption.weight(.semibold))
                         }.frame(width: 79, height: 58).contentShape(Rectangle())
                     }.accessibilityIdentifier("uls.turnObject.trade")
+                    if localPlayer != nil {
+                        costsButton
+                    } else {
                     Button(action: onEnd) {
                         VStack(spacing: 3) {
                             GameTurnFlagPropView(color: playerColor, isSelected: false).frame(width: 32, height: 36)
                             Text("End").font(.caption.weight(.semibold))
                         }.frame(width: 79, height: 58).contentShape(Rectangle())
                     }.accessibilityIdentifier("uls.turnObject.endTurn")
+                    }
                 }
             }
         }
         .buttonStyle(.plain)
         .foregroundStyle(GamePhysicalTurnPalette.primaryText)
         .frame(width: 316, height: 58)
+    }
+    private var costsButton: some View {
+        Button(action: onCosts) {
+                        VStack(spacing: 3) {
+                            Image(systemName: "list.bullet.rectangle.portrait")
+                                .font(.system(size: 25, weight: .regular))
+                                .frame(height: 36)
+                            Text("Build Costs").font(.caption.weight(.semibold))
+                        }.frame(width: 79, height: 58).contentShape(Rectangle())
+                    }
+                    .accessibilityIdentifier("uls.buildCosts.open")
     }
 }
 #endif

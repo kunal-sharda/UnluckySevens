@@ -81,6 +81,14 @@ struct GameShellView: View {
         #endif
     }
 
+    private var usesPlayerActionRowPreview: Bool {
+        #if DEBUG
+        usesBuildBowlPreview && UserDefaults.standard.bool(forKey: "uls.debug.playerActionRow")
+        #else
+        false
+        #endif
+    }
+
     private func cancelBuildBowlPreview() {
         currentMode = .idle
         shellRoute = .none
@@ -529,7 +537,11 @@ struct GameShellView: View {
                                                 prompt: physicalHeaderPrompt,
                                                 isGameInfoOpen: isGameInfoOpen,
                                                 onSettingsTap: onSettingsTap,
-                                                onGameInfoTap: handleGameInfoToggle
+                                                onGameInfoTap: handleGameInfoToggle,
+                                                onEndTurn: usesPlayerActionRowPreview ? {
+                                                    handleActionSelection(.endTurn, currentMode: resolvedMode,
+                                                        availability: screenModel.modeAvailability, actionDock: screenModel.actionDock)
+                                                } : nil
                                             )
                                                 }
                                                 #else
@@ -756,7 +768,9 @@ struct GameShellView: View {
                                                     handleActionSelection(.endTurn, currentMode: resolvedMode,
                                                         availability: screenModel.modeAvailability, actionDock: screenModel.actionDock)
                                                 },
-                                                onCancel: cancelBuildBowlPreview
+                                                onCancel: cancelBuildBowlPreview,
+                                                localPlayer: usesPlayerActionRowPreview ? screenModel.gameInfo.players.first(where: \.isLocalPlayer) : nil,
+                                                onPlayers: handleGameInfoToggle
                                             )
                                         } else if playerMatIsTucked {
                                             Button(action: { setPreviewToolsExpanded(true) }) {

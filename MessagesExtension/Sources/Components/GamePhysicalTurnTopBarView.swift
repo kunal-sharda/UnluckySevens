@@ -7,6 +7,7 @@ struct GamePhysicalTurnTopBarView: View {
     let isGameInfoOpen: Bool
     let onSettingsTap: () -> Void
     let onGameInfoTap: () -> Void
+    let onEndTurn: (() -> Void)?
 
     init(
         title: String,
@@ -14,7 +15,8 @@ struct GamePhysicalTurnTopBarView: View {
         prompt: GamePhysicalTurnHeaderPrompt? = nil,
         isGameInfoOpen: Bool,
         onSettingsTap: @escaping () -> Void,
-        onGameInfoTap: @escaping () -> Void
+        onGameInfoTap: @escaping () -> Void,
+        onEndTurn: (() -> Void)? = nil
     ) {
         self.title = title
         self.subtitle = subtitle
@@ -22,6 +24,7 @@ struct GamePhysicalTurnTopBarView: View {
         self.isGameInfoOpen = isGameInfoOpen
         self.onSettingsTap = onSettingsTap
         self.onGameInfoTap = onGameInfoTap
+        self.onEndTurn = onEndTurn
     }
 
     var body: some View {
@@ -64,12 +67,22 @@ struct GamePhysicalTurnTopBarView: View {
             .accessibilityLabel(prompt?.text ?? "\(title), \(subtitle)")
             .accessibilityIdentifier("uls.turn.status")
 
+            if let onEndTurn {
+                Button("End turn", action: onEndTurn)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(GamePhysicalTurnPalette.primaryText)
+                    .frame(minWidth: 58, minHeight: 44)
+                    .contentShape(Rectangle())
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("uls.turnObject.endTurn")
+            } else {
             iconButton(
                 title: "Players and game information",
                 systemImage: "person.2.fill",
                 isSelected: isGameInfoOpen,
                 action: onGameInfoTap
             )
+            }
         }
         .padding(.horizontal, 4)
         .accessibilityElement(children: .contain)

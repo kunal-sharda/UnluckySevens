@@ -29,9 +29,35 @@ struct GameBuildCostReferenceView: View {
         #endif
     }
 
+    private var showsExpandedReferencePreview: Bool {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "uls.debug.playerActionRow")
+        #else
+        false
+        #endif
+    }
+
+    private var referenceHeader: some View {
+        HStack {
+                Text("Build Costs").font(GameTheme.titleFont).accessibilityAddTraits(.isHeader)
+                Spacer()
+                Button(action: onClose) {
+                    Image(systemName: "chevron.down").frame(width: 44, height: 44).contentShape(Rectangle())
+                }
+                .accessibilityLabel("Put away Build Costs")
+                .accessibilityIdentifier("uls.purchase.close")
+            }
+    }
+
     private var shippingCard: some View {
         Group {
-            if dynamicTypeSize.isAccessibilitySize {
+            if showsExpandedReferencePreview {
+                VStack(spacing: 8) {
+                    referenceHeader
+                    ScrollView { content }.scrollBounceBehavior(.basedOnSize)
+                        .accessibilityIdentifier("uls.buildCosts.scroll")
+                }
+            } else if dynamicTypeSize.isAccessibilitySize {
                 ScrollView { content }.scrollBounceBehavior(.basedOnSize)
             } else {
                 ViewThatFits(in: .vertical) {
@@ -51,15 +77,7 @@ struct GameBuildCostReferenceView: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Build Costs").font(GameTheme.titleFont).accessibilityAddTraits(.isHeader)
-                Spacer()
-                Button(action: onClose) {
-                    Image(systemName: "chevron.down").frame(width: 44, height: 44).contentShape(Rectangle())
-                }
-                .accessibilityLabel("Put away Build Costs")
-                .accessibilityIdentifier("uls.purchase.close")
-            }
+            if !showsExpandedReferencePreview { referenceHeader }
             ForEach(items) { item in
                 Button { onBuild(item.kind) } label: {
                     row(title: item.title, points: item.kind == .buildRoad ? "0 VP" : item.kind == .buildSettlement ? "1 VP" : "2 VP · replaces a settlement",
@@ -80,6 +98,11 @@ struct GameBuildCostReferenceView: View {
             }
             .accessibilityHint("Opens purchase confirmation without buying a card")
             .accessibilityIdentifier("uls.buildCosts.dev")
+            #if DEBUG
+            if UserDefaults.standard.bool(forKey: "uls.debug.playerActionRow") {
+                GameAwardsDeckReferencePreview()
+            }
+            #endif
             if showsTutorialControls {
                 Divider()
                 GameTutorialPreferenceControls(onDisableTip: onDisableTip, onDisableAll: onDisableAll,
