@@ -8,6 +8,7 @@ struct GamePhysicalTurnTopBarView: View {
     let onSettingsTap: () -> Void
     let onGameInfoTap: () -> Void
     let onEndTurn: (() -> Void)?
+    let emphasizesEndTurn: Bool
 
     init(
         title: String,
@@ -16,7 +17,8 @@ struct GamePhysicalTurnTopBarView: View {
         isGameInfoOpen: Bool,
         onSettingsTap: @escaping () -> Void,
         onGameInfoTap: @escaping () -> Void,
-        onEndTurn: (() -> Void)? = nil
+        onEndTurn: (() -> Void)? = nil,
+        emphasizesEndTurn: Bool = false
     ) {
         self.title = title
         self.subtitle = subtitle
@@ -25,6 +27,7 @@ struct GamePhysicalTurnTopBarView: View {
         self.onSettingsTap = onSettingsTap
         self.onGameInfoTap = onGameInfoTap
         self.onEndTurn = onEndTurn
+        self.emphasizesEndTurn = emphasizesEndTurn
     }
 
     var body: some View {
@@ -68,13 +71,24 @@ struct GamePhysicalTurnTopBarView: View {
             .accessibilityIdentifier("uls.turn.status")
 
             if let onEndTurn {
-                Button("End turn", action: onEndTurn)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(GamePhysicalTurnPalette.primaryText)
-                    .frame(minWidth: 58, minHeight: 44)
-                    .contentShape(Rectangle())
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("uls.turnObject.endTurn")
+                Button(action: onEndTurn) {
+                    Text("End turn")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(GamePhysicalTurnPalette.primaryText)
+                        .padding(.horizontal, emphasizesEndTurn ? 12 : 0)
+                        .frame(minWidth: 58, minHeight: 34)
+                        .overlay {
+                            if emphasizesEndTurn {
+                                RoundedRectangle(cornerRadius: 9)
+                                    .strokeBorder(Color(red: 0.90, green: 0.31, blue: 0.26), lineWidth: 2)
+                            }
+                        }
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Opens end-turn confirmation")
+                .accessibilityIdentifier("uls.turnObject.endTurn")
             } else {
             iconButton(
                 title: "Players and game information",

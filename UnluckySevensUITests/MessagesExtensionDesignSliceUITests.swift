@@ -1732,6 +1732,76 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(gameplayActionEvidenceValue(), before)
     }
 
+    func testFloatingRosterPreview() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Available builds")
+        hideUXLabChromeWithoutChangingFixture()
+        let roster = turnElement(identifier: "uls.preview.floatingRoster", labels: [])
+        let wood = messages.descendants(matching: .any)["uls.physicalProps.handCard.wood"].firstMatch
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let build = messages.buttons["uls.turnObject.build"].firstMatch
+        let trade = messages.buttons["uls.turnObject.trade"].firstMatch
+        let costs = messages.buttons["uls.buildCosts.open"].firstMatch
+        let end = messages.buttons["uls.turnObject.endTurn"].firstMatch
+        XCTAssertTrue(roster.waitForExistence(timeout: 8))
+        let boardFrame = board.frame
+        let rosterFrame = roster.frame
+        let before = gameplayActionEvidenceValue()
+        XCTAssertFalse(messages.buttons["uls.preview.players"].firstMatch.exists)
+        XCTAssertTrue(wood.exists)
+        for control in [build, trade, costs] {
+            XCTAssertTrue(control.isHittable)
+            XCTAssertGreaterThanOrEqual(control.frame.minY, wood.frame.maxY)
+            XCTAssertGreaterThanOrEqual(control.frame.height, 44)
+        }
+        XCTAssertLessThan(end.frame.maxY, board.frame.minY)
+        XCTAssertGreaterThanOrEqual(end.frame.height, 44)
+        XCTAssertGreaterThanOrEqual(roster.frame.height, 44)
+        assertElement(roster, isContainedIn: boardFrame, message: "Roster floats inside the unchanged ocean viewport.")
+        for summary in ["Kunal, 3 VP, 11 hand, 6 dev", "Maya, 2 VP, 8 hand, 1 dev", "Theo, 2 VP, 7 hand, 0 dev", "current turn"] {
+            XCTAssertTrue((roster.value as? String ?? "").contains(summary))
+        }
+        attachScreenshot(named: "Floating Roster 1 - Resting table")
+        roster.tap()
+        XCTAssertTrue(messages.buttons["uls.gameInfo.close"].firstMatch.waitForExistence(timeout: 5))
+        messages.buttons["uls.gameInfo.close"].firstMatch.tap()
+        XCTAssertTrue(wood.waitForExistence(timeout: 5))
+        end.tap()
+        let endCancel = messages.buttons["uls.turn.endConfirmation.cancel"].firstMatch
+        XCTAssertTrue(endCancel.waitForExistence(timeout: 5))
+        endCancel.tap()
+        build.tap()
+        let chooser = turnElement(identifier: "uls.preview.build.chooser", labels: [])
+        XCTAssertTrue(chooser.waitForExistence(timeout: 5))
+        let cancel = messages.buttons["uls.preview.build.cancel"].firstMatch
+        XCTAssertTrue(cancel.isHittable)
+        assertFrame(of: roster, matches: rosterFrame, message: "Roster stays visible above the chooser.")
+        XCTAssertTrue(roster.isHittable)
+        attachScreenshot(named: "Floating Roster 2 - Build chooser")
+        messages.buttons["uls.preview.build.choice.buildRoad"].firstMatch.tap()
+        XCTAssertTrue(chooser.waitForNonExistence(timeout: 5))
+        XCTAssertNotNil(try boardTargetCoordinate(kind: "edge", timeout: 5))
+        XCTAssertTrue(roster.isHittable)
+        assertFrame(of: roster, matches: rosterFrame, message: "Roster remains anchored during placement.")
+        cancel.tap()
+        XCTAssertTrue(wood.waitForExistence(timeout: 5))
+        build.tap()
+        XCTAssertTrue(chooser.waitForExistence(timeout: 5))
+        cancel.tap()
+        XCTAssertTrue(wood.waitForExistence(timeout: 5))
+        costs.tap()
+        let reference = turnElement(identifier: "uls.buildCosts.reference", labels: [])
+        XCTAssertTrue(reference.waitForExistence(timeout: 5))
+        XCTAssertGreaterThanOrEqual(reference.frame.minY, roster.frame.maxY)
+        XCTAssertLessThanOrEqual(reference.frame.maxY, wood.frame.minY)
+        assertFrame(of: roster, matches: rosterFrame, message: "Reference keeps the public roster visible.")
+        attachScreenshot(named: "Floating Roster 3 - Reference and hand")
+        messages.buttons["uls.purchase.close"].firstMatch.tap()
+        XCTAssertTrue(wood.waitForExistence(timeout: 5))
+        assertFrame(of: board, matches: boardFrame, message: "No roster action or reference may move the board.")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
     func testPlayerActionRowReferencePreview() throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Available builds")

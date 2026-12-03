@@ -89,6 +89,14 @@ struct GameShellView: View {
         #endif
     }
 
+    private var usesFloatingRosterPreview: Bool {
+        #if DEBUG
+        usesPlayerActionRowPreview && UserDefaults.standard.bool(forKey: "uls.debug.floatingRoster")
+        #else
+        false
+        #endif
+    }
+
     private func cancelBuildBowlPreview() {
         currentMode = .idle
         shellRoute = .none
@@ -541,7 +549,8 @@ struct GameShellView: View {
                                                 onEndTurn: usesPlayerActionRowPreview ? {
                                                     handleActionSelection(.endTurn, currentMode: resolvedMode,
                                                         availability: screenModel.modeAvailability, actionDock: screenModel.actionDock)
-                                                } : nil
+                                                } : nil,
+                                                emphasizesEndTurn: usesFloatingRosterPreview
                                             )
                                                 }
                                                 #else
@@ -648,6 +657,17 @@ struct GameShellView: View {
                                         onSelect: handleBuildShelfSelection
                                     )
                                     .clipShape(RoundedRectangle(cornerRadius: GameTheme.largeRadius + 8))
+                                }
+                                #endif
+                            }
+                            .overlay(alignment: .top) {
+                                #if DEBUG
+                                if usesFloatingRosterPreview {
+                                    GameFloatingRosterPreview(players: screenModel.gameInfo.players,
+                                        onPlayers: handleGameInfoToggle)
+                                        .padding(.horizontal, 12)
+                                        .padding(.top, 8)
+                                        .allowsHitTesting(!isGameInfoOpen && !showsBuildReference && !showsDevPurchase)
                                 }
                                 #endif
                             }
@@ -770,7 +790,8 @@ struct GameShellView: View {
                                                 },
                                                 onCancel: cancelBuildBowlPreview,
                                                 localPlayer: usesPlayerActionRowPreview ? screenModel.gameInfo.players.first(where: \.isLocalPlayer) : nil,
-                                                onPlayers: handleGameInfoToggle
+                                                onPlayers: handleGameInfoToggle,
+                                                hasFloatingRoster: usesFloatingRosterPreview
                                             )
                                         } else if playerMatIsTucked {
                                             Button(action: { setPreviewToolsExpanded(true) }) {
@@ -1410,7 +1431,8 @@ struct GameShellView: View {
                                     }
                                 }
                                 .padding(.horizontal, 12)
-                                .padding(.top, physicalLayout.topBarHeight + publicRailHeight + 20)
+                                .padding(.top, physicalLayout.topBarHeight + publicRailHeight + 20
+                                    + (usesFloatingRosterPreview ? 88 : 0))
                                 .padding(.bottom, bottomTrayHeight + physicalLayout.bottomRailPadding + 12
                                     + (usesBuildBowlPreview && showsBuildReference ? actionSurfaceHeight + 12 : 0))
                                 .transition(motionPolicy.animatesSpatialMotion ? .move(edge: .bottom).combined(with: .opacity) : .opacity)

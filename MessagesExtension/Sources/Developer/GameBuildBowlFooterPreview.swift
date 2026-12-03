@@ -13,6 +13,9 @@ struct GameBuildBowlFooterPreview: View {
 
     var localPlayer: GameInfoPlayerSummary? = nil
     var onPlayers: () -> Void = {}
+    var hasFloatingRoster = false
+
+    private var actionWidth: CGFloat { hasFloatingRoster ? 316 / 3 : 79 }
 
     var body: some View {
         Group {
@@ -25,7 +28,7 @@ struct GameBuildBowlFooterPreview: View {
                     .accessibilityIdentifier("uls.preview.build.cancel")
             } else {
                 HStack(alignment: .bottom, spacing: 0) {
-                    if let localPlayer {
+                    if !hasFloatingRoster, let localPlayer {
                         Button(action: onPlayers) {
                             VStack(spacing: 3) {
                                 ZStack {
@@ -38,12 +41,12 @@ struct GameBuildBowlFooterPreview: View {
                                     Text(localPlayer.displayName).lineLimit(1)
                                     Image(systemName: "chevron.up").font(.system(size: 8, weight: .bold))
                                 }.font(.caption.weight(.semibold))
-                            }.frame(width: 79, height: 58).contentShape(Rectangle())
+                            }.frame(width: actionWidth, height: 58).contentShape(Rectangle())
                         }
                         .accessibilityLabel("Players, " + localPlayer.displayName)
                         .accessibilityHint("Opens the full roster")
                         .accessibilityIdentifier("uls.preview.players")
-                    } else {
+                    } else if !hasFloatingRoster {
                         costsButton
                     }
                     Button(action: onBuild) {
@@ -57,7 +60,7 @@ struct GameBuildBowlFooterPreview: View {
                                     .offset(y: -4)
                             }.frame(height: 40)
                             Text("Build").font(.caption.weight(.semibold)).frame(height: 18)
-                        }.frame(width: 79, height: 58).contentShape(Rectangle())
+                        }.frame(width: actionWidth, height: 58).contentShape(Rectangle())
                     }
                     .disabled(!canBuild)
                     .opacity(canBuild ? 1 : 0.45)
@@ -67,16 +70,16 @@ struct GameBuildBowlFooterPreview: View {
                         VStack(spacing: 3) {
                             GameMerchantShipPropView(isSelected: false).frame(width: 44, height: 36)
                             Text("Trade").font(.caption.weight(.semibold))
-                        }.frame(width: 79, height: 58).contentShape(Rectangle())
+                        }.frame(width: actionWidth, height: 58).contentShape(Rectangle())
                     }.accessibilityIdentifier("uls.turnObject.trade")
-                    if localPlayer != nil {
+                    if hasFloatingRoster || localPlayer != nil {
                         costsButton
                     } else {
                     Button(action: onEnd) {
                         VStack(spacing: 3) {
                             GameTurnFlagPropView(color: playerColor, isSelected: false).frame(width: 32, height: 36)
                             Text("End").font(.caption.weight(.semibold))
-                        }.frame(width: 79, height: 58).contentShape(Rectangle())
+                        }.frame(width: actionWidth, height: 58).contentShape(Rectangle())
                     }.accessibilityIdentifier("uls.turnObject.endTurn")
                     }
                 }
@@ -93,7 +96,7 @@ struct GameBuildBowlFooterPreview: View {
                                 .font(.system(size: 25, weight: .regular))
                                 .frame(height: 36)
                             Text("Build Costs").font(.caption.weight(.semibold))
-                        }.frame(width: 79, height: 58).contentShape(Rectangle())
+                        }.frame(width: actionWidth, height: 58).contentShape(Rectangle())
                     }
                     .accessibilityIdentifier("uls.buildCosts.open")
     }
