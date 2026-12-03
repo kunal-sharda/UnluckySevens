@@ -90,12 +90,13 @@ struct GamePhysicalTurnPropRailView: View {
         isSelected: Bool
     ) -> some View {
         #if DEBUG
-        if previewsGroupedBuildSupply && slot.kind == .build && (1...3).contains(buildSupplyVariant) {
+        if previewsGroupedBuildSupply && slot.kind == .build && (1...4).contains(buildSupplyVariant) {
             Group {
                 switch buildSupplyVariant {
                 case 1: GameBuildSupplyVariantA(playerColor: playerColor, isOpen: isSelected)
                 case 2: GameBuildSupplyVariantB(playerColor: playerColor, isOpen: isSelected)
-                default: GameBuildSupplyVariantC(playerColor: playerColor, isOpen: isSelected)
+                case 3: GameBuildSupplyVariantC(playerColor: playerColor, isOpen: isSelected)
+                default: GameBuildSupplyRackPreview(playerColor: playerColor, isOpen: isSelected)
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 58, maxHeight: 58, alignment: .top)

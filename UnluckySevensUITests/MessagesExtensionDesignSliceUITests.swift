@@ -1696,6 +1696,42 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         }
     }
 
+    func testBuildSupplyRackPreview() throws {
+        openCanonicalPostRollActionFixture()
+        let build = messages.buttons["uls.turnObject.build"].firstMatch
+        let hand = messages.buttons["uls.physicalProps.hand"].firstMatch
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let road = messages.buttons["uls.physicalProps.build.buildRoad"].firstMatch
+        let wood = messages.descendants(matching: .any)["uls.physicalProps.handCard.wood"].firstMatch
+        XCTAssertTrue(build.waitForExistence(timeout: 8))
+        XCTAssertTrue(wood.waitForExistence(timeout: 5), "The full rack must coexist with the visible hand.")
+        XCTAssertTrue(hand.isSelected)
+        XCTAssertTrue(build.isHittable)
+        XCTAssertGreaterThanOrEqual(build.frame.width, 44)
+        XCTAssertGreaterThanOrEqual(build.frame.height, 44)
+        XCTAssertLessThanOrEqual(build.frame.width, 79.5)
+        let boardFrame = board.frame
+        let handFrame = hand.frame
+        let before = gameplayActionEvidenceValue()
+        attachScreenshot(named: "Supply Rack 1 - Hand and full rack")
+        build.tap()
+        XCTAssertTrue(road.waitForExistence(timeout: 5))
+        XCTAssertEqual(build.label, "Put away pieces")
+        assertFrame(of: board, matches: boardFrame, message: "The rack must preserve the playable board.")
+        assertFrame(of: hand, matches: handFrame, message: "The rack must preserve Hand's original slot.")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        attachScreenshot(named: "Supply Rack 2 - Open and empty rack")
+        build.tap()
+        XCTAssertTrue(road.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(build.label, "Build")
+        hand.tap()
+        XCTAssertTrue(wood.waitForExistence(timeout: 5))
+        XCTAssertTrue(hand.isSelected)
+        assertFrame(of: board, matches: boardFrame, message: "Returning to Hand must preserve the board.")
+        assertFrame(of: hand, matches: handFrame, message: "Returning to Hand must preserve its slot.")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
     func testGroupedBuildSupplyPreview() throws {
         openCanonicalPostRollActionFixture()
         let build = turnElement(identifier: "uls.turnObject.build", labels: ["Build"])
