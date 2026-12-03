@@ -1732,6 +1732,86 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(gameplayActionEvidenceValue(), before)
     }
 
+    func testPlayerStripToolMatPreview() throws {
+        openCanonicalPostRollActionFixture()
+        let show = messages.buttons["uls.preview.tools.show"].firstMatch
+        let putAway = messages.buttons["uls.preview.tools.putAway"].firstMatch
+        let tuck = messages.buttons["uls.preview.tools.tuck"].firstMatch
+        let hand = messages.buttons["uls.physicalProps.hand"].firstMatch
+        let build = messages.buttons["uls.turnObject.build"].firstMatch
+        let end = messages.buttons["uls.turnObject.endTurn"].firstMatch
+        let players = messages.buttons["uls.preview.playerStrip"].firstMatch
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let wood = messages.descendants(matching: .any)["uls.physicalProps.handCard.wood"].firstMatch
+        let road = messages.buttons["uls.physicalProps.build.buildRoad"].firstMatch
+        let area = turnElement(identifier: "uls.turn.actionWell", labels: [])
+        let shell = turnElement(identifier: "uls.tabletop.shell", labels: [])
+        XCTAssertTrue(putAway.waitForExistence(timeout: 8))
+        let boardFrame = board.frame
+        let endFrame = end.frame
+        let before = gameplayActionEvidenceValue()
+        putAway.tap()
+        XCTAssertTrue(hand.waitForExistence(timeout: 5))
+        XCTAssertTrue(wood.waitForNonExistence(timeout: 5))
+        for control in [hand, build, tuck, end, players] {
+            XCTAssertTrue(control.isHittable)
+            XCTAssertGreaterThanOrEqual(control.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(control.frame.height, 44)
+        }
+        XCTAssertLessThan(end.frame.maxY, board.frame.minY)
+        XCTAssertGreaterThanOrEqual(players.frame.minY, shell.frame.minY)
+        XCTAssertTrue((players.value as? String ?? "").contains("current turn"))
+        let storedAreaHeight = area.frame.height
+        attachScreenshot(named: "Player Mat 1 - Tools stored")
+        tuck.tap()
+        XCTAssertTrue(show.waitForExistence(timeout: 5))
+        XCTAssertTrue(hand.waitForNonExistence(timeout: 5))
+        show.tap()
+        XCTAssertTrue(hand.waitForExistence(timeout: 5))
+        hand.tap()
+        XCTAssertTrue(wood.waitForExistence(timeout: 5))
+        XCTAssertTrue(putAway.waitForExistence(timeout: 5))
+        XCTAssertEqual(putAway.label, "Put away cards")
+        XCTAssertGreaterThan(area.frame.height, storedAreaHeight + 30)
+        for control in [show, putAway] {
+            XCTAssertTrue(control.isHittable)
+            XCTAssertGreaterThanOrEqual(control.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(control.frame.height, 44)
+        }
+        XCTAssertLessThanOrEqual(wood.frame.maxY, show.frame.minY)
+        XCTAssertGreaterThanOrEqual(wood.frame.minY, board.frame.maxY)
+        assertFrame(of: board, matches: boardFrame, message: "Tucking the mat must preserve the ocean.")
+        assertFrame(of: end, matches: endFrame, message: "End must stay beside turn status.")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        attachScreenshot(named: "Player Mat 2 - Hand open")
+        show.tap()
+        XCTAssertTrue(build.waitForExistence(timeout: 5))
+        build.tap()
+        XCTAssertTrue(road.waitForExistence(timeout: 5))
+        XCTAssertEqual(putAway.label, "Put away pieces")
+        XCTAssertGreaterThan(area.frame.height, storedAreaHeight + 30)
+        XCTAssertGreaterThanOrEqual(road.frame.minY, board.frame.maxY)
+        assertFrame(of: board, matches: boardFrame, message: "Opening Build must preserve the ocean.")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        attachScreenshot(named: "Player Mat 3 - Build open")
+        putAway.tap()
+        XCTAssertTrue(road.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(build.waitForExistence(timeout: 5))
+        end.tap()
+        let cancel = messages.buttons["uls.turn.endConfirmation.cancel"].firstMatch
+        XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        cancel.tap()
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: 5))
+        players.tap()
+        let closePlayers = messages.buttons["uls.gameInfo.close"].firstMatch
+        XCTAssertTrue(closePlayers.waitForExistence(timeout: 5))
+        closePlayers.tap()
+        XCTAssertTrue(closePlayers.waitForNonExistence(timeout: 5))
+        assertFrame(of: board, matches: boardFrame, message: "Returning from player information must preserve the board.")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
     func testSharedPropTrayPreview() throws {
         openCanonicalPostRollActionFixture()
         let build = messages.buttons["uls.turnObject.build"].firstMatch

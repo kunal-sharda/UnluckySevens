@@ -15,11 +15,19 @@ struct GamePhysicalTurnPropRailView: View {
     var buildSupplyVariant = 0
     var separatesBuildSupply = false
     var previewsSharedTray = false
+    var previewsFlatMat = false
+    var onTuckTools: () -> Void = {}
 
     var body: some View {
         Group {
             #if DEBUG
-            if previewsSharedTray {
+            if previewsFlatMat {
+                GameFlatToolMatPreview(
+                    labels: layoutSlots.map { visibleTitle(for: $0.kind) },
+                    selectedIndex: layoutSlots.firstIndex(where: selectionState),
+                    onTuck: onTuckTools
+                ) { railContents }
+            } else if previewsSharedTray {
                 GameSharedPropTrayPreview(
                     labels: layoutSlots.prefix(3).map { visibleTitle(for: $0.kind) },
                     selectedIndex: layoutSlots.prefix(3).firstIndex(where: selectionState)
@@ -67,6 +75,7 @@ struct GamePhysicalTurnPropRailView: View {
         let slots = centersAvailableProps
             ? physicalSlots.filter(\.isAvailable)
             : physicalSlots
+        if previewsFlatMat { return slots.filter { $0.kind != .endTurn } }
         return separatesBuildSupply ? slots.filter { $0.kind != .build } : slots
     }
 
@@ -95,7 +104,7 @@ struct GamePhysicalTurnPropRailView: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier(accessibilityIdentifier(for: slot))
             .accessibilityLabel(
-                previewsSharedTray && isSelected && slot.kind != .endTurn
+                (previewsSharedTray || previewsFlatMat) && isSelected && slot.kind != .endTurn
                     ? sharedTrayReturnLabel(for: slot.kind)
                     : (previewsGroupedBuildSupply && buildSupplyVariant > 0) && slot.kind == .build && isSelected
                     ? "Put away pieces" : accessibilityLabel(for: slot.kind)
@@ -114,7 +123,7 @@ struct GamePhysicalTurnPropRailView: View {
         #if DEBUG
         if previewsSharedTray && slot.kind == .endTurn {
             GameSharedTrayEndPreview(playerColor: playerColor, isSelected: isSelected)
-        } else if previewsSharedTray {
+        } else if previewsSharedTray || previewsFlatMat {
             VStack(spacing: 0) {
                 Group {
                     if isSelected {
