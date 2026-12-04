@@ -1,7 +1,7 @@
 #if DEBUG
 import SwiftUI
 
-/// Opponents share a public panel; the private score belongs beside the local hand.
+/// One disclosure reveals the table; only the local total remains beside the hand.
 struct GamePlayerTablePreview: View {
     let players: [GameInfoPlayerSummary]
     let hiddenPoints: Int
@@ -15,72 +15,75 @@ struct GamePlayerTablePreview: View {
         guard isStress else { return others }
         return others + [stressPlayer("preview-five", "Mina", 5), stressPlayer("preview-six", "Omar", 4)]
     }
-    private var compact: Bool { opponents.count > 3 }
+    private var tablePlayers: [GameInfoPlayerSummary] {
+        players.filter(\.isLocalPlayer) + opponents
+    }
 
     var body: some View {
         VStack(spacing: 4) {
-            HStack(alignment: .bottom, spacing: 4) {
-                ForEach(opponents) { player in
-                    Button { onSelect(player) } label: {
-                        opponentCell(player)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: isExpanded ? (compact ? 88 : 58) : 44)
-                            .contentShape(Rectangle())
-                            .overlay(turnOutline(player))
+            if isExpanded {
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
+                    ForEach(tablePlayers) { player in
+                        Button { onSelect(player) } label: {
+                            playerCell(player)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 68)
+                                .contentShape(Rectangle())
+                                .overlay(turnOutline(player))
+                        }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(player.displayName)
+                        .accessibilityValue(playerSummary(player))
+                        .accessibilityHint("Opens player details")
+                        .accessibilityIdentifier("uls.preview.opponent.\(player.id)")
+                    }
+                }
+                .padding(6)
+                .background(Color(red: 0.16, green: 0.20, blue: 0.17), in: RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(GamePhysicalTurnPalette.primaryText.opacity(0.18), lineWidth: 1))
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("uls.preview.opponents")
+            }
+
+            HStack(spacing: 24) {
+                if let local = players.first(where: \.isLocalPlayer) {
+                    Button { onSelect(local) } label: {
+                        HStack(spacing: 6) {
+                            GamePlayerAvatarPreview(player: local, size: 18)
+                                .padding(3)
+                                .overlay {
+                                    if local.isCurrentPlayer {
+                                        Circle().strokeBorder(Color(red: 0.94, green: 0.77, blue: 0.27), lineWidth: 2)
+                                    }
+                                }
+                            Text("\(local.victoryPoints + hiddenPoints) VP")
+                                .font(.caption.weight(.semibold))
+                        }
+                        .frame(height: 44)
+                        .contentShape(Rectangle())
                     }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(player.displayName)
-                    .accessibilityValue((isExpanded ? "\(player.victoryPoints) VP, \(player.resourceCardCount) resource cards, \(player.developmentCardCount) dev cards held, \(player.knightsPlayedCount) Knights played" : "Player info collapsed") + (player.isCurrentPlayer ? ", current turn" : ""))
-                    .accessibilityHint("Opens player details")
-                    .accessibilityIdentifier("uls.preview.opponent.\(player.id)")
+                    .accessibilityLabel("Your score")
+                    .accessibilityValue("\(local.victoryPoints + hiddenPoints) VP" + (local.isCurrentPlayer ? ", current turn" : ""))
+                    .accessibilityHint("Opens your player details")
+                    .accessibilityIdentifier("uls.preview.personalScore")
                 }
                 Button {
                     isExpanded.toggle()
                 } label: {
-                    Image(systemName: isExpanded ? "chevron.down" : "chevron.up")
-                        .font(.caption.weight(.semibold))
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
+                    HStack(spacing: 5) {
+                        Text("Players")
+                        Image(systemName: isExpanded ? "chevron.down" : "chevron.up")
+                    }
+                    .font(.caption.weight(.semibold))
+                    .frame(height: 44)
+                    .contentShape(Rectangle())
                 }
                 .accessibilityLabel(isExpanded ? "Collapse player info" : "Expand player info")
                 .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
                 .accessibilityIdentifier("uls.preview.opponents.toggle")
             }
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(Color(red: 0.16, green: 0.20, blue: 0.17), in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(GamePhysicalTurnPalette.primaryText.opacity(0.18), lineWidth: 1))
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("uls.preview.opponents")
-
-            if let local = players.first(where: \.isLocalPlayer) {
-                Button { onSelect(local) } label: {
-                    HStack(spacing: 6) {
-                        GamePlayerAvatarPreview(player: local, size: 18)
-                            .padding(3)
-                            .overlay {
-                                if local.isCurrentPlayer {
-                                    Circle().strokeBorder(Color(red: 0.94, green: 0.77, blue: 0.27), lineWidth: 2)
-                                }
-                            }
-                        Text("\(local.victoryPoints + hiddenPoints) VP")
-                            .font(.caption.weight(.semibold))
-                        Text("\(local.victoryPoints) shown + \(hiddenPoints) hidden")
-                            .font(.caption2)
-                        count(local.knightsPlayedCount, "shield")
-                        Image(systemName: "chevron.up").font(.caption2)
-                    }
-                    .lineLimit(1)
-                    .padding(.horizontal, 4)
-                    .frame(height: 44)
-                    .contentShape(Rectangle())
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Your score")
-                .accessibilityValue("\(local.victoryPoints + hiddenPoints) VP, \(local.victoryPoints) shown, \(hiddenPoints) hidden, \(local.knightsPlayedCount) Knights played" + (local.isCurrentPlayer ? ", current turn" : ""))
-                .accessibilityHint("Opens your player details")
-                .accessibilityIdentifier("uls.preview.personalScore")
-            }
+            .lineLimit(1)
         }
         .frame(maxWidth: isStress ? 320 : .infinity)
         .font(.caption2)
@@ -88,26 +91,33 @@ struct GamePlayerTablePreview: View {
         .buttonStyle(.plain)
     }
 
-    private func opponentCell(_ player: GameInfoPlayerSummary) -> some View {
-        VStack(spacing: compact ? 3 : 5) {
+    private func playerCell(_ player: GameInfoPlayerSummary) -> some View {
+        VStack(spacing: 5) {
             HStack(spacing: 4) {
-                GamePlayerAvatarPreview(player: player, size: isExpanded || compact ? 16 : 20)
-                Text(player.displayName).font(.caption2.weight(.semibold)).lineLimit(1)
-                if isExpanded && !compact {
-                    Spacer(minLength: 0)
-                    Text("\(player.victoryPoints) VP").fixedSize()
-                }
+                GamePlayerAvatarPreview(player: player, size: 16)
+                Text(player.isLocalPlayer ? "You" : player.displayName)
+                    .font(.caption2.weight(.semibold)).lineLimit(1)
+                Spacer(minLength: 0)
+                Text("\(player.victoryPoints + (player.isLocalPlayer ? hiddenPoints : 0)) VP").fixedSize()
             }
-            if isExpanded {
-                if compact { Text("\(player.victoryPoints) VP").font(.caption2.weight(.semibold)) }
-                HStack(spacing: compact ? 4 : 6) {
-                    count(player.resourceCardCount, "rectangle.stack")
-                    count(player.developmentCardCount, "rectangle.portrait")
-                    if !compact { count(player.knightsPlayedCount, "shield") }
-                }
-                if compact { count(player.knightsPlayedCount, "shield") }
+            HStack(spacing: 10) {
+                count(player.resourceCardCount, "rectangle.stack")
+                count(player.developmentCardCount, "rectangle.portrait")
+                count(player.knightsPlayedCount, "shield")
+                Spacer(minLength: 0)
             }
-        }.padding(.horizontal, 1)
+            if player.isLocalPlayer {
+                Text("\(player.victoryPoints) shown + \(hiddenPoints) hidden")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }.padding(.horizontal, 8)
+    }
+
+    private func playerSummary(_ player: GameInfoPlayerSummary) -> String {
+        let points = player.isLocalPlayer
+            ? "\(player.victoryPoints + hiddenPoints) VP, \(player.victoryPoints) shown, \(hiddenPoints) hidden"
+            : "\(player.victoryPoints) VP"
+        return "\(points), \(player.resourceCardCount) resource cards, \(player.developmentCardCount) dev cards held, \(player.knightsPlayedCount) Knights played" + (player.isCurrentPlayer ? ", current turn" : "")
     }
 
     private func count(_ value: Int, _ icon: String) -> some View {

@@ -1871,66 +1871,62 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let bank = turnElement(identifier: "uls.tabletop.bankRack", labels: [])
         let wood = turnElement(identifier: "uls.physicalProps.handCard.wood", labels: [])
         XCTAssertTrue(toggle.waitForExistence(timeout: 8))
-        let collapsedFrame = panel.frame
         let boardFrame = board.frame
         let handFrame = wood.frame
         let bankFrame = bank.frame
         let personalFrame = personal.frame
         let toggleFrame = toggle.frame
         let before = gameplayActionEvidenceValue()
-        XCTAssertEqual(toggle.label, "Expand player info")
+        XCTAssertFalse(panel.exists)
         XCTAssertEqual(toggle.value as? String, "Collapsed")
-        XCTAssertGreaterThanOrEqual(toggle.frame.width, 44)
-        XCTAssertGreaterThanOrEqual(toggle.frame.height, 44)
-        XCTAssertTrue(toggle.isHittable)
-        XCTAssertLessThanOrEqual(panel.frame.maxY, personal.frame.minY)
+        XCTAssertEqual(personal.value as? String, "5 VP, current turn")
+        for control in [toggle, personal, bank] {
+            XCTAssertGreaterThanOrEqual(control.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(control.frame.height, 44)
+            XCTAssertTrue(control.isHittable)
+        }
         XCTAssertLessThanOrEqual(personal.frame.maxY, wood.frame.minY)
         XCTAssertEqual(board.frame.midX, messages.frame.midX, accuracy: 1)
         XCTAssertEqual(board.frame.midY, messages.frame.midY, accuracy: 1)
-        let opponents = ["alice", "ben", "jules"].map {
-            turnElement(identifier: "uls.preview.opponent.\($0)", labels: [])
-        }
-        for (index, player) in opponents.enumerated() {
-            XCTAssertEqual(player.label, ["Maya", "Theo", "Jules"][index])
-            XCTAssertEqual(player.value as? String, "Player info collapsed")
+        XCTAssertEqual(board.frame.width, 362.7, accuracy: 1)
+        XCTAssertEqual(board.frame.height, 438.7, accuracy: 1)
+        bank.tap()
+        XCTAssertEqual(bank.value as? String, "Approximate supply levels visible")
+        bank.tap()
+        XCTAssertEqual(bank.value as? String, "Supply levels hidden")
+        attachScreenshot(named: "Table - Whole roster closed and larger Bank")
+        toggle.tap()
+        XCTAssertTrue(panel.waitForExistence(timeout: 5))
+        XCTAssertEqual(toggle.value as? String, "Expanded")
+        XCTAssertLessThanOrEqual(panel.frame.maxY, personal.frame.minY)
+        let ids = ["host", "alice", "ben", "jules"]
+        let values = ["5 VP, 3 shown, 2 hidden", "2 VP, 8 resource cards, 1 dev cards held, 1 Knights played",
+                      "2 VP, 7 resource cards, 0 dev cards held, 0 Knights played",
+                      "0 VP, 5 resource cards, 0 dev cards held, 0 Knights played"]
+        for (index, id) in ids.enumerated() {
+            let player = turnElement(identifier: "uls.preview.opponent.\(id)", labels: [])
             XCTAssertTrue(player.isHittable)
             XCTAssertGreaterThanOrEqual(player.frame.width, 44)
             XCTAssertGreaterThanOrEqual(player.frame.height, 44)
-            XCTAssertGreaterThanOrEqual(player.frame.minX, panel.frame.minX)
-            XCTAssertLessThanOrEqual(player.frame.maxX, toggle.frame.minX)
-            if index > 0 { XCTAssertGreaterThanOrEqual(player.frame.minX, opponents[index - 1].frame.maxX) }
-        }
-        attachScreenshot(named: "Opponent roster - Collapsed names and avatars")
-        toggle.tap()
-        let expanded = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            panel.frame.height > collapsedFrame.height
-        }, object: nil)
-        XCTAssertEqual(XCTWaiter.wait(for: [expanded], timeout: 5), .completed)
-        XCTAssertEqual(toggle.label, "Collapse player info")
-        XCTAssertEqual(toggle.value as? String, "Expanded")
-        XCTAssertEqual(panel.frame.maxY, collapsedFrame.maxY, accuracy: 1)
-        XCTAssertGreaterThan(panel.frame.height, collapsedFrame.height)
-        for (index, player) in opponents.enumerated() {
-            XCTAssertTrue((player.value as? String ?? "").contains(["2 VP, 8 resource cards, 1 dev cards held, 1 Knights played",
-                "2 VP, 7 resource cards, 0 dev cards held, 0 Knights played",
-                "0 VP, 5 resource cards, 0 dev cards held, 0 Knights played"][index]))
-            XCTAssertGreaterThanOrEqual(player.frame.width, 44)
-            XCTAssertGreaterThanOrEqual(player.frame.height, 44)
-            XCTAssertLessThanOrEqual(player.frame.maxX, toggle.frame.minX)
+            XCTAssertTrue((player.value as? String ?? "").contains(values[index]))
+            if id != "host" { XCTAssertFalse((player.value as? String ?? "").contains("hidden")) }
+            assertElement(player, isContainedIn: panel.frame, message: "Players stay within the disclosed panel")
         }
         assertFrame(of: toggle, matches: toggleFrame, message: "Toggle stays under the finger")
-        assertFrame(of: personal, matches: personalFrame, message: "Personal score stays by the hand")
-        assertFrame(of: board, matches: boardFrame, message: "Roster toggle preserves the ocean")
-        assertFrame(of: wood, matches: handFrame, message: "Roster toggle preserves hand placement")
-        assertFrame(of: bank, matches: bankFrame, message: "Roster toggle preserves Bank size")
-        attachScreenshot(named: "Opponent roster - Expanded statistics")
+        assertFrame(of: personal, matches: personalFrame, message: "Personal total stays by the hand")
+        assertFrame(of: board, matches: boardFrame, message: "Disclosure preserves the ocean")
+        assertFrame(of: wood, matches: handFrame, message: "Disclosure preserves hand placement")
+        assertFrame(of: bank, matches: bankFrame, message: "Disclosure preserves Bank size")
+        attachScreenshot(named: "Table - All players expanded")
         toggle.tap()
-        let collapsed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            abs(panel.frame.height - collapsedFrame.height) < 1
-        }, object: nil)
-        XCTAssertEqual(XCTWaiter.wait(for: [collapsed], timeout: 5), .completed)
-        XCTAssertEqual(toggle.label, "Expand player info")
-        assertFrame(of: panel, matches: collapsedFrame, message: "Collapse returns to the compact strip")
+        XCTAssertTrue(panel.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(toggle.value as? String, "Collapsed")
+        assertFrame(of: toggle, matches: toggleFrame, message: "Closing preserves control position")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        turnElement(identifier: "uls.turnObject.trade", labels: ["Trade"]).tap()
+        XCTAssertTrue(exactLabelElement("Player Trade").waitForExistence(timeout: 5))
+        XCTAssertTrue(exactLabelElement("Bank or Port").exists)
+        attachScreenshot(named: "Trade - First route chooser for critique")
         XCTAssertEqual(gameplayActionEvidenceValue(), before)
     }
 

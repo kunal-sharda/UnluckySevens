@@ -3,10 +3,10 @@
 ## Purpose and Outcome
 Owner rejected the mat/header composition and selected a persistent hand, a separate Build Costs reference, and a wooden Build disc opening a dimmed-board chooser. The reference retains all costs and VP information for planning. The chooser shows only Core-enabled builds and their resource costs, with no VP captions. Owner additionally requested the same bottom Cancel Build control in both chooser and board placement; cancel restores the hand and tools.
 
-## Current Follow-up: Whole-Piece Collapse and Larger Bank
-Owner rejected the names/avatar panel remaining visible, asked to collapse the “whole piece,” enlarge the Bank, then move to trading critique. A required clarification is pending: hide the entire opponent panel behind a Players toggle, or retain names/avatars without the background. Do not infer the new collapsed composition until answered.
+## Current Follow-up: Whole Roster Disclosure and Larger Bank
+Owner selected the whole roster hidden by default, with only local avatar/total VP and a single labeled Players disclosure beside the hand. Expanded panel includes everyone, with local shown/hidden points and Knights inside. Bank and Dev artwork increases from 24×32 to 30×40. This remains standard/checkpointed, default-off DEBUG.
 
-Independent authorized change is drafted: compact resource and Dev artwork 24×32 → 30×40, retaining the public rail and callbacks. This draft has not been built/captured and is not covered by the preceding roster proof. Next native proof must inspect the larger Bank and test its toggle/44pt target together with the clarified roster states; lock the exact route before implementation of that choice. Standard/checkpointed persists. Prior details-selector and six-player acceptance remain blocked separately. Trading source/catalog locations found; no new trading captures or edits yet.
+Locked proof: update `testCollapsibleOpponentRosterPreview` and its existing catalog for three captures: closed table, expanded all-player panel, and existing first Trade chooser for the next critique. Assert actual removal/restoration of the panel, local-only private totals, >=44pt controls, Bank toggle, unchanged pinned ocean/hand/control geometry, repeated disclosure and no publication. Native initial run plus one diagnosed correction maximum. Inspect all three images. Existing data tests are reused because query/model semantics are unchanged. No nested player-details retest, expansion acceptance, other-device claim or trading redesign; prior blocked evidence stays blocked. Run diff/layout/doc-freshness checks, record results and stop at visual selection before production integration or completion gate.
 
 ## Execution Settings
 - Validation profile: `standard` (UI/behavior).
@@ -15,11 +15,11 @@ Independent authorized change is drafted: compact resource and Dev artwork 24×3
 - Use the canonical simulator harness and generation command. No committed placement, new animations, other device/phase redesign, fresh final review or completion gate before owner selection.
 
 ## Spatial Thesis and Boundaries
-The ocean remains primary. Public opponent information belongs to one solid flat row overlapping the lower edge; private score belongs immediately above the local hand. Tappable initials lead to details, with public played-card art and current awards above secondary saved-record statistics. Hand and three footer tools keep their slots. Rules, protocol, board camera/pan/zoom and unrelated portrait-reference edits remain untouched; the new Core query only exposes the existing award traversal.
+The ocean remains primary. The whole player panel is disclosed on demand above the hand; only local avatar/total and the Players control remain at rest. Tappable initials lead to details, with public played-card art and current awards above secondary saved-record statistics. Hand and three footer tools keep their slots. Rules, protocol, board camera/pan/zoom and unrelated portrait-reference edits remain untouched; the new Core query only exposes the existing award traversal.
 
 ## Plan of Work
-1. Add the dedicated collapse/expand control to the default-off opponent panel.
-2. Capture both roster states and verify stable geometry/toggling; inspect at most one bounded correction.
+1. Replace the persistent opponent strip with one whole-roster disclosure and compact local total; retain the larger Bank draft.
+2. Capture both roster states and the first Trade chooser; verify stable geometry/toggling and larger Bank; inspect at most one bounded correction.
 3. Record evidence, commit/push the checkpoint, clean up simulators and present for selection.
 
 ## Approval Gate
@@ -58,7 +58,9 @@ Stop at owner visual selection. No production integration, routine final reviews
 | SCORE-001 | observable | user | Compact single-line personal score with 44pt tap area, unchanged board/hand and data | One resting native capture/source | report:compact-personal-score-preview | pass | Native route passed first attempt; image inspected, small single line/avatar ring, original geometry/counters/targets/no publication verified |
 | SCORE-002 | judgment | user | Personal score supports the hand without dominating | Owner visual review | report:owner-feedback | pass | Owner likes the compact score |
 | COLLAPSE-001 | observable | user | Names/avatars collapsed, full summaries expanded; stable geometry and original data/actions | Two-state native capture/source | report:collapsible-roster-preview-corrected | pass | Corrected native route passed; both images inspected, short names fit, geometry/toggling/no publication pass; larger Bank draft excluded |
-| COLLAPSE-002 | judgment | user | Useful compact roster with clear toggle | Owner review | report:owner-feedback | not-applicable | Superseded: owner asks to collapse the whole piece; interpretation pending |
+| COLLAPSE-002 | judgment | user | Useful compact roster with clear toggle | Owner review | report:owner-feedback | not-applicable | Superseded: owner asks to collapse the whole piece; whole-roster disclosure selected |
+| DISCLOSE-001 | observable | user | Whole roster hidden at rest, all players on disclosure, compact local total, larger Bank, stable board/hand and no publication | Three-state native route/source | report:whole-roster-bank-preview | pass | Initial native route passed; three images inspected; whole-panel disclosure, local private totals, Bank toggle/targets, stable board/hand/control geometry and no publication verified |
+| DISCLOSE-002 | judgment | user | Quiet resting table and readable expanded panel | Owner review | report:pending | pending | Stop at owner visual selection |
 <!-- verification-contract:end -->
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
@@ -181,3 +183,7 @@ Locked proof: `ui-screenshot-catalog-collapsible-roster.txt`, one four-player ro
 Corrected names/avatar disclosure catalog passed at `output/collapsible-roster-preview-corrected`; both native images inspected. Expanded short names now fit after reducing avatar/inset footprint, with unchanged caption typography. Native assertions prove 44pt targets, hidden/restored summaries, fixed panel bottom/toggle/personal/hand/ocean/Bank frames, repeated collapse and no publication. This is proof of the superseded names/avatar behavior with the OLD Bank card size, not the pending whole-piece direction or new larger Bank draft.
 
 Checkpoint hygiene: task simulator shut down, no booted devices, Simulator app closed. QA and active plan updated; PRODUCT, DESIGN, specs, decisions, ARCHITECTURE and README intentionally unchanged for default-off visual work; no historical cleanup deferred. Layout detector and diff/doc-freshness checks pass. Save as a preview checkpoint with larger Bank explicitly unverified; no completion gate, production integration or fresh final review. Unrelated five build-guide edits preserved.
+
+Whole-roster/larger-Bank checkpoint: canonical `ui-screenshot-catalog-collapsible-roster.txt` passed on its initial run (`output/whole-roster-bank-preview/results/testCollapsibleOpponentRosterPreview.xcresult`); three native attachments inspected. Closed composition shows only avatar/5 VP and Players; expanded 2×2 panel contains local 3 shown + 2 hidden and all public counters, with active yellow outline. Bank/Dev artwork is visibly larger. Panel removal/restoration, >=44pt controls, Bank levels, pinned centered ocean and unchanged hand/control frames pass without publication. No correction run used. First Trade chooser was captured without redesign: it hides the resource hand while choosing a route; this is the next critique topic, not a defect fix included here.
+
+Layout detector, diff check and doc-freshness passed. QA owner guide and active plan updated; production PRODUCT/DESIGN/specs/decisions, architecture and README intentionally unchanged because this remains a default-off visual checkpoint. Prior details-selector and expansion acceptance remain unresolved. No completion gate/fresh final review before owner selection; no historical cleanup needed. Simulator cleanup verified before delivery. Larger Bank source was already committed in the prior checkpoint; this run supplies its first native proof.
