@@ -1746,6 +1746,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(roster.waitForExistence(timeout: 8))
         let boardFrame = board.frame
         let rosterFrame = roster.frame
+        let handFrame = wood.frame
         let before = gameplayActionEvidenceValue()
         XCTAssertFalse(messages.buttons["uls.preview.players"].firstMatch.exists)
         XCTAssertTrue(wood.exists)
@@ -1757,7 +1758,8 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertLessThan(end.frame.maxY, board.frame.minY)
         XCTAssertGreaterThanOrEqual(end.frame.height, 44)
         XCTAssertGreaterThanOrEqual(roster.frame.height, 44)
-        assertElement(roster, isContainedIn: boardFrame, message: "Roster floats inside the unchanged ocean viewport.")
+        XCTAssertGreaterThanOrEqual(roster.frame.minY, board.frame.maxY)
+        XCTAssertLessThanOrEqual(roster.frame.maxY, wood.frame.minY)
         for summary in ["Kunal, 3 VP, 11 hand, 6 dev", "Maya, 2 VP, 8 hand, 1 dev", "Theo, 2 VP, 7 hand, 0 dev", "current turn"] {
             XCTAssertTrue((roster.value as? String ?? "").contains(summary))
         }
@@ -1775,7 +1777,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(chooser.waitForExistence(timeout: 5))
         let cancel = messages.buttons["uls.preview.build.cancel"].firstMatch
         XCTAssertTrue(cancel.isHittable)
-        assertFrame(of: roster, matches: rosterFrame, message: "Roster stays visible above the chooser.")
+        assertFrame(of: roster, matches: rosterFrame, message: "Roster stays visible below the board during choosing.")
         XCTAssertTrue(roster.isHittable)
         attachScreenshot(named: "Floating Roster 2 - Build chooser")
         messages.buttons["uls.preview.build.choice.buildRoad"].firstMatch.tap()
@@ -1792,13 +1794,18 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         costs.tap()
         let reference = turnElement(identifier: "uls.buildCosts.reference", labels: [])
         XCTAssertTrue(reference.waitForExistence(timeout: 5))
-        XCTAssertGreaterThanOrEqual(reference.frame.minY, roster.frame.maxY)
+        let referenceSettled = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            reference.frame.maxY <= rosterFrame.minY
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [referenceSettled], timeout: 5), .completed)
+        XCTAssertLessThanOrEqual(reference.frame.maxY, roster.frame.minY)
         XCTAssertLessThanOrEqual(reference.frame.maxY, wood.frame.minY)
         assertFrame(of: roster, matches: rosterFrame, message: "Reference keeps the public roster visible.")
         attachScreenshot(named: "Floating Roster 3 - Reference and hand")
         messages.buttons["uls.purchase.close"].firstMatch.tap()
         XCTAssertTrue(wood.waitForExistence(timeout: 5))
         assertFrame(of: board, matches: boardFrame, message: "No roster action or reference may move the board.")
+        assertFrame(of: wood, matches: handFrame, message: "The gap roster must not move the hand.")
         XCTAssertEqual(gameplayActionEvidenceValue(), before)
     }
 

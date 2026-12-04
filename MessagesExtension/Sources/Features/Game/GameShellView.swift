@@ -660,20 +660,20 @@ struct GameShellView: View {
                                 }
                                 #endif
                             }
-                            .overlay(alignment: .top) {
+                            .gameTutorialTarget(.board)
+                            .accessibilityHidden(isPhysicalStartTurn && !isInspectingPreRollBoard && designPreviewID != "preview-map-inspection")
+                            .clipShape(RoundedRectangle(cornerRadius: GameTheme.largeRadius + 8))
+                            .overlay(alignment: .bottom) {
                                 #if DEBUG
                                 if usesFloatingRosterPreview {
                                     GameFloatingRosterPreview(players: screenModel.gameInfo.players,
                                         onPlayers: handleGameInfoToggle)
                                         .padding(.horizontal, 12)
-                                        .padding(.top, 8)
+                                        .offset(y: 46)
                                         .allowsHitTesting(!isGameInfoOpen && !showsBuildReference && !showsDevPurchase)
                                 }
                                 #endif
                             }
-                            .gameTutorialTarget(.board)
-                            .accessibilityHidden(isPhysicalStartTurn && !isInspectingPreRollBoard && designPreviewID != "preview-map-inspection")
-                            .clipShape(RoundedRectangle(cornerRadius: GameTheme.largeRadius + 8))
                             .background {
                                 GeometryReader { boardGeometry in
                                     Color.clear.preference(
@@ -1431,10 +1431,10 @@ struct GameShellView: View {
                                     }
                                 }
                                 .padding(.horizontal, 12)
-                                .padding(.top, physicalLayout.topBarHeight + publicRailHeight + 20
-                                    + (usesFloatingRosterPreview ? 88 : 0))
+                                .padding(.top, physicalLayout.topBarHeight + publicRailHeight + 20)
                                 .padding(.bottom, bottomTrayHeight + physicalLayout.bottomRailPadding + 12
-                                    + (usesBuildBowlPreview && showsBuildReference ? actionSurfaceHeight + 12 : 0))
+                                    + (usesBuildBowlPreview && showsBuildReference ? actionSurfaceHeight + 12 : 0)
+                                    + (usesFloatingRosterPreview ? 24 : 0))
                                 .transition(motionPolicy.animatesSpatialMotion ? .move(edge: .bottom).combined(with: .opacity) : .opacity)
                             }
                             .frame(width: shellSize.width, height: shellSize.height)

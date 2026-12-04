@@ -1,7 +1,7 @@
 #if DEBUG
 import SwiftUI
 
-/// Public player summaries stay anchored to the viewport as the map moves.
+/// Public summaries use the felt gap below the viewport without covering the map.
 struct GameFloatingRosterPreview: View {
     let players: [GameInfoPlayerSummary]
     let onPlayers: () -> Void
@@ -32,8 +32,7 @@ struct GameFloatingRosterPreview: View {
             }
             .foregroundStyle(GameTheme.surface)
             .padding(.horizontal, 12)
-            .frame(height: 48)
-            .background(GameTheme.felt, in: RoundedRectangle(cornerRadius: 10))
+            .frame(height: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
