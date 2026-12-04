@@ -229,6 +229,7 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
   if [[ "$TEST_NAME" == testWoodCornerTabs* ]]; then
     /usr/libexec/PlistBuddy -c 'Add :uls.debug.cornerPlayerTabs bool true' "$PREFERENCES_PATH"
     case "$TEST_NAME" in
+      testWoodCornerTabsThreePlayers) CORNER_SEAT_COUNT=3 ;;
       testWoodCornerTabsFivePlayers) CORNER_SEAT_COUNT=5 ;;
       testWoodCornerTabsSixPlayers) CORNER_SEAT_COUNT=6 ;;
       *) CORNER_SEAT_COUNT=4 ;;

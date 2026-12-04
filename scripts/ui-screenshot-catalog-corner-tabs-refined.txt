@@ -1,0 +1,3 @@
+testWoodCornerTabsThreePlayers|build-bowl-affordable|host
+testWoodCornerTabsFourPlayers|bottom-roster-four-players|host
+testWoodCornerTabsSixPlayers|bottom-roster-four-players|host

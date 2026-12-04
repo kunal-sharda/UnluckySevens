@@ -33,8 +33,9 @@ struct GameCornerPlayerTabsPreview: View {
                     if opponents.count >= 3 { tab(opponents[2], width: width, top: false, leading: true) }
                     Spacer(minLength: 8)
                     if let local = players.first(where: \.isLocalPlayer) {
-                        tab(local, width: width, top: false, trailing: opponents.count < 4)
+                        tab(local, width: width, top: false, trailing: opponents.count == 3)
                     }
+                    if opponents.count == 2 { Spacer(minLength: 8) }
                     if opponents.count >= 4 {
                         Spacer(minLength: 8)
                         tab(opponents[3], width: width, top: false, trailing: true)
@@ -50,10 +51,10 @@ struct GameCornerPlayerTabsPreview: View {
     private func tab(_ player: GameInfoPlayerSummary, width: CGFloat, top: Bool, leading: Bool = false, trailing: Bool = false) -> some View {
         let points = player.victoryPoints + (player.isLocalPlayer ? hiddenPoints : 0)
         let shape = UnevenRoundedRectangle(
-            topLeadingRadius: top ? (leading ? GameTheme.largeRadius + 8 : 0) : 18,
-            bottomLeadingRadius: top ? 18 : (leading ? GameTheme.largeRadius + 8 : 0),
-            bottomTrailingRadius: top ? 18 : (trailing ? GameTheme.largeRadius + 8 : 0),
-            topTrailingRadius: top ? (trailing ? GameTheme.largeRadius + 8 : 0) : 18)
+            topLeadingRadius: top ? (leading ? GameTheme.largeRadius + 8 : 0) : (leading ? 0 : 18),
+            bottomLeadingRadius: top ? (leading ? 0 : 18) : (leading ? GameTheme.largeRadius + 8 : 0),
+            bottomTrailingRadius: top ? (trailing ? 0 : 18) : (trailing ? GameTheme.largeRadius + 8 : 0),
+            topTrailingRadius: top ? (trailing ? GameTheme.largeRadius + 8 : 0) : (trailing ? 0 : 18))
         return Button { onSelect(player) } label: {
             HStack(spacing: 4) {
                 GamePlayerAvatarPreview(player: player, size: 18)

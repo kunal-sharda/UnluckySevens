@@ -399,6 +399,91 @@ final class GameBoardSceneTests: XCTestCase {
         XCTAssertEqual(pathElementCount(in: hairline.path), expectedPathElementCount)
     }
 
+    func testRoadPairPriorityCoversEveryBranchAndIgnoresInsertionOrder() throws {
+        let topology = StandardBoardTopologyV1.standard()
+        let node = try XCTUnwrap((0..<topology.nodesCount).first { topology.edges(incidentTo: $0).count == 3 })
+        let edges = topology.edges(incidentTo: node)
+        for loneIndex in edges.indices {
+            let roads = edges.enumerated().map { index, edge in
+                GameBoardRoadRenderModel(edgeID: edge, owner: index == loneIndex ? "B" : "A")
+            }
+            let expected = GameBoardRoadJunction(nodeID: node, owner: "A",
+                edgeIDs: edges.enumerated().filter { $0.offset != loneIndex }.map(\.element).sorted())
+            XCTAssertEqual(GameBoardRoadJunction.resolve(roads: roads, topology: topology), [expected])
+            XCTAssertEqual(GameBoardRoadJunction.resolve(roads: roads.reversed(), topology: topology), [expected])
+        }
+    }
+
+    func testRoadPairsCanHaveOppositePriorityAtAdjacentJunctions() throws {
+        let topology = StandardBoardTopologyV1.standard()
+        let sharedID = try XCTUnwrap(topology.edges.indices.first {
+            let edge = topology.edges[$0]
+            return topology.edges(incidentTo: edge.a).count == 3 && topology.edges(incidentTo: edge.b).count == 3
+        })
+        let shared = topology.edges[sharedID]
+        let left = topology.edges(incidentTo: shared.a).filter { $0 != sharedID }
+        let right = topology.edges(incidentTo: shared.b).filter { $0 != sharedID }
+        let roads = [GameBoardRoadRenderModel(edgeID: sharedID, owner: "A"),
+                     GameBoardRoadRenderModel(edgeID: left[0], owner: "A"),
+                     GameBoardRoadRenderModel(edgeID: left[1], owner: "B")]
+            + right.map { GameBoardRoadRenderModel(edgeID: $0, owner: "B") }
+        let joins = GameBoardRoadJunction.resolve(roads: roads, topology: topology)
+        XCTAssertEqual(joins.first { $0.nodeID == shared.a }?.owner, "A")
+        XCTAssertEqual(joins.first { $0.nodeID == shared.b }?.owner, "B")
+        XCTAssertEqual(joins, GameBoardRoadJunction.resolve(roads: roads.reversed(), topology: topology))
+    }
+
+    func testRoadJoinDoesNotInventConnectionsBetweenDifferentOwners() throws {
+        let topology = StandardBoardTopologyV1.standard()
+        let node = try XCTUnwrap((0..<topology.nodesCount).first { topology.edges(incidentTo: $0).count == 3 })
+        let edges = topology.edges(incidentTo: node)
+        let roads = edges.enumerated().map { GameBoardRoadRenderModel(edgeID: $0.element, owner: "Player\($0.offset)") }
+        XCTAssertTrue(GameBoardRoadJunction.resolve(roads: roads, topology: topology).isEmpty)
+        XCTAssertTrue(GameBoardRoadJunction.resolve(roads: Array(roads.prefix(1)), topology: topology).isEmpty)
+        let pair = edges.prefix(2).map { GameBoardRoadRenderModel(edgeID: $0, owner: "A") }
+        XCTAssertEqual(GameBoardRoadJunction.resolve(roads: pair, topology: topology).map(\.nodeID), [node])
+    }
+
+    func testRoadJoinIsLocalAboveRoadsBelowStructuresAndInvalidatesWithOwnership() throws {
+        let base = makeRenderModel()
+        let topology = base.topology
+        let nodeID = try XCTUnwrap((0..<topology.nodesCount).first { topology.edges(incidentTo: $0).count == 3 })
+        let edges = topology.edges(incidentTo: nodeID)
+        func model(owners: [String]) -> GameBoardRenderModel {
+            GameBoardRenderModel(topology: topology, geometry: base.geometry,
+                playerOrder: base.playerOrder, tiles: base.tiles, ports: base.ports,
+                structures: [GameBoardStructureRenderModel(nodeID: nodeID, owner: "B", kind: .settlement)],
+                roads: zip(edges, owners).map { GameBoardRoadRenderModel(edgeID: $0.0, owner: $0.1) })
+        }
+        let size = CGSize(width: 430, height: 520)
+        let scene = GameBoardScene(size: size)
+        scene.update(renderModel: model(owners: ["A", "B", "A"]), referenceSize: size,
+                     viewportSize: size, overlayModel: .empty)
+        let join = try XCTUnwrap(descendants(of: scene).first { $0.name == "road.join.\(nodeID).A" })
+        let road = try XCTUnwrap(descendants(of: scene).first { $0.name == "road.\(edges[1])" })
+        let fill = try XCTUnwrap(join.childNode(withName: "road.fill") as? SKShapeNode)
+        XCTAssertGreaterThan(join.zPosition, road.zPosition)
+        let lowestJoinLayer = join.zPosition + (join.children.map(\.zPosition).min() ?? 0)
+        let highestRoadLayer = road.zPosition + (road.children.map(\.zPosition).max() ?? 0)
+        XCTAssertGreaterThan(lowestJoinLayer, highestRoadLayer, "Even the join outline must clear every ordinary road layer")
+        XCTAssertLessThan(join.zPosition, 60, "Settlement/city still covers the junction")
+        XCTAssertColor(fill.strokeColor, equals: GameBoardPalette.playerColor(owner: "A", playerOrder: base.playerOrder))
+        XCTAssertNil(join.childNode(withName: "road.shadow"), "Existing roads supply the shadow; a second offset shadow leaves a seam at the join ends")
+        XCTAssertNotNil(road.childNode(withName: "road.shadow"))
+        XCTAssertEqual(fill.lineCap, .butt)
+        XCTAssertEqual(fill.lineJoin, .round)
+        let layout = GameBoardLayout(size: size, geometry: base.geometry)
+        let point = layout.nodePoint(for: nodeID)
+        let scenePoint = CGPoint(x: point.x, y: size.height - point.y)
+        let bounds = try XCTUnwrap(fill.path).boundingBox
+        XCTAssertLessThanOrEqual(bounds.width, layout.roadWidth * 4 + 0.001)
+        XCTAssertLessThanOrEqual(bounds.height, layout.roadWidth * 4 + 0.001)
+        XCTAssertTrue(bounds.insetBy(dx: -0.001, dy: -0.001).contains(scenePoint))
+        scene.update(renderModel: model(owners: ["A", "B", "C"]), referenceSize: size,
+                     viewportSize: size, overlayModel: .empty)
+        XCTAssertFalse(descendants(of: scene).contains { $0.name?.hasPrefix("road.join.") == true })
+    }
+
     private func makeRenderModel() -> GameBoardRenderModel {
         let board = BoardSetupV1(
             resourcesByTile: [

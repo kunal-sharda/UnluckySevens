@@ -159,6 +159,10 @@ final class GameBoardScene: SKScene {
                     )
                 )
             }
+            for junction in GameBoardRoadJunction.resolve(roads: renderModel.roads, topology: renderModel.topology) {
+                roadContentNode.addChild(makeRoadJunctionNode(junction, layout: layout,
+                    topology: renderModel.topology, playerOrder: renderModel.playerOrder))
+            }
         }
 
         let structureKey = StructureLayerKey(
@@ -667,49 +671,77 @@ final class GameBoardScene: SKScene {
         topology: BoardGraphV1,
         playerOrder: [String]
     ) -> SKNode {
-        let node = SKNode()
-        node.zPosition = 50
-
         let edgeLine = layout.edgeLine(for: road.edgeID, topology: topology)
-        let sceneStart = scenePoint(for: edgeLine.start)
-        let sceneEnd = scenePoint(for: edgeLine.end)
-        let color = GameBoardPalette.playerColor(owner: road.owner, playerOrder: playerOrder)
-        let stroke = GameBoardPalette.playerStroke(owner: road.owner, playerOrder: playerOrder)
+        let path = CGMutablePath()
+        path.move(to: scenePoint(for: edgeLine.start))
+        path.addLine(to: scenePoint(for: edgeLine.end))
+        let node = makeRoadStroke(path: path, layout: layout, owner: road.owner,
+                                  playerOrder: playerOrder, cap: .round)
+        node.name = "road.\(road.edgeID)"
+        node.zPosition = 50
+        return node
+    }
 
-        let shadowPath = CGMutablePath()
-        shadowPath.move(to: sceneStart)
-        shadowPath.addLine(to: sceneEnd)
+    private func makeRoadJunctionNode(_ junction: GameBoardRoadJunction, layout: GameBoardLayout,
+                                      topology: BoardGraphV1, playerOrder: [String]) -> SKNode {
+        let center = layout.nodePoint(for: junction.nodeID)
+        let ends = junction.edgeIDs.map { edgeID in
+            let edge = topology.edges[edgeID]
+            let other = layout.nodePoint(for: edge.a == junction.nodeID ? edge.b : edge.a)
+            let dx = other.x - center.x
+            let dy = other.y - center.y
+            let length = hypot(dx, dy)
+            let reach = min(layout.roadWidth * 2, length * 0.25)
+            return CGPoint(x: center.x + dx * reach / length, y: center.y + dy * reach / length)
+        }
+        let path = CGMutablePath()
+        path.move(to: scenePoint(for: ends[0]))
+        path.addLine(to: scenePoint(for: center))
+        path.addLine(to: scenePoint(for: ends[1]))
+        // Butt ends meet the existing straight strokes without extra end caps.
+        let node = makeRoadStroke(path: path, layout: layout, owner: junction.owner,
+                                  playerOrder: playerOrder, cap: .butt, includesShadow: false)
+        node.name = "road.join.\(junction.nodeID).\(junction.owner)"
+        node.zPosition = 52
+        return node
+    }
 
-        let shadow = SKShapeNode(path: shadowPath)
-        shadow.strokeColor = GameBoardPalette.roadShadow
-        shadow.lineWidth = layout.roadWidth + 2
-        shadow.lineCap = .round
-        shadow.position = CGPoint(x: 0, y: -0.75)
-        node.addChild(shadow)
+    private func makeRoadStroke(path: CGPath, layout: GameBoardLayout, owner: String,
+                                playerOrder: [String], cap: CGLineCap, includesShadow: Bool = true) -> SKNode {
+        let node = SKNode()
+        if includesShadow {
+            let shadow = SKShapeNode(path: path)
+            shadow.name = "road.shadow"
+            shadow.strokeColor = GameBoardPalette.roadShadow
+            shadow.lineWidth = layout.roadWidth + 2
+            shadow.lineCap = cap
+            shadow.lineJoin = .round
+            shadow.position = CGPoint(x: 0, y: -0.75)
+            node.addChild(shadow)
+        }
 
-        let roadPath = CGMutablePath()
-        roadPath.move(to: sceneStart)
-        roadPath.addLine(to: sceneEnd)
-
-        let roadLine = SKShapeNode(path: roadPath)
-        roadLine.strokeColor = color
+        let roadLine = SKShapeNode(path: path)
+        roadLine.name = "road.fill"
+        roadLine.strokeColor = GameBoardPalette.playerColor(owner: owner, playerOrder: playerOrder)
         roadLine.lineWidth = layout.roadWidth
-        roadLine.lineCap = .round
+        roadLine.lineCap = cap
+        roadLine.lineJoin = .round
         node.addChild(roadLine)
 
-        let highlight = SKShapeNode(path: roadPath)
+        let highlight = SKShapeNode(path: path)
         highlight.strokeColor = .white.withAlphaComponent(0.16)
         highlight.lineWidth = max(layout.roadWidth * 0.30, 1.5)
-        highlight.lineCap = .round
+        highlight.lineCap = cap
+        highlight.lineJoin = .round
         node.addChild(highlight)
 
-        let outline = SKShapeNode(path: roadPath)
-        outline.strokeColor = stroke
+        let outline = SKShapeNode(path: path)
+        outline.strokeColor = GameBoardPalette.playerStroke(owner: owner, playerOrder: playerOrder)
         outline.lineWidth = max(layout.roadWidth + 1.2, 1)
-        outline.lineCap = .round
+        outline.lineCap = cap
+        outline.lineJoin = .round
         outline.zPosition = -1
         node.addChild(outline)
-
         return node
     }
 

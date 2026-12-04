@@ -1860,13 +1860,14 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         assertOpponentDetailsPreview(stress: true)
     }
 
+    func testWoodCornerTabsThreePlayers() throws { assertWoodCornerTabs(count: 3) }
     func testWoodCornerTabsFourPlayers() throws { assertWoodCornerTabs(count: 4) }
     func testWoodCornerTabsFivePlayers() throws { assertWoodCornerTabs(count: 5) }
     func testWoodCornerTabsSixPlayers() throws { assertWoodCornerTabs(count: 6) }
 
     private func assertWoodCornerTabs(count: Int) {
         openUnluckySevensExtension()
-        assertLaunchFixtureLoaded(title: "Four-player table")
+        assertLaunchFixtureLoaded(title: count == 3 ? "Available builds" : "Four-player table")
         hideUXLabChromeWithoutChangingFixture()
         let local = turnElement(identifier: "uls.preview.cornerSeat.host", labels: [])
         let board = turnElement(identifier: "uls.tabletop.board", labels: [])
@@ -1888,7 +1889,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertLessThanOrEqual(bank.frame.maxY, board.frame.minY)
         XCTAssertFalse(turnElement(identifier: "uls.preview.personalScore", labels: []).exists)
         XCTAssertFalse(turnElement(identifier: "uls.preview.opponents.toggle", labels: []).exists)
-        let ids = ["host", "alice", "ben", "jules"]
+        let ids = ["host", "alice", "ben"] + (count >= 4 ? ["jules"] : [])
             + (count >= 5 ? ["preview-five"] : []) + (count >= 6 ? ["preview-six"] : [])
         var frames: [CGRect] = []
         for id in ids {
@@ -1911,13 +1912,17 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(maya.frame.minY, board.frame.minY, accuracy: 1)
         XCTAssertEqual(theo.frame.maxX, board.frame.maxX, accuracy: 1)
         XCTAssertEqual(theo.frame.minY, board.frame.minY, accuracy: 1)
-        XCTAssertEqual(jules.frame.minX, board.frame.minX, accuracy: 1)
-        XCTAssertEqual(jules.frame.maxY, board.frame.maxY, accuracy: 1)
+        if count >= 4 {
+            XCTAssertEqual(jules.frame.minX, board.frame.minX, accuracy: 1)
+            XCTAssertEqual(jules.frame.maxY, board.frame.maxY, accuracy: 1)
+        } else { XCTAssertFalse(jules.exists) }
         XCTAssertEqual(local.frame.maxY, board.frame.maxY, accuracy: 1)
         if count == 4 {
             XCTAssertEqual(local.frame.maxX, board.frame.maxX, accuracy: 1)
         } else {
             XCTAssertEqual(local.frame.midX, board.frame.midX, accuracy: 1)
+        }
+        if count >= 5 {
             let mina = turnElement(identifier: "uls.preview.cornerSeat.preview-five", labels: [])
             XCTAssertEqual(mina.frame.maxX, board.frame.maxX, accuracy: 1)
             XCTAssertEqual(mina.frame.maxY, board.frame.maxY, accuracy: 1)
