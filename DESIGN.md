@@ -92,3 +92,5 @@ The 2026-10-25 approved Beta 1.2 previews establish these directions for product
 - [Tabletop UI System](docs/design/tabletop-ui-system.md) is the approved detailed reusable contract extracted from the Physical Props Turn Screen and the starting reference for remaining game surfaces.
 
 Binary references are default-denied and require explicit user approval. The manifest and budgets live in [docs/design/references/manifest.json](docs/design/references/manifest.json). Prefer production assets and text decisions over duplicate reference binaries.
+
+Player detail uses one cream, scrollable sheet with avatar/name, score and held-card totals first, road/army progress next, all five public Dev categories in a shared row, and saved-device win rate last. It is shared by the production Players list and the wooden-tab comparison; hidden VP remains owner-only. Crowded wooden-tab comparisons (five/six summaries) use 96×30 visible tags with 44pt tap height, keeping the caption type readable. The surrounding corner-board composition remains a separate preview.

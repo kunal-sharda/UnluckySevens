@@ -3,10 +3,8 @@
 ## Purpose and Outcome
 Owner rejected the mat/header composition and selected a persistent hand, a separate Build Costs reference, and a wooden Build disc opening a dimmed-board chooser. The reference retains all costs and VP information for planning. The chooser shows only Core-enabled builds and their resource costs, with no VP captions. Owner additionally requested the same bottom Cancel Build control in both chooser and board placement; cancel restores the hand and tools.
 
-## Current Follow-up: Tighter Corner Tabs and Three Players
-Owner requested the corner tabs hug the corners with only the inward-facing end rounded, and three-player seating put local at bottom-center with opponents at the upper corners. Keep the 48pt taller ocean, hand/Bank positions and tap callbacks. This is a new owner-directed standard/checkpointed round; the previous four/five/six proof remains historical.
-
-Locked proof: `ui-screenshot-catalog-corner-tabs-refined.txt` captures three, four and six players (three native images). Three-player route uses the actual `build-bowl-affordable` fixture. Reuse existing positions/target/privacy/geometry/no-publication assertions, with explicit bottom-center for three. Four-player route retains real detail taps/gesture smoke and includes the independently requested road-junction fix, tracked in [road-junction-continuity.md](road-junction-continuity.md). Initial run plus one diagnosed correction only. No trading changes, expansion rules, new camera logic or generalized device claim. Diff/layout/doc-freshness and cleanup before commit/push; no completion gate/final review/production integration for seating until owner selection.
+## Current Follow-up: Owner-Selected Seats and Shared Detail Integration
+Owner likes the refined corners/three-player center, requests smaller tags for five/six and implementation of the agreed player tap information. Scoped production details integration and crowded-tab compaction now follow [player-details-integration.md](player-details-integration.md). This does not promote the entire surrounding DEBUG board/hand/build comparison chain. Prior constraints/evidence remain scoped historical records; do not rerun exhausted obsolete selectors.
 
 ## Execution Settings
 - Validation profile: `standard`
@@ -65,7 +63,7 @@ Stop at owner visual selection. No production integration, routine final reviews
 | CORNER-001 | observable | user | Small wooden edge tabs, four/five/six positions, taller ocean, fixed hand and usable taps/pan/zoom | Three-state native catalog/source | report:wood-corner-tabs-corrected | pass | All three corrected native routes passed; images inspected, positions/targets/data/expanded ocean/hand clearance verified, real local/opponent details open/close and gesture smoke retain board mount and publish nothing |
 | CORNER-002 | judgment | user | Compact tabletop seating with readable wood tabs | Owner review | report:owner-feedback | not-applicable | Refine corners and add three-player centered-local composition |
 | CORNER-003 | observable | user | Corner-attached shapes, three-player centered local, retained four/six geometry and taps | Three-state native catalog | report:corner-tabs-road-joins; report:corner-tabs-road-final | pass | Initial three/four/six native routes passed; final three/four captures after the road-only shadow correction passed and inspected; centered three-player local, refined corners, geometry/taps/no publication retained |
-| CORNER-004 | judgment | user | Refined seats match supplied corner reference | Owner review | report:pending | pending | Stop at owner visual selection |
+| CORNER-004 | judgment | user | Refined seats match supplied corner reference | Owner review | report:owner-approval | pass | Owner says this is nice; requests crowded-tag compaction and tap detail implementation |
 <!-- verification-contract:end -->
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |

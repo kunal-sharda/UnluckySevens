@@ -1,7 +1,6 @@
-#if DEBUG
 import ULS_CoreGame
 
-struct GamePlayerDetailsPreviewModel: Identifiable {
+struct GamePlayerDetailsModel: Identifiable {
     var id: String { player.id }
     let player: GameInfoPlayerSummary
     let hiddenVictoryPoints: Int?
@@ -17,9 +16,16 @@ struct GamePlayerDetailsPreviewModel: Identifiable {
     }
 
     static func hiddenPoints(player: String, viewer: String?, state: CoreGameStateV1) -> Int? {
+        guard player == viewer else { return nil }
         guard let cards = state.visibleDevCards(for: viewer).first(where: { $0.player == player }),
               let playable = cards.revealedPlayable, let newCards = cards.revealedNew else { return nil }
         return playable.victoryPoint + newCards.victoryPoint
+    }
+
+    static func select(playerID: String, players: [GameInfoPlayerSummary], state: CoreGameStateV1,
+                       viewer: String?, savedStates: [CoreGameStateV1]) -> Self? {
+        guard state.roster.contains(playerID), let player = players.first(where: { $0.id == playerID }) else { return nil }
+        return build(player: player, state: state, viewer: viewer, savedStates: savedStates)
     }
 
     static func build(player: GameInfoPlayerSummary, state: CoreGameStateV1,
@@ -36,4 +42,3 @@ struct GamePlayerDetailsPreviewModel: Identifiable {
             savedDecidedGames: decided.count)
     }
 }
-#endif

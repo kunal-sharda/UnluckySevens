@@ -3,6 +3,9 @@ import SwiftUI
 import ULS_CoreGame
 
 struct GameShellView: View {
+    @State private var selectedPlayerID: String?
+    @State private var playerDetailsReturnToRoster = false
+
     private var designPreviewID: String {
         #if DEBUG
         return viewModel.uxTestingIsActive ? viewModel.uxTestingSelectedFixtureID : ""
@@ -18,7 +21,6 @@ struct GameShellView: View {
     @State private var roadPreviewDraft = GameRoadBuildingPreviewDraft()
     @State private var roadPreviewAcknowledgment: String?
     @State private var previewToolsExpanded = false
-    @State private var previewPlayerDetails: GamePlayerDetailsPreviewModel?
 
     private static var roadPreviewFixture: UXTestFixture {
         UXTestFixtures.all.first { $0.id == "preview-road-building" }!
@@ -127,14 +129,26 @@ struct GameShellView: View {
     #if DEBUG
     private var previewHiddenPoints: Int {
         guard let local = shellProjection.gameScreenModel.gameInfo.players.first(where: \.isLocalPlayer) else { return 0 }
-        return viewModel.playerHiddenPointsPreview(for: local)
+        return viewModel.playerHiddenPoints(for: local.id)
     }
 
-    private func openPreviewPlayerDetails(_ player: GameInfoPlayerSummary) {
-        previewPlayerDetails = viewModel.playerDetailsPreview(for: player)
-        if previewPlayerDetails != nil { shellRoute = .gameInfo }
-    }
     #endif
+
+    private var selectedPlayerDetails: GamePlayerDetailsModel? {
+        selectedPlayerID.flatMap { viewModel.playerDetails(for: $0) }
+    }
+
+    private func openPlayerDetails(_ player: GameInfoPlayerSummary, fromRoster: Bool = false) {
+        guard viewModel.playerDetails(for: player.id) != nil else { return }
+        selectedPlayerID = player.id
+        playerDetailsReturnToRoster = fromRoster
+        shellRoute = .gameInfo
+    }
+
+    private func closePlayerDetails() {
+        selectedPlayerID = nil
+        if !playerDetailsReturnToRoster { handleGameInfoToggle() }
+    }
 
     private func cancelBuildBowlPreview() {
         currentMode = .idle
@@ -730,11 +744,11 @@ struct GameShellView: View {
                                 #if DEBUG
                                 if usesCornerPlayerTabsPreview {
                                     GameCornerPlayerTabsPreview(players: screenModel.gameInfo.players,
-                                        hiddenPoints: previewHiddenPoints, onSelect: openPreviewPlayerDetails)
+                                        hiddenPoints: previewHiddenPoints, onSelect: { openPlayerDetails($0) })
                                         .allowsHitTesting(!isGameInfoOpen && !showsBuildReference && !showsDevPurchase)
                                 } else if usesPlayerDetailsPreview {
                                     GamePlayerTablePreview(players: screenModel.gameInfo.players,
-                                        hiddenPoints: previewHiddenPoints, onSelect: openPreviewPlayerDetails)
+                                        hiddenPoints: previewHiddenPoints, onSelect: { openPlayerDetails($0) })
                                         .padding(.horizontal, 8)
                                         .offset(y: 76)
                                         .allowsHitTesting(!isGameInfoOpen && !showsBuildReference && !showsDevPurchase)
@@ -1225,12 +1239,8 @@ struct GameShellView: View {
                                     .accessibilityHidden(true)
 
                                 Group {
-                                    #if DEBUG
-                                    if usesPlayerDetailsPreview, let previewPlayerDetails {
-                                        GamePlayerDetailsPreview(model: previewPlayerDetails) {
-                                            self.previewPlayerDetails = nil
-                                            handleGameInfoToggle()
-                                        }
+                                    if let details = selectedPlayerDetails {
+                                        GamePlayerDetailsView(model: details, onClose: closePlayerDetails)
                                     } else {
                                 GameTurnGameInfoView(
                                     model: screenModel.gameInfo,
@@ -1245,6 +1255,7 @@ struct GameShellView: View {
                                     lifecycleUnavailableMessage: viewModel.currentGameLifecycleUnavailableMessage(),
                                     shouldOfferDrawBeforeHostEnd: viewModel.shouldOfferDrawBeforeEndingCurrentGame(),
                                     onPlayerRecordTap: onGamesTap,
+                                    onPlayerTap: { openPlayerDetails($0, fromRoster: true) },
                                     onProposeDraw: viewModel.proposeDrawInCurrentGame,
                                     onVoteOnDraw: viewModel.voteOnDrawInCurrentGame,
                                     onResign: viewModel.resignCurrentGame,
@@ -1252,27 +1263,6 @@ struct GameShellView: View {
                                     onClose: handleGameInfoToggle
                                 )
                                     }
-                                    #else
-                                GameTurnGameInfoView(
-                                    model: screenModel.gameInfo,
-                                    canClaimVictory: viewModel.canClaimVictoryInCurrentGame(),
-                                    onClaimVictory: viewModel.claimVictoryInCurrentGame,
-                                    canResendUpdate: viewModel.canResendCurrentGameUpdate(),
-                                    onResendUpdate: viewModel.resendCurrentGameUpdate,
-                                    canProposeDraw: viewModel.canProposeDrawInCurrentGame(),
-                                    canVoteOnDraw: viewModel.canVoteOnDrawInCurrentGame(),
-                                    canResign: viewModel.canResignCurrentGame(),
-                                    canHostEnd: viewModel.canHostEndCurrentGame(),
-                                    lifecycleUnavailableMessage: viewModel.currentGameLifecycleUnavailableMessage(),
-                                    shouldOfferDrawBeforeHostEnd: viewModel.shouldOfferDrawBeforeEndingCurrentGame(),
-                                    onPlayerRecordTap: onGamesTap,
-                                    onProposeDraw: viewModel.proposeDrawInCurrentGame,
-                                    onVoteOnDraw: viewModel.voteOnDrawInCurrentGame,
-                                    onResign: viewModel.resignCurrentGame,
-                                    onHostEnd: viewModel.hostEndCurrentGame,
-                                    onClose: handleGameInfoToggle
-                                )
-                                    #endif
                                 }
                                 .gameTutorialTarget(.gameInfo)
                                 .frame(maxWidth: 346)
@@ -1745,6 +1735,7 @@ struct GameShellView: View {
             }
         }
         .onChange(of: shellRoute) { _, newRoute in
+            if newRoute != .gameInfo { selectedPlayerID = nil }
             if usesBuildBowlPreview && newRoute == .none { isHandOpen = true }
             if newRoute == .build, !usesBuildBowlPreview, !previewsPortraitReference, preferences.shouldShowTip(.buildCosts) { openBuildReference() }
             if newRoute != .build { showsBuildReference = false }

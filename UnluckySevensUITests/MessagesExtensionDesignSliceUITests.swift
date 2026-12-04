@@ -1860,6 +1860,96 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         assertOpponentDetailsPreview(stress: true)
     }
 
+    func testWoodCornerTabsPlayerDetails() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Four-player table")
+        hideUXLabChromeWithoutChangingFixture()
+        let local = turnElement(identifier: "uls.preview.cornerSeat.host", labels: [])
+        let maya = turnElement(identifier: "uls.preview.cornerSeat.alice", labels: [])
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let host = turnElement(identifier: "uls.tabletop.boardHost", labels: [])
+        let hand = turnElement(identifier: "uls.physicalProps.handCard.wood", labels: [])
+        XCTAssertTrue(local.waitForExistence(timeout: 8))
+        let boardFrame = board.frame
+        let handFrame = hand.frame
+        let mount = boardMountIdentity(of: host)
+        let before = gameplayActionEvidenceValue()
+        for id in ["host", "alice", "ben", "jules", "preview-five", "preview-six"] {
+            let seat = turnElement(identifier: "uls.preview.cornerSeat.\(id)", labels: [])
+            XCTAssertTrue(seat.isHittable)
+            XCTAssertEqual(seat.frame.width, 96, accuracy: 0.5)
+            XCTAssertGreaterThanOrEqual(seat.frame.height, 44 - 0.001)
+        }
+        attachScreenshot(named: "Player details - Compact six-seat table")
+        local.tap()
+        assertPlayerDetailsContents(local: true)
+        attachScreenshot(named: "Player details - Your score and cards")
+        messages.buttons["uls.playerDetails.close"].firstMatch.tap()
+        XCTAssertTrue(turnElement(identifier: "uls.playerDetails", labels: []).waitForNonExistence(timeout: 5))
+        XCTAssertTrue(local.isHittable)
+        maya.tap()
+        assertPlayerDetailsContents(local: false)
+        attachScreenshot(named: "Player details - Opponent public information")
+        messages.buttons["uls.playerDetails.close"].firstMatch.tap()
+        XCTAssertTrue(turnElement(identifier: "uls.playerDetails", labels: []).waitForNonExistence(timeout: 5))
+        assertFrame(of: board, matches: boardFrame, message: "Detail taps preserve the ocean")
+        assertFrame(of: hand, matches: handFrame, message: "Detail taps preserve the hand")
+        XCTAssertEqual(boardMountIdentity(of: host), mount)
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
+    func testPlayerDetailsProductionRoster() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Four-player table")
+        hideUXLabChromeWithoutChangingFixture()
+        XCTAssertFalse(turnElement(identifier: "uls.preview.cornerSeat.host", labels: []).exists)
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let host = turnElement(identifier: "uls.tabletop.boardHost", labels: [])
+        let boardFrame = board.frame
+        let mount = boardMountIdentity(of: host)
+        let before = gameplayActionEvidenceValue()
+        turnElement(identifier: "", labels: ["Players and game information", "Game information"]).tap()
+        for id in ["host", "alice"] {
+            let row = turnElement(identifier: "uls.gameInfo.player.\(id)", labels: [])
+            XCTAssertTrue(row.waitForExistence(timeout: 5))
+            XCTAssertTrue(row.isHittable)
+            XCTAssertGreaterThanOrEqual(row.frame.height, 44 - 0.001)
+            row.tap()
+            assertPlayerDetailsContents(local: id == "host")
+            messages.buttons["uls.playerDetails.close"].firstMatch.tap()
+            XCTAssertTrue(row.waitForExistence(timeout: 5), "Closing returns to the Players list")
+        }
+        messages.buttons["uls.gameInfo.close"].firstMatch.tap()
+        XCTAssertTrue(turnElement(identifier: "uls.turn.gameInfo", labels: []).waitForNonExistence(timeout: 5))
+        assertFrame(of: board, matches: boardFrame, message: "Production player details preserve the ocean")
+        XCTAssertEqual(boardMountIdentity(of: host), mount)
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
+    private func assertPlayerDetailsContents(local: Bool) {
+        let close = messages.buttons["uls.playerDetails.close"].firstMatch
+        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        let sheet = turnElement(identifier: "uls.playerDetails", labels: [])
+        let score = turnElement(identifier: "uls.playerDetails.score", labels: [])
+        XCTAssertEqual(score.value as? String, local ? "5 VP, 3 shown, 2 hidden" : "2 VP, shown points")
+        let held = turnElement(identifier: "uls.playerDetails.heldCards", labels: [])
+        XCTAssertEqual(held.value as? String, local ? "11 resource cards, 6 development cards" : "8 resource cards, 1 development cards")
+        for kind in ["knight", "monopoly", "yearOfPlenty", "roadBuilding", "victoryPoint"] {
+            let card = turnElement(identifier: "uls.playerDetails.card.\(kind)", labels: [])
+            XCTAssertTrue(card.exists)
+            assertElement(card, isContainedIn: sheet.frame, message: "All played-card categories fit in the sheet")
+        }
+        XCTAssertTrue(turnElement(identifier: "uls.playerDetails.card.knight", labels: []).label.contains(local ? "2 played" : "1 played"))
+        for name in ["Longest Road", "Largest Army", "winRate"] {
+            let item = turnElement(identifier: "uls.playerDetails.\(name)", labels: [])
+            XCTAssertTrue(item.exists)
+            assertElement(item, isContainedIn: sheet.frame, message: "Awards and saved-record statistics fit in the sheet")
+        }
+        XCTAssertGreaterThanOrEqual(close.frame.height, 44 - 0.001)
+        XCTAssertGreaterThanOrEqual(sheet.frame.minY, 0)
+        XCTAssertLessThanOrEqual(sheet.frame.maxY, messages.frame.maxY)
+    }
+
     func testWoodCornerTabsThreePlayers() throws { assertWoodCornerTabs(count: 3) }
     func testWoodCornerTabsFourPlayers() throws { assertWoodCornerTabs(count: 4) }
     func testWoodCornerTabsFivePlayers() throws { assertWoodCornerTabs(count: 5) }
@@ -1936,7 +2026,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         if count == 4 {
             for seat in [local, maya] {
                 seat.tap()
-                let close = messages.buttons["uls.preview.playerDetails.close"].firstMatch
+                let close = messages.buttons["uls.playerDetails.close"].firstMatch
                 XCTAssertTrue(close.waitForExistence(timeout: 5))
                 close.tap()
                 XCTAssertTrue(close.waitForNonExistence(timeout: 5))
@@ -2076,14 +2166,14 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         }
 
         personal.tap()
-        let details = turnElement(identifier: "uls.preview.playerDetails", labels: [])
-        let close = messages.buttons["uls.preview.playerDetails.close"].firstMatch
+        let details = turnElement(identifier: "uls.playerDetails", labels: [])
+        let close = messages.buttons["uls.playerDetails.close"].firstMatch
         XCTAssertTrue(close.waitForExistence(timeout: 5))
-        XCTAssertTrue(turnElement(identifier: "uls.preview.playerDetails.privateScore", labels: []).exists)
-        XCTAssertTrue(turnElement(identifier: "uls.preview.playerDetails.card.knight", labels: []).label.contains("2 played"))
-        XCTAssertTrue(turnElement(identifier: "uls.preview.playerDetails.Longest Road", labels: []).exists)
-        XCTAssertTrue(turnElement(identifier: "uls.preview.playerDetails.Largest Army", labels: []).exists)
-        XCTAssertTrue(turnElement(identifier: "uls.preview.playerDetails.winRate", labels: []).exists)
+        XCTAssertTrue(turnElement(identifier: "uls.playerDetails.privateScore", labels: []).exists)
+        XCTAssertTrue(turnElement(identifier: "uls.playerDetails.card.knight", labels: []).label.contains("2 played"))
+        XCTAssertTrue(turnElement(identifier: "uls.playerDetails.Longest Road", labels: []).exists)
+        XCTAssertTrue(turnElement(identifier: "uls.playerDetails.Largest Army", labels: []).exists)
+        XCTAssertTrue(turnElement(identifier: "uls.playerDetails.winRate", labels: []).exists)
         XCTAssertGreaterThanOrEqual(details.frame.minY, 0)
         XCTAssertLessThanOrEqual(details.frame.maxY, messages.frame.maxY)
         attachScreenshot(named: "Player Details - Personal score and public history")
@@ -2091,8 +2181,8 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(personal.waitForExistence(timeout: 5))
         turnElement(identifier: "uls.preview.opponent.alice", labels: []).tap()
         XCTAssertTrue(close.waitForExistence(timeout: 5))
-        XCTAssertFalse(turnElement(identifier: "uls.preview.playerDetails.privateScore", labels: []).exists)
-        XCTAssertTrue(turnElement(identifier: "uls.preview.playerDetails.card.knight", labels: []).label.contains("1 played"))
+        XCTAssertFalse(turnElement(identifier: "uls.playerDetails.privateScore", labels: []).exists)
+        XCTAssertTrue(turnElement(identifier: "uls.playerDetails.card.knight", labels: []).label.contains("1 played"))
         close.tap()
         XCTAssertTrue(personal.waitForExistence(timeout: 5))
         messages.buttons["uls.turnObject.build"].firstMatch.tap()

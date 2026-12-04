@@ -17,6 +17,7 @@ struct GameTurnGameInfoView: View {
     let lifecycleUnavailableMessage: String?
     let shouldOfferDrawBeforeHostEnd: Bool
     let onPlayerRecordTap: () -> Void
+    var onPlayerTap: ((GameInfoPlayerSummary) -> Void)? = nil
     let onProposeDraw: () -> Void
     let onVoteOnDraw: (Bool) -> Void
     let onResign: () -> Void
@@ -110,7 +111,18 @@ struct GameTurnGameInfoView: View {
                 ScrollView(.vertical, showsIndicators: true) {
                     VStack(spacing: 6) {
                         ForEach(model.players) { player in
-                            GameTurnGameInfoPlayerRow(player: player)
+                            if let onPlayerTap {
+                                Button { onPlayerTap(player) } label: {
+                                    GameTurnGameInfoPlayerRow(player: player)
+                                        .frame(minHeight: 44)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityHint("Opens player details")
+                                .accessibilityIdentifier("uls.gameInfo.player.\(player.id)")
+                            } else {
+                                GameTurnGameInfoPlayerRow(player: player)
+                            }
                         }
 
                         if let recapText = model.recapText, !recapText.isEmpty {
@@ -121,6 +133,7 @@ struct GameTurnGameInfoView: View {
                                 .padding(.top, 2)
                         }
                     }
+                    .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("uls.gameInfo.playerList")
                 }
                 .scrollBounceBehavior(.basedOnSize)

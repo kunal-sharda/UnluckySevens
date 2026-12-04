@@ -500,21 +500,18 @@ final class LobbyDriverViewModel: ObservableObject {
         )
     }
 
-    #if DEBUG
-    func playerHiddenPointsPreview(for player: GameInfoPlayerSummary) -> Int {
-        guard player.isLocalPlayer, let selectedState else { return 0 }
-        return GamePlayerDetailsPreviewModel.hiddenPoints(player: player.id, viewer: player.id, state: selectedState) ?? 0
+    func playerHiddenPoints(for playerID: String) -> Int {
+        guard playerID == localActorIdentifier(), let selectedState else { return 0 }
+        return GamePlayerDetailsModel.hiddenPoints(player: playerID, viewer: localActorIdentifier(), state: selectedState) ?? 0
     }
 
-    func playerDetailsPreview(for player: GameInfoPlayerSummary) -> GamePlayerDetailsPreviewModel? {
+    func playerDetails(for playerID: String) -> GamePlayerDetailsModel? {
         guard let selectedState else { return nil }
-        return GamePlayerDetailsPreviewModel.build(
-            player: player, state: selectedState,
-            viewer: player.isLocalPlayer ? player.id : nil,
-            savedStates: gameLedgerStore.recoveredStates().map(\.state)
+        return GamePlayerDetailsModel.select(
+            playerID: playerID, players: gameScreenModel.gameInfo.players, state: selectedState,
+            viewer: localActorIdentifier(), savedStates: gameLedgerStore.recoveredStates().map(\.state)
         )
     }
-    #endif
 
     var lobbyScreenModel: LobbyScreenModel {
         LobbyScreenModelBuilder.build(

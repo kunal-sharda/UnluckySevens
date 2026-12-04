@@ -49,7 +49,7 @@ struct GamePlayerTablePreview: View {
                 if let local = players.first(where: \.isLocalPlayer) {
                     Button { onSelect(local) } label: {
                         HStack(spacing: 6) {
-                            GamePlayerAvatarPreview(player: local, size: 18)
+                            GamePlayerAvatarView(player: local, size: 18)
                                 .padding(3)
                                 .overlay {
                                     if local.isCurrentPlayer {
@@ -94,7 +94,7 @@ struct GamePlayerTablePreview: View {
     private func playerCell(_ player: GameInfoPlayerSummary) -> some View {
         VStack(spacing: 5) {
             HStack(spacing: 4) {
-                GamePlayerAvatarPreview(player: player, size: 16)
+                GamePlayerAvatarView(player: player, size: 16)
                 Text(player.isLocalPlayer ? "You" : player.displayName)
                     .font(.caption2.weight(.semibold)).lineLimit(1)
                 Spacer(minLength: 0)

@@ -15,9 +15,11 @@ struct GameCornerPlayerTabsPreview: View {
         return result
     }
 
+    private var crowded: Bool { seatCount >= 5 }
+
     var body: some View {
         GeometryReader { geometry in
-            let width = min(108, (geometry.size.width - 16) / 3)
+            let width = min(crowded ? 96 : 108, (geometry.size.width - 16) / 3)
             VStack(spacing: 0) {
                 HStack(spacing: 0) {
                     if let first = opponents.first { tab(first, width: width, top: true, leading: true) }
@@ -57,7 +59,7 @@ struct GameCornerPlayerTabsPreview: View {
             topTrailingRadius: top ? (trailing ? GameTheme.largeRadius + 8 : 0) : (trailing ? 0 : 18))
         return Button { onSelect(player) } label: {
             HStack(spacing: 4) {
-                GamePlayerAvatarPreview(player: player, size: 18)
+                GamePlayerAvatarView(player: player, size: crowded ? 16 : 18)
                 Text(player.isLocalPlayer ? "You" : player.displayName)
                     .lineLimit(1)
                 Spacer(minLength: 0)
@@ -65,8 +67,8 @@ struct GameCornerPlayerTabsPreview: View {
             }
             .font(.caption2.weight(.semibold))
             .foregroundStyle(GamePhysicalTurnPalette.nameTileInk)
-            .padding(.horizontal, 8)
-            .frame(width: width, height: 36)
+            .padding(.horizontal, crowded ? 6 : 8)
+            .frame(width: width, height: crowded ? 30 : 36)
             .background(GamePhysicalTurnPalette.nameTileFill, in: shape)
             .overlay {
                 if player.isCurrentPlayer {

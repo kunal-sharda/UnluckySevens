@@ -1,7 +1,6 @@
-#if DEBUG
 import SwiftUI
 
-struct GamePlayerAvatarPreview: View {
+struct GamePlayerAvatarView: View {
     let player: GameInfoPlayerSummary
     var size: CGFloat = 20
 
@@ -18,4 +17,3 @@ struct GamePlayerAvatarPreview: View {
         .accessibilityHidden(true)
     }
 }
-#endif

@@ -1,9 +1,8 @@
-#if DEBUG
 import ULS_CoreGame
 import XCTest
 @testable import MessagesExtensionSupport
 
-final class GamePlayerDetailsPreviewTests: XCTestCase {
+final class GamePlayerDetailsTests: XCTestCase {
     func testHiddenScoreIsVisibleOnlyToOwnerAndIncludesNewCards() {
         let state = makeState()
         let local = model(player: "A", viewer: "A", state: state)
@@ -36,8 +35,27 @@ final class GamePlayerDetailsPreviewTests: XCTestCase {
         XCTAssertEqual(model(player: "A", viewer: "A", state: state).winRate, "—")
     }
 
+    func testSelectionUsesCurrentMembershipAndActualViewerForPrivateScore() throws {
+        let state = makeState()
+        let screen = GameScreenModelBuilder.build(context: GameScreenContext(selectedState: state,
+            actingAs: "A", contextBanner: "", contextMeta: "", actionAvailability: .none, modeAvailability: .none))
+        let local = try XCTUnwrap(GamePlayerDetailsModel.select(playerID: "A", players: screen.gameInfo.players,
+            state: state, viewer: "A", savedStates: []))
+        XCTAssertEqual(local.player.resourceCardCount, 5)
+        XCTAssertEqual(local.player.developmentCardCount, 3)
+        XCTAssertEqual(local.hiddenVictoryPoints, 2)
+        // A stale summary's isLocalPlayer flag must never grant private access after actor changes.
+        let changedViewer = try XCTUnwrap(GamePlayerDetailsModel.select(playerID: "A", players: screen.gameInfo.players,
+            state: state, viewer: "B", savedStates: []))
+        XCTAssertNil(changedViewer.hiddenVictoryPoints)
+        XCTAssertNil(GamePlayerDetailsModel.select(playerID: "missing", players: screen.gameInfo.players,
+            state: state, viewer: "A", savedStates: []))
+        XCTAssertNil(GamePlayerDetailsModel.select(playerID: "A", players: [],
+            state: state, viewer: "A", savedStates: []))
+    }
+
     private func model(player: String, viewer: String?, state: CoreGameStateV1,
-                       saved: [CoreGameStateV1] = []) -> GamePlayerDetailsPreviewModel {
+                       saved: [CoreGameStateV1] = []) -> GamePlayerDetailsModel {
         let screen = GameScreenModelBuilder.build(context: GameScreenContext(selectedState: state,
             actingAs: viewer, contextBanner: "", contextMeta: "", actionAvailability: .none, modeAvailability: .none))
         return .build(player: screen.gameInfo.players.first { $0.id == player }!,
@@ -48,6 +66,7 @@ final class GamePlayerDetailsPreviewTests: XCTestCase {
         CoreGameStateV1(gameId: "details", rev: 10, prevHash: nil, stateHash: "", roster: ["A", "B"],
             currentPlayer: "A", phase: reason == nil ? .turn : .gameOver,
             seed: 1, diceRngState: 2,
+            resourcesByPlayer: ["A": ResourceHandV1(wood: 3, brick: 2), "B": ResourceHandV1(ore: 4)],
             devCardsByPlayer: ["A": DevCardInventoryV1(monopoly: 1, victoryPoint: 1),
                                "B": DevCardInventoryV1(knight: 2, victoryPoint: 3)],
             newDevCardsByPlayer: ["A": DevCardInventoryV1(victoryPoint: 1)],
@@ -58,4 +77,3 @@ final class GamePlayerDetailsPreviewTests: XCTestCase {
                 .enumerated().map { AuditEntryV1(rev: $0.offset + 1, actor: "A", action: $0.element) })
     }
 }
-#endif
