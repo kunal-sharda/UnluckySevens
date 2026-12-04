@@ -114,6 +114,16 @@ struct GameShellView: View {
         #endif
     }
 
+    private var usesCornerPlayerTabsPreview: Bool {
+        #if DEBUG
+        usesPlayerDetailsPreview && UserDefaults.standard.bool(forKey: "uls.debug.cornerPlayerTabs")
+        #else
+        false
+        #endif
+    }
+
+    private var cornerPreviewOceanExtension: CGFloat { usesCornerPlayerTabsPreview ? 48 : 0 }
+
     #if DEBUG
     private var previewHiddenPoints: Int {
         guard let local = shellProjection.gameScreenModel.gameInfo.players.first(where: \.isLocalPlayer) else { return 0 }
@@ -698,7 +708,7 @@ struct GameShellView: View {
                             )
                             .frame(
                                 width: boardViewportLayout.size.width,
-                                height: boardViewportLayout.size.height
+                                height: boardViewportLayout.size.height + cornerPreviewOceanExtension
                             )
                             .allowsHitTesting(!isGameInfoOpen && !showsBuildReference && !showsDevPurchase)
                             .overlay {
@@ -718,7 +728,11 @@ struct GameShellView: View {
                             .clipShape(RoundedRectangle(cornerRadius: GameTheme.largeRadius + 8))
                             .overlay(alignment: .bottom) {
                                 #if DEBUG
-                                if usesPlayerDetailsPreview {
+                                if usesCornerPlayerTabsPreview {
+                                    GameCornerPlayerTabsPreview(players: screenModel.gameInfo.players,
+                                        hiddenPoints: previewHiddenPoints, onSelect: openPreviewPlayerDetails)
+                                        .allowsHitTesting(!isGameInfoOpen && !showsBuildReference && !showsDevPurchase)
+                                } else if usesPlayerDetailsPreview {
                                     GamePlayerTablePreview(players: screenModel.gameInfo.players,
                                         hiddenPoints: previewHiddenPoints, onSelect: openPreviewPlayerDetails)
                                         .padding(.horizontal, 8)
@@ -748,6 +762,7 @@ struct GameShellView: View {
                                     )
                                 }
                             }
+                            .padding(.bottom, -cornerPreviewOceanExtension)
                             .padding(
                                 .top,
                                 physicalLayout.boardFrameVerticalInset

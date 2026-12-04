@@ -1860,6 +1860,96 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         assertOpponentDetailsPreview(stress: true)
     }
 
+    func testWoodCornerTabsFourPlayers() throws { assertWoodCornerTabs(count: 4) }
+    func testWoodCornerTabsFivePlayers() throws { assertWoodCornerTabs(count: 5) }
+    func testWoodCornerTabsSixPlayers() throws { assertWoodCornerTabs(count: 6) }
+
+    private func assertWoodCornerTabs(count: Int) {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Four-player table")
+        hideUXLabChromeWithoutChangingFixture()
+        let local = turnElement(identifier: "uls.preview.cornerSeat.host", labels: [])
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let host = turnElement(identifier: "uls.tabletop.boardHost", labels: [])
+        let bank = turnElement(identifier: "uls.tabletop.bankRack", labels: [])
+        let wood = turnElement(identifier: "uls.physicalProps.handCard.wood", labels: [])
+        XCTAssertTrue(local.waitForExistence(timeout: 8))
+        let boardFrame = board.frame
+        let handFrame = wood.frame
+        let bankFrame = bank.frame
+        let mount = boardMountIdentity(of: host)
+        let before = gameplayActionEvidenceValue()
+        XCTAssertEqual(board.frame.minY, 217.3, accuracy: 1)
+        XCTAssertEqual(board.frame.width, 362.7, accuracy: 1)
+        XCTAssertEqual(board.frame.height, 486.7, accuracy: 1)
+        XCTAssertEqual(board.frame.midX, messages.frame.midX, accuracy: 1)
+        XCTAssertEqual(wood.frame.minY, 735.5, accuracy: 1)
+        XCTAssertLessThan(board.frame.maxY, wood.frame.minY)
+        XCTAssertLessThanOrEqual(bank.frame.maxY, board.frame.minY)
+        XCTAssertFalse(turnElement(identifier: "uls.preview.personalScore", labels: []).exists)
+        XCTAssertFalse(turnElement(identifier: "uls.preview.opponents.toggle", labels: []).exists)
+        let ids = ["host", "alice", "ben", "jules"]
+            + (count >= 5 ? ["preview-five"] : []) + (count >= 6 ? ["preview-six"] : [])
+        var frames: [CGRect] = []
+        for id in ids {
+            let seat = turnElement(identifier: "uls.preview.cornerSeat.\(id)", labels: [])
+            XCTAssertTrue(seat.isHittable)
+            XCTAssertGreaterThanOrEqual(seat.frame.width, 44 - 0.001)
+            XCTAssertLessThanOrEqual(seat.frame.width, 108.5)
+            XCTAssertGreaterThanOrEqual(seat.frame.height, 44 - 0.001)
+            assertElement(seat, isContainedIn: board.frame, message: "Seats attach inside the ocean edges")
+            for frame in frames { XCTAssertFalse(frame.intersects(seat.frame), "Seat targets must not overlap") }
+            frames.append(seat.frame)
+            XCTAssertFalse((seat.value as? String ?? "").contains("hidden"))
+        }
+        XCTAssertEqual(local.value as? String, "5 VP, current turn")
+        let maya = turnElement(identifier: "uls.preview.cornerSeat.alice", labels: [])
+        let theo = turnElement(identifier: "uls.preview.cornerSeat.ben", labels: [])
+        let jules = turnElement(identifier: "uls.preview.cornerSeat.jules", labels: [])
+        XCTAssertEqual(maya.value as? String, "2 VP")
+        XCTAssertEqual(maya.frame.minX, board.frame.minX, accuracy: 1)
+        XCTAssertEqual(maya.frame.minY, board.frame.minY, accuracy: 1)
+        XCTAssertEqual(theo.frame.maxX, board.frame.maxX, accuracy: 1)
+        XCTAssertEqual(theo.frame.minY, board.frame.minY, accuracy: 1)
+        XCTAssertEqual(jules.frame.minX, board.frame.minX, accuracy: 1)
+        XCTAssertEqual(jules.frame.maxY, board.frame.maxY, accuracy: 1)
+        XCTAssertEqual(local.frame.maxY, board.frame.maxY, accuracy: 1)
+        if count == 4 {
+            XCTAssertEqual(local.frame.maxX, board.frame.maxX, accuracy: 1)
+        } else {
+            XCTAssertEqual(local.frame.midX, board.frame.midX, accuracy: 1)
+            let mina = turnElement(identifier: "uls.preview.cornerSeat.preview-five", labels: [])
+            XCTAssertEqual(mina.frame.maxX, board.frame.maxX, accuracy: 1)
+            XCTAssertEqual(mina.frame.maxY, board.frame.maxY, accuracy: 1)
+        }
+        if count == 6 {
+            let omar = turnElement(identifier: "uls.preview.cornerSeat.preview-six", labels: [])
+            XCTAssertEqual(omar.frame.midX, board.frame.midX, accuracy: 1)
+            XCTAssertEqual(omar.frame.minY, board.frame.minY, accuracy: 1)
+        }
+        attachScreenshot(named: "Wood corner tabs - \(count) players")
+        if count == 4 {
+            for seat in [local, maya] {
+                seat.tap()
+                let close = messages.buttons["uls.preview.playerDetails.close"].firstMatch
+                XCTAssertTrue(close.waitForExistence(timeout: 5))
+                close.tap()
+                XCTAssertTrue(close.waitForNonExistence(timeout: 5))
+                XCTAssertTrue(local.isHittable)
+            }
+            // Gesture smoke in uncovered water, including the added lower viewport.
+            let start = board.coordinate(withNormalizedOffset: CGVector(dx: 0.48, dy: 0.87))
+            let end = board.coordinate(withNormalizedOffset: CGVector(dx: 0.57, dy: 0.77))
+            start.press(forDuration: 0.05, thenDragTo: end)
+            board.pinch(withScale: 1.2, velocity: 0.6)
+            XCTAssertEqual(boardMountIdentity(of: host), mount)
+            assertFrame(of: board, matches: boardFrame, message: "Details and gestures preserve the expanded viewport")
+            assertFrame(of: wood, matches: handFrame, message: "Seats and details preserve the hand")
+            assertFrame(of: bank, matches: bankFrame, message: "Seats and details preserve Bank placement")
+        }
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
     func testCollapsibleOpponentRosterPreview() throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Four-player table")

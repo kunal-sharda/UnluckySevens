@@ -1,0 +1,3 @@
+testWoodCornerTabsFourPlayers|bottom-roster-four-players|host
+testWoodCornerTabsFivePlayers|bottom-roster-four-players|host
+testWoodCornerTabsSixPlayers|bottom-roster-four-players|host
