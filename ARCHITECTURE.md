@@ -62,6 +62,8 @@ Examples:
 - awards, inactive-player resignation, draw voting, victory, and canonical terminal results
 - secrecy-safe projections and legal-action queries
 
+`longestRoadLength(for:in:)` exposes the same board-only traversal used by award resolution. Presentation reads it rather than implementing its own road graph rules.
+
 ### Message protocol
 
 Anything about how canonical `STATE` is encoded, decoded, versioned, or size-checked belongs in `ULS_Transport`.

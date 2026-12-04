@@ -18,6 +18,7 @@ struct GameShellView: View {
     @State private var roadPreviewDraft = GameRoadBuildingPreviewDraft()
     @State private var roadPreviewAcknowledgment: String?
     @State private var previewToolsExpanded = false
+    @State private var previewPlayerDetails: GamePlayerDetailsPreviewModel?
 
     private static var roadPreviewFixture: UXTestFixture {
         UXTestFixtures.all.first { $0.id == "preview-road-building" }!
@@ -104,6 +105,26 @@ struct GameShellView: View {
         false
         #endif
     }
+
+    private var usesPlayerDetailsPreview: Bool {
+        #if DEBUG
+        usesPlayerSeatsPreview && UserDefaults.standard.bool(forKey: "uls.debug.playerDetails")
+        #else
+        false
+        #endif
+    }
+
+    #if DEBUG
+    private var previewHiddenPoints: Int {
+        guard let local = shellProjection.gameScreenModel.gameInfo.players.first(where: \.isLocalPlayer) else { return 0 }
+        return viewModel.playerHiddenPointsPreview(for: local)
+    }
+
+    private func openPreviewPlayerDetails(_ player: GameInfoPlayerSummary) {
+        previewPlayerDetails = viewModel.playerDetailsPreview(for: player)
+        if previewPlayerDetails != nil { shellRoute = .gameInfo }
+    }
+    #endif
 
     private func cancelBuildBowlPreview() {
         currentMode = .idle
@@ -697,7 +718,13 @@ struct GameShellView: View {
                             .clipShape(RoundedRectangle(cornerRadius: GameTheme.largeRadius + 8))
                             .overlay(alignment: .bottom) {
                                 #if DEBUG
-                                if usesPlayerSeatsPreview {
+                                if usesPlayerDetailsPreview {
+                                    GamePlayerTablePreview(players: screenModel.gameInfo.players,
+                                        hiddenPoints: previewHiddenPoints, onSelect: openPreviewPlayerDetails)
+                                        .padding(.horizontal, 8)
+                                        .offset(y: 76)
+                                        .allowsHitTesting(!isGameInfoOpen && !showsBuildReference && !showsDevPurchase)
+                                } else if usesPlayerSeatsPreview {
                                     GameBottomRosterPreview(players: screenModel.gameInfo.players, onPlayers: handleGameInfoToggle)
                                         .padding(.horizontal, 8)
                                         .offset(y: screenModel.gameInfo.players.count <= 3 ? 36 : 60)
@@ -1182,6 +1209,14 @@ struct GameShellView: View {
                                     .opacity(0.8)
                                     .accessibilityHidden(true)
 
+                                Group {
+                                    #if DEBUG
+                                    if usesPlayerDetailsPreview, let previewPlayerDetails {
+                                        GamePlayerDetailsPreview(model: previewPlayerDetails) {
+                                            self.previewPlayerDetails = nil
+                                            handleGameInfoToggle()
+                                        }
+                                    } else {
                                 GameTurnGameInfoView(
                                     model: screenModel.gameInfo,
                                     canClaimVictory: viewModel.canClaimVictoryInCurrentGame(),
@@ -1201,6 +1236,29 @@ struct GameShellView: View {
                                     onHostEnd: viewModel.hostEndCurrentGame,
                                     onClose: handleGameInfoToggle
                                 )
+                                    }
+                                    #else
+                                GameTurnGameInfoView(
+                                    model: screenModel.gameInfo,
+                                    canClaimVictory: viewModel.canClaimVictoryInCurrentGame(),
+                                    onClaimVictory: viewModel.claimVictoryInCurrentGame,
+                                    canResendUpdate: viewModel.canResendCurrentGameUpdate(),
+                                    onResendUpdate: viewModel.resendCurrentGameUpdate,
+                                    canProposeDraw: viewModel.canProposeDrawInCurrentGame(),
+                                    canVoteOnDraw: viewModel.canVoteOnDrawInCurrentGame(),
+                                    canResign: viewModel.canResignCurrentGame(),
+                                    canHostEnd: viewModel.canHostEndCurrentGame(),
+                                    lifecycleUnavailableMessage: viewModel.currentGameLifecycleUnavailableMessage(),
+                                    shouldOfferDrawBeforeHostEnd: viewModel.shouldOfferDrawBeforeEndingCurrentGame(),
+                                    onPlayerRecordTap: onGamesTap,
+                                    onProposeDraw: viewModel.proposeDrawInCurrentGame,
+                                    onVoteOnDraw: viewModel.voteOnDrawInCurrentGame,
+                                    onResign: viewModel.resignCurrentGame,
+                                    onHostEnd: viewModel.hostEndCurrentGame,
+                                    onClose: handleGameInfoToggle
+                                )
+                                    #endif
+                                }
                                 .gameTutorialTarget(.gameInfo)
                                 .frame(maxWidth: 346)
                                 .padding(.horizontal, 20)
@@ -1473,7 +1531,7 @@ struct GameShellView: View {
                                     + (usesPlayerSeatsPreview ? 16 : 0))
                                 .padding(.bottom, bottomTrayHeight + physicalLayout.bottomRailPadding + 12
                                     + (usesBuildBowlPreview && showsBuildReference ? actionSurfaceHeight + 12 : 0)
-                                    + (usesPlayerSeatsPreview ? (screenModel.gameInfo.players.count <= 3 ? 86 : 118) : (usesFloatingRosterPreview ? 24 : 0)))
+                                    + (usesPlayerDetailsPreview ? (UserDefaults.standard.bool(forKey: "uls.debug.sixPlayerRoster") ? 124 : 94) : (usesPlayerSeatsPreview ? (screenModel.gameInfo.players.count <= 3 ? 86 : 118) : (usesFloatingRosterPreview ? 24 : 0))))
                                 .transition(motionPolicy.animatesSpatialMotion ? .move(edge: .bottom).combined(with: .opacity) : .opacity)
                             }
                             .frame(width: shellSize.width, height: shellSize.height)

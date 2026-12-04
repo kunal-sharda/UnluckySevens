@@ -97,6 +97,13 @@ private func resolveAwardOwner(
     return (owner: nil, size: maxCount)
 }
 
+/// Public board-only query; uses the same traversal as award resolution.
+public func longestRoadLength(for player: String, in state: CoreGameStateV1) -> Int {
+    guard state.roster.contains(player) else { return 0 }
+    return longestRoadLength(player: player, roadsByEdge: state.roadsByEdge,
+        settlementsByNode: state.settlementsByNode, citiesByNode: state.citiesByNode)
+}
+
 private func longestRoadLength(
     player: String,
     roadsByEdge: [EdgeID: String],

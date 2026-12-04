@@ -1852,6 +1852,95 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(gameplayActionEvidenceValue(), before)
     }
 
+    func testPlayerDetailsPreview() throws {
+        assertOpponentDetailsPreview(stress: false)
+    }
+
+    func testFiveOpponentDetailsPreview() throws {
+        assertOpponentDetailsPreview(stress: true)
+    }
+
+    private func assertOpponentDetailsPreview(stress: Bool) {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Four-player table")
+        hideUXLabChromeWithoutChangingFixture()
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let panel = turnElement(identifier: "uls.preview.opponents", labels: [])
+        let personal = turnElement(identifier: "uls.preview.personalScore", labels: [])
+        let wood = messages.descendants(matching: .any)["uls.physicalProps.handCard.wood"].firstMatch
+        XCTAssertTrue(panel.waitForExistence(timeout: 8))
+        let boardFrame = board.frame
+        let handFrame = wood.frame
+        let before = gameplayActionEvidenceValue()
+        XCTAssertEqual(board.frame.midX, messages.frame.midX, accuracy: 1)
+        XCTAssertEqual(board.frame.midY, messages.frame.midY, accuracy: 1)
+        XCTAssertEqual(board.frame.width, 362.7, accuracy: 1)
+        XCTAssertEqual(board.frame.height, 438.7, accuracy: 1)
+        XCTAssertLessThan(panel.frame.minY, board.frame.maxY)
+        XCTAssertLessThanOrEqual(panel.frame.maxY, personal.frame.minY)
+        XCTAssertLessThanOrEqual(personal.frame.maxY, wood.frame.minY)
+        XCTAssertGreaterThanOrEqual(personal.frame.height, 44)
+        XCTAssertTrue(personal.isHittable)
+        XCTAssertTrue((personal.value as? String ?? "").contains("5 VP, 3 shown, 2 hidden, 2 Knights played"))
+        XCTAssertFalse(turnElement(identifier: "uls.preview.opponent.host", labels: []).exists)
+        let ids = ["alice", "ben", "jules"] + (stress ? ["preview-five", "preview-six"] : [])
+        var priorFrame: CGRect?
+        for id in ids {
+            let opponent = turnElement(identifier: "uls.preview.opponent.\(id)", labels: [])
+            XCTAssertTrue(opponent.isHittable)
+            XCTAssertGreaterThanOrEqual(opponent.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(opponent.frame.height, 44)
+            XCTAssertGreaterThanOrEqual(opponent.frame.minX, panel.frame.minX)
+            XCTAssertLessThanOrEqual(opponent.frame.maxX, panel.frame.maxX)
+            XCTAssertFalse((opponent.value as? String ?? "").contains("hidden"))
+            if let priorFrame {
+                XCTAssertEqual(opponent.frame.minY, priorFrame.minY, accuracy: 1)
+                XCTAssertGreaterThanOrEqual(opponent.frame.minX, priorFrame.maxX)
+            }
+            priorFrame = opponent.frame
+        }
+        if stress { XCTAssertEqual(panel.frame.width, 320, accuracy: 1) }
+        attachScreenshot(named: stress ? "Player Details - Five opponents at 320pt" : "Player Details - Four player table")
+        if stress { return }
+
+        personal.tap()
+        let details = turnElement(identifier: "uls.preview.playerDetails", labels: [])
+        let close = messages.buttons["uls.preview.playerDetails.close"].firstMatch
+        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        XCTAssertTrue(turnElement(identifier: "uls.preview.playerDetails.privateScore", labels: []).exists)
+        XCTAssertTrue(turnElement(identifier: "uls.preview.playerDetails.card.knight", labels: []).label.contains("2 played"))
+        XCTAssertTrue(turnElement(identifier: "uls.preview.playerDetails.Longest Road", labels: []).exists)
+        XCTAssertTrue(turnElement(identifier: "uls.preview.playerDetails.Largest Army", labels: []).exists)
+        XCTAssertTrue(turnElement(identifier: "uls.preview.playerDetails.winRate", labels: []).exists)
+        XCTAssertGreaterThanOrEqual(details.frame.minY, 0)
+        XCTAssertLessThanOrEqual(details.frame.maxY, messages.frame.maxY)
+        attachScreenshot(named: "Player Details - Personal score and public history")
+        close.tap()
+        XCTAssertTrue(personal.waitForExistence(timeout: 5))
+        turnElement(identifier: "uls.preview.opponent.alice", labels: []).tap()
+        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        XCTAssertFalse(turnElement(identifier: "uls.preview.playerDetails.privateScore", labels: []).exists)
+        XCTAssertTrue(turnElement(identifier: "uls.preview.playerDetails.card.knight", labels: []).label.contains("1 played"))
+        close.tap()
+        XCTAssertTrue(personal.waitForExistence(timeout: 5))
+        messages.buttons["uls.turnObject.build"].firstMatch.tap()
+        let cancel = messages.buttons["uls.preview.build.cancel"].firstMatch
+        XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+        cancel.tap()
+        messages.buttons["uls.buildCosts.open"].firstMatch.tap()
+        let reference = turnElement(identifier: "uls.buildCosts.reference", labels: [])
+        XCTAssertTrue(reference.waitForExistence(timeout: 5))
+        let settled = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            reference.frame.maxY <= panel.frame.minY
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [settled], timeout: 5), .completed)
+        messages.buttons["uls.purchase.close"].firstMatch.tap()
+        XCTAssertTrue(personal.waitForExistence(timeout: 5))
+        assertFrame(of: board, matches: boardFrame, message: "Player details preserve ocean geometry")
+        assertFrame(of: wood, matches: handFrame, message: "Player details preserve hand placement")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
     func testBottomRosterFourPlayersPreview() throws {
         assertPlayerPanelPreview(ids: ["host", "alice", "ben", "jules"], compactStress: false)
     }

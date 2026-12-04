@@ -73,7 +73,7 @@ enum GameEndScreenModelBuilder {
         return "\(winningScore) points"
     }
 
-    private static func playedDevelopmentCards(
+    static func playedDevelopmentCards(
         for player: String,
         in state: CoreGameStateV1
     ) -> [GameEndDevelopmentCardGroup] {

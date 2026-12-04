@@ -120,6 +120,19 @@ final class TurnAwardsV1Tests: XCTestCase {
         XCTAssertEqual(first, second)
     }
 
+    func testPublicRoadQueryUsesAwardTraversalAndOpponentBlocks() throws {
+        let path = try XCTUnwrap(findRoadPath(length: 4, avoiding: []))
+        let roads = Dictionary(uniqueKeysWithValues: path.map { ($0, "A") })
+        let state = makeState(currentPlayer: "A", resourcesByPlayer: ["A": .zero, "B": .zero], roadsByEdge: roads)
+        XCTAssertEqual(longestRoadLength(for: "A", in: state), 4)
+        XCTAssertEqual(longestRoadLength(for: "B", in: state), 0)
+        XCTAssertEqual(longestRoadLength(for: "unknown", in: state), 0)
+        let middle = try XCTUnwrap(Set([topology.edges[path[1]].a, topology.edges[path[1]].b]).intersection([topology.edges[path[2]].a, topology.edges[path[2]].b]).first)
+        let blocked = makeState(currentPlayer: "A", resourcesByPlayer: ["A": .zero, "B": .zero],
+                                settlementsByNode: [middle: "B"], roadsByEdge: roads)
+        XCTAssertEqual(longestRoadLength(for: "A", in: blocked), 2)
+    }
+
     private func makeState(
         currentPlayer: String,
         resourcesByPlayer: [String: ResourceHandV1],
