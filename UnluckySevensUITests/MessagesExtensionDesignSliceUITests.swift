@@ -1860,7 +1860,11 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         assertOpponentDetailsPreview(stress: true)
     }
 
-    private func assertOpponentDetailsPreview(stress: Bool) {
+    func testCompactPersonalScorePreview() throws {
+        assertOpponentDetailsPreview(stress: false, restingOnly: true)
+    }
+
+    private func assertOpponentDetailsPreview(stress: Bool, restingOnly: Bool = false) {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Four-player table")
         hideUXLabChromeWithoutChangingFixture()
@@ -1901,7 +1905,10 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         }
         if stress { XCTAssertEqual(panel.frame.width, 320, accuracy: 1) }
         attachScreenshot(named: stress ? "Player Details - Five opponents at 320pt" : "Player Details - Four player table")
-        if stress { return }
+        if stress || restingOnly {
+            XCTAssertEqual(gameplayActionEvidenceValue(), before)
+            return
+        }
 
         personal.tap()
         let details = turnElement(identifier: "uls.preview.playerDetails", labels: [])

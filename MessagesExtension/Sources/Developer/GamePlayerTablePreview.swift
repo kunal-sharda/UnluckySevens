@@ -41,20 +41,25 @@ struct GamePlayerTablePreview: View {
 
             if let local = players.first(where: \.isLocalPlayer) {
                 Button { onSelect(local) } label: {
-                    HStack(spacing: 8) {
-                        GamePlayerAvatarPreview(player: local, size: 24)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text("\(local.victoryPoints + hiddenPoints) VP").font(.subheadline.weight(.semibold))
-                            Text("\(local.victoryPoints) shown + \(hiddenPoints) hidden").font(.caption2)
-                        }
-                        Spacer(minLength: 0)
+                    HStack(spacing: 6) {
+                        GamePlayerAvatarPreview(player: local, size: 18)
+                            .padding(3)
+                            .overlay {
+                                if local.isCurrentPlayer {
+                                    Circle().strokeBorder(Color(red: 0.94, green: 0.77, blue: 0.27), lineWidth: 2)
+                                }
+                            }
+                        Text("\(local.victoryPoints + hiddenPoints) VP")
+                            .font(.caption.weight(.semibold))
+                        Text("\(local.victoryPoints) shown + \(hiddenPoints) hidden")
+                            .font(.caption2)
                         count(local.knightsPlayedCount, "shield")
                         Image(systemName: "chevron.up").font(.caption2)
                     }
-                    .padding(.horizontal, 8)
+                    .lineLimit(1)
+                    .padding(.horizontal, 4)
                     .frame(height: 44)
                     .contentShape(Rectangle())
-                    .overlay(turnOutline(local))
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Your score")

@@ -1,0 +1,1 @@
+testCompactPersonalScorePreview|bottom-roster-four-players|host
