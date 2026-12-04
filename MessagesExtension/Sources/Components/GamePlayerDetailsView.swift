@@ -50,12 +50,10 @@ struct GamePlayerDetailsView: View {
                     .accessibilityLabel("Cards held")
                     .accessibilityValue("\(model.player.resourceCardCount) resource cards, \(model.player.developmentCardCount) development cards")
                     .accessibilityIdentifier("uls.playerDetails.heldCards")
-                    VStack(spacing: 12) {
-                        award("Longest Road", icon: "point.topleft.down.to.point.bottomright.curvepath",
-                              value: "\(model.roadLength) roads", held: model.player.awardLabels.contains("Longest Road"))
-                        Divider()
-                        award("Largest Army", icon: "shield", value: "\(model.player.knightsPlayedCount) knights",
-                              held: model.player.awardLabels.contains("Largest Army"))
+                    ForEach(["Longest Road", "Largest Army"].filter(model.player.awardLabels.contains), id: \.self) { title in
+                        Text(title)
+                            .font(.subheadline.weight(.semibold))
+                            .accessibilityIdentifier("uls.playerDetails.\(title)")
                     }
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Cards played").font(.headline)
@@ -96,20 +94,6 @@ struct GamePlayerDetailsView: View {
             return "\(model.totalVictoryPoints) VP, \(model.player.victoryPoints) shown, \(hidden) hidden"
         }
         return "\(model.player.victoryPoints) VP, shown points"
-    }
-
-    private func award(_ title: String, icon: String, value: String, held: Bool) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: icon).frame(width: 24)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.subheadline.weight(.semibold))
-                Text(value).font(.caption)
-            }
-            Spacer()
-            if held { Text("+2 VP").font(.caption.weight(.semibold)) }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("uls.playerDetails.\(title)")
     }
 
     private func playedCard(_ kind: GameDevCardVisualKind) -> some View {

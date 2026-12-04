@@ -267,7 +267,7 @@ Player Trade requirements:
 
 ### Required Flow
 
-- Game Information exposes public player names, scores, public card counts, awards, current-player state, and one short previous-turn recap when available. Tapping a player opens a shared read-only detail sheet with avatar/name, shown score, resource/held-Dev totals, longest road length, Knights/Largest Army, public played Dev counts and a win rate from decided games saved on this device. Only the actual local owner sees total VP with shown/hidden breakdown. Closing returns to the roster; the wooden-tab comparison uses the same sheet and returns directly to the table. Selection resolves against the current roster and current local actor.
+- Game Information exposes public player names, scores, public card counts, awards, current-player state, and one short previous-turn recap when available. Tapping a player opens a shared read-only detail sheet with avatar/name, shown score, resource/held-Dev totals, Longest Road/Largest Army titles only when held (no progress counts or extra award text), public played Dev counts and a win rate from decided games saved on this device. Only the actual local owner sees total VP with shown/hidden breakdown. Closing returns to the roster; the wooden-tab comparison uses the same sheet and returns directly to the table. Selection resolves against the current roster and current local actor.
 - Game over preserves the final board, clearly identifies the winner, and shows a compact final score summary plus the last-turn recap when available.
 - Private hands and private Dev Card identities never enter these views.
 

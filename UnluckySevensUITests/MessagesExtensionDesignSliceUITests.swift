@@ -1916,6 +1916,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             XCTAssertGreaterThanOrEqual(row.frame.height, 44 - 0.001)
             row.tap()
             assertPlayerDetailsContents(local: id == "host")
+            if id == "host" { attachScreenshot(named: "Player details - No unearned award titles") }
             messages.buttons["uls.playerDetails.close"].firstMatch.tap()
             XCTAssertTrue(row.waitForExistence(timeout: 5), "Closing returns to the Players list")
         }
@@ -1940,11 +1941,13 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             assertElement(card, isContainedIn: sheet.frame, message: "All played-card categories fit in the sheet")
         }
         XCTAssertTrue(turnElement(identifier: "uls.playerDetails.card.knight", labels: []).label.contains(local ? "2 played" : "1 played"))
-        for name in ["Longest Road", "Largest Army", "winRate"] {
-            let item = turnElement(identifier: "uls.playerDetails.\(name)", labels: [])
-            XCTAssertTrue(item.exists)
-            assertElement(item, isContainedIn: sheet.frame, message: "Awards and saved-record statistics fit in the sheet")
+        for name in ["Longest Road", "Largest Army"] {
+            XCTAssertFalse(turnElement(identifier: "uls.playerDetails.\(name)", labels: []).exists,
+                           "Players without an award do not display its title")
         }
+        let winRate = turnElement(identifier: "uls.playerDetails.winRate", labels: [])
+        XCTAssertTrue(winRate.exists)
+        assertElement(winRate, isContainedIn: sheet.frame, message: "Saved-record statistics fit in the sheet")
         XCTAssertGreaterThanOrEqual(close.frame.height, 44 - 0.001)
         XCTAssertGreaterThanOrEqual(sheet.frame.minY, 0)
         XCTAssertLessThanOrEqual(sheet.frame.maxY, messages.frame.maxY)
