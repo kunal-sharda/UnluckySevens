@@ -1732,6 +1732,125 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(gameplayActionEvidenceValue(), before)
     }
 
+    func testPlayerSeatsPreview() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Available builds")
+        hideUXLabChromeWithoutChangingFixture()
+        let roster = turnElement(identifier: "uls.preview.seat.host", labels: [])
+        let maya = turnElement(identifier: "uls.preview.seat.alice", labels: [])
+        let theo = turnElement(identifier: "uls.preview.seat.ben", labels: [])
+        let wood = messages.descendants(matching: .any)["uls.physicalProps.handCard.wood"].firstMatch
+        let board = turnElement(identifier: "uls.preview.oceanViewport", labels: [])
+        let build = messages.buttons["uls.turnObject.build"].firstMatch
+        let trade = messages.buttons["uls.turnObject.trade"].firstMatch
+        let costs = messages.buttons["uls.buildCosts.open"].firstMatch
+        let end = messages.buttons["uls.turnObject.endTurn"].firstMatch
+        XCTAssertTrue(roster.waitForExistence(timeout: 8))
+        let boardFrame = board.frame
+        let rosterFrame = roster.frame
+        let handFrame = wood.frame
+        let before = gameplayActionEvidenceValue()
+        XCTAssertFalse(messages.buttons["uls.preview.players"].firstMatch.exists)
+        XCTAssertTrue(wood.exists)
+        for control in [build, trade, costs] {
+            XCTAssertTrue(control.isHittable)
+            XCTAssertGreaterThanOrEqual(control.frame.minY, wood.frame.maxY)
+            XCTAssertGreaterThanOrEqual(control.frame.height, 44)
+        }
+        XCTAssertLessThan(end.frame.maxY, board.frame.minY)
+        XCTAssertGreaterThanOrEqual(end.frame.height, 44)
+        XCTAssertGreaterThanOrEqual(roster.frame.height, 44)
+        XCTAssertGreaterThanOrEqual(roster.frame.minY, board.frame.maxY)
+        XCTAssertLessThanOrEqual(roster.frame.maxY, wood.frame.minY)
+        let seatFrames = [roster.frame, maya.frame, theo.frame]
+        let bank = turnElement(identifier: "uls.tabletop.bankRack", labels: [])
+        let dev = turnElement(identifier: "uls.tabletop.devDeck", labels: [])
+        XCTAssertEqual(board.frame.midX, messages.frame.midX, accuracy: 1)
+        XCTAssertEqual(board.frame.midY, messages.frame.midY, accuracy: 1)
+        XCTAssertEqual(board.frame.width, 362.7, accuracy: 1)
+        XCTAssertEqual(board.frame.height, 438.7, accuracy: 1)
+        let header = turnElement(identifier: "uls.turn.topBar", labels: [])
+        for pile in [bank, dev] {
+            XCTAssertTrue(pile.isHittable)
+            XCTAssertGreaterThanOrEqual(pile.frame.height, 44)
+            XCTAssertGreaterThanOrEqual(pile.frame.minY, header.frame.maxY)
+        }
+        bank.tap()
+        XCTAssertTrue((bank.value as? String ?? "").contains("visible"))
+        bank.tap()
+        XCTAssertTrue((bank.value as? String ?? "").contains("hidden"))
+        dev.tap()
+        let purchase = turnElement(identifier: "uls.purchase.surface", labels: [])
+        XCTAssertTrue(purchase.waitForExistence(timeout: 5))
+        messages.buttons["uls.purchase.close"].firstMatch.tap()
+        XCTAssertTrue(purchase.waitForNonExistence(timeout: 5))
+        let geometryProof = XCTAttachment(string: "device=\(messages.frame); ocean=\(board.frame); hand=\(wood.frame); bank=\(bank.frame); dev=\(dev.frame)")
+        geometryProof.name = "Device-centered ocean geometry"
+        geometryProof.lifetime = .keepAlways
+        add(geometryProof)
+        for seat in [maya, theo] {
+            XCTAssertTrue(seat.isHittable)
+            XCTAssertGreaterThanOrEqual(seat.frame.height, 44)
+            XCTAssertLessThan(seat.frame.minY, board.frame.minY)
+            XCTAssertGreaterThan(seat.frame.maxY, board.frame.minY)
+            XCTAssertLessThanOrEqual(seat.frame.maxY - board.frame.minY, 40)
+            XCTAssertGreaterThanOrEqual(seat.frame.minY, max(bank.frame.maxY, dev.frame.maxY))
+        }
+        for (seat, summary) in [(roster, "3 VP, 11 hand, 6 dev"), (maya, "2 VP, 8 hand, 1 dev"), (theo, "2 VP, 7 hand, 0 dev")] {
+            XCTAssertTrue((seat.value as? String ?? "").contains(summary))
+        }
+        XCTAssertTrue((roster.value as? String ?? "").contains("current turn"))
+        attachScreenshot(named: "Player Seats 1 - Resting table")
+        maya.tap()
+        XCTAssertTrue(messages.buttons["uls.gameInfo.close"].firstMatch.waitForExistence(timeout: 5))
+        messages.buttons["uls.gameInfo.close"].firstMatch.tap()
+        XCTAssertTrue(wood.waitForExistence(timeout: 5))
+        end.tap()
+        let endCancel = messages.buttons["uls.turn.endConfirmation.cancel"].firstMatch
+        XCTAssertTrue(endCancel.waitForExistence(timeout: 5))
+        endCancel.tap()
+        build.tap()
+        let chooser = turnElement(identifier: "uls.preview.build.chooser", labels: [])
+        XCTAssertTrue(chooser.waitForExistence(timeout: 5))
+        let cancel = messages.buttons["uls.preview.build.cancel"].firstMatch
+        XCTAssertTrue(cancel.isHittable)
+        assertFrame(of: roster, matches: rosterFrame, message: "Roster stays visible below the board during choosing.")
+        XCTAssertTrue(roster.isHittable)
+        for (seat, frame) in zip([roster, maya, theo], seatFrames) {
+            assertFrame(of: seat, matches: frame, message: "All seats stay anchored during building.")
+            XCTAssertTrue(seat.isHittable)
+        }
+        attachScreenshot(named: "Player Seats 2 - Build chooser")
+        messages.buttons["uls.preview.build.choice.buildRoad"].firstMatch.tap()
+        XCTAssertTrue(chooser.waitForNonExistence(timeout: 5))
+        XCTAssertNotNil(try boardTargetCoordinate(kind: "edge", timeout: 5))
+        XCTAssertTrue(roster.isHittable)
+        assertFrame(of: roster, matches: rosterFrame, message: "Roster remains anchored during placement.")
+        cancel.tap()
+        XCTAssertTrue(wood.waitForExistence(timeout: 5))
+        build.tap()
+        XCTAssertTrue(chooser.waitForExistence(timeout: 5))
+        cancel.tap()
+        XCTAssertTrue(wood.waitForExistence(timeout: 5))
+        costs.tap()
+        let reference = turnElement(identifier: "uls.buildCosts.reference", labels: [])
+        XCTAssertTrue(reference.waitForExistence(timeout: 5))
+        let referenceSettled = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            reference.frame.maxY <= rosterFrame.minY && reference.frame.minY >= maya.frame.maxY
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [referenceSettled], timeout: 5), .completed)
+        XCTAssertGreaterThanOrEqual(reference.frame.minY, maya.frame.maxY)
+        XCTAssertLessThanOrEqual(reference.frame.maxY, roster.frame.minY)
+        XCTAssertLessThanOrEqual(reference.frame.maxY, wood.frame.minY)
+        assertFrame(of: roster, matches: rosterFrame, message: "Reference keeps the public roster visible.")
+        attachScreenshot(named: "Player Seats 3 - Reference and hand")
+        messages.buttons["uls.purchase.close"].firstMatch.tap()
+        XCTAssertTrue(wood.waitForExistence(timeout: 5))
+        assertFrame(of: board, matches: boardFrame, message: "No roster action or reference may move the board.")
+        assertFrame(of: wood, matches: handFrame, message: "The gap roster must not move the hand.")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
     func testFloatingRosterPreview() throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Available builds")

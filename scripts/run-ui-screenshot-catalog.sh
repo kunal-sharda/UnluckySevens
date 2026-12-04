@@ -222,13 +222,17 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.buildBowl' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.playerActionRow' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.floatingRoster' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-  if [[ "$TEST_NAME" == testFloatingRosterPreview ]]; then
+  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.playerSeats' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
+  if [[ "$TEST_NAME" == testPlayerSeatsPreview ]]; then
+    /usr/libexec/PlistBuddy -c 'Add :uls.debug.playerSeats bool true' "$PREFERENCES_PATH"
+  fi
+  if [[ "$TEST_NAME" == testFloatingRosterPreview || "$TEST_NAME" == testPlayerSeatsPreview ]]; then
     /usr/libexec/PlistBuddy -c 'Add :uls.debug.floatingRoster bool true' "$PREFERENCES_PATH"
   fi
-  if [[ "$TEST_NAME" == testPlayerActionRowReferencePreview || "$TEST_NAME" == testFloatingRosterPreview ]]; then
+  if [[ "$TEST_NAME" == testPlayerActionRowReferencePreview || "$TEST_NAME" == testFloatingRosterPreview || "$TEST_NAME" == testPlayerSeatsPreview ]]; then
     /usr/libexec/PlistBuddy -c 'Add :uls.debug.playerActionRow bool true' "$PREFERENCES_PATH"
   fi
-  if [[ "$TEST_NAME" == testPersistentHandAvailableBuildPreview || "$TEST_NAME" == testPlayerActionRowReferencePreview || "$TEST_NAME" == testFloatingRosterPreview ]]; then
+  if [[ "$TEST_NAME" == testPersistentHandAvailableBuildPreview || "$TEST_NAME" == testPlayerActionRowReferencePreview || "$TEST_NAME" == testFloatingRosterPreview || "$TEST_NAME" == testPlayerSeatsPreview ]]; then
     /usr/libexec/PlistBuddy -c 'Add :uls.debug.buildBowl bool true' "$PREFERENCES_PATH"
     /usr/libexec/PlistBuddy -c 'Delete :uls.tutorialPopupsEnabled' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
     /usr/libexec/PlistBuddy -c 'Add :uls.tutorialPopupsEnabled bool false' "$PREFERENCES_PATH"

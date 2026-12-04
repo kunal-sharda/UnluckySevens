@@ -97,6 +97,14 @@ struct GameShellView: View {
         #endif
     }
 
+    private var usesPlayerSeatsPreview: Bool {
+        #if DEBUG
+        usesFloatingRosterPreview && UserDefaults.standard.bool(forKey: "uls.debug.playerSeats")
+        #else
+        false
+        #endif
+    }
+
     private func cancelBuildBowlPreview() {
         currentMode = .idle
         shellRoute = .none
@@ -454,11 +462,12 @@ struct GameShellView: View {
                     0
                 )
                 let publicRailHeight: CGFloat = showsPhysicalPublicRail
-                    ? physicalLayout.publicRailHeight
+                    ? physicalLayout.publicRailHeight - (usesPlayerSeatsPreview ? 28 : 0)
                     : 0
                 let boardCanvasPresentationHeight = max(
                     boardPresentationHeight
                         - publicRailHeight
+                        - (usesPlayerSeatsPreview ? 28 : 0)
                         - (showsPhysicalPublicRail ? tabletopSectionSpacing : 0),
                     0
                 )
@@ -587,6 +596,14 @@ struct GameShellView: View {
                                     if let setupPlacementModel, isPhysicalSetup {
                                         GamePhysicalSetupOrderRailView(model: setupPlacementModel)
                                     } else {
+                                        #if DEBUG
+                                        if usesPlayerSeatsPreview {
+                                            GameCompactPublicRackPreview(bank: bankTrayModel,
+                                                revealsBankCounts: physicalBankCountsRevealed,
+                                                developmentDeckCount: screenModel.devDeckCount,
+                                                onBank: { physicalBankCountsRevealed.toggle() },
+                                                onDevelopment: handlePublicDevDeckPurchase)
+                                        } else {
                                         GamePhysicalPublicRackView(
                                             bank: bankTrayModel,
                                             revealsBankCounts: physicalBankCountsRevealed || isTradePanelPresented,
@@ -602,6 +619,21 @@ struct GameShellView: View {
                                         onBuyDevelopmentCard: handlePublicDevDeckPurchase
                                     )
                                     .scaleEffect(physicalLayout.contentScale)
+                                        }
+                                        #else
+                                        GamePhysicalPublicRackView(bank: bankTrayModel,
+                                            revealsBankCounts: physicalBankCountsRevealed || isTradePanelPresented,
+                                            isTradeShowingSupply: isTradePanelPresented,
+                                            previewDiscoverability: true,
+                                            developmentDeckCount: screenModel.devDeckCount,
+                                            canBuyDevelopmentCard: screenModel.canBuyDevCard,
+                                            onToggleBankCounts: {
+                                                withAnimation(motionPolicy.resolvedAnimation(GameTheme.quickAnimation)) {
+                                                    physicalBankCountsRevealed.toggle()
+                                                }
+                                            }, onBuyDevelopmentCard: handlePublicDevDeckPurchase)
+                                            .scaleEffect(physicalLayout.contentScale)
+                                        #endif
                                     }
                                 }
                                 .frame(height: publicRailHeight)
@@ -626,7 +658,7 @@ struct GameShellView: View {
                                 showsCreamFrame: false,
                                 boardContentVerticalOffset: isPhysicalSetup
                                     ? 0
-                                    : physicalBoardCenteringOffset,
+                                    : (usesPlayerSeatsPreview ? 0 : physicalBoardCenteringOffset),
                                 bottomOcclusionHeight: boardBottomOcclusionHeight,
                                 onInteractionChanged: nil,
                                 onTargetTap: { target, tapCount in
@@ -647,6 +679,17 @@ struct GameShellView: View {
                                 width: boardViewportLayout.size.width,
                                 height: boardViewportLayout.size.height
                             )
+                            .background {
+                                #if DEBUG
+                                if usesPlayerSeatsPreview {
+                                    Rectangle().fill(.clear)
+                                        .accessibilityElement(children: .ignore)
+                                        .accessibilityLabel("Ocean viewport bounds")
+                                        .accessibilityIdentifier("uls.preview.oceanViewport")
+                                        .allowsHitTesting(false)
+                                }
+                                #endif
+                            }
                             .allowsHitTesting(!isGameInfoOpen && !showsBuildReference && !showsDevPurchase)
                             .overlay {
                                 #if DEBUG
@@ -663,9 +706,24 @@ struct GameShellView: View {
                             .gameTutorialTarget(.board)
                             .accessibilityHidden(isPhysicalStartTurn && !isInspectingPreRollBoard && designPreviewID != "preview-map-inspection")
                             .clipShape(RoundedRectangle(cornerRadius: GameTheme.largeRadius + 8))
+                            .overlay(alignment: .top) {
+                                #if DEBUG
+                                if usesPlayerSeatsPreview {
+                                    GameOpponentSeatsPreview(players: screenModel.gameInfo.players,
+                                        onPlayers: handleGameInfoToggle)
+                                        .padding(.horizontal, 12)
+                                        .offset(y: -8)
+                                        .allowsHitTesting(!isGameInfoOpen && !showsBuildReference && !showsDevPurchase)
+                                }
+                                #endif
+                            }
                             .overlay(alignment: .bottom) {
                                 #if DEBUG
-                                if usesFloatingRosterPreview {
+                                if usesPlayerSeatsPreview, let localPlayer = screenModel.gameInfo.players.first(where: \.isLocalPlayer) {
+                                    GamePlayerSeatTabPreview(player: localPlayer, onPlayers: handleGameInfoToggle)
+                                        .offset(y: 78)
+                                        .allowsHitTesting(!isGameInfoOpen && !showsBuildReference && !showsDevPurchase)
+                                } else if usesFloatingRosterPreview {
                                     GameFloatingRosterPreview(players: screenModel.gameInfo.players,
                                         onPlayers: handleGameInfoToggle)
                                         .padding(.horizontal, 12)
@@ -738,6 +796,7 @@ struct GameShellView: View {
                             alignment: .topLeading
                         )
                         .padding(GameTheme.shellPadding)
+                        .offset(y: usesPlayerSeatsPreview ? -4 : 0)
                         .frame(
                             width: shellSize.width,
                             height: shellSize.height,
@@ -1431,7 +1490,8 @@ struct GameShellView: View {
                                     }
                                 }
                                 .padding(.horizontal, 12)
-                                .padding(.top, physicalLayout.topBarHeight + publicRailHeight + 20)
+                                .padding(.top, physicalLayout.topBarHeight + publicRailHeight + 20
+                                    + (usesPlayerSeatsPreview ? 68 : 0))
                                 .padding(.bottom, bottomTrayHeight + physicalLayout.bottomRailPadding + 12
                                     + (usesBuildBowlPreview && showsBuildReference ? actionSurfaceHeight + 12 : 0)
                                     + (usesFloatingRosterPreview ? 24 : 0))
