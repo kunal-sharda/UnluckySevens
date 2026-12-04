@@ -109,6 +109,7 @@ enum UXTestFixtures {
         endTurnAction,
         buildBowlAffordable,
         bottomRosterFourPlayers,
+        longUsernamePlayers,
         cityAtSettlementLimit,
         waitingOnAlice,
         waitingOnDiscard,
@@ -479,6 +480,25 @@ enum UXTestFixtures {
         defaultActorID: host,
         state: makeState(
             rev: 9, roster: [host, alice, ben, "jules"], phase: .turn,
+            resourcesByPlayer: [
+                host: ResourceHandV1(wood: 3, brick: 3, sheep: 0, wheat: 2, ore: 3),
+                alice: ResourceHandV1(wood: 1, brick: 2, sheep: 3, wheat: 1, ore: 1),
+                ben: ResourceHandV1(wood: 2, brick: 1, sheep: 1, wheat: 3),
+                "jules": ResourceHandV1(wood: 1, brick: 1, sheep: 1, wheat: 1, ore: 1)
+            ],
+            largestArmyOwner: nil, largestArmySize: 0,
+            longestRoadOwner: nil, longestRoadLength: 0,
+            turnState: TurnStateV1(step: .afterRoll, lastRoll: DiceRollV1(d1: 3, d2: 5))
+        )
+    )
+
+    private static let longUsernamePlayers = UXTestFixture(
+        id: "long-username-players",
+        title: "Long username table",
+        detail: "Actual username truncation in four/six-seat previews.",
+        defaultActorID: host,
+        state: makeState(
+            rev: 9, names: [host: "Kunal", alice: "LongestRoadEnjoyer", ben: "DefinitelyNotTheRobber", "jules": "brick_bandit"], roster: [host, alice, ben, "jules"], phase: .turn,
             resourcesByPlayer: [
                 host: ResourceHandV1(wood: 3, brick: 3, sheep: 0, wheat: 2, ore: 3),
                 alice: ResourceHandV1(wood: 1, brick: 2, sheep: 3, wheat: 1, ore: 1),
@@ -873,6 +893,7 @@ enum UXTestFixtures {
 
     private static func makeState(
         rev: Int,
+        names: [String: String]? = nil,
         roster: [String] = roster,
         currentPlayer: String = host,
         phase: PhaseV1,
@@ -910,7 +931,7 @@ enum UXTestFixtures {
             stateHash: "",
             roster: roster,
             currentPlayer: currentPlayer,
-            playerDisplayNamesByPlayer: displayNames.filter { roster.contains($0.key) },
+            playerDisplayNamesByPlayer: (names ?? displayNames).filter { roster.contains($0.key) },
             phase: phase,
             seed: seed,
             diceRngState: diceRngState,

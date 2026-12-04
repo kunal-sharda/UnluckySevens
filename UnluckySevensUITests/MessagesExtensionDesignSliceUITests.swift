@@ -1953,6 +1953,46 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertLessThanOrEqual(sheet.frame.maxY, messages.frame.maxY)
     }
 
+    func testWoodCornerTabsLongUsernamesFour() throws { assertLongUsernameTabs(count: 4) }
+    func testWoodCornerTabsLongUsernamesSix() throws { assertLongUsernameTabs(count: 6) }
+
+    private func assertLongUsernameTabs(count: Int) {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Long username table")
+        hideUXLabChromeWithoutChangingFixture()
+        let local = turnElement(identifier: "uls.preview.cornerSeat.host", labels: [])
+        XCTAssertTrue(local.waitForExistence(timeout: 8))
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let boardHost = turnElement(identifier: "uls.tabletop.boardHost", labels: [])
+        let boardFrame = board.frame
+        let mount = boardMountIdentity(of: boardHost)
+        let before = gameplayActionEvidenceValue()
+        for (id, name, points) in [("alice", "LongestRoadEnjoyer", "2 VP"),
+                                   ("ben", "DefinitelyNotTheRobber", "2 VP"),
+                                   ("jules", "brick_bandit", "0 VP")] {
+            let seat = turnElement(identifier: "uls.preview.cornerSeat.\(id)", labels: [])
+            XCTAssertTrue(seat.isHittable)
+            XCTAssertEqual(seat.label, name, "Accessible username stays complete")
+            XCTAssertEqual(seat.value as? String, points)
+            XCTAssertEqual(seat.frame.width, count == 6 ? 96 : 108, accuracy: 0.5)
+            XCTAssertGreaterThanOrEqual(seat.frame.height, 44 - 0.001)
+            assertElement(seat, isContainedIn: boardFrame, message: "Username tab stays inside ocean")
+        }
+        attachScreenshot(named: "Long usernames - \(count) players")
+        if count == 6 {
+            turnElement(identifier: "uls.preview.cornerSeat.alice", labels: []).tap()
+            let close = messages.buttons["uls.playerDetails.close"].firstMatch
+            XCTAssertTrue(close.waitForExistence(timeout: 5))
+            XCTAssertTrue(messages.staticTexts["LongestRoadEnjoyer"].firstMatch.exists)
+            attachScreenshot(named: "Long usernames - Tapped player")
+            close.tap()
+            XCTAssertTrue(local.isHittable)
+        }
+        assertFrame(of: board, matches: boardFrame, message: "Username taps preserve ocean")
+        XCTAssertEqual(boardMountIdentity(of: boardHost), mount)
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
     func testWoodCornerTabsThreePlayers() throws { assertWoodCornerTabs(count: 3) }
     func testWoodCornerTabsFourPlayers() throws { assertWoodCornerTabs(count: 4) }
     func testWoodCornerTabsFivePlayers() throws { assertWoodCornerTabs(count: 5) }

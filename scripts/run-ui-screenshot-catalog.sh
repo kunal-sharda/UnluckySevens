@@ -231,7 +231,7 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
     case "$TEST_NAME" in
       testWoodCornerTabsThreePlayers) CORNER_SEAT_COUNT=3 ;;
       testWoodCornerTabsFivePlayers) CORNER_SEAT_COUNT=5 ;;
-      testWoodCornerTabsSixPlayers|testWoodCornerTabsPlayerDetails) CORNER_SEAT_COUNT=6 ;;
+      testWoodCornerTabsSixPlayers|testWoodCornerTabsPlayerDetails|testWoodCornerTabsLongUsernamesSix) CORNER_SEAT_COUNT=6 ;;
       *) CORNER_SEAT_COUNT=4 ;;
     esac
     /usr/libexec/PlistBuddy -c "Add :uls.debug.cornerSeatCount integer $CORNER_SEAT_COUNT" "$PREFERENCES_PATH"
