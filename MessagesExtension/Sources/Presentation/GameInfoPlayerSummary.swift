@@ -7,5 +7,6 @@ struct GameInfoPlayerSummary: Identifiable, Equatable {
     let developmentCardCount: Int
     let isCurrentPlayer: Bool
     let isLocalPlayer: Bool
+    let knightsPlayedCount: Int
     let awardLabels: [String]
 }

@@ -19,7 +19,9 @@ struct GameBuildCostReferenceView: View {
 
     var body: some View {
         #if DEBUG
-        if UserDefaults.standard.bool(forKey: "uls.debug.referenceCopyPreview") {
+        if UserDefaults.standard.bool(forKey: "uls.debug.playerSeats") {
+            compactReference
+        } else if UserDefaults.standard.bool(forKey: "uls.debug.referenceCopyPreview") {
             preview
         } else {
             shippingCard
@@ -132,6 +134,57 @@ struct GameBuildCostReferenceView: View {
     }
 
     #if DEBUG
+    private var compactReference: some View {
+        VStack(spacing: 8) {
+            HStack {
+                Text("Build Costs").font(.headline).accessibilityAddTraits(.isHeader)
+                Spacer()
+                Button(action: onClose) {
+                    Image(systemName: "chevron.down").frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("Put away Build Costs")
+                .accessibilityIdentifier("uls.purchase.close")
+            }
+            ScrollView {
+                VStack(spacing: 4) {
+                    ForEach(items) { item in
+                        HStack(spacing: 10) {
+                            GameTabletopPiecePropView(kind: piece(item.kind), color: playerColor, isSelected: false)
+                                .frame(width: 30, height: 28).accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(item.title).font(.subheadline.weight(.semibold))
+                                Text(item.kind == .buildRoad ? "0 VP" : item.kind == .buildSettlement ? "1 VP" : "2 VP total")
+                                    .font(.caption)
+                                if item.kind == .buildCity { Text("Replaces a settlement").font(.caption2) }
+                            }
+                            Spacer(minLength: 4)
+                            GameBuildCostRow(cost: item.cost)
+                        }.frame(minHeight: 52)
+                        Divider()
+                    }
+                    HStack(spacing: 10) {
+                        GameTabletopPortraitCardView(face: .developmentBack, size: CGSize(width: 22, height: 28))
+                            .frame(width: 30).accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Dev Card").font(.subheadline.weight(.semibold))
+                            Text("Action or hidden VP").font(.caption2)
+                        }
+                        Spacer(minLength: 4)
+                        GameBuildCostRow(cost: CoreBuildCostsV1.developmentCard)
+                    }.frame(minHeight: 52)
+                    GameAwardsDeckReferencePreview()
+                }
+            }.scrollBounceBehavior(.basedOnSize)
+                .accessibilityIdentifier("uls.buildCosts.scroll")
+        }
+        .padding(14)
+        .frame(maxWidth: 370)
+        .foregroundStyle(GameTheme.felt)
+        .background(GameTheme.surface, in: RoundedRectangle(cornerRadius: 12))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("uls.buildCosts.reference")
+    }
+
     @State private var showsAwardDetail = false
 
     private var preview: some View {

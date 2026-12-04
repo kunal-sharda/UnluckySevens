@@ -51,14 +51,9 @@ struct GameBuildBowlFooterPreview: View {
                     }
                     Button(action: onBuild) {
                         VStack(spacing: 0) {
-                            ZStack {
-                                Circle().fill(Color(red: 0.38, green: 0.28, blue: 0.18))
-                                    .overlay(Circle().strokeBorder(.black.opacity(0.35), lineWidth: 1))
-                                    .frame(width: 46, height: 46)
-                                GameSharedTrayBuildPiecesPreview(playerColor: playerColor)
-                                    .scaleEffect(0.58)
-                                    .offset(y: -4)
-                            }.frame(height: 40)
+                            GameSharedTrayBuildPiecesPreview(playerColor: playerColor)
+                                .scaleEffect(0.62)
+                                .frame(width: 50, height: 40)
                             Text("Build").font(.caption.weight(.semibold)).frame(height: 18)
                         }.frame(width: actionWidth, height: 58).contentShape(Rectangle())
                     }

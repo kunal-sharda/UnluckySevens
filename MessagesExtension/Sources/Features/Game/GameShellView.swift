@@ -700,7 +700,7 @@ struct GameShellView: View {
                                 if usesPlayerSeatsPreview {
                                     GameBottomRosterPreview(players: screenModel.gameInfo.players, onPlayers: handleGameInfoToggle)
                                         .padding(.horizontal, 8)
-                                        .offset(y: 36)
+                                        .offset(y: screenModel.gameInfo.players.count <= 3 ? 36 : 60)
                                         .allowsHitTesting(!isGameInfoOpen && !showsBuildReference && !showsDevPurchase)
                                 } else if usesFloatingRosterPreview {
                                     GameFloatingRosterPreview(players: screenModel.gameInfo.players,
@@ -1473,7 +1473,7 @@ struct GameShellView: View {
                                     + (usesPlayerSeatsPreview ? 16 : 0))
                                 .padding(.bottom, bottomTrayHeight + physicalLayout.bottomRailPadding + 12
                                     + (usesBuildBowlPreview && showsBuildReference ? actionSurfaceHeight + 12 : 0)
-                                    + (usesPlayerSeatsPreview ? 86 : (usesFloatingRosterPreview ? 24 : 0)))
+                                    + (usesPlayerSeatsPreview ? (screenModel.gameInfo.players.count <= 3 ? 86 : 118) : (usesFloatingRosterPreview ? 24 : 0)))
                                 .transition(motionPolicy.animatesSpatialMotion ? .move(edge: .bottom).combined(with: .opacity) : .opacity)
                             }
                             .frame(width: shellSize.width, height: shellSize.height)

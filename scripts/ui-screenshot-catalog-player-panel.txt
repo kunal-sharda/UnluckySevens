@@ -1,0 +1,2 @@
+testPlayerSeatsPreview|build-bowl-affordable|host
+testSixPlayerRosterCompactPreview|bottom-roster-four-players|host

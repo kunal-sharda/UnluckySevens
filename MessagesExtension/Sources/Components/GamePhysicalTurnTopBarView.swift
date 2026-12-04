@@ -38,6 +38,7 @@ struct GamePhysicalTurnTopBarView: View {
                 isSelected: false,
                 action: onSettingsTap
             )
+            .frame(width: emphasizesEndTurn ? 86 : nil, alignment: .leading)
 
             HStack(spacing: 7) {
                 if let prompt {
@@ -55,10 +56,12 @@ struct GamePhysicalTurnTopBarView: View {
                         die(rollValues[1])
                     }
 
-                    Text("= \(rollValues.last ?? 0)")
-                        .font(.subheadline.bold())
-                        .monospacedDigit()
-                        .foregroundStyle(GamePhysicalTurnPalette.primaryText)
+                    if !emphasizesEndTurn {
+                        Text("= \(rollValues.last ?? 0)")
+                            .font(.subheadline.bold())
+                            .monospacedDigit()
+                            .foregroundStyle(GamePhysicalTurnPalette.primaryText)
+                    }
                 } else {
                     Text(subtitle)
                         .font(.footnote)
@@ -77,10 +80,10 @@ struct GamePhysicalTurnTopBarView: View {
                         .foregroundStyle(GamePhysicalTurnPalette.primaryText)
                         .padding(.horizontal, emphasizesEndTurn ? 12 : 0)
                         .frame(minWidth: 58, minHeight: 34)
-                        .overlay {
+                        .background {
                             if emphasizesEndTurn {
                                 RoundedRectangle(cornerRadius: 9)
-                                    .strokeBorder(GameTheme.accent, lineWidth: 2)
+                                    .fill(Color(red: 0.57, green: 0.24, blue: 0.22))
                             }
                         }
                         .frame(minHeight: 44)
@@ -89,6 +92,7 @@ struct GamePhysicalTurnTopBarView: View {
                 .buttonStyle(.plain)
                 .accessibilityHint("Opens end-turn confirmation")
                 .accessibilityIdentifier("uls.turnObject.endTurn")
+                .frame(width: emphasizesEndTurn ? 86 : nil, alignment: .trailing)
             } else {
             iconButton(
                 title: "Players and game information",

@@ -100,6 +100,7 @@ final class GameSetupPlacementModelTests: XCTestCase {
                     developmentCardCount: 0,
                     isCurrentPlayer: player == state.currentPlayer,
                     isLocalPlayer: player == actingAs,
+                    knightsPlayedCount: 0,
                     awardLabels: []
                 )
             }
