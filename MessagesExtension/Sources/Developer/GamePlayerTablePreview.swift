@@ -7,6 +7,8 @@ struct GamePlayerTablePreview: View {
     let hiddenPoints: Int
     let onSelect: (GameInfoPlayerSummary) -> Void
 
+    @State private var isExpanded = false
+
     private var isStress: Bool { UserDefaults.standard.bool(forKey: "uls.debug.sixPlayerRoster") }
     private var opponents: [GameInfoPlayerSummary] {
         let others = players.filter { !$0.isLocalPlayer }
@@ -17,23 +19,35 @@ struct GamePlayerTablePreview: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            HStack(spacing: 4) {
+            HStack(alignment: .bottom, spacing: 4) {
                 ForEach(opponents) { player in
                     Button { onSelect(player) } label: {
                         opponentCell(player)
                             .frame(maxWidth: .infinity)
-                            .frame(height: compact ? 80 : 50)
+                            .frame(height: isExpanded ? (compact ? 88 : 58) : 44)
                             .contentShape(Rectangle())
                             .overlay(turnOutline(player))
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(player.displayName)
-                    .accessibilityValue("\(player.victoryPoints) VP, \(player.resourceCardCount) resource cards, \(player.developmentCardCount) dev cards held, \(player.knightsPlayedCount) Knights played" + (player.isCurrentPlayer ? ", current turn" : ""))
+                    .accessibilityValue((isExpanded ? "\(player.victoryPoints) VP, \(player.resourceCardCount) resource cards, \(player.developmentCardCount) dev cards held, \(player.knightsPlayedCount) Knights played" : "Player info collapsed") + (player.isCurrentPlayer ? ", current turn" : ""))
                     .accessibilityHint("Opens player details")
                     .accessibilityIdentifier("uls.preview.opponent.\(player.id)")
                 }
+                Button {
+                    isExpanded.toggle()
+                } label: {
+                    Image(systemName: isExpanded ? "chevron.down" : "chevron.up")
+                        .font(.caption.weight(.semibold))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(isExpanded ? "Collapse player info" : "Expand player info")
+                .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
+                .accessibilityIdentifier("uls.preview.opponents.toggle")
             }
-            .padding(6)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
             .background(Color(red: 0.16, green: 0.20, blue: 0.17), in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(GamePhysicalTurnPalette.primaryText.opacity(0.18), lineWidth: 1))
             .accessibilityElement(children: .contain)
@@ -77,21 +91,23 @@ struct GamePlayerTablePreview: View {
     private func opponentCell(_ player: GameInfoPlayerSummary) -> some View {
         VStack(spacing: compact ? 3 : 5) {
             HStack(spacing: 4) {
-                GamePlayerAvatarPreview(player: player, size: compact ? 16 : 20)
+                GamePlayerAvatarPreview(player: player, size: isExpanded || compact ? 16 : 20)
                 Text(player.displayName).font(.caption2.weight(.semibold)).lineLimit(1)
-                if !compact {
+                if isExpanded && !compact {
                     Spacer(minLength: 0)
                     Text("\(player.victoryPoints) VP").fixedSize()
                 }
             }
-            if compact { Text("\(player.victoryPoints) VP").font(.caption2.weight(.semibold)) }
-            HStack(spacing: compact ? 4 : 6) {
-                count(player.resourceCardCount, "rectangle.stack")
-                count(player.developmentCardCount, "rectangle.portrait")
-                if !compact { count(player.knightsPlayedCount, "shield") }
+            if isExpanded {
+                if compact { Text("\(player.victoryPoints) VP").font(.caption2.weight(.semibold)) }
+                HStack(spacing: compact ? 4 : 6) {
+                    count(player.resourceCardCount, "rectangle.stack")
+                    count(player.developmentCardCount, "rectangle.portrait")
+                    if !compact { count(player.knightsPlayedCount, "shield") }
+                }
+                if compact { count(player.knightsPlayedCount, "shield") }
             }
-            if compact { count(player.knightsPlayedCount, "shield") }
-        }.padding(.horizontal, compact ? 1 : 5)
+        }.padding(.horizontal, 1)
     }
 
     private func count(_ value: Int, _ icon: String) -> some View {

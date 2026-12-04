@@ -1860,6 +1860,80 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         assertOpponentDetailsPreview(stress: true)
     }
 
+    func testCollapsibleOpponentRosterPreview() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Four-player table")
+        hideUXLabChromeWithoutChangingFixture()
+        let panel = turnElement(identifier: "uls.preview.opponents", labels: [])
+        let toggle = turnElement(identifier: "uls.preview.opponents.toggle", labels: [])
+        let personal = turnElement(identifier: "uls.preview.personalScore", labels: [])
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let bank = turnElement(identifier: "uls.tabletop.bankRack", labels: [])
+        let wood = turnElement(identifier: "uls.physicalProps.handCard.wood", labels: [])
+        XCTAssertTrue(toggle.waitForExistence(timeout: 8))
+        let collapsedFrame = panel.frame
+        let boardFrame = board.frame
+        let handFrame = wood.frame
+        let bankFrame = bank.frame
+        let personalFrame = personal.frame
+        let toggleFrame = toggle.frame
+        let before = gameplayActionEvidenceValue()
+        XCTAssertEqual(toggle.label, "Expand player info")
+        XCTAssertEqual(toggle.value as? String, "Collapsed")
+        XCTAssertGreaterThanOrEqual(toggle.frame.width, 44)
+        XCTAssertGreaterThanOrEqual(toggle.frame.height, 44)
+        XCTAssertTrue(toggle.isHittable)
+        XCTAssertLessThanOrEqual(panel.frame.maxY, personal.frame.minY)
+        XCTAssertLessThanOrEqual(personal.frame.maxY, wood.frame.minY)
+        XCTAssertEqual(board.frame.midX, messages.frame.midX, accuracy: 1)
+        XCTAssertEqual(board.frame.midY, messages.frame.midY, accuracy: 1)
+        let opponents = ["alice", "ben", "jules"].map {
+            turnElement(identifier: "uls.preview.opponent.\($0)", labels: [])
+        }
+        for (index, player) in opponents.enumerated() {
+            XCTAssertEqual(player.label, ["Maya", "Theo", "Jules"][index])
+            XCTAssertEqual(player.value as? String, "Player info collapsed")
+            XCTAssertTrue(player.isHittable)
+            XCTAssertGreaterThanOrEqual(player.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(player.frame.height, 44)
+            XCTAssertGreaterThanOrEqual(player.frame.minX, panel.frame.minX)
+            XCTAssertLessThanOrEqual(player.frame.maxX, toggle.frame.minX)
+            if index > 0 { XCTAssertGreaterThanOrEqual(player.frame.minX, opponents[index - 1].frame.maxX) }
+        }
+        attachScreenshot(named: "Opponent roster - Collapsed names and avatars")
+        toggle.tap()
+        let expanded = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            panel.frame.height > collapsedFrame.height
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [expanded], timeout: 5), .completed)
+        XCTAssertEqual(toggle.label, "Collapse player info")
+        XCTAssertEqual(toggle.value as? String, "Expanded")
+        XCTAssertEqual(panel.frame.maxY, collapsedFrame.maxY, accuracy: 1)
+        XCTAssertGreaterThan(panel.frame.height, collapsedFrame.height)
+        for (index, player) in opponents.enumerated() {
+            XCTAssertTrue((player.value as? String ?? "").contains(["2 VP, 8 resource cards, 1 dev cards held, 1 Knights played",
+                "2 VP, 7 resource cards, 0 dev cards held, 0 Knights played",
+                "0 VP, 5 resource cards, 0 dev cards held, 0 Knights played"][index]))
+            XCTAssertGreaterThanOrEqual(player.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(player.frame.height, 44)
+            XCTAssertLessThanOrEqual(player.frame.maxX, toggle.frame.minX)
+        }
+        assertFrame(of: toggle, matches: toggleFrame, message: "Toggle stays under the finger")
+        assertFrame(of: personal, matches: personalFrame, message: "Personal score stays by the hand")
+        assertFrame(of: board, matches: boardFrame, message: "Roster toggle preserves the ocean")
+        assertFrame(of: wood, matches: handFrame, message: "Roster toggle preserves hand placement")
+        assertFrame(of: bank, matches: bankFrame, message: "Roster toggle preserves Bank size")
+        attachScreenshot(named: "Opponent roster - Expanded statistics")
+        toggle.tap()
+        let collapsed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            abs(panel.frame.height - collapsedFrame.height) < 1
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [collapsed], timeout: 5), .completed)
+        XCTAssertEqual(toggle.label, "Expand player info")
+        assertFrame(of: panel, matches: collapsedFrame, message: "Collapse returns to the compact strip")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
     func testCompactPersonalScorePreview() throws {
         assertOpponentDetailsPreview(stress: false, restingOnly: true)
     }

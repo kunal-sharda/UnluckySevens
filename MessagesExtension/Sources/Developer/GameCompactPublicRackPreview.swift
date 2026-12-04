@@ -14,7 +14,7 @@ struct GameCompactPublicRackPreview: View {
                 HStack(spacing: 8) {
                     HStack(spacing: -7) {
                         ForEach(bank.chips) { chip in
-                            GameTabletopPortraitCardView(face: .resource(chip.resource), size: CGSize(width: 24, height: 32), stackDepth: 1)
+                            GameTabletopPortraitCardView(face: .resource(chip.resource), size: CGSize(width: 30, height: 40), stackDepth: 1)
                                 .overlay(alignment: .bottom) {
                                     if revealsBankCounts {
                                         levels(GamePublicPileLevel.resourceFilledSegments(remaining: chip.count))
@@ -32,7 +32,7 @@ struct GameCompactPublicRackPreview: View {
             Spacer(minLength: 12)
             Button(action: onDevelopment) {
                 HStack(spacing: 8) {
-                    GameTabletopPortraitCardView(face: .developmentBack, size: CGSize(width: 24, height: 32), stackDepth: 2)
+                    GameTabletopPortraitCardView(face: .developmentBack, size: CGSize(width: 30, height: 40), stackDepth: 2)
                     GameTabletopNameTileView(title: "Dev Cards", width: 74, isSelected: false)
                 }.frame(minHeight: 44).contentShape(Rectangle())
             }
