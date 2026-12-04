@@ -108,6 +108,7 @@ enum UXTestFixtures {
         drawVote,
         endTurnAction,
         buildBowlAffordable,
+        bottomRosterFourPlayers,
         cityAtSettlementLimit,
         waitingOnAlice,
         waitingOnDiscard,
@@ -283,6 +284,7 @@ enum UXTestFixtures {
         host: "Kunal",
         alice: "Maya",
         ben: "Theo",
+        "jules": "Jules",
     ]
     private static let boardRules = BoardRulesV1(strategy: .noRedAdjacentV1)
     private static let board = StandardBoardGeneratorV1.generate(
@@ -463,6 +465,25 @@ enum UXTestFixtures {
                 host: ResourceHandV1(wood: 3, brick: 3, sheep: 0, wheat: 2, ore: 3),
                 alice: ResourceHandV1(wood: 1, brick: 2, sheep: 3, wheat: 1, ore: 1),
                 ben: ResourceHandV1(wood: 2, brick: 1, sheep: 1, wheat: 3)
+            ],
+            largestArmyOwner: nil, largestArmySize: 0,
+            longestRoadOwner: nil, longestRoadLength: 0,
+            turnState: TurnStateV1(step: .afterRoll, lastRoll: DiceRollV1(d1: 3, d2: 5))
+        )
+    )
+
+    private static let bottomRosterFourPlayers = UXTestFixture(
+        id: "bottom-roster-four-players",
+        title: "Four-player table",
+        detail: "Bottom-edge roster comparison with four public summaries.",
+        defaultActorID: host,
+        state: makeState(
+            rev: 9, roster: [host, alice, ben, "jules"], phase: .turn,
+            resourcesByPlayer: [
+                host: ResourceHandV1(wood: 3, brick: 3, sheep: 0, wheat: 2, ore: 3),
+                alice: ResourceHandV1(wood: 1, brick: 2, sheep: 3, wheat: 1, ore: 1),
+                ben: ResourceHandV1(wood: 2, brick: 1, sheep: 1, wheat: 3),
+                "jules": ResourceHandV1(wood: 1, brick: 1, sheep: 1, wheat: 1, ore: 1)
             ],
             largestArmyOwner: nil, largestArmySize: 0,
             longestRoadOwner: nil, longestRoadLength: 0,

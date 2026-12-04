@@ -80,7 +80,7 @@ struct GamePhysicalTurnTopBarView: View {
                         .overlay {
                             if emphasizesEndTurn {
                                 RoundedRectangle(cornerRadius: 9)
-                                    .strokeBorder(Color(red: 0.90, green: 0.31, blue: 0.26), lineWidth: 2)
+                                    .strokeBorder(GameTheme.accent, lineWidth: 2)
                             }
                         }
                         .frame(minHeight: 44)

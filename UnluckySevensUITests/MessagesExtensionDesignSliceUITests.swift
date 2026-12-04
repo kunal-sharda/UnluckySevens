@@ -1740,7 +1740,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let maya = turnElement(identifier: "uls.preview.seat.alice", labels: [])
         let theo = turnElement(identifier: "uls.preview.seat.ben", labels: [])
         let wood = messages.descendants(matching: .any)["uls.physicalProps.handCard.wood"].firstMatch
-        let board = turnElement(identifier: "uls.preview.oceanViewport", labels: [])
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
         let build = messages.buttons["uls.turnObject.build"].firstMatch
         let trade = messages.buttons["uls.turnObject.trade"].firstMatch
         let costs = messages.buttons["uls.buildCosts.open"].firstMatch
@@ -1760,7 +1760,8 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertLessThan(end.frame.maxY, board.frame.minY)
         XCTAssertGreaterThanOrEqual(end.frame.height, 44)
         XCTAssertGreaterThanOrEqual(roster.frame.height, 44)
-        XCTAssertGreaterThanOrEqual(roster.frame.minY, board.frame.maxY)
+        XCTAssertEqual(board.frame.maxY - roster.frame.minY, 24, accuracy: 1)
+        XCTAssertGreaterThan(roster.frame.maxY, board.frame.maxY)
         XCTAssertLessThanOrEqual(roster.frame.maxY, wood.frame.minY)
         let seatFrames = [roster.frame, maya.frame, theo.frame]
         let bank = turnElement(identifier: "uls.tabletop.bankRack", labels: [])
@@ -1791,16 +1792,15 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         for seat in [maya, theo] {
             XCTAssertTrue(seat.isHittable)
             XCTAssertGreaterThanOrEqual(seat.frame.height, 44)
-            XCTAssertLessThan(seat.frame.minY, board.frame.minY)
-            XCTAssertGreaterThan(seat.frame.maxY, board.frame.minY)
-            XCTAssertLessThanOrEqual(seat.frame.maxY - board.frame.minY, 40)
-            XCTAssertGreaterThanOrEqual(seat.frame.minY, max(bank.frame.maxY, dev.frame.maxY))
+            XCTAssertEqual(seat.frame.minY, roster.frame.minY, accuracy: 1)
+            XCTAssertGreaterThan(seat.frame.minX, roster.frame.maxX)
+            XCTAssertLessThanOrEqual(seat.frame.maxX, board.frame.maxX)
         }
         for (seat, summary) in [(roster, "3 VP, 11 hand, 6 dev"), (maya, "2 VP, 8 hand, 1 dev"), (theo, "2 VP, 7 hand, 0 dev")] {
             XCTAssertTrue((seat.value as? String ?? "").contains(summary))
         }
         XCTAssertTrue((roster.value as? String ?? "").contains("current turn"))
-        attachScreenshot(named: "Player Seats 1 - Resting table")
+        attachScreenshot(named: "Bottom Row 1 - Three players")
         maya.tap()
         XCTAssertTrue(messages.buttons["uls.gameInfo.close"].firstMatch.waitForExistence(timeout: 5))
         messages.buttons["uls.gameInfo.close"].firstMatch.tap()
@@ -1814,13 +1814,12 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(chooser.waitForExistence(timeout: 5))
         let cancel = messages.buttons["uls.preview.build.cancel"].firstMatch
         XCTAssertTrue(cancel.isHittable)
-        assertFrame(of: roster, matches: rosterFrame, message: "Roster stays visible below the board during choosing.")
+        assertFrame(of: roster, matches: rosterFrame, message: "Roster stays anchored to the lower ocean edge during choosing.")
         XCTAssertTrue(roster.isHittable)
         for (seat, frame) in zip([roster, maya, theo], seatFrames) {
             assertFrame(of: seat, matches: frame, message: "All seats stay anchored during building.")
             XCTAssertTrue(seat.isHittable)
         }
-        attachScreenshot(named: "Player Seats 2 - Build chooser")
         messages.buttons["uls.preview.build.choice.buildRoad"].firstMatch.tap()
         XCTAssertTrue(chooser.waitForNonExistence(timeout: 5))
         XCTAssertNotNil(try boardTargetCoordinate(kind: "edge", timeout: 5))
@@ -1836,19 +1835,51 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let reference = turnElement(identifier: "uls.buildCosts.reference", labels: [])
         XCTAssertTrue(reference.waitForExistence(timeout: 5))
         let referenceSettled = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            reference.frame.maxY <= rosterFrame.minY && reference.frame.minY >= maya.frame.maxY
+            reference.frame.maxY <= rosterFrame.minY && reference.frame.minY >= bank.frame.maxY
         }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [referenceSettled], timeout: 5), .completed)
-        XCTAssertGreaterThanOrEqual(reference.frame.minY, maya.frame.maxY)
+        XCTAssertGreaterThanOrEqual(reference.frame.minY, bank.frame.maxY)
         XCTAssertLessThanOrEqual(reference.frame.maxY, roster.frame.minY)
         XCTAssertLessThanOrEqual(reference.frame.maxY, wood.frame.minY)
         assertFrame(of: roster, matches: rosterFrame, message: "Reference keeps the public roster visible.")
-        attachScreenshot(named: "Player Seats 3 - Reference and hand")
+        attachScreenshot(named: "Bottom Row 2 - Reference and hand")
         messages.buttons["uls.purchase.close"].firstMatch.tap()
         XCTAssertTrue(wood.waitForExistence(timeout: 5))
         assertFrame(of: board, matches: boardFrame, message: "No roster action or reference may move the board.")
         assertFrame(of: wood, matches: handFrame, message: "The gap roster must not move the hand.")
         XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
+    func testBottomRosterFourPlayersPreview() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Four-player table")
+        hideUXLabChromeWithoutChangingFixture()
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let wood = messages.descendants(matching: .any)["uls.physicalProps.handCard.wood"].firstMatch
+        let seats = ["host", "alice", "ben", "jules"].map {
+            turnElement(identifier: "uls.preview.seat.\($0)", labels: [])
+        }
+        XCTAssertTrue(seats[0].waitForExistence(timeout: 8))
+        var previousMaxX = board.frame.minX
+        for seat in seats {
+            XCTAssertTrue(seat.isHittable)
+            XCTAssertGreaterThanOrEqual(seat.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(seat.frame.height, 44)
+            XCTAssertGreaterThanOrEqual(seat.frame.minX, previousMaxX)
+            XCTAssertLessThanOrEqual(seat.frame.maxX, board.frame.maxX)
+            XCTAssertEqual(board.frame.maxY - seat.frame.minY, 24, accuracy: 1)
+            XCTAssertLessThan(seat.frame.maxY, wood.frame.minY)
+            previousMaxX = seat.frame.maxX
+        }
+        XCTAssertTrue(seats[0].label.contains("you"))
+        XCTAssertTrue((seats[0].value as? String ?? "").contains("current turn"))
+        for seat in seats.dropFirst() {
+            XCTAssertFalse((seat.value as? String ?? "").contains("current turn"))
+        }
+        XCTAssertTrue((seats[3].value as? String ?? "").contains("5 hand"))
+        XCTAssertEqual(board.frame.midX, messages.frame.midX, accuracy: 1)
+        XCTAssertEqual(board.frame.midY, messages.frame.midY, accuracy: 1)
+        attachScreenshot(named: "Bottom Row 3 - Four players")
     }
 
     func testFloatingRosterPreview() throws {

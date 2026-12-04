@@ -679,17 +679,6 @@ struct GameShellView: View {
                                 width: boardViewportLayout.size.width,
                                 height: boardViewportLayout.size.height
                             )
-                            .background {
-                                #if DEBUG
-                                if usesPlayerSeatsPreview {
-                                    Rectangle().fill(.clear)
-                                        .accessibilityElement(children: .ignore)
-                                        .accessibilityLabel("Ocean viewport bounds")
-                                        .accessibilityIdentifier("uls.preview.oceanViewport")
-                                        .allowsHitTesting(false)
-                                }
-                                #endif
-                            }
                             .allowsHitTesting(!isGameInfoOpen && !showsBuildReference && !showsDevPurchase)
                             .overlay {
                                 #if DEBUG
@@ -706,22 +695,12 @@ struct GameShellView: View {
                             .gameTutorialTarget(.board)
                             .accessibilityHidden(isPhysicalStartTurn && !isInspectingPreRollBoard && designPreviewID != "preview-map-inspection")
                             .clipShape(RoundedRectangle(cornerRadius: GameTheme.largeRadius + 8))
-                            .overlay(alignment: .top) {
-                                #if DEBUG
-                                if usesPlayerSeatsPreview {
-                                    GameOpponentSeatsPreview(players: screenModel.gameInfo.players,
-                                        onPlayers: handleGameInfoToggle)
-                                        .padding(.horizontal, 12)
-                                        .offset(y: -8)
-                                        .allowsHitTesting(!isGameInfoOpen && !showsBuildReference && !showsDevPurchase)
-                                }
-                                #endif
-                            }
                             .overlay(alignment: .bottom) {
                                 #if DEBUG
-                                if usesPlayerSeatsPreview, let localPlayer = screenModel.gameInfo.players.first(where: \.isLocalPlayer) {
-                                    GamePlayerSeatTabPreview(player: localPlayer, onPlayers: handleGameInfoToggle)
-                                        .offset(y: 78)
+                                if usesPlayerSeatsPreview {
+                                    GameBottomRosterPreview(players: screenModel.gameInfo.players, onPlayers: handleGameInfoToggle)
+                                        .padding(.horizontal, 8)
+                                        .offset(y: 36)
                                         .allowsHitTesting(!isGameInfoOpen && !showsBuildReference && !showsDevPurchase)
                                 } else if usesFloatingRosterPreview {
                                     GameFloatingRosterPreview(players: screenModel.gameInfo.players,
@@ -1491,10 +1470,10 @@ struct GameShellView: View {
                                 }
                                 .padding(.horizontal, 12)
                                 .padding(.top, physicalLayout.topBarHeight + publicRailHeight + 20
-                                    + (usesPlayerSeatsPreview ? 68 : 0))
+                                    + (usesPlayerSeatsPreview ? 16 : 0))
                                 .padding(.bottom, bottomTrayHeight + physicalLayout.bottomRailPadding + 12
                                     + (usesBuildBowlPreview && showsBuildReference ? actionSurfaceHeight + 12 : 0)
-                                    + (usesFloatingRosterPreview ? 24 : 0))
+                                    + (usesPlayerSeatsPreview ? 86 : (usesFloatingRosterPreview ? 24 : 0)))
                                 .transition(motionPolicy.animatesSpatialMotion ? .move(edge: .bottom).combined(with: .opacity) : .opacity)
                             }
                             .frame(width: shellSize.width, height: shellSize.height)
