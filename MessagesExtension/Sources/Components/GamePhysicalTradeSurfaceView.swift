@@ -52,10 +52,9 @@ struct GamePhysicalTradeSurfaceView: View {
                     maritime
                 }
             case .liveOffer:
-                #if DEBUG
                 if preservesHand, let offer = panelModel.activeOffer, let actions = panelModel.responderActions {
                     GameTradePanelViewport(topInset: composerTopInset, bottomInset: composerBottomInset) {
-                        GameIncomingTradePanelPreview(offer: offer, actions: actions,
+                        GameIncomingTradePanelView(offer: offer, actions: actions,
                             onClose: onClose, onAccept: onAcceptOffer, onDecline: onDeclineOffer,
                             onCounter: onStartCounterDraft)
                             .padding(.horizontal, 12)
@@ -63,9 +62,6 @@ struct GamePhysicalTradeSurfaceView: View {
                 } else {
                     liveOffer
                 }
-                #else
-                liveOffer
-                #endif
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -404,9 +400,8 @@ struct GamePhysicalTradeSurfaceView: View {
                 }
             }
 
-            #if DEBUG
             if preservesHand && draft.isCounter {
-                GameTradeExchangePreview(
+                GameTradeExchangeView(
                     give: Self.resources.map { GameHandChip(resource: $0, count: count($0, in: draft.give)) }
                         .filter { $0.count > 0 },
                     receive: Self.resources.map { GameHandChip(resource: $0, count: count($0, in: draft.receive)) }
@@ -415,7 +410,6 @@ struct GamePhysicalTradeSurfaceView: View {
                 )
                 .padding(.vertical, 8)
             }
-            #endif
 
             VStack(spacing: 8) {
                 if draft.isCounter {

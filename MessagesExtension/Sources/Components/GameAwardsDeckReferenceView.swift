@@ -1,9 +1,8 @@
-#if DEBUG
 import SwiftUI
 import ULS_CoreGame
 
 /// Original deck composition only; never inspects remaining or private cards.
-struct GameAwardsDeckReferencePreview: View {
+struct GameAwardsDeckReferenceView: View {
     @State private var isExpanded = false
     private let deck = makeDeterministicDevDeck(masterSeed: 0)
 
@@ -67,4 +66,3 @@ struct GameAwardsDeckReferencePreview: View {
         .accessibilityIdentifier("uls.buildCosts.deck.\(card.rawValue)")
     }
 }
-#endif

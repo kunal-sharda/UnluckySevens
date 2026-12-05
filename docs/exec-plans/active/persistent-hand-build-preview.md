@@ -1,5 +1,7 @@
 # Persistent hand and available-build preview
 
+2026-12-05: The owner accepted the final selected UI and requested wiring verification. Production integration and fresh proof now live in [approved-table-ui-integration.md](approved-table-ui-integration.md); superseded experiments below remain excluded.
+
 ## Purpose and Outcome
 Owner rejected the mat/header composition and selected a persistent hand, a separate Build Costs reference, and a wooden Build disc opening a dimmed-board chooser. The reference retains all costs and VP information for planning. The chooser shows only Core-enabled builds and their resource costs, with no VP captions. Owner additionally requested the same bottom Cancel Build control in both chooser and board placement; cancel restores the hand and tools.
 

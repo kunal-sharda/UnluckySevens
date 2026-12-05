@@ -228,6 +228,11 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.cornerSeatCount' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.cornerScoreBadge' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.cornerAvatarsOnly' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
+  # Approved-layout review uses the ordinary user preference, never design flags.
+  if [[ "$TEST_NAME" == testApprovedTable* ]]; then
+    /usr/libexec/PlistBuddy -c 'Delete :uls.tutorialPopupsEnabled' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
+    /usr/libexec/PlistBuddy -c 'Add :uls.tutorialPopupsEnabled bool false' "$PREFERENCES_PATH"
+  fi
   if [[ "$TEST_NAME" == testWoodCornerTabs* ]]; then
     /usr/libexec/PlistBuddy -c 'Add :uls.debug.cornerPlayerTabs bool true' "$PREFERENCES_PATH"
     case "$TEST_NAME" in

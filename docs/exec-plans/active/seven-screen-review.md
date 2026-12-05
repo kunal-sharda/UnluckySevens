@@ -1,5 +1,7 @@
 # Seven screen review
 
+2026-12-05: The owner accepted the final selected UI and requested wiring verification. Production integration and fresh proof now live in [approved-table-ui-integration.md](approved-table-ui-integration.md); superseded experiments below remain excluded.
+
 ## Purpose and Outcome
 Show the next logical UI group after the accepted trade review: exact-count discard, robber destination and adjacent-victim choice. Use actual native components and canonical UX Lab fixtures before proposing design changes. Owner flow: [Forced Seven](../../product-specs/ui-flows.md#forced-seven-discard-and-robber).
 

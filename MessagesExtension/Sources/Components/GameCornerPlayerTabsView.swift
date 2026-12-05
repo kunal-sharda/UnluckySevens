@@ -1,17 +1,25 @@
-#if DEBUG
 import SwiftUI
 
 /// Extra seats are presentation fixtures only; game membership remains unchanged.
-struct GameCornerPlayerTabsPreview: View {
+struct GameCornerPlayerTabsView: View {
     let players: [GameInfoPlayerSummary]
     let hiddenPoints: Int
+    var fixtureSeatCount: Int = 0
     let onSelect: (GameInfoPlayerSummary) -> Void
 
-    private var seatCount: Int { max(players.count, UserDefaults.standard.integer(forKey: "uls.debug.cornerSeatCount")) }
+    private var seatCount: Int {
+        #if DEBUG
+        max(players.count, fixtureSeatCount)
+        #else
+        players.count
+        #endif
+    }
     private var opponents: [GameInfoPlayerSummary] {
         var result = players.filter { !$0.isLocalPlayer }
+        #if DEBUG
         if seatCount >= 5 { result.append(stressPlayer("preview-five", "Mina", 5)) }
         if seatCount >= 6 { result.append(stressPlayer("preview-six", "Omar", 10)) }
+        #endif
         return result
     }
 
@@ -99,11 +107,12 @@ struct GameCornerPlayerTabsPreview: View {
             .fixedSize()
     }
 
+    #if DEBUG
     private func stressPlayer(_ id: String, _ name: String, _ points: Int) -> GameInfoPlayerSummary {
         GameInfoPlayerSummary(id: id, displayName: name,
             playerTint: GamePlayerTint(red: id == "preview-five" ? 0.52 : 0.28, green: 0.50, blue: 0.55),
             victoryPoints: points, resourceCardCount: 8, developmentCardCount: 2,
             isCurrentPlayer: false, isLocalPlayer: false, knightsPlayedCount: 1, awardLabels: [])
     }
+    #endif
 }
-#endif

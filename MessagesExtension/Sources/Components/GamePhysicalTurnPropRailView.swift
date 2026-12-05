@@ -134,7 +134,7 @@ struct GamePhysicalTurnPropRailView: View {
                             .offset(y: 5)
                             .accessibilityHidden(true)
                     } else if slot.kind == .build {
-                        GameSharedTrayBuildPiecesPreview(playerColor: playerColor)
+                        GameBuildPiecesView(playerColor: playerColor)
                     } else {
                         prop(for: slot, isSelected: isSelected)
                             .frame(width: 48, height: GamePhysicalTurnLayout.propVisualHeight)

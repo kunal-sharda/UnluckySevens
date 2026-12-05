@@ -1,7 +1,6 @@
-#if DEBUG
 import SwiftUI
 
-struct GameDiscardResourceSelectionPreview: View {
+struct GameDiscardResourceSelectionView: View {
     let chip: GameHandChip
     let selected: Int
     let canAdd: Bool
@@ -69,4 +68,3 @@ struct GameDiscardResourceSelectionPreview: View {
         .frame(width: 48, height: 92, alignment: .top)
     }
 }
-#endif

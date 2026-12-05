@@ -5,6 +5,18 @@ import ULS_CoreGame
 import XCTest
 
 final class UXTestingFixturesTests: XCTestCase {
+    func testInviteFixtureSupportsCanonicalJoinAndTransport() throws {
+        let state = UXTestFixtures.fixture(id: "lobby-invite").state
+        try validateCanonicalSnapshot(state)
+        let joined = try XCTUnwrap(LobbyMembershipResolver.joinedLobbyState(
+            state: state, localParticipant: "alice", displayName: "Maya"))
+        try validateTransition(from: state, to: joined, actor: "alice")
+        let payload = try CompactStateTransport.encode(joined)
+        XCTAssertEqual(try CompactStateTransport.decode(payload), joined)
+        XCTAssertEqual(joined.resourcesByPlayer["alice"], .zero)
+        XCTAssertEqual(joined.devCardsByPlayer["alice"], .zero)
+    }
+
     func testFixtureRegistryPreservesOrderAndUsesItsDeclaredFallback() {
         let registry = UXTestingFixtureRegistry(["first", "second"], id: { $0 })
 

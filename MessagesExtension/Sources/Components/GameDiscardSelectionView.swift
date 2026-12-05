@@ -1,8 +1,7 @@
-#if DEBUG
 import SwiftUI
 import ULS_CoreGame
 
-struct GameDiscardSelectionPreview: View {
+struct GameDiscardSelectionView: View {
     let requiredCount: Int
     let hand: [GameHandChip]
     let selectedCounts: [ResourceV1: Int]
@@ -17,7 +16,7 @@ struct GameDiscardSelectionPreview: View {
         VStack(spacing: 2) {
             HStack(spacing: 10) {
                 ForEach(hand) { chip in
-                    GameDiscardResourceSelectionPreview(chip: chip,
+                    GameDiscardResourceSelectionView(chip: chip,
                         selected: selectedCounts[chip.resource] ?? 0,
                         canAdd: selectedCount < requiredCount && (selectedCounts[chip.resource] ?? 0) < chip.count,
                         onAdd: { onAdd?(chip.resource) }, onRemove: { onRemove?(chip.resource) })
@@ -25,7 +24,7 @@ struct GameDiscardSelectionPreview: View {
             }
 
             HStack(spacing: 8) {
-                GameForcedBuildCostsButtonPreview(onOpen: onOpenBuildCosts)
+                GameForcedBuildCostsButtonView(onOpen: onOpenBuildCosts)
                 Spacer(minLength: 0)
                 VStack(spacing: 2) {
                     Text("\(selectedCount) / \(requiredCount)")
@@ -53,4 +52,3 @@ struct GameDiscardSelectionPreview: View {
         .frame(maxWidth: .infinity)
     }
 }
-#endif

@@ -1,8 +1,7 @@
-#if DEBUG
 import SwiftUI
 import ULS_CoreGame
 
-struct GameAvailableBuildChooserPreview: View {
+struct GameAvailableBuildChooserView: View {
     let items: [GameBuildShelfItem]
     let playerColor: Color
     let onSelect: (GameBuildShelfItem.Kind) -> Void
@@ -52,4 +51,3 @@ struct GameAvailableBuildChooserPreview: View {
         }
     }
 }
-#endif

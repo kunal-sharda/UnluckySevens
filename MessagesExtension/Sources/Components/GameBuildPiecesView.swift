@@ -1,7 +1,6 @@
-#if DEBUG
 import SwiftUI
 
-struct GameSharedTrayBuildPiecesPreview: View {
+struct GameBuildPiecesView: View {
     let playerColor: Color
 
     var body: some View {
@@ -21,4 +20,3 @@ struct GameSharedTrayBuildPiecesPreview: View {
         .accessibilityHidden(true)
     }
 }
-#endif

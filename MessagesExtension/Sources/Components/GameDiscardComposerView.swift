@@ -20,18 +20,14 @@ struct GameDiscardComposerView: View {
             if let panel, let action = panel.action {
                 switch action {
                 case let .publishDiscard(requiredCount, availableHand):
-                    #if DEBUG
                     if previewsTableSelection {
-                        GameDiscardSelectionPreview(requiredCount: requiredCount, hand: availableHand,
+                        GameDiscardSelectionView(requiredCount: requiredCount, hand: availableHand,
                             selectedCounts: selectedCountsByResource,
                             onAdd: onAddResource, onRemove: onRemoveResource, onSubmit: onSubmit,
                             onOpenBuildCosts: onOpenBuildCosts)
                     } else {
                         activeComposer(requiredCount: requiredCount, availableHand: availableHand)
                     }
-                    #else
-                    activeComposer(requiredCount: requiredCount, availableHand: availableHand)
-                    #endif
                 }
             } else if let panel {
                 waitingState(panel)

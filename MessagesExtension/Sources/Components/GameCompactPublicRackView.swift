@@ -1,7 +1,7 @@
-#if DEBUG
 import SwiftUI
+import ULS_CoreGame
 
-struct GameCompactPublicRackPreview: View {
+struct GameCompactPublicRackView: View {
     let bank: GameBankTrayModel
     let revealsBankCounts: Bool
     let developmentDeckCount: Int
@@ -27,22 +27,35 @@ struct GameCompactPublicRackPreview: View {
                 }.frame(minWidth: 172, minHeight: 44).contentShape(Rectangle())
             }
             .accessibilityLabel("Bank")
-            .accessibilityValue(revealsBankCounts ? "Approximate supply levels visible" : "Supply levels hidden")
+            .accessibilityValue(bankAccessibilityValue)
             .accessibilityIdentifier("uls.tabletop.bankRack")
             Spacer(minLength: 12)
             Button(action: onDevelopment) {
                 HStack(spacing: 8) {
                     GameTabletopPortraitCardView(face: .developmentBack, size: CGSize(width: 30, height: 40), stackDepth: 2)
+                        .overlay(alignment: .bottom) {
+                            if revealsBankCounts {
+                                levels(GamePublicPileLevel.devCardFilledSegments(remaining: developmentDeckCount))
+                                    .padding(.bottom, 3)
+                            }
+                        }
                     GameTabletopNameTileView(title: "Dev Cards", width: 74, isSelected: false)
                 }.frame(minHeight: 44).contentShape(Rectangle())
             }
             .accessibilityLabel("Dev Cards")
-            .accessibilityValue(developmentDeckCount > 0 ? "Cards available" : "Deck empty")
+            .accessibilityValue(revealsBankCounts ? GamePublicPileLevel.devCardSupplyDescription(remaining: developmentDeckCount) : (developmentDeckCount > 0 ? "Cards available" : "Deck empty"))
             .accessibilityHint("Opens purchase information")
             .accessibilityIdentifier("uls.tabletop.devDeck")
         }
         .buttonStyle(.plain)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+    }
+
+    private var bankAccessibilityValue: String {
+        guard revealsBankCounts else { return "Supply levels hidden" }
+        return bank.chips.map {
+            "\($0.resource.shortLabel): \(GamePublicPileLevel.resourceSupplyDescription(remaining: $0.count))"
+        }.joined(separator: ", ")
     }
 
     private func levels(_ filled: Int) -> some View {
@@ -55,4 +68,3 @@ struct GameCompactPublicRackPreview: View {
         }
     }
 }
-#endif

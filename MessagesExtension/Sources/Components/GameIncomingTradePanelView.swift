@@ -1,7 +1,6 @@
-#if DEBUG
 import SwiftUI
 
-struct GameIncomingTradePanelPreview: View {
+struct GameIncomingTradePanelView: View {
     let offer: GameTradeOfferSummary
     let actions: GameTradeResponderActions
     let onClose: () -> Void
@@ -29,7 +28,7 @@ struct GameIncomingTradePanelPreview: View {
                     .accessibilityIdentifier("uls.preview.incoming.close")
             }
 
-            GameTradeExchangePreview(give: offer.receive, receive: offer.give,
+            GameTradeExchangeView(give: offer.receive, receive: offer.give,
                                      identifier: "uls.preview.incoming")
 
             GameTradeResponderActionRow(actions: actions, onAccept: onAccept,
@@ -48,4 +47,3 @@ struct GameIncomingTradePanelPreview: View {
         .accessibilityIdentifier("uls.preview.incoming.panel")
     }
 }
-#endif

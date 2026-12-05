@@ -1,4 +1,3 @@
-#if DEBUG
 import SwiftUI
 
 struct GameDiscardCardButtonStyle: ButtonStyle {
@@ -10,4 +9,3 @@ struct GameDiscardCardButtonStyle: ButtonStyle {
             .opacity(configuration.isPressed ? 0.8 : (isEnabled || isSelected ? 1 : 0.45))
     }
 }
-#endif

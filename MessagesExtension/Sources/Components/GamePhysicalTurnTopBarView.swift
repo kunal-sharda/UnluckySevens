@@ -32,13 +32,15 @@ struct GamePhysicalTurnTopBarView: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            iconButton(
-                title: "Settings",
-                systemImage: "gearshape.fill",
-                isSelected: false,
-                action: onSettingsTap
-            )
-            .frame(width: emphasizesEndTurn ? 86 : nil, alignment: .leading)
+            HStack(spacing: 4) {
+                iconButton(title: "Settings", systemImage: "gearshape.fill",
+                           isSelected: false, action: onSettingsTap)
+                if onEndTurn != nil {
+                    iconButton(title: "Players and game information", systemImage: "person.2.fill",
+                               isSelected: isGameInfoOpen, action: onGameInfoTap)
+                }
+            }
+            .frame(width: emphasizesEndTurn ? 92 : nil, alignment: .leading)
 
             HStack(spacing: 7) {
                 if let prompt {
@@ -92,7 +94,7 @@ struct GamePhysicalTurnTopBarView: View {
                 .buttonStyle(.plain)
                 .accessibilityHint("Opens end-turn confirmation")
                 .accessibilityIdentifier("uls.turnObject.endTurn")
-                .frame(width: emphasizesEndTurn ? 86 : nil, alignment: .trailing)
+                .frame(width: emphasizesEndTurn ? 92 : nil, alignment: .trailing)
             } else {
             iconButton(
                 title: "Players and game information",

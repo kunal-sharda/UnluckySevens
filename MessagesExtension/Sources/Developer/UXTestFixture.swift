@@ -303,18 +303,7 @@ enum UXTestFixtures {
         title: "Lobby invite",
         detail: "Start here to drive the full table: switch to Maya or Theo, join, then return to Kunal to start.",
         defaultActorID: host,
-        state: makeState(
-            rev: 0,
-            roster: [host],
-            currentPlayer: host,
-            phase: .lobby,
-            seed: nil,
-            diceRngState: nil,
-            robberRngState: nil,
-            resourcesByPlayer: [host: .zero],
-            boardRules: nil,
-            board: nil
-        ),
+        state: makeCleanLobbyState(roster: [host], revision: 0),
         extraActorIDs: [alice, ben]
     )
 
@@ -323,15 +312,7 @@ enum UXTestFixtures {
         title: "Lobby ready",
         detail: "Three-player lobby with host able to start.",
         defaultActorID: host,
-        state: makeState(
-            rev: 2,
-            phase: .lobby,
-            seed: nil,
-            diceRngState: nil,
-            robberRngState: nil,
-            boardRules: nil,
-            board: nil
-        )
+        state: makeCleanLobbyState(roster: roster, revision: 2)
     )
 
     private static let setupPlacement = UXTestFixture(
@@ -889,6 +870,16 @@ enum UXTestFixtures {
             lastTurnRecap: lastTurnRecap,
             turnState: turnState
         )
+    }
+
+    private static func makeCleanLobbyState(roster: [String], revision: Int) -> CoreGameStateV1 {
+        CoreGameStateV1(gameId: "ux-single-device-game", rev: revision,
+            prevHash: revision > 0 ? "ux-prev-\(revision - 1)" : nil, stateHash: "",
+            roster: roster, currentPlayer: roster[0],
+            playerDisplayNamesByPlayer: displayNames.filter { roster.contains($0.key) },
+            phase: .lobby, seed: nil, diceRngState: nil,
+            resourcesByPlayer: Dictionary(uniqueKeysWithValues: roster.map { ($0, .zero) }))
+            .rehashed()
     }
 
     private static func makeState(

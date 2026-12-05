@@ -137,17 +137,17 @@ The normal active-player screen has five stable zones:
 2. public Bank and Dev Cards rail;
 3. live board;
 4. reserved action well;
-5. fixed Hand, Build, Trade, and End rail.
+5. persistent local hand and a Build, Trade, Build Costs row; End Turn sits in the header when legal.
 
 Behavioral requirements:
 
 - The top area exposes Settings, current turn/roll state, and Game Information. Game Information keeps the roster visible, links to the read-only Player Record, and owns a progressive-disclosure menu for lifecycle actions on the currently bubble-bound game.
-- Bank reveal shows qualitative `H`, `M`, or `L` levels only. Exact public counts remain concealed visually and through accessibility.
+- Bank reveal shows qualitative three-segment supply levels only. Exact public counts remain concealed visually and through accessibility.
 - Public Dev Cards and privately owned Dev Cards remain distinct.
 - The public Dev pile is the sole Buy Dev affordance; Buy Dev does not appear under Build.
-- The fixed Hand prop shows the local player's total resource-card count before opening. Hand owns the local resource inventory and owned Dev Cards; its open state shows per-resource counts.
-- Build exposes only executable Road, Settlement, and City choices.
-- Trade appears only when a player/maritime route can begin or a live offer can be inspected.
+- The persistent hand shows local resource counts and owned Dev Cards. Build temporarily replaces it with available choices, then placement controls; Cancel Build restores the hand without publishing.
+- Build exposes only executable Road, Settlement, and City choices. Build Costs is a separate read-only reference with all canonical costs, VP benefits, awards and original Dev-deck totals, including during discard/robber phases.
+- Trade is enabled only when a player/maritime route can begin or a live offer can be inspected; the stable action row otherwise keeps it disabled.
 - End appears only when ending is legal and opens Keep Playing / End Turn confirmation.
 - Selecting the current route closes it and clears its local draft or board selection.
 - Selecting another route replaces the current action surface and clears incompatible local state.
@@ -223,12 +223,14 @@ This records current behavior, not yet an approved universal boundary. Ordinary 
 ### Presentation Direction
 
 - Forced actions look blocking, not like optional tray actions.
-- Discard uses the real hand-card language, shows progress toward the exact required count, permits correction, and enables Confirm only at the required total.
-- Robber movement and victim choice form one continuous Physical Props board interaction. The fixed upper prompt advances from `Move the Robber` to `Select a Settlement Beside the Robber`; the mounted board, public rail, and turn-object rail do not move, and no generic forced-flow card covers the table.
+- Discard uses the real hand-card language with attached selection counts and removal controls, shows progress toward the exact required count, and enables Confirm only at the required total. Opening/closing Build Costs preserves the unsent selection.
+- Robber movement and victim choice form one continuous Physical Props board interaction. The fixed upper prompt advances from `Move the Robber` to `Select a Settlement Beside the Robber`; the mounted board, compact public rail, corner player tabs and persistent hand keep their positions, and no generic forced-flow card covers the table.
 - Legal robber tiles and eligible victim settlements glow on the board. The player chooses whom to steal from by selecting that player's adjacent glowing settlement beside the robber; the selection continues through the existing Core-backed action path rather than a second presentation-owned rules path.
 - The active discarder sees `Discard Cards` and `Choose exactly [N] cards`. Passive players see `Waiting for Other Players` without a subtitle or another player’s action controls.
 
 ## Trade
+
+Trade overlays dim the board and the persistent hand; give controls show the owned resource counts. Counter review shows the current Give/Get exchange and the fixed original sender without a selectable checkbox. Editing preserves that counter draft; closing abandons it.
 
 ### Offer Flow
 

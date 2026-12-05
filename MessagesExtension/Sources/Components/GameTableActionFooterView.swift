@@ -1,7 +1,6 @@
-#if DEBUG
 import SwiftUI
 
-struct GameBuildBowlFooterPreview: View {
+struct GameTableActionFooterView: View {
     let isBuilding: Bool
     let playerColor: Color
     let canBuild: Bool
@@ -52,7 +51,7 @@ struct GameBuildBowlFooterPreview: View {
                     }
                     Button(action: onBuild) {
                         VStack(spacing: 0) {
-                            GameSharedTrayBuildPiecesPreview(playerColor: playerColor)
+                            GameBuildPiecesView(playerColor: playerColor)
                                 .scaleEffect(0.62)
                                 .frame(width: 50, height: 40)
                             Text("Build").font(.caption.weight(.semibold)).frame(height: 18)
@@ -100,4 +99,3 @@ struct GameBuildBowlFooterPreview: View {
                     .accessibilityIdentifier("uls.buildCosts.open")
     }
 }
-#endif

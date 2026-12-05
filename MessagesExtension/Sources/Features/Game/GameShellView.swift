@@ -76,92 +76,50 @@ struct GameShellView: View {
     #endif
 
     // Table identity is shared across phases; action eligibility stays phase-specific.
-    private var usesSharedTablePreview: Bool {
-        #if DEBUG
-        viewModel.uxTestingIsActive
-            && UserDefaults.standard.bool(forKey: "uls.debug.cornerPlayerTabs")
-        #else
-        false
-        #endif
+    private var usesSharedTableLayout: Bool { true }
+
+    private var usesAvailableBuildChooser: Bool { viewModel.isNormalPostRollActiveTurn }
+
+    private var showsTopEndTurn: Bool {
+        usesAvailableBuildChooser && shellProjection.gameScreenModel.actionDock.primaryItems.contains {
+            $0.kind == .endTurn && $0.isEnabled
+        }
     }
 
-    private var usesBuildBowlPreview: Bool {
-        #if DEBUG
-        viewModel.uxTestingIsActive && viewModel.isNormalPostRollActiveTurn
-            && UserDefaults.standard.bool(forKey: "uls.debug.buildBowl")
-        #else
-        false
-        #endif
-    }
-
-    private var usesPlayerActionRowPreview: Bool {
-        #if DEBUG
-        usesBuildBowlPreview && UserDefaults.standard.bool(forKey: "uls.debug.playerActionRow")
-        #else
-        false
-        #endif
-    }
-
-    private var preservesTradeHandPreview: Bool {
-        guard usesBuildBowlPreview || usesIncomingTradePreview else { return false }
+    private var preservesTradeHand: Bool {
+        guard usesAvailableBuildChooser || usesIncomingTradePanel else { return false }
         switch shellRoute.tradeOverlayRoute {
         case .playerDraft, .maritime: return true
-        case .liveOffer: return usesIncomingTradePreview
+        case .liveOffer: return usesIncomingTradePanel
         default: return false
         }
     }
 
-    private var usesIncomingTradePreview: Bool {
+    private var usesIncomingTradePanel: Bool { viewModel.physicalNotPrimaryPlayerContext == .incomingTrade }
+
+    private var emphasizesTopEndTurn: Bool { showsTopEndTurn }
+
+    private var usesCompactTableLayout: Bool { true }
+
+    private var usesPlayerDetails: Bool { true }
+
+    private var usesCornerPlayerTabs: Bool { true }
+
+    private var cornerFixtureSeatCount: Int {
         #if DEBUG
-        viewModel.uxTestingIsActive
-            && viewModel.physicalNotPrimaryPlayerContext == .incomingTrade
-            && UserDefaults.standard.bool(forKey: "uls.debug.cornerPlayerTabs")
+        viewModel.uxTestingIsActive ? UserDefaults.standard.integer(forKey: "uls.debug.cornerSeatCount") : 0
         #else
-        false
+        0
         #endif
     }
 
-    private var usesFloatingRosterPreview: Bool {
-        #if DEBUG
-        usesPlayerActionRowPreview && UserDefaults.standard.bool(forKey: "uls.debug.floatingRoster")
-        #else
-        false
-        #endif
-    }
+    private var cornerOceanExtension: CGFloat { usesCornerPlayerTabs ? 48 : 0 }
 
-    private var usesPlayerSeatsPreview: Bool {
-        #if DEBUG
-        usesSharedTablePreview || (usesFloatingRosterPreview && UserDefaults.standard.bool(forKey: "uls.debug.playerSeats"))
-        #else
-        false
-        #endif
-    }
-
-    private var usesPlayerDetailsPreview: Bool {
-        #if DEBUG
-        usesSharedTablePreview || (usesPlayerSeatsPreview && UserDefaults.standard.bool(forKey: "uls.debug.playerDetails"))
-        #else
-        false
-        #endif
-    }
-
-    private var usesCornerPlayerTabsPreview: Bool {
-        #if DEBUG
-        usesSharedTablePreview
-        #else
-        false
-        #endif
-    }
-
-    private var cornerPreviewOceanExtension: CGFloat { usesCornerPlayerTabsPreview ? 48 : 0 }
-
-    #if DEBUG
-    private var previewHiddenPoints: Int {
+    private var localHiddenPoints: Int {
         guard let local = shellProjection.gameScreenModel.gameInfo.players.first(where: \.isLocalPlayer) else { return 0 }
         return viewModel.playerHiddenPoints(for: local.id)
     }
 
-    #endif
 
     private var selectedPlayerDetails: GamePlayerDetailsModel? {
         selectedPlayerID.flatMap { viewModel.playerDetails(for: $0) }
@@ -179,7 +137,7 @@ struct GameShellView: View {
         if !playerDetailsReturnToRoster { handleGameInfoToggle() }
     }
 
-    private func cancelBuildBowlPreview() {
+    private func cancelBuildSelection() {
         currentMode = .idle
         shellRoute = .none
         devCardDraft = nil
@@ -410,7 +368,7 @@ struct GameShellView: View {
             && projection.discardPanelModel?.action != nil
         let hasForcedTableAction = isPhysicalDiscard || isPhysicalRobberFlow
             || notPrimaryPlayerContext?.isWaitingForDiscard == true
-        let showsSharedTableHand = usesSharedTablePreview
+        let showsSharedTableHand = usesSharedTableLayout
             && !isSetup && !isGameOver && !isPhysicalStartTurn && !isActionablePhysicalDiscard
             && (resolvedMode == .idle || isPhysicalRobberFlow || notPrimaryPlayerContext?.isWaitingForDiscard == true)
             && (shellRoute == .none || shellRoute == .gameInfo)
@@ -500,7 +458,7 @@ struct GameShellView: View {
                 let recoveredToolMatHeight = playerMatIsTucked ? max(bottomTrayHeight - 20, 0) : 0
                 let previewActionSurfaceHeight = actionSurfaceHeight + recoveredToolMatHeight
                 let previewReservedTrayHeight = reservedTrayHeight - recoveredToolMatHeight
-                let physicalDiscardSurfaceHeight = usesSharedTablePreview
+                let physicalDiscardSurfaceHeight = usesSharedTableLayout
                     ? max(actionSurfaceHeight + reservedTrayHeight, 144 * physicalLayout.contentScale)
                     : actionSurfaceHeight + reservedTrayHeight
                 let physicalTradeSurfaceHeight = notPrimaryPlayerContext == .incomingTrade
@@ -544,12 +502,12 @@ struct GameShellView: View {
                     0
                 )
                 let publicRailHeight: CGFloat = showsPhysicalPublicRail
-                    ? physicalLayout.publicRailHeight - (usesPlayerSeatsPreview ? 28 : 0)
+                    ? physicalLayout.publicRailHeight - (usesCompactTableLayout ? 28 : 0)
                     : 0
                 let boardCanvasPresentationHeight = max(
                     boardPresentationHeight
                         - publicRailHeight
-                        - (usesPlayerSeatsPreview ? 28 : 0)
+                        - (usesCompactTableLayout ? 28 : 0)
                         - (showsPhysicalPublicRail ? tabletopSectionSpacing : 0),
                     0
                 )
@@ -616,20 +574,6 @@ struct GameShellView: View {
                                                 .accessibilityIdentifier("uls.tutorial.progress")
                                         } else {
                                             Group {
-                                                #if DEBUG
-                                                if usesPlayerMatPreview {
-                                                    GamePlayerMatHeaderPreview(
-                                                        players: screenModel.gameInfo.players,
-                                                        subtitle: headerModel.statusLine.subtitle,
-                                                        onSettings: onSettingsTap,
-                                                        onPlayers: handleGameInfoToggle,
-                                                        onEndTurn: {
-                                                            setPreviewToolsExpanded(true)
-                                                            handleActionSelection(.endTurn, currentMode: resolvedMode,
-                                                                availability: screenModel.modeAvailability, actionDock: screenModel.actionDock)
-                                                        }
-                                                    )
-                                                } else {
                                             GamePhysicalTurnTopBarView(
                                                 title: physicalHeaderTitle,
                                                 subtitle: headerModel.statusLine.subtitle,
@@ -637,23 +581,12 @@ struct GameShellView: View {
                                                 isGameInfoOpen: isGameInfoOpen,
                                                 onSettingsTap: onSettingsTap,
                                                 onGameInfoTap: handleGameInfoToggle,
-                                                onEndTurn: usesPlayerActionRowPreview ? {
+                                                onEndTurn: showsTopEndTurn ? {
                                                     handleActionSelection(.endTurn, currentMode: resolvedMode,
                                                         availability: screenModel.modeAvailability, actionDock: screenModel.actionDock)
                                                 } : nil,
-                                                emphasizesEndTurn: usesFloatingRosterPreview
+                                                emphasizesEndTurn: emphasizesTopEndTurn
                                             )
-                                                }
-                                                #else
-                                            GamePhysicalTurnTopBarView(
-                                                title: physicalHeaderTitle,
-                                                subtitle: headerModel.statusLine.subtitle,
-                                                prompt: physicalHeaderPrompt,
-                                                isGameInfoOpen: isGameInfoOpen,
-                                                onSettingsTap: onSettingsTap,
-                                                onGameInfoTap: handleGameInfoToggle
-                                            )
-                                                #endif
                                             }
                                         }
                                 }
@@ -678,44 +611,11 @@ struct GameShellView: View {
                                     if let setupPlacementModel, isPhysicalSetup {
                                         GamePhysicalSetupOrderRailView(model: setupPlacementModel)
                                     } else {
-                                        #if DEBUG
-                                        if usesPlayerSeatsPreview {
-                                            GameCompactPublicRackPreview(bank: bankTrayModel,
-                                                revealsBankCounts: physicalBankCountsRevealed,
-                                                developmentDeckCount: screenModel.devDeckCount,
-                                                onBank: { physicalBankCountsRevealed.toggle() },
-                                                onDevelopment: handlePublicDevDeckPurchase)
-                                        } else {
-                                        GamePhysicalPublicRackView(
-                                            bank: bankTrayModel,
+                                        GameCompactPublicRackView(bank: bankTrayModel,
                                             revealsBankCounts: physicalBankCountsRevealed || isTradePanelPresented,
-                                            isTradeShowingSupply: isTradePanelPresented,
-                                            previewDiscoverability: true,
                                             developmentDeckCount: screenModel.devDeckCount,
-                                            canBuyDevelopmentCard: screenModel.canBuyDevCard,
-                                            onToggleBankCounts: {
-                                                withAnimation(motionPolicy.resolvedAnimation(GameTheme.quickAnimation)) {
-                                                    physicalBankCountsRevealed.toggle()
-                                                }
-                                            },
-                                        onBuyDevelopmentCard: handlePublicDevDeckPurchase
-                                    )
-                                    .scaleEffect(physicalLayout.contentScale)
-                                        }
-                                        #else
-                                        GamePhysicalPublicRackView(bank: bankTrayModel,
-                                            revealsBankCounts: physicalBankCountsRevealed || isTradePanelPresented,
-                                            isTradeShowingSupply: isTradePanelPresented,
-                                            previewDiscoverability: true,
-                                            developmentDeckCount: screenModel.devDeckCount,
-                                            canBuyDevelopmentCard: screenModel.canBuyDevCard,
-                                            onToggleBankCounts: {
-                                                withAnimation(motionPolicy.resolvedAnimation(GameTheme.quickAnimation)) {
-                                                    physicalBankCountsRevealed.toggle()
-                                                }
-                                            }, onBuyDevelopmentCard: handlePublicDevDeckPurchase)
-                                            .scaleEffect(physicalLayout.contentScale)
-                                        #endif
+                                            onBank: { physicalBankCountsRevealed.toggle() },
+                                            onDevelopment: handlePublicDevDeckPurchase)
                                     }
                                 }
                                 .frame(height: publicRailHeight)
@@ -740,7 +640,7 @@ struct GameShellView: View {
                                 showsCreamFrame: false,
                                 boardContentVerticalOffset: isPhysicalSetup
                                     ? 0
-                                    : (usesPlayerSeatsPreview ? 0 : physicalBoardCenteringOffset),
+                                    : (usesCompactTableLayout ? 0 : physicalBoardCenteringOffset),
                                 bottomOcclusionHeight: boardBottomOcclusionHeight,
                                 onInteractionChanged: nil,
                                 onTargetTap: { target, tapCount in
@@ -759,50 +659,26 @@ struct GameShellView: View {
                             )
                             .frame(
                                 width: boardViewportLayout.size.width,
-                                height: boardViewportLayout.size.height + cornerPreviewOceanExtension
+                                height: boardViewportLayout.size.height + cornerOceanExtension
                             )
-                            .allowsHitTesting(!isGameInfoOpen && !showsBuildReference && !showsDevPurchase)
+                            .gameTutorialTarget(.board)
+                            .accessibilityHidden(isPhysicalStartTurn && !isInspectingPreRollBoard && designPreviewID != "preview-map-inspection")
+                            .clipShape(RoundedRectangle(cornerRadius: GameTheme.largeRadius + 8))
+                            .overlay(alignment: .bottom) {
+                                GameCornerPlayerTabsView(players: screenModel.gameInfo.players,
+                                    hiddenPoints: localHiddenPoints, fixtureSeatCount: cornerFixtureSeatCount, onSelect: { openPlayerDetails($0) })
+                            }
                             .overlay {
-                                #if DEBUG
-                                if usesBuildBowlPreview, shellRoute == .build, resolvedMode == .idle {
-                                    GameAvailableBuildChooserPreview(
+                                if usesAvailableBuildChooser, shellRoute == .build, resolvedMode == .idle {
+                                    GameAvailableBuildChooserView(
                                         items: screenModel.actionDock.buildShelfItems,
                                         playerColor: physicalPlayerColor,
                                         onSelect: handleBuildShelfSelection
                                     )
                                     .clipShape(RoundedRectangle(cornerRadius: GameTheme.largeRadius + 8))
                                 }
-                                #endif
                             }
-                            .gameTutorialTarget(.board)
-                            .accessibilityHidden(isPhysicalStartTurn && !isInspectingPreRollBoard && designPreviewID != "preview-map-inspection")
-                            .clipShape(RoundedRectangle(cornerRadius: GameTheme.largeRadius + 8))
-                            .overlay(alignment: .bottom) {
-                                #if DEBUG
-                                if usesCornerPlayerTabsPreview {
-                                    GameCornerPlayerTabsPreview(players: screenModel.gameInfo.players,
-                                        hiddenPoints: previewHiddenPoints, onSelect: { openPlayerDetails($0) })
-                                        .allowsHitTesting(!isGameInfoOpen && !showsBuildReference && !showsDevPurchase)
-                                } else if usesPlayerDetailsPreview {
-                                    GamePlayerTablePreview(players: screenModel.gameInfo.players,
-                                        hiddenPoints: previewHiddenPoints, onSelect: { openPlayerDetails($0) })
-                                        .padding(.horizontal, 8)
-                                        .offset(y: 76)
-                                        .allowsHitTesting(!isGameInfoOpen && !showsBuildReference && !showsDevPurchase)
-                                } else if usesPlayerSeatsPreview {
-                                    GameBottomRosterPreview(players: screenModel.gameInfo.players, onPlayers: handleGameInfoToggle)
-                                        .padding(.horizontal, 8)
-                                        .offset(y: screenModel.gameInfo.players.count <= 3 ? 36 : 60)
-                                        .allowsHitTesting(!isGameInfoOpen && !showsBuildReference && !showsDevPurchase)
-                                } else if usesFloatingRosterPreview {
-                                    GameFloatingRosterPreview(players: screenModel.gameInfo.players,
-                                        onPlayers: handleGameInfoToggle)
-                                        .padding(.horizontal, 12)
-                                        .offset(y: 46)
-                                        .allowsHitTesting(!isGameInfoOpen && !showsBuildReference && !showsDevPurchase)
-                                }
-                                #endif
-                            }
+                            .allowsHitTesting(!isGameInfoOpen && !showsBuildReference && !showsDevPurchase)
                             .background {
                                 GeometryReader { boardGeometry in
                                     Color.clear.preference(
@@ -813,7 +689,7 @@ struct GameShellView: View {
                                     )
                                 }
                             }
-                            .padding(.bottom, -cornerPreviewOceanExtension)
+                            .padding(.bottom, -cornerOceanExtension)
                             .padding(
                                 .top,
                                 physicalLayout.boardFrameVerticalInset
@@ -868,7 +744,7 @@ struct GameShellView: View {
                             alignment: .topLeading
                         )
                         .padding(GameTheme.shellPadding)
-                        .offset(y: usesPlayerSeatsPreview ? -4 : 0)
+                        .offset(y: usesCompactTableLayout ? -4 : 0)
                         .frame(
                             width: shellSize.width,
                             height: shellSize.height,
@@ -877,7 +753,7 @@ struct GameShellView: View {
                         .contentShape(Rectangle())
 
                         if !isGameOver, !isPhysicalStartTurn, !isActionablePhysicalDiscard,
-                           !(usesSharedTablePreview && hasForcedTableAction),
+                           !(usesSharedTableLayout && hasForcedTableAction),
                            resolvedMode != .devCardRoadBuildingFirst, resolvedMode != .devCardRoadBuildingSecond {
                             Group {
                                 if let setupPlacementModel, isPhysicalSetup {
@@ -901,9 +777,7 @@ struct GameShellView: View {
                                     .scaleEffect(physicalLayout.contentScale, anchor: .bottom)
                                 } else {
                                     Group {
-                                        #if DEBUG
-                                        if usesBuildBowlPreview || usesSharedTablePreview {
-                                            GameBuildBowlFooterPreview(
+                                            GameTableActionFooterView(
                                                 isBuilding: shellRoute == .build,
                                                 playerColor: physicalPlayerColor,
                                                 canBuild: isNormalPostRollTurn && screenModel.actionDock.buildShelfItems.contains(where: \.isEnabled),
@@ -920,99 +794,13 @@ struct GameShellView: View {
                                                     handleActionSelection(.endTurn, currentMode: resolvedMode,
                                                         availability: screenModel.modeAvailability, actionDock: screenModel.actionDock)
                                                 },
-                                                onCancel: cancelBuildBowlPreview,
-                                                localPlayer: usesPlayerActionRowPreview ? screenModel.gameInfo.players.first(where: \.isLocalPlayer) : nil,
+                                                onCancel: cancelBuildSelection,
+                                                localPlayer: showsTopEndTurn ? screenModel.gameInfo.players.first(where: \.isLocalPlayer) : nil,
                                                 onPlayers: handleGameInfoToggle,
-                                                hasFloatingRoster: usesFloatingRosterPreview || usesSharedTablePreview,
+                                                hasFloatingRoster: emphasizesTopEndTurn || usesSharedTableLayout,
                                                 canTrade: screenModel.actionDock.primaryItems.contains { $0.kind == .trade && $0.isEnabled }
                                                     || screenModel.actionDock.utilityItems.contains { $0.kind == .trade && $0.isEnabled }
                                             )
-                                        } else if playerMatIsTucked {
-                                            Button(action: { setPreviewToolsExpanded(true) }) {
-                                                VStack(spacing: 3) {
-                                                    Image(systemName: "chevron.up").font(.caption.weight(.semibold))
-                                                    Capsule().fill(GamePhysicalTurnPalette.primaryText.opacity(0.35))
-                                                        .frame(width: 64, height: 3)
-                                                }
-                                                .foregroundStyle(GamePhysicalTurnPalette.primaryText)
-                                                .frame(width: 88, height: 44)
-                                                .contentShape(Rectangle())
-                                            }
-                                            .buttonStyle(.plain)
-                                            .accessibilityLabel("Show tools")
-                                            .accessibilityIdentifier("uls.preview.tools.show")
-                                        } else {
-                                    GamePhysicalTurnPropRailView(
-                                        actionDock: screenModel.actionDock,
-                                        selectedDockKind: selectedDockKind,
-                                        isHandOpen: isHandOpen,
-                                        handCount: screenModel.handTray.totalCount,
-                                        hasPendingTrade: hasPendingTrade,
-                                        playerColor: physicalPlayerColor,
-                                        centersAvailableProps: isPhysicalNotPrimaryPlayer
-                                            || isPhysicalDiscard
-                                            || isPhysicalRobberFlow,
-                                        isHandInteractive: !isPhysicalDiscard
-                                            && !isPhysicalRobberFlow
-                                            && notPrimaryPlayerContext?.isWaitingForDiscard != true,
-                                        onSelectDock: { actionKind in
-                                            if usesPlayerMatPreview { setPreviewToolsExpanded(actionKind == .trade) }
-                                            handleActionSelection(
-                                                actionKind,
-                                                currentMode: resolvedMode,
-                                                availability: screenModel.modeAvailability,
-                                                actionDock: screenModel.actionDock
-                                            )
-                                        },
-                                        onToggleHand: {
-                                            if usesPlayerMatPreview { setPreviewToolsExpanded(isHandOpen) }
-                                            handleHandToggle()
-                                        },
-                                        previewsGroupedBuildSupply: usesGroupedBuildSupplyPreview,
-                                        buildSupplyVariant: activeBuildSupplyVariant,
-                                        separatesBuildSupply: usesGatheredSupplyPreview,
-                                        previewsSharedTray: usesSharedPropTrayPreview,
-                                        previewsFlatMat: usesPlayerMatPreview,
-                                        onTuckTools: { setPreviewToolsExpanded(false) }
-                                    )
-                                    .scaleEffect(physicalLayout.contentScale, anchor: .bottom)
-                                        }
-                                        #else
-                                    GamePhysicalTurnPropRailView(
-                                        actionDock: screenModel.actionDock,
-                                        selectedDockKind: selectedDockKind,
-                                        isHandOpen: isHandOpen,
-                                        handCount: screenModel.handTray.totalCount,
-                                        hasPendingTrade: hasPendingTrade,
-                                        playerColor: physicalPlayerColor,
-                                        centersAvailableProps: isPhysicalNotPrimaryPlayer
-                                            || isPhysicalDiscard
-                                            || isPhysicalRobberFlow,
-                                        isHandInteractive: !isPhysicalDiscard
-                                            && !isPhysicalRobberFlow
-                                            && notPrimaryPlayerContext?.isWaitingForDiscard != true,
-                                        onSelectDock: { actionKind in
-                                            if usesPlayerMatPreview { setPreviewToolsExpanded(actionKind == .trade) }
-                                            handleActionSelection(
-                                                actionKind,
-                                                currentMode: resolvedMode,
-                                                availability: screenModel.modeAvailability,
-                                                actionDock: screenModel.actionDock
-                                            )
-                                        },
-                                        onToggleHand: {
-                                            if usesPlayerMatPreview { setPreviewToolsExpanded(isHandOpen) }
-                                            handleHandToggle()
-                                        },
-                                        previewsGroupedBuildSupply: usesGroupedBuildSupplyPreview,
-                                        buildSupplyVariant: activeBuildSupplyVariant,
-                                        separatesBuildSupply: usesGatheredSupplyPreview,
-                                        previewsSharedTray: usesSharedPropTrayPreview,
-                                        previewsFlatMat: usesPlayerMatPreview,
-                                        onTuckTools: { setPreviewToolsExpanded(false) }
-                                    )
-                                    .scaleEffect(physicalLayout.contentScale, anchor: .bottom)
-                                        #endif
                                     }
                                 }
                             }
@@ -1110,9 +898,8 @@ struct GameShellView: View {
                         }
 #endif
 
-                        #if DEBUG
-                        if usesSharedTablePreview, !isGameOver, hasForcedTableAction, !isActionablePhysicalDiscard {
-                            GameForcedBuildCostsButtonPreview(onOpen: openBuildReference, isStandalone: true)
+                        if usesSharedTableLayout, !isGameOver, hasForcedTableAction, !isActionablePhysicalDiscard {
+                            GameForcedBuildCostsButtonView(onOpen: openBuildReference, isStandalone: true)
                             .frame(maxWidth: 316)
                             .padding(.horizontal, GameTheme.shellPadding)
                             .padding(.bottom, max(physicalLayout.bottomRailPadding, GameTheme.shellPadding + 2))
@@ -1120,13 +907,12 @@ struct GameShellView: View {
                             .accessibilityHidden(isGameInfoOpen || showsBuildReference || showsDevPurchase)
                             .zIndex(0.75)
                         }
-                        #endif
 
                         if !isGameOver,
                            !isPhysicalStartTurn,
                            !isPhysicalSetup,
-                           (notPrimaryPlayerContext?.isWaitingForDiscard != true || usesSharedTablePreview) {
-                            if isPhysicalDiscard && (!usesSharedTablePreview || isActionablePhysicalDiscard) {
+                           (notPrimaryPlayerContext?.isWaitingForDiscard != true || usesSharedTableLayout) {
+                            if isPhysicalDiscard && (!usesSharedTableLayout || isActionablePhysicalDiscard) {
                                 GameDiscardComposerView(
                                     panel: projection.discardPanelModel,
                                     fallbackMessage: "Discard resolution is required.",
@@ -1138,7 +924,7 @@ struct GameShellView: View {
                                         discardDraft = .zero
                                         selectedBoardTarget = nil
                                     },
-                                    previewsTableSelection: usesSharedTablePreview,
+                                    previewsTableSelection: usesSharedTableLayout,
                                     onOpenBuildCosts: openBuildReference
                                 )
                                 .gameTutorialTarget(.discardSurface)
@@ -1146,7 +932,7 @@ struct GameShellView: View {
                                 .frame(height: physicalDiscardSurfaceHeight)
                                 .frame(maxWidth: lowerRailWidth)
                                 .padding(.horizontal, GameTheme.shellPadding)
-                                .padding(.bottom, GameTheme.shellPadding + (usesSharedTablePreview ? 2 : 0))
+                                .padding(.bottom, GameTheme.shellPadding + (usesSharedTableLayout ? 2 : 0))
                                 .transition(.opacity)
                                 .allowsHitTesting(!showsBuildReference && !showsDevPurchase)
                                 .accessibilityHidden(showsBuildReference || showsDevPurchase)
@@ -1185,17 +971,17 @@ struct GameShellView: View {
                                     #endif
                                 }
                                 .scaleEffect(physicalLayout.contentScale)
-                                .accessibilityIdentifier(usesSharedTablePreview ? "uls.preview.tableHand" : "uls.physicalProps.actionSpread")
+                                .accessibilityIdentifier(usesSharedTableLayout ? "uls.preview.tableHand" : "uls.physicalProps.actionSpread")
                                 .frame(height: previewActionSurfaceHeight)
                                 .frame(maxWidth: lowerRailWidth)
                                 .padding(.horizontal, GameTheme.shellPadding)
                                 .padding(.bottom, GameTheme.shellPadding + previewReservedTrayHeight
-                                    + (usesSharedTablePreview && hasForcedTableAction ? 16 : 0))
+                                    + (usesSharedTableLayout && hasForcedTableAction ? 16 : 0))
                                 .transition(.opacity)
                                 .allowsHitTesting(!showsBuildReference && !showsDevPurchase && !hasForcedTableAction)
-                                .accessibilityHidden((showsBuildReference && !usesBuildBowlPreview) || showsDevPurchase)
+                                .accessibilityHidden((showsBuildReference && !usesAvailableBuildChooser) || showsDevPurchase)
                                 .zIndex(0.75)
-                            } else if shellRoute == .build, resolvedMode == .idle, !usesGatheredSupplyPreview, !usesBuildBowlPreview {
+                            } else if shellRoute == .build, resolvedMode == .idle, !usesGatheredSupplyPreview, !usesAvailableBuildChooser {
                                 let buildSpread = GamePhysicalTurnActionSpreadView(
                                     content: .build,
                                     hand: screenModel.handTray,
@@ -1352,7 +1138,7 @@ struct GameShellView: View {
                             .zIndex(1)
                         }
 
-                        if preservesTradeHandPreview {
+                        if preservesTradeHand {
                             GamePhysicalTurnPalette.focusVeil
                                 .opacity(0.8)
                                 .frame(width: shellSize.width,
@@ -1418,8 +1204,8 @@ struct GameShellView: View {
                                 recipientScrimTopInset: recipientScrimTopInset,
                                 composerTopInset: recipientScrimTopInset + physicalLayout.publicRailHeight + tabletopSectionSpacing,
                                 composerBottomInset: physicalTradeBottomPadding
-                                    + (preservesTradeHandPreview ? actionSurfaceHeight + 12 : 0),
-                                preservesHand: preservesTradeHandPreview,
+                                    + (preservesTradeHand ? actionSurfaceHeight + 12 : 0),
+                                preservesHand: preservesTradeHand,
                                 onClose: {
                                     closeTradePanel(resetDraft: true)
                                 },
@@ -1498,7 +1284,7 @@ struct GameShellView: View {
 
                         if !isGameOver,
                            usesExpandedPhysicalTradeOverlay,
-                           activeTradeRoute == .maritime || preservesTradeHandPreview {
+                           activeTradeRoute == .maritime || preservesTradeHand {
                             GamePhysicalTurnActionSpreadView(
                                 content: .hand,
                                 hand: screenModel.handTray,
@@ -1514,7 +1300,7 @@ struct GameShellView: View {
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel("Resource hand")
                             .accessibilityValue("Shown in the normal turn position")
-                            .accessibilityIdentifier(preservesTradeHandPreview
+                            .accessibilityIdentifier(preservesTradeHand
                                 ? "uls.physicalTrade.persistentHandSpread"
                                 : "uls.physicalTrade.maritimeHandSpread")
                             .scaleEffect(physicalLayout.contentScale)
@@ -1522,8 +1308,8 @@ struct GameShellView: View {
                             .frame(maxWidth: lowerRailWidth)
                             .padding(.horizontal, GameTheme.shellPadding)
                             .padding(.bottom, GameTheme.shellPadding + reservedTrayHeight)
-                            .allowsHitTesting(!preservesTradeHandPreview)
-                            .zIndex(preservesTradeHandPreview ? 2 : 3.5)
+                            .allowsHitTesting(!preservesTradeHand)
+                            .zIndex(preservesTradeHand ? 2 : 3.5)
                         }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -1603,10 +1389,10 @@ struct GameShellView: View {
                                 }
                                 .padding(.horizontal, 12)
                                 .padding(.top, physicalLayout.topBarHeight + publicRailHeight + 20
-                                    + (usesPlayerSeatsPreview ? 16 : 0))
+                                    + (usesCompactTableLayout ? 16 : 0))
                                 .padding(.bottom, bottomTrayHeight + physicalLayout.bottomRailPadding + 12
-                                    + (usesBuildBowlPreview && showsBuildReference ? actionSurfaceHeight + 12 : 0)
-                                    + (usesPlayerDetailsPreview ? (UserDefaults.standard.bool(forKey: "uls.debug.sixPlayerRoster") ? 124 : 94) : (usesPlayerSeatsPreview ? (screenModel.gameInfo.players.count <= 3 ? 86 : 118) : (usesFloatingRosterPreview ? 24 : 0))))
+                                    + (usesAvailableBuildChooser && showsBuildReference ? actionSurfaceHeight + 12 : 0)
+                                    + (usesPlayerDetails ? (screenModel.gameInfo.players.count > 4 ? 124 : 94) : (usesCompactTableLayout ? (screenModel.gameInfo.players.count <= 3 ? 86 : 118) : (emphasizesTopEndTurn ? 24 : 0))))
                                 .transition(motionPolicy.animatesSpatialMotion ? .move(edge: .bottom).combined(with: .opacity) : .opacity)
                             }
                             .frame(width: shellSize.width, height: shellSize.height)
@@ -1721,7 +1507,7 @@ struct GameShellView: View {
         }
         return shell
         .onAppear {
-            if shellRoute == .build, !usesBuildBowlPreview, !previewsPortraitReference, preferences.shouldShowTip(.buildCosts) { openBuildReference() }
+            if shellRoute == .build, !usesAvailableBuildChooser, !previewsPortraitReference, preferences.shouldShowTip(.buildCosts) { openBuildReference() }
             synchronizeMode(with: screenModel.modeAvailability)
             synchronizeBoardSelection(mode: resolvedMode)
             synchronizeHandTrayVisibility(for: resolvedMode)
@@ -1806,8 +1592,8 @@ struct GameShellView: View {
         }
         .onChange(of: shellRoute) { _, newRoute in
             if newRoute != .gameInfo { selectedPlayerID = nil }
-            if usesBuildBowlPreview && newRoute == .none { isHandOpen = true }
-            if newRoute == .build, !usesBuildBowlPreview, !previewsPortraitReference, preferences.shouldShowTip(.buildCosts) { openBuildReference() }
+            if usesAvailableBuildChooser && newRoute == .none { isHandOpen = true }
+            if newRoute == .build, !usesAvailableBuildChooser, !previewsPortraitReference, preferences.shouldShowTip(.buildCosts) { openBuildReference() }
             if newRoute != .build { showsBuildReference = false }
             NotificationCenter.default.post(
                 name: .gameBoardPanelOcclusionChanged,
@@ -1887,7 +1673,7 @@ struct GameShellView: View {
         case .playerDraft, .maritime:
             return true
         case .liveOffer:
-            return usesIncomingTradePreview
+            return usesIncomingTradePanel
         case .chooser, nil:
             return false
         }
@@ -2526,7 +2312,7 @@ struct GameShellView: View {
     }
 
     private func handleBuildShelfSelection(_ buildKind: GameBuildShelfItem.Kind) {
-        if usesBuildBowlPreview { isHandOpen = false }
+        if usesAvailableBuildChooser { isHandOpen = false }
         showsBuildReference = false
         shellRoute = .build
         switch buildKind {

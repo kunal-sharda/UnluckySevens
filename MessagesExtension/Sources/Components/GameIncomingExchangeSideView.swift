@@ -1,7 +1,6 @@
-#if DEBUG
 import SwiftUI
 
-struct GameIncomingExchangeSidePreview: View {
+struct GameIncomingExchangeSideView: View {
     let title: String
     let chips: [GameHandChip]
     let identifier: String
@@ -27,4 +26,3 @@ struct GameIncomingExchangeSidePreview: View {
         .accessibilityIdentifier(identifier)
     }
 }
-#endif

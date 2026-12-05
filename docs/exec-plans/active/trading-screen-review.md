@@ -1,5 +1,7 @@
 # Trading screen review
 
+2026-12-05: The owner accepted the final selected UI and requested wiring verification. Production integration and fresh proof now live in [approved-table-ui-integration.md](approved-table-ui-integration.md); superseded experiments below remain excluded.
+
 ## Purpose and Outcome
 Show the owner the trading group with real native components, then preview the requested persistent hand and matching dimming in Give/Get and Choose Players. Gameplay/publication semantics remain unchanged; the visual refinement is limited to the existing DEBUG table comparison.
 

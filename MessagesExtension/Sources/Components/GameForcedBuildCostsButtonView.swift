@@ -1,7 +1,6 @@
-#if DEBUG
 import SwiftUI
 
-struct GameForcedBuildCostsButtonPreview: View {
+struct GameForcedBuildCostsButtonView: View {
     let onOpen: () -> Void
     var isStandalone = false
 
@@ -23,4 +22,3 @@ struct GameForcedBuildCostsButtonPreview: View {
         .accessibilityIdentifier("uls.buildCosts.open")
     }
 }
-#endif

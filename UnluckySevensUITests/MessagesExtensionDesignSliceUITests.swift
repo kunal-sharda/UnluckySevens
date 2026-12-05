@@ -1272,6 +1272,13 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         attachScreenshot(named: "Tutorial Correction 03 - Trade")
     }
 
+    // These aliases deliberately do not trigger the runner's design preference chains.
+    func testApprovedTableSeven() throws { try testWoodCornerTabsSevenReview() }
+    func testApprovedTablePhaseContinuity() throws { try testWoodCornerTabsSharedTablePhaseContinuity() }
+    func testApprovedTableBuildReference() throws { try testPersistentHandAvailableBuildPreview() }
+    func testApprovedTableRecipients() throws { try testWoodCornerTabsTradeRecipientsReview() }
+    func testApprovedTableIncomingCounter() throws { try testWoodCornerTabsIncomingCounterReview() }
+
     func testWoodCornerTabsSevenReview() throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Pending discard")
@@ -2061,7 +2068,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Four-player table")
         hideUXLabChromeWithoutChangingFixture()
-        XCTAssertFalse(turnElement(identifier: "uls.preview.cornerSeat.host", labels: []).exists)
+        XCTAssertTrue(turnElement(identifier: "uls.preview.cornerSeat.host", labels: []).exists)
         let board = turnElement(identifier: "uls.tabletop.board", labels: [])
         let host = turnElement(identifier: "uls.tabletop.boardHost", labels: [])
         let boardFrame = board.frame
@@ -2851,11 +2858,11 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(wood.exists)
         XCTAssertTrue(messages.staticTexts["0 VP"].firstMatch.exists)
         XCTAssertTrue(messages.staticTexts["1 VP"].firstMatch.exists)
-        XCTAssertTrue(messages.staticTexts["2 VP · replaces a settlement"].firstMatch.exists)
-        for kind in ["buildRoad", "buildSettlement", "buildCity"] {
-            XCTAssertTrue(messages.buttons["uls.tutorial.build.\(kind)"].firstMatch.exists)
+        XCTAssertTrue(messages.staticTexts["2 VP total"].firstMatch.exists)
+        for title in ["Road", "Settlement", "City"] {
+            XCTAssertTrue(reference.staticTexts[title].exists)
         }
-        XCTAssertFalse(messages.buttons["uls.tutorial.build.buildSettlement"].firstMatch.isEnabled)
+        XCTAssertFalse(messages.buttons["uls.tutorial.build.buildSettlement"].exists)
         XCTAssertLessThanOrEqual(reference.frame.maxY, wood.frame.minY)
         assertFrame(of: board, matches: boardFrame, message: "Reading costs must preserve the board.")
         XCTAssertEqual(gameplayActionEvidenceValue(), before)
@@ -3630,6 +3637,8 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         openUnluckySevensExtension()
         waitForUXLabChrome()
         loadTurnGameplaySlice()
+        let teachingClose = messages.buttons["uls.purchase.close"].firstMatch
+        if teachingClose.waitForExistence(timeout: 2) { teachingClose.tap() }
 
         let before = gameplayActionEvidenceValue()
         let trade = turnElement(identifier: "uls.turnObject.trade", labels: ["Trade"])
@@ -4039,6 +4048,8 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         openUnluckySevensExtension()
         waitForUXLabChrome()
         loadTurnGameplaySlice()
+        let teachingClose = messages.buttons["uls.purchase.close"].firstMatch
+        if teachingClose.waitForExistence(timeout: 2) { teachingClose.tap() }
 
         let before = gameplayActionEvidenceValue()
         let trade = turnElement(identifier: "uls.turnObject.trade", labels: ["Trade"])
@@ -7028,6 +7039,12 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(build.waitForExistence(timeout: 5))
         build.tap()
 
+        let tableChoice = messages.buttons[identifier.replacingOccurrences(of: "uls.physicalProps.build.", with: "uls.preview.build.choice.")].firstMatch
+        if tableChoice.waitForExistence(timeout: 1) {
+            XCTAssertTrue(tableChoice.isEnabled)
+            tableChoice.tap()
+            return
+        }
         let tutorialChoice = messages.buttons[identifier.replacingOccurrences(of: "uls.physicalProps.build.", with: "uls.tutorial.build.")].firstMatch
         if tutorialChoice.waitForExistence(timeout: 1) {
             XCTAssertTrue(tutorialChoice.isEnabled)
