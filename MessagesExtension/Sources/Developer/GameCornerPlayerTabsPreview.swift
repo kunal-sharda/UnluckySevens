@@ -11,15 +11,20 @@ struct GameCornerPlayerTabsPreview: View {
     private var opponents: [GameInfoPlayerSummary] {
         var result = players.filter { !$0.isLocalPlayer }
         if seatCount >= 5 { result.append(stressPlayer("preview-five", "Mina", 5)) }
-        if seatCount >= 6 { result.append(stressPlayer("preview-six", "Omar", 4)) }
+        if seatCount >= 6 { result.append(stressPlayer("preview-six", "Omar", usesScoreBadge ? 10 : 4)) }
         return result
     }
 
     private var crowded: Bool { seatCount >= 5 }
+    private var usesScoreBadge: Bool { UserDefaults.standard.bool(forKey: "uls.debug.cornerScoreBadge") }
+
+    private var avatarsOnly: Bool { UserDefaults.standard.bool(forKey: "uls.debug.cornerAvatarsOnly") }
 
     var body: some View {
         GeometryReader { geometry in
-            let width = min(crowded ? 96 : 108, (geometry.size.width - 16) / 3)
+            let columns: CGFloat = usesScoreBadge && !crowded ? 2 : 3
+            let preferredWidth: CGFloat = usesScoreBadge ? (crowded ? 112 : 140) : (crowded ? 96 : 108)
+            let width = min(preferredWidth, (geometry.size.width - (columns - 1) * 8) / columns)
             VStack(spacing: 0) {
                 HStack(spacing: 0) {
                     if let first = opponents.first { tab(first, width: width, top: true, leading: true) }
@@ -58,25 +63,48 @@ struct GameCornerPlayerTabsPreview: View {
             bottomTrailingRadius: top ? (trailing ? 0 : 18) : (trailing ? GameTheme.largeRadius + 8 : 0),
             topTrailingRadius: top ? (trailing ? GameTheme.largeRadius + 8 : 0) : (trailing ? 0 : 18))
         return Button { onSelect(player) } label: {
-            HStack(spacing: 4) {
-                GamePlayerAvatarView(player: player, size: crowded ? 16 : 18)
-                Text(player.isLocalPlayer ? "You" : player.displayName)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
-                Text("\(points) VP").fixedSize().monospacedDigit()
-            }
-            .font(.caption2.weight(.semibold))
-            .foregroundStyle(GamePhysicalTurnPalette.nameTileInk)
-            .padding(.horizontal, crowded ? 6 : 8)
-            .frame(width: width, height: crowded ? 30 : 36)
-            .background(GamePhysicalTurnPalette.nameTileFill, in: shape)
-            .overlay {
-                if player.isCurrentPlayer {
-                    shape.strokeBorder(Color(red: 0.94, green: 0.77, blue: 0.27), lineWidth: 2)
+            if avatarsOnly {
+                ZStack(alignment: trailing ? .bottomLeading : .bottomTrailing) {
+                    GamePlayerAvatarView(player: player, size: 32)
+                        .overlay {
+                            if player.isCurrentPlayer {
+                                Circle().strokeBorder(Color(red: 0.94, green: 0.77, blue: 0.27), lineWidth: 2)
+                                    .padding(-4)
+                            }
+                        }
+                    scoreCircle(points)
+                        .offset(x: trailing ? -3 : 3, y: 3)
                 }
+                .frame(width: 36, height: 36)
+                .frame(width: 60, height: 52)
+                .contentShape(Rectangle())
+            } else {
+                HStack(spacing: 4) {
+                    GamePlayerAvatarView(player: player, size: crowded ? 16 : 18)
+                    Text(player.isLocalPlayer ? "You" : player.displayName)
+                        .lineLimit(1)
+                        .frame(maxWidth: usesScoreBadge ? .infinity : nil, alignment: .leading)
+                    if usesScoreBadge {
+                        scoreCircle(points)
+                            .padding(.trailing, trailing ? 2 : 0)
+                    } else {
+                        Spacer(minLength: 0)
+                        Text("\(points) VP").fixedSize().monospacedDigit()
+                    }
+                }
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(GamePhysicalTurnPalette.nameTileInk)
+                .padding(.horizontal, crowded ? 6 : 8)
+                .frame(width: width, height: crowded ? 30 : 36)
+                .background(GamePhysicalTurnPalette.nameTileFill, in: shape)
+                .overlay {
+                    if player.isCurrentPlayer {
+                        shape.strokeBorder(Color(red: 0.94, green: 0.77, blue: 0.27), lineWidth: 2)
+                    }
+                }
+                .frame(height: 44, alignment: top ? .top : .bottom)
+                .contentShape(Rectangle())
             }
-            .frame(height: 44, alignment: top ? .top : .bottom)
-            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
@@ -84,6 +112,16 @@ struct GameCornerPlayerTabsPreview: View {
         .accessibilityValue("\(points) VP" + (player.isCurrentPlayer ? ", current turn" : ""))
         .accessibilityHint("Opens player details")
         .accessibilityIdentifier("uls.preview.cornerSeat.\(player.id)")
+    }
+
+    private func scoreCircle(_ points: Int) -> some View {
+        Text("\(points)")
+            .font(.caption2.weight(.bold))
+            .monospacedDigit()
+            .foregroundStyle(GameTheme.ink)
+            .frame(width: 18, height: 18)
+            .background(Color(red: 0.78, green: 0.68, blue: 0.43), in: Circle())
+            .fixedSize()
     }
 
     private func stressPlayer(_ id: String, _ name: String, _ points: Int) -> GameInfoPlayerSummary {

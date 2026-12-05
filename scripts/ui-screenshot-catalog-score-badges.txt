@@ -1,0 +1,2 @@
+testWoodCornerTabsScoreBadgeFour|long-username-players|host
+testWoodCornerTabsScoreBadgeSix|long-username-players|host

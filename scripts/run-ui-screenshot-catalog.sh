@@ -226,12 +226,20 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.sixPlayerRoster' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.cornerPlayerTabs' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.cornerSeatCount' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
+  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.cornerScoreBadge' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
+  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.cornerAvatarsOnly' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
+  if [[ "$TEST_NAME" == testWoodCornerTabsScoreBadgeAvatarSix ]]; then
+    /usr/libexec/PlistBuddy -c 'Add :uls.debug.cornerAvatarsOnly bool true' "$PREFERENCES_PATH"
+  fi
+  if [[ "$TEST_NAME" == testWoodCornerTabsScoreBadge* ]]; then
+    /usr/libexec/PlistBuddy -c 'Add :uls.debug.cornerScoreBadge bool true' "$PREFERENCES_PATH"
+  fi
   if [[ "$TEST_NAME" == testWoodCornerTabs* ]]; then
     /usr/libexec/PlistBuddy -c 'Add :uls.debug.cornerPlayerTabs bool true' "$PREFERENCES_PATH"
     case "$TEST_NAME" in
       testWoodCornerTabsThreePlayers) CORNER_SEAT_COUNT=3 ;;
       testWoodCornerTabsFivePlayers) CORNER_SEAT_COUNT=5 ;;
-      testWoodCornerTabsSixPlayers|testWoodCornerTabsPlayerDetails|testWoodCornerTabsLongUsernamesSix) CORNER_SEAT_COUNT=6 ;;
+      testWoodCornerTabsSixPlayers|testWoodCornerTabsPlayerDetails|testWoodCornerTabsLongUsernamesSix|testWoodCornerTabsScoreBadgeSix|testWoodCornerTabsScoreBadgeAvatarSix) CORNER_SEAT_COUNT=6 ;;
       *) CORNER_SEAT_COUNT=4 ;;
     esac
     /usr/libexec/PlistBuddy -c "Add :uls.debug.cornerSeatCount integer $CORNER_SEAT_COUNT" "$PREFERENCES_PATH"

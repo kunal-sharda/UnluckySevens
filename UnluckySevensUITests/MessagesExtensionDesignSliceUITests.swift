@@ -1956,7 +1956,12 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
     func testWoodCornerTabsLongUsernamesFour() throws { assertLongUsernameTabs(count: 4) }
     func testWoodCornerTabsLongUsernamesSix() throws { assertLongUsernameTabs(count: 6) }
 
-    private func assertLongUsernameTabs(count: Int) {
+    func testWoodCornerTabsScoreBadgeFour() throws { assertLongUsernameTabs(count: 4, scoreBadge: true) }
+    func testWoodCornerTabsScoreBadgeSix() throws { assertLongUsernameTabs(count: 6, scoreBadge: true) }
+
+    func testWoodCornerTabsScoreBadgeAvatarSix() throws { assertLongUsernameTabs(count: 6, scoreBadge: true, avatarsOnly: true) }
+
+    private func assertLongUsernameTabs(count: Int, scoreBadge: Bool = false, avatarsOnly: Bool = false) {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Long username table")
         hideUXLabChromeWithoutChangingFixture()
@@ -1974,17 +1979,17 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             XCTAssertTrue(seat.isHittable)
             XCTAssertEqual(seat.label, name, "Accessible username stays complete")
             XCTAssertEqual(seat.value as? String, points)
-            XCTAssertEqual(seat.frame.width, count == 6 ? 96 : 108, accuracy: 0.5)
+            XCTAssertEqual(seat.frame.width, avatarsOnly ? 60 : (scoreBadge ? (count == 6 ? 112 : 140) : (count == 6 ? 96 : 108)), accuracy: 0.5)
             XCTAssertGreaterThanOrEqual(seat.frame.height, 44 - 0.001)
             assertElement(seat, isContainedIn: boardFrame, message: "Username tab stays inside ocean")
         }
-        attachScreenshot(named: "Long usernames - \(count) players")
+        attachScreenshot(named: "\(avatarsOnly ? "Avatars and score circles" : (scoreBadge ? "Usernames and score circles" : "Long usernames")) - \(count) players")
         if count == 6 {
             turnElement(identifier: "uls.preview.cornerSeat.alice", labels: []).tap()
             let close = messages.buttons["uls.playerDetails.close"].firstMatch
             XCTAssertTrue(close.waitForExistence(timeout: 5))
             XCTAssertTrue(messages.staticTexts["LongestRoadEnjoyer"].firstMatch.exists)
-            attachScreenshot(named: "Long usernames - Tapped player")
+            if !scoreBadge { attachScreenshot(named: "Long usernames - Tapped player") }
             close.tap()
             XCTAssertTrue(local.isHittable)
         }
