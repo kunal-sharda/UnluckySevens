@@ -56,3 +56,5 @@ Critique observations for owner: purchase panel mixes confirmation with verbose 
 Fixture limitation: the default turn fixture seeds award owners (UXTestFixture.makeState defaults), and TurnReducer recomputes awards on the accepted action. The displayed scores therefore normalize from 7/4 to 5/2 across this test purchase. This is not presented as a real-game scoring regression or new acceptance evidence for #50; no fixture/rules scope was added.
 
 Owner visual critique remains pending; final fresh reviews/completion gate intentionally deferred. Diff/doc-freshness checks pass before delivery.
+
+Follow-up 2026-12-05: owner subsequently authorized GitHub reconciliation and evidence-backed closure. The separate lightweight tracking slice in [ticket-progress-reconciliation.md](ticket-progress-reconciliation.md) updates 19 issue bodies, including Beta 1.1 implementation/device handoff and this UI pass. No issue meets all remaining closure criteria; none closed. Earlier "no GitHub writes requested" statements describe the initial capture checkpoint only. Dev visual approval remains pending and no new product implementation is authorized by the tracking pass.

@@ -1,0 +1,37 @@
+# Ticket progress reconciliation
+
+## Purpose and Outcome
+Owner requests that Beta 1.1 first-pass implementation and this session's UI progress be reflected in GitHub issues, with closure only where full acceptance is evidenced. Discuss remaining small gaps before dispatching implementation agents.
+
+## Execution Settings
+- Validation profile: `lightweight`
+- Delivery posture: `direct`
+- Rationale: tracking-only reconciliation of existing implementation/evidence; no product, release membership or acceptance relaxation.
+
+## Plan of Work and Locked Proof
+Read live issue bodies/comments and existing readiness/integration evidence. Update authoritative current-status sections while retaining history. Use #8 as the existing candidate/device coordination issue, not a duplicate umbrella. Preserve remaining device, accessibility and discoverability requirements. Read back every changed issue and verify exact body/state. Record closure decisions and gaps here. Run diff/doc-freshness and one completion gate; existing unrelated gate blockers do not authorize repairs. Commit/push only these tracking docs. No simulator, new product tests or agent implementation before owner discussion.
+
+## Verification Contract and Fresh Review
+<!-- verification-contract:start -->
+| ID | Class | Source | Acceptance | Verification | Evidence | Status | Rationale |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| TRACK-001 | mechanical | owner | Updated issues distinguish implementation, scoped evidence and remaining acceptance; no unsupported closure | Compare issue readback with evidence-backed update payloads | report:19-issue-exact-readback-2026-12-05 | pass | Bodies match; state and milestone unchanged |
+| TRACK-002 | mechanical | AGENTS | Tracking docs and scoped validation recorded; unrelated changes preserved | Diff, doc-freshness and completion gate | report:doc-diff-pass; report:gate-blocked | blocked | Existing unrelated harness failures prevent overall completion |
+<!-- verification-contract:end -->
+<!-- fresh-review:start -->
+| Reviewer | Required | Verdict | Evidence |
+| --- | --- | --- | --- |
+| constraint-auditor | no | not-applicable | Lightweight tracking-only reconciliation |
+<!-- fresh-review:end -->
+
+## Living Record
+Read all current issue summaries and the affected bodies/comments. The completed local Beta 1.1 readiness contract supersedes its earlier blocked lifecycle entries. Approved table integration has scoped native/model/Release proof but its repository-wide gate remains blocked by unrelated plan schemas and workbench ownership. No open issue reviewed has evidence satisfying its entire remaining acceptance. Already-closed #16/#51/#52/#53/#54/#56 remain closed; this pass does not claim them anew.
+
+## Validation and Outcome
+Updated and independently fetched back #2, #3, #4, #6, #8, #11, #13, #14, #15, #19, #22, #26, #42, #43, #44, #47, #49, #50 and #55. All 19 bodies exactly match the prepared payloads; states and milestones are unchanged. Current status uses implemented/local-proof/remaining checklists; earlier text is retained in a collapsed history section. #8 coordinates the existing Beta 1.1 candidate/device map. No new umbrella ticket, duplicate defect, label taxonomy or unsupported closure was created. #13 now reflects separate read-only costs versus executable-only Build; #26 removes standalone Strategy as a requirement. Already-closed baselines were left untouched.
+
+Discuss before dispatch: #14 outdated Hand navigation wording, repetitive/cramped timing guidance, mixed new/playable card states and passive VP styling. These are presentation findings awaiting owner direction, not permission to change rules. Compact/large-text/non-color ownership work (#19/#42/#22) and uncoached discovery (#55) are broader remaining checks, not proven tiny fixes. #43/#11/#47 field root causes may require further development after actual diagnosis. No agent dispatched.
+
+Authoritative implementation evidence: beta-local-implementation-readiness.md, approved-table-ui-integration.md, corner-avatar-polish.md and development-card-screen-review.md in this directory. Product/design/architecture/QA owner facts are unchanged by tracking reconciliation. No historical document cleanup or app testing planned.
+
+Diff and doc-freshness pass. The completion gate accepted the lightweight contract, then exited 2 on the same existing three active-plan schema failures and four unowned iPad workbench files recorded in approved-table-ui-integration.md. No rerun, cleanup or scope expansion. GitHub updates/readback succeeded; repository-wide completion remains blocked. No simulator was started and no new app tests were run for this tracking-only change. Preserve the five unrelated build-guide changes; commit/push only this plan and the Dev review follow-up.
