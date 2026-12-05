@@ -201,6 +201,8 @@ Validation profile controls the breadth of the final mechanical gate. Delivery p
 
 For visual work, use the [Single-Device UX Lab](ux-lab.md) and repeatable `MessagesExtensionDesignSliceUITests` captures. For lobby, transcript, recovery, turn-taking, and shell changes, select the matching simulator and real-device runbooks in [device runbooks](device-runbooks.md). Record the exact commands, journeys, and inspected artifacts in the plan contract.
 
+Before each grouped UI critique, read the current beta milestone’s relevant open tickets. Check adjacent milestones for directly related existing UX/correctness constraints, without importing full feature requests into the pass. Map implemented and verified criteria separately from remaining acceptance; identify issue wording superseded by later owner decisions. Record the mapping in the active review plan. A polished screenshot or local simulator pass does not by itself justify closing a ticket.
+
 For checkpointed visual work, build only the minimum honest DEBUG comparison needed for the declared approval gate. Use real components and fixture data, show at most three representative states per round, and default to two screenshot-feedback rounds. While approval is pending, do not productionize nested states, run automatic fresh reviews, or run the completion gate. A rejected baseline or pre-existing production screenshot does not count as an approved comparison round. After approval, productionize once, run focused observable evidence, and route the final product/UX review once unless the user asks for advisory input earlier.
 
 The lobby visual checkpoint is now integrated; use the focused integration catalogs below. Earlier preview evidence remains historical in the lobby ExecPlan.

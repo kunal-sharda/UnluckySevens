@@ -4118,6 +4118,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(gameplayActionEvidenceValue(), before, "Inspecting the deck must not buy")
         let buy = messages.buttons["uls.purchase.confirm"].firstMatch
         XCTAssertTrue(waitForHittable(buy, timeout: 4))
+        if captureTiming { attachScreenshot(named: "Dev Cards 01 - Inspect before buying") }
         buy.tap()
         let after = waitForGameplayActionEvidenceChange(from: before, timeout: 6)
         XCTAssertTrue(after.contains("rev=10"), after)
@@ -4130,6 +4131,14 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         if captureTiming { attachScreenshot(named: "New Dev Card timing") }
         gotIt.tap()
         XCTAssertEqual(gameplayActionEvidenceValue(), after)
+        if captureTiming {
+            let owned = messages.buttons["uls.physicalProps.ownedDevCards"].firstMatch
+            XCTAssertTrue(waitForHittable(owned, timeout: 4))
+            owned.tap()
+            XCTAssertTrue(turnElement(identifier: "uls.physicalProps.devChooser", labels: []).waitForExistence(timeout: 4))
+            attachScreenshot(named: "Dev Cards 03 - Owned cards and playability")
+            XCTAssertEqual(gameplayActionEvidenceValue(), after, "Inspecting owned cards must not play one")
+        }
     }
 
     func testSlidingBuildCostsReference() throws {
