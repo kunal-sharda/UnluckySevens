@@ -1,7 +1,7 @@
 # Trading screen review
 
 ## Purpose and Outcome
-Show the owner the next logical screen group using real native trade components in the current corner-player table comparison: trade chooser, Give/Get composer, and incoming offer. This slice captures the current design for critique; it does not change trade behavior.
+Show the owner the trading group with real native components, then preview the requested persistent hand and matching dimming in Give/Get and Choose Players. Gameplay/publication semantics remain unchanged; the visual refinement is limited to the existing DEBUG table comparison.
 
 ## Execution Settings
 - Validation profile: `standard`
@@ -10,6 +10,8 @@ Show the owner the next logical screen group using real native trade components 
 
 ## Context and Boundaries
 Use existing four-player and incoming-offer fixtures. Keep the selected wooden usernames/score circles via the existing DEBUG corner-table flag chain. Preserve unrelated build-guide edits. No publication, protocol, Core, production layout or trade semantics changes. Bank/port trading is the subsequent review group. Owner flow: [Trade](../../product-specs/ui-flows.md#trade).
+
+2026-12-04 amendment, requested by owner: capture the missed Choose Players step; preview persistent hand plus the existing game-information background veil in the outgoing composer/recipient flow. Confine behavior to the existing DEBUG build-bowl comparison; production defaults stay unchanged. Incoming and maritime integration remain outside this refinement.
 
 ## Plan of Work
 1. Add two focused capture routes and a catalog using existing fixture/components.
@@ -22,12 +24,15 @@ Owner feedback determines the next design change. Three representative screensho
 ## Verification Contract and Fresh Review
 Frozen proof: two-route native catalog `scripts/ui-screenshot-catalog-trading-review.txt`, `git diff --check`, `make doc-freshness`, screenshot inspection and simulator cleanup. Initial capture attempt plus one diagnosed corrective retry; no adjacent behavioral suites or full build duplication beyond the runner's build-for-testing.
 
+Second-round proof locked before edits: one route in `scripts/ui-screenshot-catalog-trading-recipients.txt`, two captures (composer and two selected recipients), visible hand below each panel, board frame/mount unchanged, selection/Edit/cancel preserves the draft until close and no publication. Inspect the native images for matching veil and readable panel/hand separation. Same initial-plus-one-corrective-retry budget; no fresh review or completion gate before owner visual judgment.
+
 <!-- verification-contract:start -->
 | ID | Class | Source | Acceptance | Verification | Evidence | Status | Rationale |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | TRADE-REVIEW-001 | observable | user request | Show actual chooser, populated composer, incoming offer with current comparison flags | Two-route native catalog; inspect three captures | report:trading-screen-review-native | pass | Three captures inspected; incoming waiting phase retains older layout despite flags |
 | TRADE-REVIEW-002 | observable | capture-only scope | Capture taps do not publish a move or trade | Before/after action evidence in both routes | report:trading-screen-review-native | pass | Both routes passed unchanged action evidence |
 | TRADE-REVIEW-003 | judgment | user request | Owner critiques this group before redesign or next group | Owner feedback | report:pending | pending | Explicit review checkpoint |
+| TRADE-REVIEW-004 | observable | owner follow-up | Choose Players shown; hand persists below composer/recipients, existing veil dims background, draft survives Edit and selection without publishing | Focused recipient route; screenshot and source inspection | report:trading-recipients-preview-final | pass | Two inspected captures; multi-select/Edit/cancel and board/hand/publication assertions passed |
 <!-- verification-contract:end -->
 
 <!-- fresh-review:start -->
@@ -41,15 +46,22 @@ Frozen proof: two-route native catalog `scripts/ui-screenshot-catalog-trading-re
 
 ## Living Record
 ### Progress
+- Round-two corrective run passed. Inspected both final images (composer, Maya/Theo selected). The hand fits below both panels, the shared game-info veil dims the table, and the board frame/mount and publication evidence stay unchanged. Task simulator shut down, Simulator quit, no booted devices remain. Diff/doc checks and layout scan passed.
+- Round-two initial run: build passed, composer/hand separation passed and Choose Players rendered. Harness stopped at line 2002 because the button-only query missed `sendOffer`, exposed by the existing accessibility grouping as `Other` inside the preview ScrollView. Inspected xcresult summary/details, exported hierarchy, simulator still and runner log. Correction: use the existing type-agnostic `turnElement` lookup for Send Offer and Cancel. One focused corrective rerun authorized by the frozen budget; no product expansion.
 - 2026-12-04: Read current Trade flow, fixture registry, capture harness and preview flag setup. Locked capture-only proof before editing.
 - 2026-12-04: Initial native run passed both routes, exported exactly three screenshots; inspected each. No rerun required. `make doc-freshness` and `git diff --check` passed.
 - Task simulator shut down and Simulator quit; cleanup check reported no booted devices.
 ### Decisions
 - Start with chooser/composer/response; defer bank/port flow to the next group.
+- Owner requested the omitted recipients step and approved keeping the hand visible with the same dimmed background as other overlays. Preview that treatment in round two; retain existing card and recipient controls for critique.
+- In the outgoing preview, the recipient panel replaces the composer in one scrollable reserved area; the hand uses its ordinary bottom position. The shared veil uses the same token and opacity as Game Information, without stacking a second veil. This is not an incoming/maritime integration claim.
 ### Discoveries
 - Existing trade capture routes use older table composition or tutorial navigation. New focused routes reuse production trade components with the current DEBUG table layout.
 - Native review exposes a phase inconsistency: outgoing chooser/composer use corner-player layout, but incoming response uses the existing waiting-player shell (large bank, no corner tabs, Hand/Pending below). Do not imply the preview flags integrate that phase.
 - Opening Trade replaces the persistent hand; the Give/Get panel covers most of the board and repeats selected totals alongside owned/selected card counts. Incoming exchange cards are comparatively small and lack explicit local Give/Get wording. These are critique findings, not permission to redesign in this capture slice.
+- Round-two preview addresses the outgoing draft/recipient hand and dimming only. Choose Players still has no compact Give/Get recap; recorded as a critique for owner feedback, not added scope. Full accessibility/adaptive integration remains outside this one-device visual checkpoint.
 
 ## Validation and Outcome
 Native proof: `output/trading-screen-review/run-manifest.txt` records both routes passed and matching built/installed extension hashes. Local ignored attachments: chooser `F6A4024C-58AF-4C8F-B47D-D52506BADB03.png`, composer `A5CE29BE-A2F3-4891-8E92-77607273A192.png`, incoming `90CEFAA7-8264-47FA-9D32-367A2A4AFC06.png` under their route directories. These binaries are scratch evidence, not durable tracked design dependencies. Build-for-testing and two capture journeys passed; no trade publication or acceptance was exercised. Owner critique pending; fresh review and completion gate intentionally deferred at the visual checkpoint. QA and this plan updated; product/design/architecture owner docs intentionally unchanged because behavior was not changed. No historical cleanup needed.
+
+Current outgoing preview proof: `output/trading-recipients-preview-final/run-manifest.txt`, clean single-route result and two attachments: `5D44A5B5-6A4D-4148-9766-1ABE07AFF0C5.png` (composer) and `AB4A8CF7-3FD1-4E73-876D-EA082A2B70DD.png` (recipients). The initial failed selector run is diagnostic only. Final route passed; `make doc-freshness`, `git diff --check` and the Impeccable layout scan passed. QA and this active plan own the preview change; production product/design/architecture docs intentionally remain unchanged pending selection/integration. No new historical cleanup. Fresh review/completion gate remain deferred at the owner visual checkpoint.

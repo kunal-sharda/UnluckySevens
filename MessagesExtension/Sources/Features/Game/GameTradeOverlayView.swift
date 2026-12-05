@@ -12,6 +12,7 @@ struct GameTradeOverlayView: View {
     let recipientScrimTopInset: CGFloat
     var composerTopInset: CGFloat = 0
     var composerBottomInset: CGFloat = 0
+    var preservesHand: Bool = false
     let onClose: () -> Void
     let onChoosePlayerTrade: () -> Void
     let onChooseMaritimeTrade: () -> Void
@@ -40,6 +41,7 @@ struct GameTradeOverlayView: View {
             recipientScrimTopInset: recipientScrimTopInset,
             composerTopInset: composerTopInset,
             composerBottomInset: composerBottomInset,
+            preservesHand: preservesHand,
             onClose: onClose,
             onChoosePlayerTrade: onChoosePlayerTrade,
             onChooseMaritimeTrade: onChooseMaritimeTrade,

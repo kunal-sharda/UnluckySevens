@@ -1974,6 +1974,61 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(gameplayActionEvidenceValue(), before, "Drafting must not publish an offer")
     }
 
+    func testWoodCornerTabsTradeRecipientsReview() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Four-player table")
+        hideUXLabChromeWithoutChangingFixture()
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let boardHost = turnElement(identifier: "uls.tabletop.boardHost", labels: [])
+        let boardFrame = board.frame
+        let mount = boardMountIdentity(of: boardHost)
+        let before = gameplayActionEvidenceValue()
+        turnElement(identifier: "uls.turnObject.trade", labels: ["Trade"]).tap()
+        messages.buttons["Player Trade"].firstMatch.tap()
+        let wood = messages.buttons["Add Wood to Give"].firstMatch
+        XCTAssertTrue(wood.waitForExistence(timeout: 5))
+        wood.tap()
+        messages.buttons["Add Brick to Get"].firstMatch.tap()
+        let woodValue = wood.value as? String
+        let brickValue = messages.buttons["Add Brick to Get"].firstMatch.value as? String
+        let hand = turnElement(identifier: "uls.physicalTrade.persistentHandSpread", labels: [])
+        XCTAssertTrue(hand.waitForExistence(timeout: 5))
+        let handFrame = hand.frame
+        let composer = turnElement(identifier: "uls.physicalTrade.composerPanel", labels: [])
+        XCTAssertLessThanOrEqual(composer.frame.maxY, handFrame.minY)
+        attachScreenshot(named: "Trading - Composer with hand and dimmed table")
+        messages.buttons["Choose Players"].firstMatch.tap()
+        let send = turnElement(identifier: "uls.physicalTrade.sendOffer", labels: [])
+        XCTAssertTrue(send.waitForExistence(timeout: 5))
+        XCTAssertFalse(send.isEnabled)
+        let maya = messages.buttons["uls.physicalTrade.recipient.alice"].firstMatch
+        let theo = messages.buttons["uls.physicalTrade.recipient.ben"].firstMatch
+        maya.tap()
+        theo.tap()
+        XCTAssertTrue(send.isEnabled)
+        for player in [maya, theo] {
+            XCTAssertTrue((player.value as? String)?.hasSuffix(", selected") == true)
+        }
+        let recipients = turnElement(identifier: "uls.physicalTrade.recipientOverlay", labels: [])
+        XCTAssertLessThanOrEqual(recipients.frame.maxY, handFrame.minY)
+        assertFrame(of: hand, matches: handFrame, message: "Hand stays in place during recipient selection")
+        attachScreenshot(named: "Trading - Choose Players with Maya and Theo selected")
+        messages.buttons["uls.physicalTrade.editCards"].firstMatch.tap()
+        XCTAssertTrue(wood.waitForExistence(timeout: 5))
+        XCTAssertEqual(wood.value as? String, woodValue)
+        XCTAssertEqual(messages.buttons["Add Brick to Get"].firstMatch.value as? String, brickValue)
+        messages.buttons["uls.physicalTrade.chooseRecipients"].firstMatch.tap()
+        XCTAssertTrue(send.waitForExistence(timeout: 5))
+        for player in [maya, theo] {
+            XCTAssertTrue((player.value as? String)?.hasSuffix(", selected") == true)
+        }
+        turnElement(identifier: "uls.physicalTrade.recipientCancel", labels: []).tap()
+        XCTAssertTrue(send.waitForNonExistence(timeout: 5))
+        assertFrame(of: board, matches: boardFrame, message: "Trade overlay preserves board geometry")
+        XCTAssertEqual(boardMountIdentity(of: boardHost), mount)
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
     func testWoodCornerTabsIncomingTradeReview() throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Trade offer received")

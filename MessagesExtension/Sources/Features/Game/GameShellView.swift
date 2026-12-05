@@ -92,6 +92,12 @@ struct GameShellView: View {
         #endif
     }
 
+    private var preservesTradeHandPreview: Bool {
+        guard usesBuildBowlPreview else { return false }
+        if case .playerDraft = shellRoute.tradeOverlayRoute { return true }
+        return false
+    }
+
     private var usesFloatingRosterPreview: Bool {
         #if DEBUG
         usesPlayerActionRowPreview && UserDefaults.standard.bool(forKey: "uls.debug.floatingRoster")
@@ -1296,7 +1302,16 @@ struct GameShellView: View {
                             .zIndex(1)
                         }
 
-                        if showsPhysicalTradeRecipients, usesExpandedPhysicalTradeOverlay {
+                        if preservesTradeHandPreview {
+                            GamePhysicalTurnPalette.focusVeil
+                                .opacity(0.8)
+                                .frame(width: shellSize.width,
+                                       height: shellSize.height + geometry.safeAreaInsets.bottom)
+                                .padding(.bottom, -geometry.safeAreaInsets.bottom)
+                                .ignoresSafeArea(edges: .bottom)
+                                .accessibilityHidden(true)
+                                .zIndex(2.5)
+                        } else if showsPhysicalTradeRecipients, usesExpandedPhysicalTradeOverlay {
                             GamePhysicalTurnPalette.focusVeil
                                 .frame(
                                     width: shellSize.width,
@@ -1352,7 +1367,9 @@ struct GameShellView: View {
                                 showsRecipients: $showsPhysicalTradeRecipients,
                                 recipientScrimTopInset: recipientScrimTopInset,
                                 composerTopInset: recipientScrimTopInset + physicalLayout.publicRailHeight + tabletopSectionSpacing,
-                                composerBottomInset: physicalTradeBottomPadding,
+                                composerBottomInset: physicalTradeBottomPadding
+                                    + (preservesTradeHandPreview ? actionSurfaceHeight + 12 : 0),
+                                preservesHand: preservesTradeHandPreview,
                                 onClose: {
                                     closeTradePanel(resetDraft: true)
                                 },
@@ -1431,7 +1448,7 @@ struct GameShellView: View {
 
                         if !isGameOver,
                            usesExpandedPhysicalTradeOverlay,
-                           activeTradeRoute == .maritime {
+                           activeTradeRoute == .maritime || preservesTradeHandPreview {
                             GamePhysicalTurnActionSpreadView(
                                 content: .hand,
                                 hand: screenModel.handTray,
@@ -1447,12 +1464,15 @@ struct GameShellView: View {
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel("Resource hand")
                             .accessibilityValue("Shown in the normal turn position")
-                            .accessibilityIdentifier("uls.physicalTrade.maritimeHandSpread")
+                            .accessibilityIdentifier(preservesTradeHandPreview
+                                ? "uls.physicalTrade.persistentHandSpread"
+                                : "uls.physicalTrade.maritimeHandSpread")
                             .scaleEffect(physicalLayout.contentScale)
                             .frame(height: actionSurfaceHeight)
                             .frame(maxWidth: lowerRailWidth)
                             .padding(.horizontal, GameTheme.shellPadding)
                             .padding(.bottom, GameTheme.shellPadding + reservedTrayHeight)
+                            .allowsHitTesting(!preservesTradeHandPreview)
                             .zIndex(3.5)
                         }
                     }

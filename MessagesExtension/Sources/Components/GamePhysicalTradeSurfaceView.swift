@@ -17,6 +17,7 @@ struct GamePhysicalTradeSurfaceView: View {
     let recipientScrimTopInset: CGFloat
     var composerTopInset: CGFloat = 0
     var composerBottomInset: CGFloat = 0
+    var preservesHand: Bool = false
     let onClose: () -> Void
     let onChoosePlayerTrade: () -> Void
     let onChooseMaritimeTrade: () -> Void
@@ -82,29 +83,49 @@ struct GamePhysicalTradeSurfaceView: View {
 
     private func playerTrade(_ draft: GameTradeDraft) -> some View {
         ZStack {
-            GeometryReader { geometry in
-                if dynamicTypeSize.isAccessibilitySize && geometry.size.height < 700 {
+            if preservesHand {
+                GeometryReader { geometry in
                     ScrollView {
-                        playerComposerPanel(draft)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 4)
+                        Group {
+                            if showsRecipients {
+                                recipientPanel(draft)
+                            } else {
+                                playerComposerPanel(draft)
+                            }
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 4)
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: max(geometry.size.height - composerTopInset - composerBottomInset, 0))
                     }
                     .frame(height: max(geometry.size.height - composerTopInset - composerBottomInset, 0))
                     .padding(.top, composerTopInset)
-                } else {
-                    playerComposerPanel(draft)
-                        .padding(.horizontal, 12)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-            }
+            } else {
+                GeometryReader { geometry in
+                    if dynamicTypeSize.isAccessibilitySize && geometry.size.height < 700 {
+                        ScrollView {
+                            playerComposerPanel(draft)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 4)
+                        }
+                        .frame(height: max(geometry.size.height - composerTopInset - composerBottomInset, 0))
+                        .padding(.top, composerTopInset)
+                    } else {
+                        playerComposerPanel(draft)
+                            .padding(.horizontal, 12)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                }
 
-            if showsRecipients {
-                GamePhysicalTurnPalette.focusVeil
-                    .padding(.top, recipientScrimTopInset)
-                    .accessibilityHidden(true)
+                if showsRecipients {
+                    GamePhysicalTurnPalette.focusVeil
+                        .padding(.top, recipientScrimTopInset)
+                        .accessibilityHidden(true)
 
-                recipientPanel(draft)
-                    .padding(.horizontal, 20)
+                    recipientPanel(draft)
+                        .padding(.horizontal, 20)
+                }
             }
         }
         .accessibilityIdentifier("uls.physicalTrade.playerPresentation")

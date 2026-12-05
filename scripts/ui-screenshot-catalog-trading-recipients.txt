@@ -1,0 +1,2 @@
+# Outgoing trade preview: persistent hand, shared dimming, multi-recipient selection/Edit/cancel.
+testWoodCornerTabsTradeRecipientsReview|bottom-roster-four-players|host
