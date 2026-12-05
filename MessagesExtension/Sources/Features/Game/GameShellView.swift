@@ -1112,10 +1112,7 @@ struct GameShellView: View {
 
                         #if DEBUG
                         if usesSharedTablePreview, !isGameOver, hasForcedTableAction, !isActionablePhysicalDiscard {
-                            HStack {
-                                GameForcedBuildCostsButtonPreview(onOpen: openBuildReference)
-                                Spacer(minLength: 0)
-                            }
+                            GameForcedBuildCostsButtonPreview(onOpen: openBuildReference, isStandalone: true)
                             .frame(maxWidth: 316)
                             .padding(.horizontal, GameTheme.shellPadding)
                             .padding(.bottom, max(physicalLayout.bottomRailPadding, GameTheme.shellPadding + 2))
