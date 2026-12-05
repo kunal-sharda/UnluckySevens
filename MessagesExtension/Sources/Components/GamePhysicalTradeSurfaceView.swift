@@ -44,7 +44,20 @@ struct GamePhysicalTradeSurfaceView: View {
             case let .playerDraft(draft):
                 playerTrade(draft)
             case .maritime:
-                maritime
+                if preservesHand {
+                    GeometryReader { geometry in
+                        ScrollView {
+                            maritime
+                                .padding(.vertical, 4)
+                                .frame(maxWidth: .infinity)
+                                .frame(minHeight: max(geometry.size.height - composerTopInset - composerBottomInset, 0))
+                        }
+                        .frame(height: max(geometry.size.height - composerTopInset - composerBottomInset, 0))
+                        .padding(.top, composerTopInset)
+                    }
+                } else {
+                    maritime
+                }
             case .liveOffer:
                 liveOffer
             }

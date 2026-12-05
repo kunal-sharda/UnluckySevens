@@ -2029,6 +2029,51 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(gameplayActionEvidenceValue(), before)
     }
 
+    func testWoodCornerTabsBankTradeReview() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Turn after roll")
+        hideUXLabChromeWithoutChangingFixture()
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let boardHost = turnElement(identifier: "uls.tabletop.boardHost", labels: [])
+        let boardFrame = board.frame
+        let mount = boardMountIdentity(of: boardHost)
+        let before = gameplayActionEvidenceValue()
+        turnElement(identifier: "uls.turnObject.trade", labels: ["Trade"]).tap()
+        let bankTrade = messages.buttons["Bank or Port"].firstMatch
+        XCTAssertTrue(bankTrade.waitForExistence(timeout: 5))
+        XCTAssertTrue(bankTrade.isEnabled)
+        bankTrade.tap()
+        let confirm = turnElement(identifier: "uls.physicalTrade.confirmMaritime", labels: [])
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        XCTAssertTrue(confirm.isEnabled)
+        XCTAssertTrue(confirm.isHittable)
+        let firstExchange = confirm.value as? String
+        let position = turnElement(identifier: "uls.physicalTrade.maritimePosition", labels: [])
+        let firstPosition = position.label
+        let previous = messages.buttons["uls.physicalTrade.previousMaritime"].firstMatch
+        let next = messages.buttons["uls.physicalTrade.nextMaritime"].firstMatch
+        XCTAssertFalse(previous.isEnabled)
+        XCTAssertTrue(next.isEnabled)
+        let panel = turnElement(identifier: "uls.physicalTrade.maritimePanel", labels: [])
+        let hand = turnElement(identifier: "uls.physicalTrade.persistentHandSpread", labels: [])
+        XCTAssertTrue(hand.exists)
+        XCTAssertLessThanOrEqual(panel.frame.maxY, hand.frame.minY)
+        attachScreenshot(named: "Bank or Port - First exchange")
+        next.tap()
+        XCTAssertTrue(previous.isEnabled)
+        XCTAssertNotEqual(position.label, firstPosition)
+        XCTAssertNotEqual(confirm.value as? String, firstExchange)
+        XCTAssertTrue(confirm.isHittable)
+        attachScreenshot(named: "Bank or Port - Next exchange")
+        previous.tap()
+        XCTAssertEqual(confirm.value as? String, firstExchange)
+        messages.buttons["uls.physicalTrade.maritimeClose"].firstMatch.tap()
+        XCTAssertTrue(confirm.waitForNonExistence(timeout: 5))
+        assertFrame(of: board, matches: boardFrame, message: "Bank trade preserves ocean geometry")
+        XCTAssertEqual(boardMountIdentity(of: boardHost), mount)
+        XCTAssertEqual(gameplayActionEvidenceValue(), before, "Inspecting exchanges must not publish")
+    }
+
     func testWoodCornerTabsIncomingTradeReview() throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Trade offer received")

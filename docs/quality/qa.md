@@ -237,6 +237,8 @@ The subsequent `scripts/ui-screenshot-catalog-supply-rack.txt` keeps a shallow c
 
 `scripts/ui-screenshot-catalog-trading-recipients.txt` covers the outgoing DEBUG comparison with a persistent hand behind the same dimming veil as the table. It captures the composer and Choose Players, checks hand/panel separation, multiple selections, Edit preservation, cancel, stable board/mount and no publication. Incoming and maritime integration are outside this preview checkpoint.
 
+`scripts/ui-screenshot-catalog-trading-bank-review.txt` captures the first/next canonical bank-or-port exchanges in the same DEBUG dimmed-table/hand comparison. It checks paging in both directions, panel/hand separation, accessible confirmation, close, stable board/mount and no publication. It never confirms an exchange and does not establish all port ratios, bank shortages or incoming-offer integration.
+
 The integrated Settings/Rules/Help flow uses `scripts/ui-screenshot-catalog-utility-integration.txt` for ordinary ready-lobby navigation and live-game overlay preservation. The runner leaves lobby and utility preview flags absent. It checks the tutorial preference round trip, individual tips, Rules expansion without standalone Strategy, Help/report/back navigation, and revised resend copy/availability without sending/exporting/clearing. `scripts/ui-screenshot-catalog-utility-accessibility.txt` with `UI_SCREENSHOT_CONTENT_SIZE=accessibility-medium` checks scroll reachability and captures Settings, Rules and recovery. These scoped simulator checks do not establish physical multiplayer or distribution acceptance.
 
 Durable lessons and detailed runbooks continue in the linked guides above; keep this file as the short validation index.

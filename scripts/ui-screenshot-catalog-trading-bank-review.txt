@@ -1,0 +1,2 @@
+# Bank/port picker in the current table comparison. Page and close without confirming.
+testWoodCornerTabsBankTradeReview|turn-after-roll|host

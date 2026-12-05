@@ -94,8 +94,10 @@ struct GameShellView: View {
 
     private var preservesTradeHandPreview: Bool {
         guard usesBuildBowlPreview else { return false }
-        if case .playerDraft = shellRoute.tradeOverlayRoute { return true }
-        return false
+        switch shellRoute.tradeOverlayRoute {
+        case .playerDraft, .maritime: return true
+        default: return false
+        }
     }
 
     private var usesFloatingRosterPreview: Bool {
