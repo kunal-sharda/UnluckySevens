@@ -1,0 +1,3 @@
+# Three forced-seven captures; other phases checked without additional captures.
+testWoodCornerTabsSevenReview|pending-discard|host
+testWoodCornerTabsSharedTablePhaseContinuity|turn-after-roll|host

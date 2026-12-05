@@ -10,6 +10,7 @@ struct GameDiscardComposerView: View {
     let onAddResource: ((ResourceV1) -> Void)?
     let onRemoveResource: ((ResourceV1) -> Void)?
     let onSubmit: () -> Void
+    var previewsTableSelection = false
 
     private static let resources: [ResourceV1] = [.wood, .brick, .sheep, .wheat, .ore]
 
@@ -18,7 +19,17 @@ struct GameDiscardComposerView: View {
             if let panel, let action = panel.action {
                 switch action {
                 case let .publishDiscard(requiredCount, availableHand):
+                    #if DEBUG
+                    if previewsTableSelection {
+                        GameDiscardSelectionPreview(requiredCount: requiredCount, hand: availableHand,
+                            selectedCounts: selectedCountsByResource,
+                            onAdd: onAddResource, onRemove: onRemoveResource, onSubmit: onSubmit)
+                    } else {
+                        activeComposer(requiredCount: requiredCount, availableHand: availableHand)
+                    }
+                    #else
                     activeComposer(requiredCount: requiredCount, availableHand: availableHand)
+                    #endif
                 }
             } else if let panel {
                 waitingState(panel)

@@ -75,6 +75,16 @@ struct GameShellView: View {
     }
     #endif
 
+    // Table identity is shared across phases; action eligibility stays phase-specific.
+    private var usesSharedTablePreview: Bool {
+        #if DEBUG
+        viewModel.uxTestingIsActive
+            && UserDefaults.standard.bool(forKey: "uls.debug.cornerPlayerTabs")
+        #else
+        false
+        #endif
+    }
+
     private var usesBuildBowlPreview: Bool {
         #if DEBUG
         viewModel.uxTestingIsActive && viewModel.isNormalPostRollActiveTurn
@@ -121,7 +131,7 @@ struct GameShellView: View {
 
     private var usesPlayerSeatsPreview: Bool {
         #if DEBUG
-        usesFloatingRosterPreview && UserDefaults.standard.bool(forKey: "uls.debug.playerSeats")
+        usesSharedTablePreview || (usesFloatingRosterPreview && UserDefaults.standard.bool(forKey: "uls.debug.playerSeats"))
         #else
         false
         #endif
@@ -129,7 +139,7 @@ struct GameShellView: View {
 
     private var usesPlayerDetailsPreview: Bool {
         #if DEBUG
-        usesPlayerSeatsPreview && UserDefaults.standard.bool(forKey: "uls.debug.playerDetails")
+        usesSharedTablePreview || (usesPlayerSeatsPreview && UserDefaults.standard.bool(forKey: "uls.debug.playerDetails"))
         #else
         false
         #endif
@@ -137,7 +147,7 @@ struct GameShellView: View {
 
     private var usesCornerPlayerTabsPreview: Bool {
         #if DEBUG
-        usesPlayerDetailsPreview && UserDefaults.standard.bool(forKey: "uls.debug.cornerPlayerTabs")
+        usesSharedTablePreview
         #else
         false
         #endif
@@ -398,6 +408,12 @@ struct GameShellView: View {
         let isPhysicalRobberFlow = resolvedMode == .robberMove || resolvedMode == .robberVictim
         let isActionablePhysicalDiscard = isPhysicalDiscard
             && projection.discardPanelModel?.action != nil
+        let hasForcedTableAction = isPhysicalDiscard || isPhysicalRobberFlow
+            || notPrimaryPlayerContext?.isWaitingForDiscard == true
+        let showsSharedTableHand = usesSharedTablePreview
+            && !isSetup && !isGameOver && !isPhysicalStartTurn && !isActionablePhysicalDiscard
+            && (resolvedMode == .idle || isPhysicalRobberFlow || notPrimaryPlayerContext?.isWaitingForDiscard == true)
+            && (shellRoute == .none || shellRoute == .gameInfo)
         let isPhysicalGameOver = isGameOver && screenModel.endScreen != nil
         // Every production game phase uses the canonical physical-tabletop shell.
         let isPhysicalGameplayTurn = true
@@ -484,7 +500,9 @@ struct GameShellView: View {
                 let recoveredToolMatHeight = playerMatIsTucked ? max(bottomTrayHeight - 20, 0) : 0
                 let previewActionSurfaceHeight = actionSurfaceHeight + recoveredToolMatHeight
                 let previewReservedTrayHeight = reservedTrayHeight - recoveredToolMatHeight
-                let physicalDiscardSurfaceHeight = actionSurfaceHeight + reservedTrayHeight
+                let physicalDiscardSurfaceHeight = usesSharedTablePreview
+                    ? max(actionSurfaceHeight + reservedTrayHeight, 144 * physicalLayout.contentScale)
+                    : actionSurfaceHeight + reservedTrayHeight
                 let physicalTradeSurfaceHeight = notPrimaryPlayerContext == .incomingTrade
                     ? max(actionSurfaceHeight, GamePhysicalIncomingTradeView.minimumHeight)
                     : actionSurfaceHeight
@@ -859,6 +877,7 @@ struct GameShellView: View {
                         .contentShape(Rectangle())
 
                         if !isGameOver, !isPhysicalStartTurn, !isActionablePhysicalDiscard,
+                           !(usesSharedTablePreview && hasForcedTableAction),
                            resolvedMode != .devCardRoadBuildingFirst, resolvedMode != .devCardRoadBuildingSecond {
                             Group {
                                 if let setupPlacementModel, isPhysicalSetup {
@@ -883,11 +902,11 @@ struct GameShellView: View {
                                 } else {
                                     Group {
                                         #if DEBUG
-                                        if usesBuildBowlPreview {
+                                        if usesBuildBowlPreview || usesSharedTablePreview {
                                             GameBuildBowlFooterPreview(
                                                 isBuilding: shellRoute == .build,
                                                 playerColor: physicalPlayerColor,
-                                                canBuild: screenModel.actionDock.buildShelfItems.contains(where: \.isEnabled),
+                                                canBuild: isNormalPostRollTurn && screenModel.actionDock.buildShelfItems.contains(where: \.isEnabled),
                                                 onBuild: {
                                                     handleActionSelection(.build, currentMode: resolvedMode,
                                                         availability: screenModel.modeAvailability, actionDock: screenModel.actionDock)
@@ -904,7 +923,9 @@ struct GameShellView: View {
                                                 onCancel: cancelBuildBowlPreview,
                                                 localPlayer: usesPlayerActionRowPreview ? screenModel.gameInfo.players.first(where: \.isLocalPlayer) : nil,
                                                 onPlayers: handleGameInfoToggle,
-                                                hasFloatingRoster: usesFloatingRosterPreview
+                                                hasFloatingRoster: usesFloatingRosterPreview || usesSharedTablePreview,
+                                                canTrade: screenModel.actionDock.primaryItems.contains { $0.kind == .trade && $0.isEnabled }
+                                                    || screenModel.actionDock.utilityItems.contains { $0.kind == .trade && $0.isEnabled }
                                             )
                                         } else if playerMatIsTucked {
                                             Button(action: { setPreviewToolsExpanded(true) }) {
@@ -1092,8 +1113,8 @@ struct GameShellView: View {
                         if !isGameOver,
                            !isPhysicalStartTurn,
                            !isPhysicalSetup,
-                           notPrimaryPlayerContext?.isWaitingForDiscard != true {
-                            if isPhysicalDiscard {
+                           (notPrimaryPlayerContext?.isWaitingForDiscard != true || usesSharedTablePreview) {
+                            if isPhysicalDiscard && (!usesSharedTablePreview || isActionablePhysicalDiscard) {
                                 GameDiscardComposerView(
                                     panel: projection.discardPanelModel,
                                     fallbackMessage: "Discard resolution is required.",
@@ -1104,7 +1125,8 @@ struct GameShellView: View {
                                         guard viewModel.handleDiscardFlowAction(discarded: discardDraft) else { return }
                                         discardDraft = .zero
                                         selectedBoardTarget = nil
-                                    }
+                                    },
+                                    previewsTableSelection: usesSharedTablePreview
                                 )
                                 .gameTutorialTarget(.discardSurface)
                                 .scaleEffect(physicalLayout.contentScale)
@@ -1116,14 +1138,14 @@ struct GameShellView: View {
                                 .allowsHitTesting(!showsBuildReference && !showsDevPurchase)
                                 .accessibilityHidden(showsBuildReference || showsDevPurchase)
                                 .zIndex(0.75)
-                            } else if isHandOpen {
+                            } else if isHandOpen || showsSharedTableHand {
                                 let handSpread = GamePhysicalTurnActionSpreadView(
                                     content: .hand,
                                     hand: screenModel.handTray,
                                     ownedDevelopmentCards: screenModel.ownedDevCards,
                                     buildItems: screenModel.actionDock.buildShelfItems,
                                     devCardPanel: devCardPanelModel,
-                                    canOpenDevCards: !screenModel.ownedDevCards.isEmpty,
+                                    canOpenDevCards: !hasForcedTableAction && !screenModel.ownedDevCards.isEmpty,
                                     playerColor: physicalPlayerColor,
                                     onSelectBuild: handleBuildShelfSelection,
                                     onOpenDevCards: {
@@ -1150,12 +1172,13 @@ struct GameShellView: View {
                                     #endif
                                 }
                                 .scaleEffect(physicalLayout.contentScale)
+                                .accessibilityIdentifier(usesSharedTablePreview ? "uls.preview.tableHand" : "uls.physicalProps.actionSpread")
                                 .frame(height: previewActionSurfaceHeight)
                                 .frame(maxWidth: lowerRailWidth)
                                 .padding(.horizontal, GameTheme.shellPadding)
                                 .padding(.bottom, GameTheme.shellPadding + previewReservedTrayHeight)
                                 .transition(.opacity)
-                                .allowsHitTesting(!showsBuildReference && !showsDevPurchase)
+                                .allowsHitTesting(!showsBuildReference && !showsDevPurchase && !hasForcedTableAction)
                                 .accessibilityHidden((showsBuildReference && !usesBuildBowlPreview) || showsDevPurchase)
                                 .zIndex(0.75)
                             } else if shellRoute == .build, resolvedMode == .idle, !usesGatheredSupplyPreview, !usesBuildBowlPreview {

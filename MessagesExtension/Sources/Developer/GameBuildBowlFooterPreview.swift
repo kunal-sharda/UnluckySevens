@@ -14,6 +14,7 @@ struct GameBuildBowlFooterPreview: View {
     var localPlayer: GameInfoPlayerSummary? = nil
     var onPlayers: () -> Void = {}
     var hasFloatingRoster = false
+    var canTrade = true
 
     private var actionWidth: CGFloat { hasFloatingRoster ? 316 / 3 : 79 }
 
@@ -66,7 +67,10 @@ struct GameBuildBowlFooterPreview: View {
                             GameMerchantShipPropView(isSelected: false).frame(width: 44, height: 36)
                             Text("Trade").font(.caption.weight(.semibold))
                         }.frame(width: actionWidth, height: 58).contentShape(Rectangle())
-                    }.accessibilityIdentifier("uls.turnObject.trade")
+                    }
+                    .disabled(!canTrade)
+                    .opacity(canTrade ? 1 : 0.45)
+                    .accessibilityIdentifier("uls.turnObject.trade")
                     if hasFloatingRoster || localPlayer != nil {
                         costsButton
                     } else {

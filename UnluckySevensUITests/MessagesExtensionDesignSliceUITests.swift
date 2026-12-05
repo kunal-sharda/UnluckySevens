@@ -1276,6 +1276,10 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Pending discard")
         hideUXLabChromeWithoutChangingFixture()
+        XCTAssertTrue(turnElement(identifier: "uls.preview.cornerSeats", labels: []).exists)
+        XCTAssertTrue(messages.buttons["uls.tabletop.bankRack"].exists)
+        XCTAssertFalse(messages.buttons["uls.turnObject.endTurn"].exists)
+        XCTAssertFalse(messages.buttons["uls.turnObject.build"].exists)
         let before = gameplayActionEvidenceValue()
         let progress = turnElement(identifier: "uls.discard.progress", labels: [])
         let submit = messages.buttons["uls.discard.submit"].firstMatch
@@ -1288,6 +1292,12 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(progress.value as? String, "5 of 5 selected")
         XCTAssertTrue(submit.isEnabled)
         XCTAssertTrue(submit.isHittable)
+        XCTAssertGreaterThanOrEqual(submit.frame.minY,
+            messages.buttons["uls.discard.selection.wood"].firstMatch.frame.maxY)
+        let shell = turnElement(identifier: "uls.tabletop.shell", labels: [])
+        let localSeat = turnElement(identifier: "uls.preview.cornerSeat.host", labels: [])
+        XCTAssertGreaterThanOrEqual(wood.frame.minY, localSeat.frame.maxY)
+        XCTAssertLessThanOrEqual(submit.frame.maxY, shell.frame.maxY - 12)
         attachScreenshot(named: "Seven 01 - Discard five cards")
         messages.buttons["uls.discard.selection.wood"].firstMatch.tap()
         XCTAssertEqual(progress.value as? String, "4 of 5 selected")
@@ -1301,6 +1311,13 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let board = turnElement(identifier: "uls.tabletop.board", labels: [])
         XCTAssertTrue(board.exists)
         let boardFrame = board.frame
+        XCTAssertTrue(turnElement(identifier: "uls.preview.cornerSeats", labels: []).exists)
+        XCTAssertTrue(messages.buttons["uls.tabletop.bankRack"].exists)
+        let hand = turnElement(identifier: "uls.preview.tableHand", labels: [])
+        XCTAssertTrue(hand.exists)
+        XCTAssertGreaterThanOrEqual(hand.frame.minY, board.frame.maxY - 1)
+        XCTAssertFalse(messages.buttons["uls.turnObject.endTurn"].exists)
+        XCTAssertFalse(messages.buttons["uls.turnObject.build"].exists)
         let moveBefore = gameplayActionEvidenceValue()
         attachScreenshot(named: "Seven 02 - Move the robber")
         XCTAssertEqual(gameplayActionEvidenceValue(), moveBefore)
@@ -1310,9 +1327,63 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let victim = turnElement(identifier: "uls.turn.status", labels: ["Select a Settlement Beside the Robber"])
         XCTAssertEqual(victim.label, "Select a Settlement Beside the Robber")
         assertFrame(of: board, matches: boardFrame, message: "Robber stages preserve board geometry")
+        XCTAssertTrue(turnElement(identifier: "uls.preview.cornerSeats", labels: []).exists)
+        XCTAssertTrue(hand.exists)
+        XCTAssertFalse(messages.buttons["uls.turnObject.endTurn"].exists)
         let victimBefore = gameplayActionEvidenceValue()
         attachScreenshot(named: "Seven 03 - Choose an adjacent victim")
         XCTAssertEqual(gameplayActionEvidenceValue(), victimBefore)
+    }
+
+    func testWoodCornerTabsSharedTablePhaseContinuity() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Turn after roll")
+        hideUXLabChromeWithoutChangingFixture()
+        XCTAssertTrue(turnElement(identifier: "uls.preview.cornerSeats", labels: []).exists)
+        XCTAssertTrue(messages.buttons["uls.tabletop.bankRack"].exists)
+        XCTAssertTrue(messages.buttons["uls.turnObject.endTurn"].exists)
+
+        for (title, fixture) in [("Wait", "notPrimary.waiting"), ("Offer", "notPrimary.offer"), ("Discard Wait", "notPrimary.discard")] {
+            restoreUXLabChrome()
+            activateUXLabQuickState(title: title, identifier: "uls.uxLab.cleanShot.\(fixture)")
+            XCTAssertTrue(turnElement(identifier: "uls.preview.cornerSeats", labels: []).exists)
+            XCTAssertTrue(messages.buttons["uls.tabletop.bankRack"].exists)
+            XCTAssertTrue(turnElement(identifier: "uls.preview.tableHand", labels: []).exists)
+            XCTAssertFalse(messages.buttons["uls.turnObject.endTurn"].exists)
+            let build = messages.buttons["uls.turnObject.build"].firstMatch
+            XCTAssertFalse(build.exists && build.isEnabled)
+            let before = gameplayActionEvidenceValue()
+            if fixture == "notPrimary.offer" {
+                let trade = messages.buttons["uls.turnObject.trade"].firstMatch
+                XCTAssertTrue(trade.isEnabled)
+                trade.tap()
+                XCTAssertTrue(turnElement(identifier: "uls.preview.incoming.panel", labels: []).exists)
+                XCTAssertTrue(turnElement(identifier: "uls.physicalTrade.persistentHandSpread", labels: []).exists)
+                messages.buttons["uls.preview.incoming.close"].firstMatch.tap()
+            } else {
+                messages.buttons["uls.tabletop.bankRack"].firstMatch.tap()
+            }
+            XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        }
+
+        restoreUXLabChrome()
+        activateUXLabQuickState(title: "Start", identifier: "uls.uxLab.cleanShot.turnNeedsRoll")
+        let beforeRoll = gameplayActionEvidenceValue()
+        XCTAssertTrue(messages.buttons["uls.startTurn.roll"].exists)
+        messages.buttons["uls.preRoll.map.inspect"].firstMatch.tap()
+        XCTAssertTrue(turnElement(identifier: "uls.preview.cornerSeats", labels: []).exists)
+        XCTAssertTrue(messages.buttons["uls.preRoll.map.return"].exists)
+        XCTAssertFalse(messages.buttons["uls.turnObject.endTurn"].exists)
+        XCTAssertEqual(gameplayActionEvidenceValue(), beforeRoll)
+        messages.buttons["uls.preRoll.map.return"].firstMatch.tap()
+
+        for (title, fixture) in [("Setup", "setupPlacement"), ("End", "gameOver")] {
+            restoreUXLabChrome()
+            activateUXLabQuickState(title: title, identifier: "uls.uxLab.cleanShot.\(fixture)")
+            XCTAssertTrue(turnElement(identifier: "uls.preview.cornerSeats", labels: []).exists)
+            XCTAssertTrue(turnElement(identifier: "uls.tabletop.board", labels: []).exists)
+            XCTAssertFalse(messages.buttons["uls.turnObject.endTurn"].exists)
+        }
     }
 
     func testCaptureRobberPhysicalFlow() throws {
