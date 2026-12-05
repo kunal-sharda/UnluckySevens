@@ -211,6 +211,10 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
   if [[ "${UI_SCREENSHOT_HOST_LAYOUT_PROBE:-0}" == "1" ]]; then
     /usr/libexec/PlistBuddy -c 'Add :uls.debug.hostLayoutProbe bool true' "$PREFERENCES_PATH"
   fi
+  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.devCardsPolishPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
+  if [[ "${UI_SCREENSHOT_DEV_POLISH_PREVIEW:-0}" == "1" ]]; then
+    /usr/libexec/PlistBuddy -c 'Add :uls.debug.devCardsPolishPreview bool true' "$PREFERENCES_PATH"
+  fi
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.referenceCopyPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.lobbyTabletopPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.utilityPaperPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true

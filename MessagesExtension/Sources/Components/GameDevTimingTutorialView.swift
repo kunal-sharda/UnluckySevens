@@ -16,6 +16,14 @@ struct GameDevTimingTutorialView: View {
         return panel.cards.first { $0.kind == kind }
     }
 
+    private var usesPolishedPreview: Bool {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "uls.debug.devCardsPolishPreview")
+        #else
+        false
+        #endif
+    }
+
     var body: some View {
         if let card = newCard {
             ViewThatFits(in: .vertical) {
@@ -62,6 +70,7 @@ struct GameDevTimingTutorialView: View {
             }
 
             VStack(alignment: .leading, spacing: 8) {
+                if !usesPolishedPreview {
                 HStack(spacing: 7) {
                     Text("Hand")
                     Image(systemName: "chevron.right")
@@ -73,6 +82,7 @@ struct GameDevTimingTutorialView: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Find it in Hand, then Dev Cards")
 
+                }
                 Text(explanation)
                     .font(GameTheme.bodyFont)
                     .foregroundStyle(GamePhysicalTurnPalette.primaryText.opacity(0.85))
@@ -80,7 +90,7 @@ struct GameDevTimingTutorialView: View {
                     .accessibilityIdentifier("uls.tutorial.devTiming.explanation")
             }
 
-            VStack(spacing: 0) {
+            VStack(spacing: usesPolishedPreview ? 12 : 0) {
                 Button(action: onDismiss) {
                     Text("Got it")
                         .font(.subheadline.weight(.semibold))
@@ -99,6 +109,11 @@ struct GameDevTimingTutorialView: View {
     }
 
     private var explanation: String {
+        if usesPolishedPreview {
+            return kind == .victoryPoint
+                ? "This point counts immediately. It stays hidden until you win on your turn."
+                : "Find it beside your resource cards. Play one action Dev Card per turn, before or after rolling."
+        }
         if kind == .victoryPoint {
             return "This point counts immediately, even on the turn you buy it. It stays private and reveals automatically when your total reaches 10 on your turn. You never need to play it."
         }

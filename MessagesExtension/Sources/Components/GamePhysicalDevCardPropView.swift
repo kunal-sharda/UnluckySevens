@@ -5,11 +5,35 @@ struct GamePhysicalDevCardPropView: View {
     let action: GameDevCardActionKind?
     let onSelect: (GameDevCardActionKind) -> Void
 
+    private var usesPolishedPreview: Bool {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "uls.debug.devCardsPolishPreview")
+        #else
+        false
+        #endif
+    }
+
     var body: some View {
+        if usesPolishedPreview && action == nil {
+            polishedCard
+                .accessibilityElement(children: .ignore)
+                .accessibilityIdentifier("uls.physicalProps.devCard.\(card.kind.rawValue)")
+                .accessibilityLabel(card.kind == .victoryPoint ? "\(card.count) hidden VP" : "\(card.kind.title), \(card.count) owned")
+                .accessibilityValue(card.statusText)
+                .accessibilityHint(card.detailText)
+        } else {
+            selectableCard
+        }
+    }
+
+    private var selectableCard: some View {
         Button {
             guard let action else { return }
             onSelect(action)
         } label: {
+            if usesPolishedPreview {
+                polishedCard
+            } else {
             VStack(spacing: 1) {
                 ZStack(alignment: .bottom) {
                     GameTabletopPortraitCardView(
@@ -56,6 +80,7 @@ struct GamePhysicalDevCardPropView: View {
             .frame(width: 66)
             .frame(minHeight: 68)
             .contentShape(Rectangle())
+            }
         }
         .buttonStyle(.plain)
         .disabled(action == nil)
@@ -63,6 +88,36 @@ struct GamePhysicalDevCardPropView: View {
         .accessibilityLabel("\(card.kind.title), \(card.count) owned")
         .accessibilityValue(card.statusText)
         .accessibilityHint(action == nil ? card.detailText : "Selects this Dev Card")
+    }
+
+    private var polishedCard: some View {
+        VStack(spacing: 4) {
+            GameTabletopPortraitCardView(
+                face: .ownedDevelopment(card.kind),
+                size: CGSize(width: 34, height: 40),
+                stackDepth: min(card.count, 2)
+            )
+            .overlay {
+                if action != nil {
+                    RoundedRectangle(cornerRadius: 6)
+                        .stroke(GamePhysicalTurnPalette.selectedKeyline, lineWidth: 1.25)
+                }
+            }
+            Text(card.kind == .victoryPoint ? "\(card.count) hidden VP" : card.kind.title)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(GamePhysicalTurnPalette.primaryText)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: 66, height: 26, alignment: .center)
+            Text(card.kind == .victoryPoint ? "" : card.statusText.replacingOccurrences(of: " · ", with: "\n").replacingOccurrences(of: " new this turn", with: " new"))
+                .font(.system(size: 10))
+                .foregroundStyle(GamePhysicalTurnPalette.primaryText.opacity(0.85))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: 66, height: 24, alignment: .top)
+        }
+        .frame(width: 66)
+        .contentShape(Rectangle())
     }
 
     private var displayTitleLines: [String] {

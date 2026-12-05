@@ -14,6 +14,14 @@ struct GamePurchaseTutorialView: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
+    private var usesPolishedPreview: Bool {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "uls.debug.devCardsPolishPreview")
+        #else
+        false
+        #endif
+    }
+
     var body: some View {
         #if DEBUG
         if UserDefaults.standard.bool(forKey: "uls.debug.referenceCopyPreview") {
@@ -63,9 +71,9 @@ struct GamePurchaseTutorialView: View {
                 }
             }
             if tutorialsEnabled {
-                Text("Tap the Dev Cards pile above to buy.")
+                Text(usesPolishedPreview ? "See all Dev Card types in Build Costs." : "Tap the Dev Cards pile above to buy.")
                     .font(.subheadline).fixedSize(horizontal: false, vertical: true)
-                Text("Tap the Bank to check supply. The bars show roughly how many cards remain; an empty bar means none.")
+                Text(usesPolishedPreview ? "Tap Bank to check resource and Dev Card supply. Each filled dot represents roughly a third of the starting supply." : "Tap the Bank to check supply. The bars show roughly how many cards remain; an empty bar means none.")
                     .font(.subheadline).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("uls.tutorial.purchase.bankExplanation")
             }
