@@ -526,13 +526,15 @@ struct GamePhysicalTradeSurfaceView: View {
 
                 Spacer(minLength: 8)
 
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.title2)
-                    .foregroundStyle(
-                        isSelected
-                            ? GamePhysicalTurnPalette.selectedKeyline
-                            : GamePhysicalTurnPalette.tertiaryText
-                    )
+                if !isFixed || !preservesHand {
+                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                        .font(.title2)
+                        .foregroundStyle(
+                            isSelected
+                                ? GamePhysicalTurnPalette.selectedKeyline
+                                : GamePhysicalTurnPalette.tertiaryText
+                        )
+                }
             }
             .padding(.horizontal, 10)
             .frame(maxWidth: .infinity, minHeight: 56)
