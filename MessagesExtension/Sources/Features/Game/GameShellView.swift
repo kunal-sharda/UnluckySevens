@@ -1473,7 +1473,7 @@ struct GameShellView: View {
                             .padding(.horizontal, GameTheme.shellPadding)
                             .padding(.bottom, GameTheme.shellPadding + reservedTrayHeight)
                             .allowsHitTesting(!preservesTradeHandPreview)
-                            .zIndex(3.5)
+                            .zIndex(preservesTradeHandPreview ? 2 : 3.5)
                         }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

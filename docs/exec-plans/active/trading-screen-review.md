@@ -26,6 +26,8 @@ Frozen proof: two-route native catalog `scripts/ui-screenshot-catalog-trading-re
 
 Second-round proof locked before edits: one route in `scripts/ui-screenshot-catalog-trading-recipients.txt`, two captures (composer and two selected recipients), visible hand below each panel, board frame/mount unchanged, selection/Edit/cancel preserves the draft until close and no publication. Inspect the native images for matching veil and readable panel/hand separation. Same initial-plus-one-corrective-retry budget; no fresh review or completion gate before owner visual judgment.
 
+Owner-directed correction, 2026-12-04: dim the duplicate bottom hand with the table in both outgoing draft steps. The hand was above the shared veil; put it below that veil while keeping the active trade panel above. This explicit follow-up authorizes one additional correction round, not open-ended polishing. Frozen proof is the same recipient catalog/two captures, source layer-order inspection, diff/doc checks and simulator cleanup; initial attempt plus one diagnosed corrective retry. Maritime remains unchanged. Productionization and fresh review remain behind the existing visual gate.
+
 <!-- verification-contract:start -->
 | ID | Class | Source | Acceptance | Verification | Evidence | Status | Rationale |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -33,6 +35,7 @@ Second-round proof locked before edits: one route in `scripts/ui-screenshot-cata
 | TRADE-REVIEW-002 | observable | capture-only scope | Capture taps do not publish a move or trade | Before/after action evidence in both routes | report:trading-screen-review-native | pass | Both routes passed unchanged action evidence |
 | TRADE-REVIEW-003 | judgment | user request | Owner critiques this group before redesign or next group | Owner feedback | report:pending | pending | Explicit review checkpoint |
 | TRADE-REVIEW-004 | observable | owner follow-up | Choose Players shown; hand persists below composer/recipients, existing veil dims background, draft survives Edit and selection without publishing | Focused recipient route; screenshot and source inspection | report:trading-recipients-preview-final | pass | Two inspected captures; multi-select/Edit/cancel and board/hand/publication assertions passed |
+| TRADE-REVIEW-005 | observable | owner correction | Duplicate bottom hand shares the table dimming in Give/Get and Choose Players; trade panel remains emphasized | Same recipient catalog; inspect screenshots and layer order | report:trading-dimmed-hand | pass | Both native images inspected; hand layer 2 below shared veil 2.5, trade panel 3; maritime retains 3.5 |
 <!-- verification-contract:end -->
 
 <!-- fresh-review:start -->
@@ -46,12 +49,14 @@ Second-round proof locked before edits: one route in `scripts/ui-screenshot-cata
 
 ## Living Record
 ### Progress
+- Owner-directed dim-hand correction passed on its first native run: existing multi-select/Edit/cancel, stable geometry/mount and no-publication checks all passed. Inspected both captures; duplicate hand is dimmed with the table. Simulator shut down and Simulator quit; cleanup reported no booted devices.
 - Round-two corrective run passed. Inspected both final images (composer, Maya/Theo selected). The hand fits below both panels, the shared game-info veil dims the table, and the board frame/mount and publication evidence stay unchanged. Task simulator shut down, Simulator quit, no booted devices remain. Diff/doc checks and layout scan passed.
 - Round-two initial run: build passed, composer/hand separation passed and Choose Players rendered. Harness stopped at line 2002 because the button-only query missed `sendOffer`, exposed by the existing accessibility grouping as `Other` inside the preview ScrollView. Inspected xcresult summary/details, exported hierarchy, simulator still and runner log. Correction: use the existing type-agnostic `turnElement` lookup for Send Offer and Cancel. One focused corrective rerun authorized by the frozen budget; no product expansion.
 - 2026-12-04: Read current Trade flow, fixture registry, capture harness and preview flag setup. Locked capture-only proof before editing.
 - 2026-12-04: Initial native run passed both routes, exported exactly three screenshots; inspected each. No rerun required. `make doc-freshness` and `git diff --check` passed.
 - Task simulator shut down and Simulator quit; cleanup check reported no booted devices.
 ### Decisions
+- Owner correction: the bottom hand is background context, because Give already contains those resources. Dim it with the rest of the table in both outgoing draft steps.
 - Start with chooser/composer/response; defer bank/port flow to the next group.
 - Owner requested the omitted recipients step and approved keeping the hand visible with the same dimmed background as other overlays. Preview that treatment in round two; retain existing card and recipient controls for critique.
 - In the outgoing preview, the recipient panel replaces the composer in one scrollable reserved area; the hand uses its ordinary bottom position. The shared veil uses the same token and opacity as Game Information, without stacking a second veil. This is not an incoming/maritime integration claim.
@@ -65,3 +70,5 @@ Second-round proof locked before edits: one route in `scripts/ui-screenshot-cata
 Native proof: `output/trading-screen-review/run-manifest.txt` records both routes passed and matching built/installed extension hashes. Local ignored attachments: chooser `F6A4024C-58AF-4C8F-B47D-D52506BADB03.png`, composer `A5CE29BE-A2F3-4891-8E92-77607273A192.png`, incoming `90CEFAA7-8264-47FA-9D32-367A2A4AFC06.png` under their route directories. These binaries are scratch evidence, not durable tracked design dependencies. Build-for-testing and two capture journeys passed; no trade publication or acceptance was exercised. Owner critique pending; fresh review and completion gate intentionally deferred at the visual checkpoint. QA and this plan updated; product/design/architecture owner docs intentionally unchanged because behavior was not changed. No historical cleanup needed.
 
 Current outgoing preview proof: `output/trading-recipients-preview-final/run-manifest.txt`, clean single-route result and two attachments: `5D44A5B5-6A4D-4148-9766-1ABE07AFF0C5.png` (composer) and `AB4A8CF7-3FD1-4E73-876D-EA082A2B70DD.png` (recipients). The initial failed selector run is diagnostic only. Final route passed; `make doc-freshness`, `git diff --check` and the Impeccable layout scan passed. QA and this active plan own the preview change; production product/design/architecture docs intentionally remain unchanged pending selection/integration. No new historical cleanup. Fresh review/completion gate remain deferred at the owner visual checkpoint.
+
+Latest correction evidence: `output/trading-dimmed-hand/run-manifest.txt` and its clean recipient-route result. Inspected attachments `8D56623A-0F1A-427C-8B95-235B538A0F8E.png` (composer) and `8AAA5C02-28DE-4025-8930-F3464A626BCB.png` (recipients) supersede the prior hand emphasis. Build-for-testing, existing journey, doc freshness and diff checks passed. QA wording and this plan updated; production owner docs intentionally unaffected by the DEBUG-only layer correction. No historical cleanup; full integration review/completion gate remain deferred.
