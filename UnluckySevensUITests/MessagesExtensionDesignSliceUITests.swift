@@ -1272,6 +1272,49 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         attachScreenshot(named: "Tutorial Correction 03 - Trade")
     }
 
+    func testWoodCornerTabsSevenReview() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Pending discard")
+        hideUXLabChromeWithoutChangingFixture()
+        let before = gameplayActionEvidenceValue()
+        let progress = turnElement(identifier: "uls.discard.progress", labels: [])
+        let submit = messages.buttons["uls.discard.submit"].firstMatch
+        XCTAssertEqual(progress.value as? String, "0 of 5 selected")
+        XCTAssertFalse(submit.isEnabled)
+        let wood = messages.buttons["uls.discard.hand.wood"].firstMatch
+        let brick = messages.buttons["uls.discard.hand.brick"].firstMatch
+        for _ in 0..<3 { wood.tap() }
+        for _ in 0..<2 { brick.tap() }
+        XCTAssertEqual(progress.value as? String, "5 of 5 selected")
+        XCTAssertTrue(submit.isEnabled)
+        XCTAssertTrue(submit.isHittable)
+        attachScreenshot(named: "Seven 01 - Discard five cards")
+        messages.buttons["uls.discard.selection.wood"].firstMatch.tap()
+        XCTAssertEqual(progress.value as? String, "4 of 5 selected")
+        XCTAssertFalse(submit.isEnabled)
+        XCTAssertEqual(gameplayActionEvidenceValue(), before, "Selecting discards must not publish")
+
+        restoreUXLabChrome()
+        activateUXLabQuickState(title: "Robber Move", identifier: "uls.uxLab.cleanShot.robberMove")
+        let status = turnElement(identifier: "uls.turn.status", labels: ["Move the Robber"])
+        XCTAssertEqual(status.label, "Move the Robber")
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        XCTAssertTrue(board.exists)
+        let boardFrame = board.frame
+        let moveBefore = gameplayActionEvidenceValue()
+        attachScreenshot(named: "Seven 02 - Move the robber")
+        XCTAssertEqual(gameplayActionEvidenceValue(), moveBefore)
+
+        restoreUXLabChrome()
+        activateUXLabQuickState(title: "Robber Victim", identifier: "uls.uxLab.cleanShot.robberVictim")
+        let victim = turnElement(identifier: "uls.turn.status", labels: ["Select a Settlement Beside the Robber"])
+        XCTAssertEqual(victim.label, "Select a Settlement Beside the Robber")
+        assertFrame(of: board, matches: boardFrame, message: "Robber stages preserve board geometry")
+        let victimBefore = gameplayActionEvidenceValue()
+        attachScreenshot(named: "Seven 03 - Choose an adjacent victim")
+        XCTAssertEqual(gameplayActionEvidenceValue(), victimBefore)
+    }
+
     func testCaptureRobberPhysicalFlow() throws {
         openUnluckySevensExtension()
         waitForUXLabChrome()
