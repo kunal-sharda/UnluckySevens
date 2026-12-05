@@ -6,7 +6,7 @@ struct GamePlayerAvatarView: View {
 
     var body: some View {
         ZStack {
-            Circle().fill(GamePhysicalTurnPalette.primaryText)
+            Circle().fill(GameTheme.surfaceRaised)
             Circle().strokeBorder(Color(red: player.playerTint.red, green: player.playerTint.green,
                                         blue: player.playerTint.blue), lineWidth: size > 30 ? 3 : 2)
             Text(String(player.displayName.prefix(1)).uppercased())

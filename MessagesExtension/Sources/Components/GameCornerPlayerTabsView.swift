@@ -70,6 +70,7 @@ struct GameCornerPlayerTabsView: View {
         return Button { onSelect(player) } label: {
             HStack(spacing: 4) {
                 GamePlayerAvatarView(player: player, size: crowded ? 16 : 18)
+                    .padding(.leading, leading ? 4 : 0)
                 Text(player.isLocalPlayer ? "You" : player.displayName)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)

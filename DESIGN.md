@@ -93,6 +93,8 @@ The 2026-10-25 approved Beta 1.2 previews establish these directions for product
 
 Binary references are default-denied and require explicit user approval. The manifest and budgets live in [docs/design/references/manifest.json](docs/design/references/manifest.json). Prefer production assets and text decisions over duplicate reference binaries.
 
+Initials avatars use a cream interior with the player-color ring retained, including the white ring; left-corner avatars and right-corner scores receive a subtle 4pt inward inset.
+
 Player detail uses one cream, scrollable sheet with avatar/name, score and held-card totals first, held award titles next (Longest Road/Largest Army only when owned, with no progress counts or bonus copy), all five public Dev categories in a shared row, and saved-device win rate last. It is shared by the Players list and the wooden corner tabs; hidden VP remains owner-only. The owner-selected corner treatment is B: wooden username tabs with an 18pt muted gold score circle, no repeated visible VP label. Full usernames remain in accessibility and open player details on tap. Tags use up to 140×36pt for three/four players and 112×30pt for five/six, clamped to available row geometry, with 44pt tap height and unchanged caption type. The corner-board composition is the ordinary table layout across gameplay phases.
 
 
