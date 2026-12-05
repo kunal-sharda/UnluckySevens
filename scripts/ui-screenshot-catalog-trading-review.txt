@@ -1,0 +1,3 @@
+# Current corner-table composition: chooser, draft, incoming offer. No publication.
+testWoodCornerTabsTradeComposerReview|bottom-roster-four-players|host
+testWoodCornerTabsIncomingTradeReview|trade-offer|host

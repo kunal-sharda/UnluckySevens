@@ -233,6 +233,8 @@ The subsequent `scripts/ui-screenshot-catalog-supply-rack.txt` keeps a shallow c
 
 `scripts/ui-screenshot-catalog-next-critique.txt` captures the existing settlement, connected-road and first-turn handoff states for grouped review. Capturing these states does not authorize gameplay changes.
 
+`scripts/ui-screenshot-catalog-trading-review.txt` captures the chooser, a populated Give/Get draft, and an incoming offer with the current DEBUG corner-table composition. Both routes assert unchanged action-publication evidence; they do not send or respond. This is a three-screen owner critique checkpoint, not trade integration or delivery acceptance.
+
 The integrated Settings/Rules/Help flow uses `scripts/ui-screenshot-catalog-utility-integration.txt` for ordinary ready-lobby navigation and live-game overlay preservation. The runner leaves lobby and utility preview flags absent. It checks the tutorial preference round trip, individual tips, Rules expansion without standalone Strategy, Help/report/back navigation, and revised resend copy/availability without sending/exporting/clearing. `scripts/ui-screenshot-catalog-utility-accessibility.txt` with `UI_SCREENSHOT_CONTENT_SIZE=accessibility-medium` checks scroll reachability and captures Settings, Rules and recovery. These scoped simulator checks do not establish physical multiplayer or distribution acceptance.
 
 Durable lessons and detailed runbooks continue in the linked guides above; keep this file as the short validation index.

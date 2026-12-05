@@ -1953,6 +1953,42 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertLessThanOrEqual(sheet.frame.maxY, messages.frame.maxY)
     }
 
+    func testWoodCornerTabsTradeComposerReview() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Four-player table")
+        hideUXLabChromeWithoutChangingFixture()
+        let before = gameplayActionEvidenceValue()
+        let trade = turnElement(identifier: "uls.turnObject.trade", labels: ["Trade"])
+        XCTAssertTrue(trade.waitForExistence(timeout: 8))
+        trade.tap()
+        let playerTrade = messages.buttons["Player Trade"].firstMatch
+        XCTAssertTrue(playerTrade.waitForExistence(timeout: 5))
+        attachScreenshot(named: "Trading 01 - Choose a trade")
+        playerTrade.tap()
+        let giveWood = messages.buttons["Add Wood to Give"].firstMatch
+        XCTAssertTrue(giveWood.waitForExistence(timeout: 5))
+        giveWood.tap()
+        messages.buttons["Add Brick to Get"].firstMatch.tap()
+        XCTAssertTrue(messages.buttons["Choose Players"].firstMatch.isEnabled)
+        attachScreenshot(named: "Trading 02 - Give and get")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before, "Drafting must not publish an offer")
+    }
+
+    func testWoodCornerTabsIncomingTradeReview() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Trade offer received")
+        hideUXLabChromeWithoutChangingFixture()
+        let before = gameplayActionEvidenceValue()
+        let trade = turnElement(identifier: "uls.turnObject.trade", labels: ["Trade"])
+        XCTAssertTrue(trade.waitForExistence(timeout: 8))
+        trade.tap()
+        for title in ["Accept", "Decline", "Counter"] {
+            XCTAssertTrue(messages.buttons[title].firstMatch.waitForExistence(timeout: 5))
+        }
+        attachScreenshot(named: "Trading 03 - Respond to an offer")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before, "Reviewing must not answer the offer")
+    }
+
     func testWoodCornerTabsLongUsernamesFour() throws { assertLongUsernameTabs(count: 4) }
     func testWoodCornerTabsLongUsernamesSix() throws { assertLongUsernameTabs(count: 6) }
 
