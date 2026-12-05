@@ -94,7 +94,7 @@ struct GamePhysicalDevCardPropView: View {
         VStack(spacing: 2) {
             GameTabletopPortraitCardView(
                 face: .ownedDevelopment(card.kind),
-                size: CGSize(width: 24, height: 24),
+                size: CGSize(width: 34, height: 40),
                 stackDepth: min(card.count, 2)
             )
             .overlay {
@@ -109,14 +109,16 @@ struct GamePhysicalDevCardPropView: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(width: 66, height: 24, alignment: .center)
-            Text(card.kind == .victoryPoint ? "" : card.statusText.replacingOccurrences(of: " · ", with: "\n").replacingOccurrences(of: " new this turn", with: " new"))
+            Text(card.kind == .victoryPoint ? "" : card.statusText.replacingOccurrences(of: "playable", with: "ready").replacingOccurrences(of: " new this turn", with: " new"))
                 .font(.system(size: 9))
+                .lineLimit(1)
                 .foregroundStyle(GamePhysicalTurnPalette.primaryText.opacity(0.85))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(width: 66, height: 20, alignment: .top)
+                .frame(width: 66, height: 12, alignment: .top)
         }
         .frame(width: 66)
+        .offset(y: 4)
         .contentShape(Rectangle())
     }
 
