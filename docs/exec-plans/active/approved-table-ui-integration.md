@@ -39,6 +39,9 @@ Bounded validation: initial plus at most two diagnosed corrections per affected 
 <!-- fresh-review:end -->
 
 ## Living Record
+Small follow-up, 2026-12-05: owner requested only a slight inward nudge for right-edge scores. Lightweight/direct one-line spacing correction: increase trailing score inset from 2pt to 6pt on right-corner tabs only. Existing fixed-size 18pt score circles, username truncation, panel dimensions and callbacks are retained. Locked proof is source/diff and doc-freshness checks; no new simulator run or broader integration-completion claim for this mechanical adjustment.
+Source inspection, diff formatting and doc-freshness checks pass. Owner docs are intentionally unaffected: this tunes an internal inset within the approved design; no behavior or design principle changed.
+
 Inventory confirms lobby/settings/player-details and road-junction rendering are production-integrated. The selected corner roster, compact bank, persistent hand/build chooser, incoming/counter exchange and discard controls still depend on DEBUG types or preference chains. Standalone setup chooser was not selected and remains an experiment. The ordinary setup board will use the shared table without promoting that alternative chooser.
 
 ## Validation and Outcome

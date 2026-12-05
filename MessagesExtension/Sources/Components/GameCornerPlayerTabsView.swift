@@ -74,7 +74,7 @@ struct GameCornerPlayerTabsView: View {
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 scoreCircle(points)
-                    .padding(.trailing, trailing ? 2 : 0)
+                    .padding(.trailing, trailing ? 6 : 0)
             }
             .font(.caption2.weight(.semibold))
             .foregroundStyle(GamePhysicalTurnPalette.nameTileInk)
