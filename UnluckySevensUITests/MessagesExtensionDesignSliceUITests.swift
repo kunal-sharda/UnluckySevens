@@ -1345,7 +1345,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(costs.frame.midX, shell.frame.midX, accuracy: 1)
         XCTAssertGreaterThanOrEqual(costs.frame.width, 128)
         XCTAssertGreaterThanOrEqual(costs.frame.height, 52)
-        XCTAssertGreaterThanOrEqual(costs.frame.minY, hand.frame.maxY)
+        XCTAssertGreaterThanOrEqual(costs.frame.minY, hand.frame.maxY + 16)
         XCTAssertLessThanOrEqual(costs.frame.maxY, shell.frame.maxY - 12)
         attachScreenshot(named: "Seven 02 - Move the robber")
         costs.tap()

@@ -1189,7 +1189,8 @@ struct GameShellView: View {
                                 .frame(height: previewActionSurfaceHeight)
                                 .frame(maxWidth: lowerRailWidth)
                                 .padding(.horizontal, GameTheme.shellPadding)
-                                .padding(.bottom, GameTheme.shellPadding + previewReservedTrayHeight)
+                                .padding(.bottom, GameTheme.shellPadding + previewReservedTrayHeight
+                                    + (usesSharedTablePreview && hasForcedTableAction ? 16 : 0))
                                 .transition(.opacity)
                                 .allowsHitTesting(!showsBuildReference && !showsDevPurchase && !hasForcedTableAction)
                                 .accessibilityHidden((showsBuildReference && !usesBuildBowlPreview) || showsDevPurchase)
