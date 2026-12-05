@@ -45,21 +45,27 @@ struct GamePhysicalTradeSurfaceView: View {
                 playerTrade(draft)
             case .maritime:
                 if preservesHand {
-                    GeometryReader { geometry in
-                        ScrollView {
-                            maritime
-                                .padding(.vertical, 4)
-                                .frame(maxWidth: .infinity)
-                                .frame(minHeight: max(geometry.size.height - composerTopInset - composerBottomInset, 0))
-                        }
-                        .frame(height: max(geometry.size.height - composerTopInset - composerBottomInset, 0))
-                        .padding(.top, composerTopInset)
+                    GameTradePanelViewport(topInset: composerTopInset, bottomInset: composerBottomInset) {
+                        maritime
                     }
                 } else {
                     maritime
                 }
             case .liveOffer:
+                #if DEBUG
+                if preservesHand, let offer = panelModel.activeOffer, let actions = panelModel.responderActions {
+                    GameTradePanelViewport(topInset: composerTopInset, bottomInset: composerBottomInset) {
+                        GameIncomingTradePanelPreview(offer: offer, actions: actions,
+                            onClose: onClose, onAccept: onAcceptOffer, onDecline: onDeclineOffer,
+                            onCounter: onStartCounterDraft)
+                            .padding(.horizontal, 12)
+                    }
+                } else {
+                    liveOffer
+                }
+                #else
                 liveOffer
+                #endif
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -97,22 +103,15 @@ struct GamePhysicalTradeSurfaceView: View {
     private func playerTrade(_ draft: GameTradeDraft) -> some View {
         ZStack {
             if preservesHand {
-                GeometryReader { geometry in
-                    ScrollView {
-                        Group {
-                            if showsRecipients {
-                                recipientPanel(draft)
-                            } else {
-                                playerComposerPanel(draft)
-                            }
+                GameTradePanelViewport(topInset: composerTopInset, bottomInset: composerBottomInset) {
+                    Group {
+                        if showsRecipients {
+                            recipientPanel(draft)
+                        } else {
+                            playerComposerPanel(draft)
                         }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 4)
-                        .frame(maxWidth: .infinity)
-                        .frame(minHeight: max(geometry.size.height - composerTopInset - composerBottomInset, 0))
                     }
-                    .frame(height: max(geometry.size.height - composerTopInset - composerBottomInset, 0))
-                    .padding(.top, composerTopInset)
+                    .padding(.horizontal, 12)
                 }
             } else {
                 GeometryReader { geometry in
@@ -375,7 +374,7 @@ struct GamePhysicalTradeSurfaceView: View {
     private func recipientPanel(_ draft: GameTradeDraft) -> some View {
         VStack(spacing: 10) {
             ZStack {
-                Text("Choose Players")
+                Text(preservesHand && draft.isCounter ? "Review Counter" : "Choose Players")
                     .font(.headline)
                     .foregroundStyle(GamePhysicalTurnPalette.primaryText)
                     .frame(maxWidth: .infinity)
@@ -926,6 +925,7 @@ struct GamePhysicalTradeSurfaceView: View {
     }
 
     private func recipientButtonTitle(_ draft: GameTradeDraft) -> String {
+        if preservesHand && draft.isCounter { return "Review Counter" }
         if draft.recipients.isEmpty {
             return "Choose Players"
         }

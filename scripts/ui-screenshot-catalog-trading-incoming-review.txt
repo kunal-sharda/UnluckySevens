@@ -1,0 +1,2 @@
+# Incoming -> Counter -> original-sender review, then cancel. No responses sent.
+testWoodCornerTabsIncomingCounterReview|trade-offer|host

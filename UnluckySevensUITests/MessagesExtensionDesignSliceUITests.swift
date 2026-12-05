@@ -2074,6 +2074,70 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(gameplayActionEvidenceValue(), before, "Inspecting exchanges must not publish")
     }
 
+    func testWoodCornerTabsIncomingCounterReview() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Trade offer received")
+        hideUXLabChromeWithoutChangingFixture()
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let boardHost = turnElement(identifier: "uls.tabletop.boardHost", labels: [])
+        let boardFrame = board.frame
+        let mount = boardMountIdentity(of: boardHost)
+        let before = gameplayActionEvidenceValue()
+        let trade = turnElement(identifier: "uls.turnObject.trade", labels: ["Trade"])
+        trade.tap()
+        let incoming = turnElement(identifier: "uls.preview.incoming.panel", labels: [])
+        XCTAssertTrue(incoming.waitForExistence(timeout: 5))
+        XCTAssertEqual(turnElement(identifier: "uls.preview.incoming.give", labels: []).value as? String, "1 Ore")
+        XCTAssertEqual(turnElement(identifier: "uls.preview.incoming.get", labels: []).value as? String, "2 Sheep")
+        for title in ["Accept", "Decline", "Counter"] {
+            let action = messages.buttons[title].firstMatch
+            XCTAssertTrue(action.isHittable)
+            XCTAssertTrue(action.isEnabled)
+            XCTAssertGreaterThanOrEqual(action.frame.height, 44 - 0.001)
+        }
+        let hand = turnElement(identifier: "uls.physicalTrade.persistentHandSpread", labels: [])
+        XCTAssertTrue(hand.exists)
+        let handFrame = hand.frame
+        XCTAssertLessThanOrEqual(incoming.frame.maxY, handFrame.minY)
+        attachScreenshot(named: "Incoming trade - You give and you get")
+        messages.buttons["Counter"].firstMatch.tap()
+        let addWood = messages.buttons["Add Wood to Give"].firstMatch
+        XCTAssertTrue(addWood.waitForExistence(timeout: 5))
+        addWood.tap()
+        messages.buttons["Add Brick to Get"].firstMatch.tap()
+        let giveValue = addWood.value as? String
+        let getValue = messages.buttons["Add Brick to Get"].firstMatch.value as? String
+        let composer = turnElement(identifier: "uls.physicalTrade.composerPanel", labels: [])
+        XCTAssertLessThanOrEqual(composer.frame.maxY, hand.frame.minY)
+        assertFrame(of: hand, matches: handFrame, message: "Counter keeps the dimmed hand in place")
+        attachScreenshot(named: "Counter trade - Edit the exchange")
+        messages.buttons["uls.physicalTrade.chooseRecipients"].firstMatch.tap()
+        let send = turnElement(identifier: "uls.physicalTrade.sendOffer", labels: [])
+        XCTAssertTrue(send.waitForExistence(timeout: 5))
+        XCTAssertEqual(send.label, "Send Counter")
+        XCTAssertTrue(send.isEnabled)
+        let maya = messages.buttons["uls.physicalTrade.recipient.alice"].firstMatch
+        XCTAssertTrue(maya.exists)
+        XCTAssertTrue((maya.value as? String)?.hasSuffix(", selected") == true)
+        XCTAssertFalse(messages.buttons["uls.physicalTrade.recipient.ben"].exists)
+        let review = turnElement(identifier: "uls.physicalTrade.recipientOverlay", labels: [])
+        XCTAssertLessThanOrEqual(review.frame.maxY, hand.frame.minY)
+        attachScreenshot(named: "Counter trade - Review for original sender")
+        messages.buttons["uls.physicalTrade.editCards"].firstMatch.tap()
+        XCTAssertTrue(addWood.waitForExistence(timeout: 5))
+        XCTAssertEqual(addWood.value as? String, giveValue)
+        XCTAssertEqual(messages.buttons["Add Brick to Get"].firstMatch.value as? String, getValue)
+        messages.buttons["uls.physicalTrade.close"].firstMatch.tap()
+        XCTAssertTrue(addWood.waitForNonExistence(timeout: 5))
+        trade.tap()
+        XCTAssertTrue(incoming.waitForExistence(timeout: 5))
+        messages.buttons["uls.preview.incoming.close"].firstMatch.tap()
+        XCTAssertTrue(incoming.waitForNonExistence(timeout: 5))
+        assertFrame(of: board, matches: boardFrame, message: "Incoming/counter review preserves the ocean")
+        XCTAssertEqual(boardMountIdentity(of: boardHost), mount)
+        XCTAssertEqual(gameplayActionEvidenceValue(), before, "Review/counter/cancel must not publish a response")
+    }
+
     func testWoodCornerTabsIncomingTradeReview() throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Trade offer received")

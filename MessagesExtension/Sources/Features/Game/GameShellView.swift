@@ -93,11 +93,22 @@ struct GameShellView: View {
     }
 
     private var preservesTradeHandPreview: Bool {
-        guard usesBuildBowlPreview else { return false }
+        guard usesBuildBowlPreview || usesIncomingTradePreview else { return false }
         switch shellRoute.tradeOverlayRoute {
         case .playerDraft, .maritime: return true
+        case .liveOffer: return usesIncomingTradePreview
         default: return false
         }
+    }
+
+    private var usesIncomingTradePreview: Bool {
+        #if DEBUG
+        viewModel.uxTestingIsActive
+            && viewModel.physicalNotPrimaryPlayerContext == .incomingTrade
+            && UserDefaults.standard.bool(forKey: "uls.debug.cornerPlayerTabs")
+        #else
+        false
+        #endif
     }
 
     private var usesFloatingRosterPreview: Bool {
@@ -1838,7 +1849,9 @@ struct GameShellView: View {
         switch route {
         case .playerDraft, .maritime:
             return true
-        case .chooser, .liveOffer, nil:
+        case .liveOffer:
+            return usesIncomingTradePreview
+        case .chooser, nil:
             return false
         }
     }
