@@ -1,2 +1,2 @@
-# Three seeded forced-seven screens for owner critique; no move is published.
+# Discard, robber and Build Costs captures; victim reference checks without a fourth capture. No publication.
 testWoodCornerTabsSevenReview|pending-discard|host

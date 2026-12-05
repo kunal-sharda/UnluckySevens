@@ -1110,6 +1110,21 @@ struct GameShellView: View {
                         }
 #endif
 
+                        #if DEBUG
+                        if usesSharedTablePreview, !isGameOver, hasForcedTableAction, !isActionablePhysicalDiscard {
+                            HStack {
+                                GameForcedBuildCostsButtonPreview(onOpen: openBuildReference)
+                                Spacer(minLength: 0)
+                            }
+                            .frame(maxWidth: 316)
+                            .padding(.horizontal, GameTheme.shellPadding)
+                            .padding(.bottom, max(physicalLayout.bottomRailPadding, GameTheme.shellPadding + 2))
+                            .allowsHitTesting(!isGameInfoOpen && !showsBuildReference && !showsDevPurchase)
+                            .accessibilityHidden(isGameInfoOpen || showsBuildReference || showsDevPurchase)
+                            .zIndex(0.75)
+                        }
+                        #endif
+
                         if !isGameOver,
                            !isPhysicalStartTurn,
                            !isPhysicalSetup,
@@ -1126,14 +1141,15 @@ struct GameShellView: View {
                                         discardDraft = .zero
                                         selectedBoardTarget = nil
                                     },
-                                    previewsTableSelection: usesSharedTablePreview
+                                    previewsTableSelection: usesSharedTablePreview,
+                                    onOpenBuildCosts: openBuildReference
                                 )
                                 .gameTutorialTarget(.discardSurface)
                                 .scaleEffect(physicalLayout.contentScale)
                                 .frame(height: physicalDiscardSurfaceHeight)
                                 .frame(maxWidth: lowerRailWidth)
                                 .padding(.horizontal, GameTheme.shellPadding)
-                                .padding(.bottom, GameTheme.shellPadding)
+                                .padding(.bottom, GameTheme.shellPadding + (usesSharedTablePreview ? 2 : 0))
                                 .transition(.opacity)
                                 .allowsHitTesting(!showsBuildReference && !showsDevPurchase)
                                 .accessibilityHidden(showsBuildReference || showsDevPurchase)

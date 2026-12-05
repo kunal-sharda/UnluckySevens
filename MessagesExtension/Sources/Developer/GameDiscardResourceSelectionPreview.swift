@@ -14,7 +14,7 @@ struct GameDiscardResourceSelectionPreview: View {
         VStack(spacing: 0) {
             Button(action: onAdd) {
                 GameTabletopPortraitCardView(face: .resource(chip.resource),
-                    size: CGSize(width: 42, height: 52), isFaded: chip.count == 0, stackDepth: 1)
+                    size: CGSize(width: 38, height: 48), isFaded: chip.count == 0, stackDepth: 1)
                     .overlay {
                         RoundedRectangle(cornerRadius: 6)
                             .stroke(selected > 0 ? GamePhysicalTurnPalette.selectedKeyline : .clear, lineWidth: 2.5)
@@ -26,7 +26,7 @@ struct GameDiscardResourceSelectionPreview: View {
                                 .foregroundStyle(GamePhysicalTurnPalette.cardCountInk)
                                 .frame(width: 22, height: 22)
                                 .background(GamePhysicalTurnPalette.selectedKeyline, in: Circle())
-                                .offset(x: 5, y: -5)
+                                .offset(x: 5, y: 0)
                         }
                     }
                     .overlay(alignment: .bottomLeading) {
@@ -37,7 +37,7 @@ struct GameDiscardResourceSelectionPreview: View {
                             .background(GameTheme.felt, in: Circle())
                             .offset(x: -4, y: 4)
                     }
-                    .frame(width: 48, height: 52)
+                    .frame(width: 48, height: 48)
                     .contentShape(Rectangle())
             }
             .buttonStyle(GameDiscardCardButtonStyle(isSelected: selected > 0))
@@ -66,7 +66,7 @@ struct GameDiscardResourceSelectionPreview: View {
                 Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
             }
         }
-        .frame(width: 48, height: 96, alignment: .top)
+        .frame(width: 48, height: 92, alignment: .top)
     }
 }
 #endif

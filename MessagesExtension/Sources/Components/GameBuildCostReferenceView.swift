@@ -134,6 +134,13 @@ struct GameBuildCostReferenceView: View {
     }
 
     #if DEBUG
+    // A reference stays useful when the current phase offers no build actions.
+    private static let compactReferenceRows: [(kind: GameBuildShelfItem.Kind, title: String, cost: ResourceHandV1)] = [
+        (.buildRoad, "Road", CoreBuildCostsV1.road),
+        (.buildSettlement, "Settlement", CoreBuildCostsV1.settlement),
+        (.buildCity, "City", CoreBuildCostsV1.city)
+    ]
+
     private var compactReference: some View {
         VStack(spacing: 8) {
             HStack {
@@ -147,7 +154,7 @@ struct GameBuildCostReferenceView: View {
             }
             ScrollView {
                 VStack(spacing: 4) {
-                    ForEach(items) { item in
+                    ForEach(Self.compactReferenceRows, id: \.kind) { item in
                         HStack(spacing: 10) {
                             GameTabletopPiecePropView(kind: piece(item.kind), color: playerColor, isSelected: false)
                                 .frame(width: 30, height: 28).accessibilityHidden(true)
