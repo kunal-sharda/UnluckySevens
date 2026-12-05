@@ -212,9 +212,6 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
     /usr/libexec/PlistBuddy -c 'Add :uls.debug.hostLayoutProbe bool true' "$PREFERENCES_PATH"
   fi
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.devCardsPolishPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-  if [[ "${UI_SCREENSHOT_DEV_POLISH_PREVIEW:-0}" == "1" ]]; then
-    /usr/libexec/PlistBuddy -c 'Add :uls.debug.devCardsPolishPreview bool true' "$PREFERENCES_PATH"
-  fi
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.referenceCopyPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.lobbyTabletopPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.utilityPaperPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
@@ -308,8 +305,8 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
     /usr/libexec/PlistBuddy -c 'Delete :uls.skipAnimations' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   fi
   # These teaching journeys need a fresh local preference baseline, not a fresh game rule state.
-  if [[ "$TEST_NAME" == testSlidingBuildCostsReference* || "$TEST_NAME" == testAutomaticDevBankTeaching || "$TEST_NAME" == testTableReferenceCopyPreview ]]; then
-    for KEY in uls.tutorialPopupsEnabled uls.disabledTutorialTips uls.devTeachingTurns; do
+  if [[ "$TEST_NAME" == testSlidingBuildCostsReference* || "$TEST_NAME" == testAutomaticDevBankTeaching || "$TEST_NAME" == testTableReferenceCopyPreview || "$TEST_NAME" == testDevPurchaseTeachingCadence || "$TEST_NAME" == testGameplayActionBuyDevCardCommitsCanonicalState || "$TEST_NAME" == testTutorialTimingPreferenceControls || "$TEST_NAME" == testDevPolishBankAndOwnedCards ]]; then
+    for KEY in uls.tutorialPopupsEnabled uls.disabledTutorialTips uls.devTeachingTurns uls.learnedDevCardKinds uls.devCardGeneralIntroSeen; do
       /usr/libexec/PlistBuddy -c "Delete :$KEY" "$PREFERENCES_PATH" >/dev/null 2>&1 || true
     done
     /usr/libexec/PlistBuddy -c 'Add :uls.tutorialPopupsEnabled bool true' "$PREFERENCES_PATH"

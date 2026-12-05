@@ -96,6 +96,7 @@ enum UXTestFixtures {
         turnNeedsRoll,
         turnNeedsRollOnly,
         turnAfterRoll,
+        devPurchaseCadence,
         mixedBankSupply,
         newKnight,
         newVictoryPoint,
@@ -384,6 +385,20 @@ enum UXTestFixtures {
                 step: .afterRoll,
                 lastRoll: DiceRollV1(d1: 3, d2: 5)
             )
+        )
+    )
+
+    private static let devPurchaseCadence = UXTestFixture(
+        id: "dev-purchase-cadence",
+        title: "Dev purchase cadence",
+        detail: "Two Knights followed by Monopoly for repeated purchase teaching and owned-card counts.",
+        defaultActorID: host,
+        state: makeState(
+            rev: 9,
+            phase: .turn,
+            // Core draws deck.first. Keep two equal draws before the next unseen type.
+            devDeck: [.knight, .knight, .monopoly, .roadBuilding, .yearOfPlenty, .victoryPoint],
+            turnState: TurnStateV1(step: .afterRoll, lastRoll: DiceRollV1(d1: 3, d2: 5))
         )
     )
 
@@ -893,6 +908,7 @@ enum UXTestFixtures {
         robberRngState: UInt64? = 9_003,
         resourcesByPlayer: [String: ResourceHandV1] = defaultResources,
         bankResources: ResourceHandV1 = fullBank,
+        devDeck: [DevCardV1] = devDeck,
         devCardsByPlayer: [String: DevCardInventoryV1] = defaultDevCardsByPlayer,
         newDevCardsByPlayer: [String: DevCardInventoryV1] = defaultNewDevCardsByPlayer,
         revealedVictoryPointsByPlayer: [String: Int] = [:],

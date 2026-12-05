@@ -50,6 +50,92 @@ final class AppPreferencesTests: XCTestCase {
         XCTAssertTrue(AppPreferences(userDefaults: userDefaults).tutorialPopupsEnabled)
     }
 
+    func testNewDevTeachingShowsGeneralGuidanceOnceAndEachEffectOnceAcrossReopen() {
+        let preferences = AppPreferences(userDefaults: userDefaults)
+        XCTAssertEqual(preferences.claimNewDevCardTeaching(kind: .knight), true)
+        XCTAssertNil(preferences.claimNewDevCardTeaching(kind: .knight))
+        XCTAssertEqual(preferences.claimNewDevCardTeaching(kind: .monopoly), false)
+        let reopened = AppPreferences(userDefaults: userDefaults)
+        XCTAssertNil(reopened.claimNewDevCardTeaching(kind: .knight))
+        XCTAssertNil(reopened.claimNewDevCardTeaching(kind: .monopoly))
+        XCTAssertEqual(reopened.claimNewDevCardTeaching(kind: .yearOfPlenty), false)
+        XCTAssertEqual(reopened.claimNewDevCardTeaching(kind: .roadBuilding), false)
+        XCTAssertEqual(reopened.claimNewDevCardTeaching(kind: .victoryPoint), false)
+        XCTAssertEqual(Set(userDefaults.stringArray(forKey: AppPreferences.learnedDevCardKindsKey) ?? []),
+                       Set(GameDevCardVisualKind.allCases.map(\.rawValue)))
+    }
+
+    func testVictoryPointCanBeTheFirstLearnedTypeWithoutRepeatingGeneralGuidance() {
+        let preferences = AppPreferences(userDefaults: userDefaults)
+        XCTAssertEqual(preferences.claimNewDevCardTeaching(kind: .victoryPoint), true)
+        XCTAssertEqual(preferences.claimNewDevCardTeaching(kind: .knight), false)
+        XCTAssertNil(preferences.claimNewDevCardTeaching(kind: .victoryPoint))
+    }
+
+    func testSuppressedNewCardTeachingDoesNotConsumeGeneralOrTypeGuidance() {
+        let preferences = AppPreferences(userDefaults: userDefaults)
+        preferences.tutorialPopupsEnabled = false
+        XCTAssertNil(preferences.claimNewDevCardTeaching(kind: .knight))
+        preferences.tutorialPopupsEnabled = true
+        preferences.setTip(.actionCardTiming, enabled: false)
+        XCTAssertNil(preferences.claimNewDevCardTeaching(kind: .monopoly))
+        XCTAssertNil(userDefaults.object(forKey: AppPreferences.devCardGeneralIntroSeenKey))
+        preferences.setTip(.actionCardTiming, enabled: true)
+        XCTAssertEqual(preferences.claimNewDevCardTeaching(kind: .monopoly), true)
+        XCTAssertEqual(preferences.claimNewDevCardTeaching(kind: .knight), false)
+    }
+
+    func testGlobalPauseAndEnabledNoOpPreserveLearnedTypes() {
+        let preferences = AppPreferences(userDefaults: userDefaults)
+        XCTAssertEqual(preferences.claimNewDevCardTeaching(kind: .knight), true)
+        preferences.setTip(.actionCardTiming, enabled: true)
+        XCTAssertNil(preferences.claimNewDevCardTeaching(kind: .knight))
+        preferences.tutorialPopupsEnabled = false
+        XCTAssertNil(preferences.claimNewDevCardTeaching(kind: .yearOfPlenty))
+        preferences.tutorialPopupsEnabled = true
+        XCTAssertNil(preferences.claimNewDevCardTeaching(kind: .knight))
+        XCTAssertEqual(preferences.claimNewDevCardTeaching(kind: .yearOfPlenty), false)
+    }
+
+    func testReenabledCategoryReplaysOnlyItsTypesWithoutRepeatingGeneralGuidance() {
+        let preferences = AppPreferences(userDefaults: userDefaults)
+        XCTAssertEqual(preferences.claimNewDevCardTeaching(kind: .knight), true)
+        XCTAssertEqual(preferences.claimNewDevCardTeaching(kind: .monopoly), false)
+        XCTAssertEqual(preferences.claimNewDevCardTeaching(kind: .victoryPoint), false)
+        preferences.setTip(.actionCardTiming, enabled: false)
+        preferences.setTip(.actionCardTiming, enabled: true)
+        let reopened = AppPreferences(userDefaults: userDefaults)
+        XCTAssertEqual(reopened.claimNewDevCardTeaching(kind: .knight), false)
+        XCTAssertEqual(reopened.claimNewDevCardTeaching(kind: .monopoly), false)
+        XCTAssertNil(reopened.claimNewDevCardTeaching(kind: .victoryPoint))
+        reopened.setTip(.victoryPointScoring, enabled: false)
+        reopened.setTip(.victoryPointScoring, enabled: true)
+        XCTAssertEqual(reopened.claimNewDevCardTeaching(kind: .victoryPoint), false)
+        XCTAssertNil(reopened.claimNewDevCardTeaching(kind: .knight))
+    }
+
+    func testEnableAllRestartsGeneralAndTypeGuidanceWithoutChangingOtherSettings() {
+        let preferences = AppPreferences(userDefaults: userDefaults)
+        preferences.skipsAnimations = true
+        XCTAssertEqual(preferences.claimNewDevCardTeaching(kind: .knight), true)
+        XCTAssertEqual(preferences.claimNewDevCardTeaching(kind: .victoryPoint), false)
+        preferences.enableAllTutorialTips()
+        let reopened = AppPreferences(userDefaults: userDefaults)
+        XCTAssertEqual(reopened.claimNewDevCardTeaching(kind: .knight), true)
+        XCTAssertEqual(reopened.claimNewDevCardTeaching(kind: .victoryPoint), false)
+        XCTAssertTrue(reopened.skipsAnimations)
+    }
+
+    func testLearnedTypeStorageRejectsUnknownValues() {
+        userDefaults.set(["unknown", "knight"], forKey: AppPreferences.learnedDevCardKindsKey)
+        userDefaults.set(true, forKey: AppPreferences.devCardGeneralIntroSeenKey)
+        let preferences = AppPreferences(userDefaults: userDefaults)
+        XCTAssertNil(preferences.claimNewDevCardTeaching(kind: .knight))
+        XCTAssertEqual(preferences.claimNewDevCardTeaching(kind: .monopoly), false)
+        XCTAssertEqual(userDefaults.stringArray(forKey: AppPreferences.learnedDevCardKindsKey),
+                       ["knight", "monopoly"])
+    }
+
     func testTutorialDisableAndReenablePersistAcrossPreferenceInstances() {
         let initial = AppPreferences(userDefaults: userDefaults)
         initial.tutorialPopupsEnabled = false

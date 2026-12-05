@@ -1,5 +1,6 @@
 import ULS_CoreGame
 import XCTest
+import UIKit
 @testable import MessagesExtensionSupport
 
 final class GameDevCardPanelModelBuilderTests: XCTestCase {
@@ -177,6 +178,50 @@ final class GameDevCardPanelModelBuilderTests: XCTestCase {
         )
         XCTAssertTrue(selectedStage.canConfirm)
         XCTAssertTrue(selectedStage.draftSummary?.contains("ore") == true)
+    }
+
+    func testMultipleSameTurnPurchasesKeepOneCountLineAndVPHasNoTiming() throws {
+        let state = makeState(currentPlayer: "A", resourcesByPlayer: ["A": .zero, "B": .zero],
+            devCardsByPlayer: ["A": DevCardInventoryV1(knight: 1, victoryPoint: 1)],
+            newDevCardsByPlayer: ["A": DevCardInventoryV1(knight: 2, monopoly: 2, victoryPoint: 1)])
+        let panel = try XCTUnwrap(GameDevCardPanelModelBuilder.build(state: state, actingAs: "A"))
+        let knight = try XCTUnwrap(panel.cards.first { $0.kind == .knight })
+        XCTAssertEqual(knight.count, 3)
+        XCTAssertEqual(knight.compactStatus, "1 ready · 2 new")
+        XCTAssertEqual(panel.cards.first { $0.kind == .monopoly }?.compactStatus, "2 new")
+        let vp = try XCTUnwrap(panel.cards.first { $0.kind == .victoryPoint })
+        XCTAssertEqual(vp.count, 2)
+        XCTAssertEqual(vp.compactStatus, "")
+    }
+
+    func testSpentActionKeepsOldAndNewCardsDistinct() throws {
+        let state = makeState(currentPlayer: "A", resourcesByPlayer: ["A": .zero, "B": .zero],
+            devCardsByPlayer: ["A": DevCardInventoryV1(knight: 2)],
+            newDevCardsByPlayer: ["A": DevCardInventoryV1(knight: 2)],
+            devCardActionPlayedThisTurn: true)
+        let panel = try XCTUnwrap(GameDevCardPanelModelBuilder.build(state: state, actingAs: "A"))
+        let knight = try XCTUnwrap(panel.cards.first { $0.kind == .knight })
+        XCTAssertEqual(knight.compactStatus, "2 held · 2 new")
+        XCTAssertFalse(knight.isEnabled)
+    }
+
+    func testLegalCountExtremesFitOwnedCardStatusWidth() throws {
+        // Knights have the largest inventory (14). Ready and held are mutually exclusive.
+        for old in 0...14 {
+            for new in 0...(14 - old) where old + new > 0 {
+                for actionSpent in [false, true] {
+                    let state = makeState(currentPlayer: "A", resourcesByPlayer: ["A": .zero, "B": .zero],
+                        devCardsByPlayer: ["A": DevCardInventoryV1(knight: old)],
+                        newDevCardsByPlayer: ["A": DevCardInventoryV1(knight: new)],
+                        devCardActionPlayedThisTurn: actionSpent)
+                    let panel = try XCTUnwrap(GameDevCardPanelModelBuilder.build(state: state, actingAs: "A"))
+                    let card = try XCTUnwrap(panel.cards.first { $0.kind == .knight })
+                    XCTAssertEqual(card.count, old + new)
+                    let width = (card.compactStatus as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: 9)]).width
+                    XCTAssertLessThanOrEqual(width * 0.85, 66, card.compactStatus)
+                }
+            }
+        }
     }
 
     private func makeState(

@@ -87,6 +87,19 @@ struct GameDevCardTileModel: Identifiable, Equatable {
     let isEnabled: Bool
     let isSelected: Bool
 
+    var readyCount: Int = 0
+    var heldCount: Int = 0
+    var newCount: Int = 0
+
+    var compactStatus: String {
+        guard kind != .victoryPoint else { return "" }
+        var parts: [String] = []
+        if readyCount > 0 { parts.append("\(readyCount) ready") }
+        if heldCount > 0 { parts.append("\(heldCount) held") }
+        if newCount > 0 { parts.append("\(newCount) new") }
+        return parts.joined(separator: " · ")
+    }
+
     var id: GameDevCardVisualKind { kind }
 }
 

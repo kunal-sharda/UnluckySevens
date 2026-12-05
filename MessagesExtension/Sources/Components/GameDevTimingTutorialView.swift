@@ -8,20 +8,13 @@ struct GameDevTimingTutorialView: View {
     let onDisableTutorialPopups: () -> Void
     let onDisableTip: () -> Void
     var onEnableTip: () -> Void = {}
+    var showsGeneralGuidance = false
 
     private var newCard: GameDevCardTileModel? {
         guard panel.newCounts.contains(where: { $0.title == kind.title && $0.count > 0 }) else {
             return nil
         }
         return panel.cards.first { $0.kind == kind }
-    }
-
-    private var usesPolishedPreview: Bool {
-        #if DEBUG
-        UserDefaults.standard.bool(forKey: "uls.debug.devCardsPolishPreview")
-        #else
-        false
-        #endif
     }
 
     var body: some View {
@@ -70,19 +63,6 @@ struct GameDevTimingTutorialView: View {
             }
 
             VStack(alignment: .leading, spacing: 8) {
-                if !usesPolishedPreview {
-                HStack(spacing: 7) {
-                    Text("Hand")
-                    Image(systemName: "chevron.right")
-                        .font(.caption2.weight(.semibold))
-                        .accessibilityHidden(true)
-                    Text("Dev Cards")
-                }
-                .font(.subheadline.weight(.semibold))
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Find it in Hand, then Dev Cards")
-
-                }
                 Text(explanation)
                     .font(GameTheme.bodyFont)
                     .foregroundStyle(GamePhysicalTurnPalette.primaryText.opacity(0.85))
@@ -90,7 +70,15 @@ struct GameDevTimingTutorialView: View {
                     .accessibilityIdentifier("uls.tutorial.devTiming.explanation")
             }
 
-            VStack(spacing: usesPolishedPreview ? 12 : 0) {
+            if showsGeneralGuidance {
+                Text("Find your Dev Cards beside your resources. Play one action card per turn, before or after rolling. New action cards wait until your next turn. VP cards count immediately.")
+                    .font(.subheadline)
+                    .foregroundStyle(GamePhysicalTurnPalette.primaryText.opacity(0.85))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("uls.tutorial.devTiming.generalGuidance")
+            }
+
+            VStack(spacing: 12) {
                 Button(action: onDismiss) {
                     Text("Got it")
                         .font(.subheadline.weight(.semibold))
@@ -109,18 +97,12 @@ struct GameDevTimingTutorialView: View {
     }
 
     private var explanation: String {
-        if usesPolishedPreview {
-            switch kind {
-            case .knight: return "Move the robber and steal one resource card."
-            case .monopoly: return "Choose a resource and take all cards of that type from the other players."
-            case .yearOfPlenty: return "Take two resource cards of your choice from the Bank."
-            case .roadBuilding: return "Build up to two roads for free."
-            case .victoryPoint: return "Gain one hidden victory point. It reveals automatically when you win."
-            }
+        switch kind {
+        case .knight: "Move the robber and steal one resource card."
+        case .monopoly: "Choose a resource and take all cards of that type from the other players."
+        case .yearOfPlenty: "Take two resource cards of your choice from the Bank."
+        case .roadBuilding: "Build up to two roads for free."
+        case .victoryPoint: "Gain one hidden victory point that reveals automatically when you win."
         }
-        if kind == .victoryPoint {
-            return "This point counts immediately, even on the turn you buy it. It stays private and reveals automatically when your total reaches 10 on your turn. You never need to play it."
-        }
-        return "Your card is now in your hand. You cannot play it on the turn you buy it. From your next turn, you may play one action Dev Card per turn, before or after rolling."
     }
 }

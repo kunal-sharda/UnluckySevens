@@ -4106,6 +4106,74 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         try verifyGameplayDevPurchase(captureTiming: true, captureBank: true)
     }
 
+    func testDevPurchaseTeachingCadence() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Dev purchase cadence")
+        prepareExpandedScreenshot()
+        let teachingClose = messages.buttons["uls.purchase.close"].firstMatch
+        if teachingClose.waitForExistence(timeout: 2) { teachingClose.tap() }
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        XCTAssertTrue(board.waitForExistence(timeout: 4))
+        let boardFrame = board.frame
+        let initial = gameplayActionEvidenceValue()
+        XCTAssertTrue(initial.contains("rev=9"), initial)
+
+        func purchase(expectedRevision: Int, newInventory: String) -> String {
+            let before = gameplayActionEvidenceValue()
+            let deck = turnElement(identifier: "uls.tabletop.devDeck", labels: ["Dev Cards"])
+            XCTAssertTrue(waitForHittable(deck, timeout: 4))
+            deck.tap()
+            XCTAssertEqual(gameplayActionEvidenceValue(), before, "Deck inspection must not publish.")
+            XCTAssertEqual(board.frame, boardFrame, "Purchase inspection must preserve board geometry.")
+            let buy = messages.buttons["uls.purchase.confirm"].firstMatch
+            XCTAssertTrue(waitForHittable(buy, timeout: 4))
+            buy.tap()
+            let after = waitForGameplayActionEvidenceChange(from: before, timeout: 6)
+            XCTAssertTrue(after.contains("rev=\(expectedRevision)"), after)
+            XCTAssertTrue(after.contains("status=Published dev-card purchase"), after)
+            XCTAssertTrue(after.contains(newInventory), after)
+            XCTAssertEqual(board.frame, boardFrame, "A purchase must preserve board geometry.")
+            attachGameplayActionEvidence(name: "Dev purchase revision \(expectedRevision)", before: before, after: after)
+            return after
+        }
+
+        let first = purchase(expectedRevision: 10, newInventory: "/new:k:1, m:0, yop:0, rb:0, vp:1")
+        let dismiss = messages.buttons["uls.tutorial.devTiming.dismiss"].firstMatch
+        let general = messages.descendants(matching: .any)["uls.tutorial.devTiming.generalGuidance"].firstMatch
+        XCTAssertTrue(waitForHittable(dismiss, timeout: 4))
+        XCTAssertTrue(general.exists, "The first purchased type must include general Dev guidance.")
+        attachScreenshot(named: "Dev cadence 01 - First Knight with general guidance")
+        dismiss.tap()
+        XCTAssertEqual(gameplayActionEvidenceValue(), first, "Dismissing teaching must not publish.")
+
+        let second = purchase(expectedRevision: 11, newInventory: "/new:k:2, m:0, yop:0, rb:0, vp:1")
+        XCTAssertFalse(dismiss.waitForExistence(timeout: 2), "Another Knight must not repeat its tip.")
+        let owned = messages.buttons["uls.physicalProps.ownedDevCards"].firstMatch
+        XCTAssertTrue(waitForHittable(owned, timeout: 4))
+        owned.tap()
+        let knight = turnElement(identifier: "uls.physicalProps.devCard.knight", labels: [])
+        XCTAssertTrue(knight.waitForExistence(timeout: 4))
+        XCTAssertEqual(knight.value as? String, "1 ready · 2 new")
+        let vp = turnElement(identifier: "uls.physicalProps.devCard.victoryPoint", labels: [])
+        XCTAssertTrue(vp.exists)
+        XCTAssertEqual(vp.label, "2 hidden VP")
+        XCTAssertEqual(vp.value as? String ?? "", "", "VP must not display ready or new status.")
+        XCTAssertEqual(board.frame, boardFrame, "Owned cards must preserve board geometry.")
+        XCTAssertEqual(gameplayActionEvidenceValue(), second, "Owned-card inspection must not publish.")
+        attachScreenshot(named: "Dev cadence 02 - One ready and two new Knights")
+        // The public deck remains available from the owned spread and resets the local route.
+        let third = purchase(expectedRevision: 12, newInventory: "/new:k:2, m:1, yop:0, rb:0, vp:1")
+        XCTAssertTrue(waitForHittable(dismiss, timeout: 4))
+        XCTAssertFalse(general.exists, "A later new type must show only its effect.")
+        let effect = messages.descendants(matching: .any)["uls.tutorial.devTiming.explanation"].firstMatch
+        XCTAssertTrue(effect.exists)
+        XCTAssertEqual(effect.label, "Choose a resource and take all cards of that type from the other players.")
+        attachScreenshot(named: "Dev cadence 03 - New Monopoly effect only")
+        dismiss.tap()
+        XCTAssertEqual(gameplayActionEvidenceValue(), third, "Later teaching dismissal must not publish.")
+        XCTAssertEqual(board.frame, boardFrame)
+    }
+
     private func verifyGameplayDevPurchase(captureTiming: Bool, captureBank: Bool = false) throws {
         openUnluckySevensExtension()
         waitForUXLabChrome()

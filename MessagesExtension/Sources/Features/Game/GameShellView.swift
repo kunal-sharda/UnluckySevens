@@ -3,6 +3,7 @@ import SwiftUI
 import ULS_CoreGame
 
 struct GameShellView: View {
+    @State private var purchasedDevShowsGeneralGuidance = false
     @State private var selectedPlayerID: String?
     @State private var playerDetailsReturnToRoster = false
 
@@ -1411,7 +1412,8 @@ struct GameShellView: View {
                                     onDisableTip: {
                                         preferences.setTip(.newCard(purchasedDevKind), enabled: false)
                                     },
-                                    onEnableTip: { preferences.setTip(.newCard(purchasedDevKind), enabled: true) }).padding(12)
+                                    onEnableTip: { preferences.setTip(.newCard(purchasedDevKind), enabled: true) },
+                                    showsGeneralGuidance: purchasedDevShowsGeneralGuidance).padding(12)
                             }.frame(width: shellSize.width, height: shellSize.height).zIndex(6)
                         }
                         if resolvedMode == .devCardRoadBuildingFirst || resolvedMode == .devCardRoadBuildingSecond {
@@ -1532,7 +1534,9 @@ struct GameShellView: View {
         .onReceive(viewModel.$isSendingGameUpdate.removeDuplicates()) { isSendingGameUpdate = $0 }
         .onReceive(viewModel.$devPurchaseTutorialToken.dropFirst()) { _ in
             showsDevPurchase = false
-            if let kind = viewModel.devPurchaseTutorialKind, preferences.shouldShowTip(.newCard(kind)) {
+            if let kind = viewModel.devPurchaseTutorialKind,
+               let showGeneral = preferences.claimNewDevCardTeaching(kind: kind) {
+                purchasedDevShowsGeneralGuidance = showGeneral
                 purchasedDevKind = kind
             } else {
                 purchasedDevKind = nil

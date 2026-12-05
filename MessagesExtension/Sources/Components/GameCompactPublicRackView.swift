@@ -8,14 +8,6 @@ struct GameCompactPublicRackView: View {
     let onBank: () -> Void
     let onDevelopment: () -> Void
 
-    private var usesDevPolishPreview: Bool {
-        #if DEBUG
-        UserDefaults.standard.bool(forKey: "uls.debug.devCardsPolishPreview")
-        #else
-        false
-        #endif
-    }
-
     var body: some View {
         HStack {
             Button(action: onBank) {
@@ -27,7 +19,7 @@ struct GameCompactPublicRackView: View {
                                     if revealsBankCounts {
                                         levels(GamePublicPileLevel.resourceFilledSegments(remaining: chip.count))
                                             .padding(.bottom, 3)
-                                            .offset(x: usesDevPolishPreview ? -3 : 0)
+                                            .offset(x: -3)
                                     }
                                 }
                         }

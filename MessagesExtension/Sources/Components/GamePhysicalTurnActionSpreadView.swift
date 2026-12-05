@@ -157,8 +157,9 @@ struct GamePhysicalTurnActionSpreadView: View {
         }
         .padding(.vertical, 2)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("uls.physicalProps.devChooser")
-        .accessibilityLabel("Playable Dev Cards")
+        .accessibilityLabel("Owned Dev Cards")
         .gameTutorialTarget(.devChooser)
     }
 

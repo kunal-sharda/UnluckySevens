@@ -477,7 +477,8 @@ enum GameDevCardPanelModelBuilder {
                 ),
                 actionKind: action?.kind,
                 isEnabled: action != nil,
-                isSelected: selectedActionKind == kind.actionKind
+                isSelected: selectedActionKind == kind.actionKind,
+                readyCount: playable, heldCount: held, newCount: new
             )
         }
     }
