@@ -1,2 +1,2 @@
-testWoodCornerTabsScoreBadgeAvatarSix|long-username-players|host
+# Owner selected B; avatar-only comparison retired. No style flag needed.
 testWoodCornerTabsScoreBadgeSix|long-username-players|host

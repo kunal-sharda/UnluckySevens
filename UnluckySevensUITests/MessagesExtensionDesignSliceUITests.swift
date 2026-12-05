@@ -1877,7 +1877,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         for id in ["host", "alice", "ben", "jules", "preview-five", "preview-six"] {
             let seat = turnElement(identifier: "uls.preview.cornerSeat.\(id)", labels: [])
             XCTAssertTrue(seat.isHittable)
-            XCTAssertEqual(seat.frame.width, 96, accuracy: 0.5)
+            XCTAssertEqual(seat.frame.width, 112, accuracy: 0.5)
             XCTAssertGreaterThanOrEqual(seat.frame.height, 44 - 0.001)
         }
         attachScreenshot(named: "Player details - Compact six-seat table")
@@ -1956,12 +1956,10 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
     func testWoodCornerTabsLongUsernamesFour() throws { assertLongUsernameTabs(count: 4) }
     func testWoodCornerTabsLongUsernamesSix() throws { assertLongUsernameTabs(count: 6) }
 
-    func testWoodCornerTabsScoreBadgeFour() throws { assertLongUsernameTabs(count: 4, scoreBadge: true) }
-    func testWoodCornerTabsScoreBadgeSix() throws { assertLongUsernameTabs(count: 6, scoreBadge: true) }
+    func testWoodCornerTabsScoreBadgeFour() throws { assertLongUsernameTabs(count: 4, captureDetails: false) }
+    func testWoodCornerTabsScoreBadgeSix() throws { assertLongUsernameTabs(count: 6, captureDetails: false) }
 
-    func testWoodCornerTabsScoreBadgeAvatarSix() throws { assertLongUsernameTabs(count: 6, scoreBadge: true, avatarsOnly: true) }
-
-    private func assertLongUsernameTabs(count: Int, scoreBadge: Bool = false, avatarsOnly: Bool = false) {
+    private func assertLongUsernameTabs(count: Int, captureDetails: Bool = true) {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Long username table")
         hideUXLabChromeWithoutChangingFixture()
@@ -1979,17 +1977,17 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             XCTAssertTrue(seat.isHittable)
             XCTAssertEqual(seat.label, name, "Accessible username stays complete")
             XCTAssertEqual(seat.value as? String, points)
-            XCTAssertEqual(seat.frame.width, avatarsOnly ? 60 : (scoreBadge ? (count == 6 ? 112 : 140) : (count == 6 ? 96 : 108)), accuracy: 0.5)
+            XCTAssertEqual(seat.frame.width, count == 6 ? 112 : 140, accuracy: 0.5)
             XCTAssertGreaterThanOrEqual(seat.frame.height, 44 - 0.001)
             assertElement(seat, isContainedIn: boardFrame, message: "Username tab stays inside ocean")
         }
-        attachScreenshot(named: "\(avatarsOnly ? "Avatars and score circles" : (scoreBadge ? "Usernames and score circles" : "Long usernames")) - \(count) players")
+        attachScreenshot(named: "Wooden usernames and score circles - \(count) players")
         if count == 6 {
             turnElement(identifier: "uls.preview.cornerSeat.alice", labels: []).tap()
             let close = messages.buttons["uls.playerDetails.close"].firstMatch
             XCTAssertTrue(close.waitForExistence(timeout: 5))
             XCTAssertTrue(messages.staticTexts["LongestRoadEnjoyer"].firstMatch.exists)
-            if !scoreBadge { attachScreenshot(named: "Long usernames - Tapped player") }
+            if captureDetails { attachScreenshot(named: "Long usernames - Tapped player") }
             close.tap()
             XCTAssertTrue(local.isHittable)
         }
@@ -2034,7 +2032,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             let seat = turnElement(identifier: "uls.preview.cornerSeat.\(id)", labels: [])
             XCTAssertTrue(seat.isHittable)
             XCTAssertGreaterThanOrEqual(seat.frame.width, 44 - 0.001)
-            XCTAssertLessThanOrEqual(seat.frame.width, 108.5)
+            XCTAssertLessThanOrEqual(seat.frame.width, count >= 5 ? 112.5 : 140.5)
             XCTAssertGreaterThanOrEqual(seat.frame.height, 44 - 0.001)
             assertElement(seat, isContainedIn: board.frame, message: "Seats attach inside the ocean edges")
             for frame in frames { XCTAssertFalse(frame.intersects(seat.frame), "Seat targets must not overlap") }
