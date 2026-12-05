@@ -29,17 +29,8 @@ struct GameIncomingTradePanelPreview: View {
                     .accessibilityIdentifier("uls.preview.incoming.close")
             }
 
-            HStack(alignment: .top, spacing: 12) {
-                GameIncomingExchangeSidePreview(title: "You give", chips: offer.receive,
-                                                identifier: "uls.preview.incoming.give")
-                Image(systemName: "arrow.right")
-                    .font(.headline)
-                    .foregroundStyle(GamePhysicalTurnPalette.selectedKeyline)
-                    .padding(.top, 48)
-                    .accessibilityHidden(true)
-                GameIncomingExchangeSidePreview(title: "You get", chips: offer.give,
-                                                identifier: "uls.preview.incoming.get")
-            }
+            GameTradeExchangePreview(give: offer.receive, receive: offer.give,
+                                     identifier: "uls.preview.incoming")
 
             GameTradeResponderActionRow(actions: actions, onAccept: onAccept,
                                         onDecline: onDecline, onCounter: onCounter)

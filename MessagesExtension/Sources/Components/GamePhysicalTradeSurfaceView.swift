@@ -404,6 +404,19 @@ struct GamePhysicalTradeSurfaceView: View {
                 }
             }
 
+            #if DEBUG
+            if preservesHand && draft.isCounter {
+                GameTradeExchangePreview(
+                    give: Self.resources.map { GameHandChip(resource: $0, count: count($0, in: draft.give)) }
+                        .filter { $0.count > 0 },
+                    receive: Self.resources.map { GameHandChip(resource: $0, count: count($0, in: draft.receive)) }
+                        .filter { $0.count > 0 },
+                    identifier: "uls.preview.counterReview"
+                )
+                .padding(.vertical, 8)
+            }
+            #endif
+
             VStack(spacing: 8) {
                 if draft.isCounter {
                     if let summary = recipientSummaries.first(where: { $0.id == draft.recipients.first }) {
