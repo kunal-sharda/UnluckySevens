@@ -4102,7 +4102,11 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         try verifyGameplayDevPurchase(captureTiming: false)
     }
 
-    private func verifyGameplayDevPurchase(captureTiming: Bool) throws {
+    func testDevPolishBankAndOwnedCards() throws {
+        try verifyGameplayDevPurchase(captureTiming: true, captureBank: true)
+    }
+
+    private func verifyGameplayDevPurchase(captureTiming: Bool, captureBank: Bool = false) throws {
         openUnluckySevensExtension()
         waitForUXLabChrome()
         loadTurnGameplaySlice()
@@ -4110,6 +4114,17 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         if teachingClose.waitForExistence(timeout: 2) { teachingClose.tap() }
 
         let before = gameplayActionEvidenceValue()
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let originalBoardFrame = board.frame
+        if captureBank {
+            let bank = turnElement(identifier: "uls.tabletop.bankRack", labels: ["Bank"])
+            XCTAssertTrue(waitForHittable(bank, timeout: 4))
+            bank.tap()
+            XCTAssertEqual(gameplayActionEvidenceValue(), before, "Bank inspection must not publish")
+            XCTAssertEqual(board.frame, originalBoardFrame, "Bank inspection must preserve the board frame")
+            attachScreenshot(named: "Dev polish 01 - Bank and Dev supply revealed")
+            bank.tap()
+        }
         let devDeck = turnElement(identifier: "uls.tabletop.devDeck", labels: ["Dev Cards"])
         XCTAssertTrue(devDeck.waitForExistence(timeout: 8))
         XCTAssertTrue(devDeck.isHittable)
@@ -4118,7 +4133,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(gameplayActionEvidenceValue(), before, "Inspecting the deck must not buy")
         let buy = messages.buttons["uls.purchase.confirm"].firstMatch
         XCTAssertTrue(waitForHittable(buy, timeout: 4))
-        if captureTiming { attachScreenshot(named: "Dev Cards 01 - Inspect before buying") }
+        if captureTiming && !captureBank { attachScreenshot(named: "Dev Cards 01 - Inspect before buying") }
         buy.tap()
         let after = waitForGameplayActionEvidenceChange(from: before, timeout: 6)
         XCTAssertTrue(after.contains("rev=10"), after)
@@ -4136,6 +4151,9 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             XCTAssertTrue(waitForHittable(owned, timeout: 4))
             owned.tap()
             XCTAssertTrue(turnElement(identifier: "uls.physicalProps.devChooser", labels: []).waitForExistence(timeout: 4))
+            if captureBank {
+                XCTAssertEqual(board.frame, originalBoardFrame, "Owned cards must preserve the board frame")
+            }
             attachScreenshot(named: "Dev Cards 03 - Owned cards and playability")
             XCTAssertEqual(gameplayActionEvidenceValue(), after, "Inspecting owned cards must not play one")
         }

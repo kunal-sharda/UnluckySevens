@@ -110,9 +110,13 @@ struct GameDevTimingTutorialView: View {
 
     private var explanation: String {
         if usesPolishedPreview {
-            return kind == .victoryPoint
-                ? "This point counts immediately. It stays hidden until you win on your turn."
-                : "Find it beside your resource cards. Play one action Dev Card per turn, before or after rolling."
+            switch kind {
+            case .knight: return "Move the robber and steal one resource card."
+            case .monopoly: return "Choose a resource and take all cards of that type from the other players."
+            case .yearOfPlenty: return "Take two resource cards of your choice from the Bank."
+            case .roadBuilding: return "Build up to two roads for free."
+            case .victoryPoint: return "Gain one hidden victory point. It reveals automatically when you win."
+            }
         }
         if kind == .victoryPoint {
             return "This point counts immediately, even on the turn you buy it. It stays private and reveals automatically when your total reaches 10 on your turn. You never need to play it."

@@ -91,10 +91,10 @@ struct GamePhysicalDevCardPropView: View {
     }
 
     private var polishedCard: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: 2) {
             GameTabletopPortraitCardView(
                 face: .ownedDevelopment(card.kind),
-                size: CGSize(width: 34, height: 40),
+                size: CGSize(width: 24, height: 24),
                 stackDepth: min(card.count, 2)
             )
             .overlay {
@@ -104,17 +104,17 @@ struct GamePhysicalDevCardPropView: View {
                 }
             }
             Text(card.kind == .victoryPoint ? "\(card.count) hidden VP" : card.kind.title)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(GamePhysicalTurnPalette.primaryText)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(width: 66, height: 26, alignment: .center)
+                .frame(width: 66, height: 24, alignment: .center)
             Text(card.kind == .victoryPoint ? "" : card.statusText.replacingOccurrences(of: " · ", with: "\n").replacingOccurrences(of: " new this turn", with: " new"))
-                .font(.system(size: 10))
+                .font(.system(size: 9))
                 .foregroundStyle(GamePhysicalTurnPalette.primaryText.opacity(0.85))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(width: 66, height: 24, alignment: .top)
+                .frame(width: 66, height: 20, alignment: .top)
         }
         .frame(width: 66)
         .contentShape(Rectangle())
