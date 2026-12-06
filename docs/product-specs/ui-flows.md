@@ -141,7 +141,7 @@ The normal active-player screen has five stable zones:
 
 Behavioral requirements:
 
-- The top area exposes Settings, current turn/roll state, and Game Information. Game Information keeps the roster visible, links to the read-only Player Record, and owns a progressive-disclosure menu for lifecycle actions on the currently bubble-bound game.
+- The top area exposes Settings, current turn/roll state, and eligible End Turn. During setup and turn, Settings → Game Information closes Settings and opens the existing Game Information panel without remounting the board. Lobby and finished-game Settings omit that entry. Player tabs continue to open individual details directly. Game Information keeps the roster visible, links to the read-only Player Record, and owns a progressive-disclosure menu for lifecycle actions on the currently bubble-bound game.
 - Bank reveal shows qualitative three-segment supply levels only. Exact public counts remain concealed visually and through accessibility.
 - Public Dev Cards and privately owned Dev Cards remain distinct.
 - The public Dev pile is the sole Buy Dev affordance; Buy Dev does not appear under Build.
@@ -155,7 +155,7 @@ Behavioral requirements:
 
 ## Upper Amber Instruction
 
-The upper instruction is the short action heading centered between Settings and Game Information with a small amber line beneath it. It is a shared presentation surface, not general status text.
+The upper instruction is a short action heading centered in the header, with a small amber line beneath it. Settings stays at the leading edge; the trailing edge holds End Turn when eligible or preserves balancing space. It is a shared presentation surface, not general status text.
 
 ### Contract
 

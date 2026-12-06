@@ -4,9 +4,7 @@ struct GamePhysicalTurnTopBarView: View {
     let title: String
     let subtitle: String
     var prompt: GamePhysicalTurnHeaderPrompt? = nil
-    let isGameInfoOpen: Bool
     let onSettingsTap: () -> Void
-    let onGameInfoTap: () -> Void
     let onEndTurn: (() -> Void)?
     let emphasizesEndTurn: Bool
 
@@ -14,18 +12,14 @@ struct GamePhysicalTurnTopBarView: View {
         title: String,
         subtitle: String,
         prompt: GamePhysicalTurnHeaderPrompt? = nil,
-        isGameInfoOpen: Bool,
         onSettingsTap: @escaping () -> Void,
-        onGameInfoTap: @escaping () -> Void,
         onEndTurn: (() -> Void)? = nil,
         emphasizesEndTurn: Bool = false
     ) {
         self.title = title
         self.subtitle = subtitle
         self.prompt = prompt
-        self.isGameInfoOpen = isGameInfoOpen
         self.onSettingsTap = onSettingsTap
-        self.onGameInfoTap = onGameInfoTap
         self.onEndTurn = onEndTurn
         self.emphasizesEndTurn = emphasizesEndTurn
     }
@@ -35,10 +29,6 @@ struct GamePhysicalTurnTopBarView: View {
             HStack(spacing: 4) {
                 iconButton(title: "Settings", systemImage: "gearshape.fill",
                            isSelected: false, action: onSettingsTap)
-                if onEndTurn != nil {
-                    iconButton(title: "Players and game information", systemImage: "person.2.fill",
-                               isSelected: isGameInfoOpen, action: onGameInfoTap)
-                }
             }
             .frame(width: emphasizesEndTurn ? 92 : nil, alignment: .leading)
 
@@ -96,12 +86,8 @@ struct GamePhysicalTurnTopBarView: View {
                 .accessibilityIdentifier("uls.turnObject.endTurn")
                 .frame(width: emphasizesEndTurn ? 92 : nil, alignment: .trailing)
             } else {
-            iconButton(
-                title: "Players and game information",
-                systemImage: "person.2.fill",
-                isSelected: isGameInfoOpen,
-                action: onGameInfoTap
-            )
+                Color.clear.frame(width: 44, height: 44)
+                    .accessibilityHidden(true)
             }
         }
         .padding(.horizontal, 4)

@@ -19,6 +19,7 @@ struct AppSettingsView: View {
     var canResendUpdate: Bool = false
     var onResendUpdate: () -> Void = {}
     var reliabilityStorageUnavailable: () -> Bool = { false }
+    var onGameInformation: (() -> Void)? = nil
     var showsTutorialPopupPreviewSetting = false
     #if DEBUG
     @AppStorage("uls.preview.tutorialPopupsEnabled") private var previewTutorialPopupsEnabled = true
@@ -87,7 +88,7 @@ struct AppSettingsView: View {
     private var sheetHeight: CGFloat {
         if dynamicTypeSize.isAccessibilitySize { return 620 }
         return switch path.last {
-        case nil: 544
+        case nil: onGameInformation == nil ? 544 : 592
         case .help: 232
         case .gameUpdateHelp: canResendUpdate ? 196 : 236
         case .rules, .tutorialTips, .reliability: 620
@@ -133,6 +134,12 @@ struct AppSettingsView: View {
                 currentGameFacts
                 .padding(.top, 12)
                 .padding(.bottom, 6)
+                if let onGameInformation {
+                    Button(action: onGameInformation) {
+                        linkLabel("Game Information", symbol: "info.circle")
+                    }
+                    .accessibilityIdentifier("uls.settings.gameInformation")
+                }
                 divider.padding(.vertical, 14)
                 rulesRow
                 divider.padding(.vertical, 12)

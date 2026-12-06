@@ -3,7 +3,6 @@ import SwiftUI
 struct GamePhysicalSetupTopBarView: View {
     let model: GameSetupPlacementModel
     let onSettingsTap: () -> Void
-    let onGameInfoTap: () -> Void
 
     var body: some View {
         HStack(spacing: 8) {
@@ -32,10 +31,8 @@ struct GamePhysicalSetupTopBarView: View {
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("uls.setup.status")
 
-            Button("Players and game information", systemImage: "person.2.fill", action: onGameInfoTap)
-                .labelStyle(.iconOnly)
-                .font(.system(size: 20, weight: .semibold))
-                .frame(width: 44, height: 44)
+            Color.clear.frame(width: 44, height: 44)
+                .accessibilityHidden(true)
         }
         .foregroundStyle(GamePhysicalTurnPalette.primaryText)
         .padding(.horizontal, 4)

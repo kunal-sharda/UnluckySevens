@@ -253,6 +253,7 @@ struct GameShellView: View {
     @State private var showsDevTeaching = false
     @State private var showsBuildReference = false
     @State private var buildReferenceHasTeaching = false
+    private let gameInfoRequest: Int
     private let isUtilityPresented: Bool
     @State private var isSendingGameUpdate = false
     @State private var roadSubmissionHash: String?
@@ -283,7 +284,8 @@ struct GameShellView: View {
         minimumActionSurfaceHeight: CGFloat? = nil,
         tutorialTradeTarget: GameTutorialTarget? = nil,
         tutorialHeaderTitle: String? = nil,
-        isUtilityPresented: Bool = false
+        isUtilityPresented: Bool = false,
+        gameInfoRequest: Int = 0
     ) {
         self.viewModel = viewModel
         self.onSettingsTap = onSettingsTap
@@ -294,6 +296,7 @@ struct GameShellView: View {
         self.minimumActionSurfaceHeight = minimumActionSurfaceHeight
         self.tutorialTradeTarget = tutorialTradeTarget
         self.tutorialHeaderTitle = tutorialHeaderTitle
+        self.gameInfoRequest = gameInfoRequest
         self.isUtilityPresented = isUtilityPresented
         let initialProjection = viewModel.gameplayShellProjection
         _shellProjection = State(initialValue: initialProjection)
@@ -559,8 +562,7 @@ struct GameShellView: View {
                                 if let setupPlacementModel, isPhysicalSetup {
                                         GamePhysicalSetupTopBarView(
                                             model: setupPlacementModel,
-                                            onSettingsTap: onSettingsTap,
-                                            onGameInfoTap: handleGameInfoToggle
+                                            onSettingsTap: onSettingsTap
                                         )
                                 } else if isPhysicalGameOver,
                                               let endScreen = screenModel.endScreen {
@@ -579,9 +581,7 @@ struct GameShellView: View {
                                                 title: physicalHeaderTitle,
                                                 subtitle: headerModel.statusLine.subtitle,
                                                 prompt: physicalHeaderPrompt,
-                                                isGameInfoOpen: isGameInfoOpen,
                                                 onSettingsTap: onSettingsTap,
-                                                onGameInfoTap: handleGameInfoToggle,
                                                 onEndTurn: showsTopEndTurn ? {
                                                     handleActionSelection(.endTurn, currentMode: resolvedMode,
                                                         availability: screenModel.modeAvailability, actionDock: screenModel.actionDock)
@@ -1563,6 +1563,11 @@ struct GameShellView: View {
             synchronizeNormalTurnContext(with: projection)
             synchronizeTradeOverlay(with: projection, draftContextChanged: draftContextChanged)
             synchronizeDiscardDraft(with: projection.discardPanelModel)
+        }
+        .onChange(of: gameInfoRequest) { _, _ in
+            selectedPlayerID = nil
+            playerDetailsReturnToRoster = false
+            if shellRoute != .gameInfo { handleGameInfoToggle() }
         }
         .onChange(of: screenModel.modeAvailability) { _, availability in
             synchronizeMode(with: availability)

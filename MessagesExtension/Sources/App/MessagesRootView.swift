@@ -5,6 +5,7 @@ struct MessagesRootView: View {
     @ObservedObject var hostLayoutStore: MessagesHostLayoutStore
     let onSettingsTap: () -> Void
     let onRequestExpanded: () -> Void
+    @State private var gameInfoRequest = 0
     @State private var utilityRoute: AppUtilitySheetRoute?
     @State private var appPreferences: AppPreferences
 
@@ -131,7 +132,8 @@ struct MessagesRootView: View {
                                 initialRoute: viewModel.uxTestingForcesCityTargets
                                     ? .build
                                     : viewModel.uxTestingInitialGameRoute,
-                                isUtilityPresented: utilityRoute != nil
+                                isUtilityPresented: utilityRoute != nil,
+                                gameInfoRequest: gameInfoRequest
                             )
                             .id("\(viewModel.gameShellResetToken)-\(viewModel.uxTestingForcesCityTargets)")
                             }
@@ -141,7 +143,8 @@ struct MessagesRootView: View {
                                 onSettingsTap: showGameplaySettings,
                                 onGamesTap: showGames,
                                 preferences: appPreferences,
-                                isUtilityPresented: utilityRoute != nil
+                                isUtilityPresented: utilityRoute != nil,
+                                gameInfoRequest: gameInfoRequest
                             )
                     #endif
                         }
@@ -159,6 +162,9 @@ struct MessagesRootView: View {
                                 canResendUpdate: viewModel.canResendCurrentGameUpdate(),
                                 onResendUpdate: viewModel.resendCurrentGameUpdate,
                                 reliabilityStorageUnavailable: { viewModel.reliabilityStorageUnavailable },
+                                onGameInformation: viewModel.rootRoute == .game
+                                    && viewModel.gameplayShellProjection.gameScreenModel.endScreen == nil
+                                    ? showGameInformation : nil,
                                 showsTutorialPopupPreviewSetting: showsTutorialPopupPreviewSetting
                             )
                             .transition(.opacity)
@@ -263,6 +269,11 @@ struct MessagesRootView: View {
 
     private func showGames() {
         utilityRoute = .playerRecord
+    }
+
+    private func showGameInformation() {
+        utilityRoute = nil
+        gameInfoRequest += 1
     }
 
     private func dismissUtility() {

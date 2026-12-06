@@ -10,8 +10,58 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         expectedTurnActionWellFrame = nil
     }
 
+    func testSettingsGameInformationFromTurn() throws {
+        try verifySettingsGameInformation(fixtureTitle: "Turn after roll", capture: true)
+    }
+
+    func testSettingsGameInformationFromSetup() throws {
+        try verifySettingsGameInformation(fixtureTitle: "Setup placement", capture: false)
+    }
+
+    private func verifySettingsGameInformation(fixtureTitle: String, capture: Bool) throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: fixtureTitle)
+        prepareExpandedScreenshot()
+        let teaching = messages.buttons["uls.purchase.close"].firstMatch
+        if teaching.waitForExistence(timeout: 2) { teaching.tap() }
+        XCTAssertFalse(messages.buttons["Players and game information"].firstMatch.exists)
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        XCTAssertTrue(board.waitForExistence(timeout: 4))
+        let frame = board.frame
+        let before = gameplayActionEvidenceValue()
+        if capture { attachScreenshot(named: "Game Information 01 - Clean header") }
+        let entry = currentGameInformationEntry()
+        XCTAssertTrue(waitForHittable(entry, timeout: 4))
+        XCTAssertGreaterThanOrEqual(entry.frame.height, 44)
+        if capture { attachScreenshot(named: "Game Information 02 - Settings entry") }
+        entry.tap()
+        let info = turnElement(identifier: "uls.turn.gameInfo", labels: [])
+        XCTAssertTrue(info.waitForExistence(timeout: 4))
+        XCTAssertFalse(messages.descendants(matching: .any)["uls.settings.surface"].firstMatch.exists)
+        XCTAssertEqual(board.frame, frame)
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        let actions = messages.buttons["uls.gameInfo.lifecycleActions"].firstMatch
+        XCTAssertTrue(waitForHittable(actions, timeout: 4))
+        actions.tap()
+        for identifier in ["proposeDraw", "resign", "endGame"] {
+            XCTAssertTrue(messages.buttons["uls.games.\(identifier)"].firstMatch.waitForExistence(timeout: 4))
+        }
+        if capture { attachScreenshot(named: "Game Information 03 - Existing game actions") }
+        messages.buttons["uls.games.close"].firstMatch.tap()
+        XCTAssertTrue(info.waitForNonExistence(timeout: 4))
+        XCTAssertEqual(board.frame, frame)
+        let player = turnElement(identifier: "uls.preview.cornerSeat.alice", labels: [])
+        XCTAssertTrue(waitForHittable(player, timeout: 4))
+        player.tap()
+        XCTAssertTrue(messages.descendants(matching: .any)["uls.playerDetails"].firstMatch.waitForExistence(timeout: 4))
+        messages.buttons["uls.playerDetails.close"].firstMatch.tap()
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        XCTAssertEqual(board.frame, frame)
+    }
+
     func testUtilitySettingsIntegration() throws {
         openCurrentUtilitySettings()
+        XCTAssertFalse(messages.buttons["uls.settings.gameInformation"].firstMatch.exists)
         let popups = messages.switches["uls.settings.tutorialPopups"].firstMatch
         XCTAssertTrue(popups.isHittable)
         let original = popups.value as? String
@@ -520,10 +570,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         )
         messages.buttons["Done"].firstMatch.tap()
 
-        let gameInformation = turnElement(
-            identifier: "",
-            labels: ["Players and game information", "Game information"]
-        )
+        let gameInformation = currentGameInformationEntry()
         XCTAssertTrue(gameInformation.waitForExistence(timeout: 4))
         gameInformation.tap()
         let playerRecord = messages.buttons["uls.gameInfo.playerRecord"].firstMatch
@@ -1696,11 +1743,18 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         restore.tap()
     }
 
+    private func currentGameInformationEntry() -> XCUIElement {
+        let entry = messages.buttons["uls.settings.gameInformation"].firstMatch
+        if !entry.exists {
+            let settings = messages.buttons["Settings"].firstMatch
+            if waitForHittable(settings, timeout: 4) { settings.tap() }
+        }
+        _ = entry.waitForExistence(timeout: 4)
+        return entry
+    }
+
     private func openCurrentGameLifecycleMenu() -> XCUIElement {
-        let gameInfo = turnElement(
-            identifier: "",
-            labels: ["Players and game information", "Game information"]
-        )
+        let gameInfo = currentGameInformationEntry()
         XCTAssertTrue(gameInfo.waitForExistence(timeout: 8))
         XCTAssertTrue(waitForHittable(gameInfo, timeout: 4))
         tapCurrentFrame(of: gameInfo)
@@ -2074,7 +2128,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let boardFrame = board.frame
         let mount = boardMountIdentity(of: host)
         let before = gameplayActionEvidenceValue()
-        turnElement(identifier: "", labels: ["Players and game information", "Game information"]).tap()
+        currentGameInformationEntry().tap()
         for id in ["host", "alice"] {
             let row = turnElement(identifier: "uls.gameInfo.player.\(id)", labels: [])
             XCTAssertTrue(row.waitForExistence(timeout: 5))
@@ -4408,7 +4462,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertFalse(explanation.exists)
         XCTAssertTrue(messages.buttons["uls.purchase.confirm"].firstMatch.exists)
         // Players replaces the card rather than opening underneath it.
-        turnElement(identifier: "", labels: ["Players and game information"]).tap()
+        currentGameInformationEntry().tap()
         XCTAssertTrue(messages.buttons["uls.purchase.confirm"].firstMatch.waitForNonExistence(timeout: 3))
         messages.buttons["uls.gameInfo.close"].firstMatch.tap()
         messages.buttons["uls.tabletop.devDeck"].firstMatch.tap()
@@ -5010,10 +5064,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let fixedTurnObjectFrames = turnObjects.map(\.frame)
         attachScreenshot(named: "Responsive 01 - Normal Turn")
 
-        let gameInfo = turnElement(
-            identifier: "",
-            labels: ["Players and game information", "Game information"]
-        )
+        let gameInfo = currentGameInformationEntry()
         XCTAssertTrue(gameInfo.waitForExistence(timeout: 4))
         gameInfo.tap()
         let gameInfoSurface = turnElement(identifier: "uls.turn.gameInfo", labels: [])
@@ -5302,10 +5353,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         )
         XCTAssertFalse(endButton.isSelected)
 
-        let gameInfo = turnElement(
-            identifier: "",
-            labels: ["Players and game information", "Game information"]
-        )
+        let gameInfo = currentGameInformationEntry()
         XCTAssertTrue(gameInfo.waitForExistence(timeout: 4))
         gameInfo.tap()
         let gameInfoSurface = turnElement(identifier: "uls.turn.gameInfo", labels: [])
@@ -5986,10 +6034,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         )
         collapseUXLabPanelIfExpanded()
 
-        let gameInfo = turnElement(
-            identifier: "",
-            labels: ["Players and game information", "Game information"]
-        )
+        let gameInfo = currentGameInformationEntry()
         XCTAssertTrue(gameInfo.waitForExistence(timeout: 4))
         gameInfo.tap()
         XCTAssertTrue(
@@ -6056,10 +6101,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             "Closing Game Information must remove its interactive surface."
         )
         XCTAssertTrue(
-            turnElement(
-                identifier: "",
-                labels: ["Players and game information", "Game information"]
-            ).waitForExistence(timeout: 4),
+            currentGameInformationEntry().waitForExistence(timeout: 4),
             "Closing Game Information must restore the gameplay entry point."
         )
 
@@ -8134,13 +8176,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             return true
         }
 
-        let gameInformation = firstExistingElement(
-            [
-                messages.buttons["Players and game information"].firstMatch,
-                messages.buttons["Game information"].firstMatch,
-            ],
-            timeout: 2
-        )
+        let gameInformation = currentGameInformationEntry()
         guard gameInformation.waitForExistence(timeout: 4) else {
             return false
         }
@@ -8174,13 +8210,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
                 continue
             }
 
-            let gameInformation = firstExistingElement(
-                [
-                    messages.buttons["Players and game information"].firstMatch,
-                    messages.buttons["Game information"].firstMatch,
-                ],
-                timeout: 1
-            )
+            let gameInformation = currentGameInformationEntry()
             if gameInformation.exists {
                 tapCurrentFrame(of: gameInformation)
                 RunLoop.current.run(until: Date().addingTimeInterval(0.3))
@@ -8298,13 +8328,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
     }
 
     private func openInlineGamesFromCurrentSurface() {
-        let gameInformation = firstExistingElement(
-            [
-                messages.buttons["Players and game information"].firstMatch,
-                messages.buttons["Game information"].firstMatch,
-            ],
-            timeout: 4
-        )
+        let gameInformation = currentGameInformationEntry()
         XCTAssertTrue(gameInformation.waitForExistence(timeout: 4))
         tapCurrentFrame(of: gameInformation)
 
