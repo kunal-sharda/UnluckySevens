@@ -248,9 +248,6 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
   if [[ "$TEST_NAME" == testWoodCornerTabs* || "$TEST_NAME" == testCollapsibleOpponentRosterPreview || "$TEST_NAME" == testCompactPersonalScorePreview || "$TEST_NAME" == testPlayerDetailsPreview || "$TEST_NAME" == testFiveOpponentDetailsPreview ]]; then
     /usr/libexec/PlistBuddy -c 'Add :uls.debug.playerDetails bool true' "$PREFERENCES_PATH"
   fi
-  if [[ "$TEST_NAME" == testSixPlayerRosterCompactPreview || "$TEST_NAME" == testFiveOpponentDetailsPreview ]]; then
-    /usr/libexec/PlistBuddy -c 'Add :uls.debug.sixPlayerRoster bool true' "$PREFERENCES_PATH"
-  fi
   if [[ "$TEST_NAME" == testPlayerSeatsPreview || "$TEST_NAME" == testBottomRosterFourPlayersPreview || "$TEST_NAME" == testSixPlayerRosterCompactPreview || "$TEST_NAME" == testWoodCornerTabs* || "$TEST_NAME" == testCollapsibleOpponentRosterPreview || "$TEST_NAME" == testCompactPersonalScorePreview || "$TEST_NAME" == testPlayerDetailsPreview || "$TEST_NAME" == testFiveOpponentDetailsPreview ]]; then
     /usr/libexec/PlistBuddy -c 'Add :uls.debug.playerSeats bool true' "$PREFERENCES_PATH"
   fi

@@ -7,15 +7,11 @@ struct GameTableActionFooterView: View {
     let onBuild: () -> Void
     let onCosts: () -> Void
     let onTrade: () -> Void
-    let onEnd: () -> Void
     let onCancel: () -> Void
 
-    var localPlayer: GameInfoPlayerSummary? = nil
-    var onPlayers: () -> Void = {}
-    var hasFloatingRoster = false
     var canTrade = true
 
-    private var actionWidth: CGFloat { hasFloatingRoster ? 316 / 3 : 79 }
+    private var actionWidth: CGFloat { 316 / 3 }
 
     var body: some View {
         Group {
@@ -28,27 +24,6 @@ struct GameTableActionFooterView: View {
                     .accessibilityIdentifier("uls.preview.build.cancel")
             } else {
                 HStack(alignment: .bottom, spacing: 0) {
-                    if !hasFloatingRoster, let localPlayer {
-                        Button(action: onPlayers) {
-                            VStack(spacing: 3) {
-                                ZStack {
-                                    Circle().fill(GameTheme.surface)
-                                    Circle().strokeBorder(playerColor, lineWidth: 3)
-                                    Text(String(localPlayer.displayName.prefix(1)).uppercased())
-                                        .font(.headline).foregroundStyle(GameTheme.felt)
-                                }.frame(width: 34, height: 36)
-                                HStack(spacing: 3) {
-                                    Text(localPlayer.displayName).lineLimit(1)
-                                    Image(systemName: "chevron.up").font(.system(size: 8, weight: .bold))
-                                }.font(.caption.weight(.semibold))
-                            }.frame(width: actionWidth, height: 58).contentShape(Rectangle())
-                        }
-                        .accessibilityLabel("Players, " + localPlayer.displayName)
-                        .accessibilityHint("Opens the full roster")
-                        .accessibilityIdentifier("uls.preview.players")
-                    } else if !hasFloatingRoster {
-                        costsButton
-                    }
                     Button(action: onBuild) {
                         VStack(spacing: 0) {
                             GameBuildPiecesView(playerColor: playerColor)
@@ -70,16 +45,7 @@ struct GameTableActionFooterView: View {
                     .disabled(!canTrade)
                     .opacity(canTrade ? 1 : 0.45)
                     .accessibilityIdentifier("uls.turnObject.trade")
-                    if hasFloatingRoster || localPlayer != nil {
-                        costsButton
-                    } else {
-                    Button(action: onEnd) {
-                        VStack(spacing: 3) {
-                            GameTurnFlagPropView(color: playerColor, isSelected: false).frame(width: 32, height: 36)
-                            Text("End").font(.caption.weight(.semibold))
-                        }.frame(width: actionWidth, height: 58).contentShape(Rectangle())
-                    }.accessibilityIdentifier("uls.turnObject.endTurn")
-                    }
+                    costsButton
                 }
             }
         }

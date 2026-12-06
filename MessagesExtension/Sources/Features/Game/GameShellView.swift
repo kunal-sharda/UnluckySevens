@@ -791,14 +791,7 @@ struct GameShellView: View {
                                                     handleActionSelection(.trade, currentMode: resolvedMode,
                                                         availability: screenModel.modeAvailability, actionDock: screenModel.actionDock)
                                                 },
-                                                onEnd: {
-                                                    handleActionSelection(.endTurn, currentMode: resolvedMode,
-                                                        availability: screenModel.modeAvailability, actionDock: screenModel.actionDock)
-                                                },
                                                 onCancel: cancelBuildSelection,
-                                                localPlayer: showsTopEndTurn ? screenModel.gameInfo.players.first(where: \.isLocalPlayer) : nil,
-                                                onPlayers: handleGameInfoToggle,
-                                                hasFloatingRoster: emphasizesTopEndTurn || usesSharedTableLayout,
                                                 canTrade: screenModel.actionDock.primaryItems.contains { $0.kind == .trade && $0.isEnabled }
                                                     || screenModel.actionDock.utilityItems.contains { $0.kind == .trade && $0.isEnabled }
                                             )

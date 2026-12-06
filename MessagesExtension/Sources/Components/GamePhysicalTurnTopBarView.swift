@@ -28,7 +28,7 @@ struct GamePhysicalTurnTopBarView: View {
         HStack(spacing: 8) {
             HStack(spacing: 4) {
                 iconButton(title: "Settings", systemImage: "gearshape.fill",
-                           isSelected: false, action: onSettingsTap)
+                           action: onSettingsTap)
             }
             .frame(width: emphasizesEndTurn ? 92 : nil, alignment: .leading)
 
@@ -98,7 +98,6 @@ struct GamePhysicalTurnTopBarView: View {
     private func iconButton(
         title: String,
         systemImage: String,
-        isSelected: Bool,
         action: @escaping () -> Void
     ) -> some View {
         Button(title, systemImage: systemImage, action: action)
@@ -108,14 +107,7 @@ struct GamePhysicalTurnTopBarView: View {
             .frame(width: 44, height: 44)
             .contentShape(Rectangle())
             .buttonStyle(.plain)
-            .overlay {
-                if isSelected {
-                    Circle()
-                        .stroke(GamePhysicalTurnPalette.selectedKeyline, lineWidth: 1.5)
-                        .frame(width: 32, height: 32)
-                }
-            }
-            .accessibilityAddTraits(isSelected ? .isSelected : [])
+
     }
 
     private var rollValues: [Int] {
