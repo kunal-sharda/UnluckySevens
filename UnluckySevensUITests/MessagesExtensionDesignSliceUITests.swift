@@ -4106,6 +4106,31 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         try verifyGameplayDevPurchase(captureTiming: true, captureBank: true)
     }
 
+    func testTwoDifferentNewDevCardsCapture() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Two different new Dev Cards")
+        prepareExpandedScreenshot()
+        let close = messages.buttons["uls.purchase.close"].firstMatch
+        if close.waitForExistence(timeout: 2) { close.tap() }
+        let before = gameplayActionEvidenceValue()
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let frame = board.frame
+        let owned = messages.buttons["uls.physicalProps.ownedDevCards"].firstMatch
+        XCTAssertTrue(waitForHittable(owned, timeout: 4))
+        owned.tap()
+        for kind in ["knight", "monopoly"] {
+            let card = turnElement(identifier: "uls.physicalProps.devCard.\(kind)", labels: [])
+            XCTAssertTrue(card.waitForExistence(timeout: 4))
+            XCTAssertEqual(card.value as? String, "1 ready · 1 new")
+        }
+        let vp = turnElement(identifier: "uls.physicalProps.devCard.victoryPoint", labels: [])
+        XCTAssertEqual(vp.label, "2 hidden VP")
+        XCTAssertEqual(vp.value as? String ?? "", "")
+        XCTAssertEqual(board.frame, frame)
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        attachScreenshot(named: "Two different new Dev Cards - Knight and Monopoly")
+    }
+
     func testDevPurchaseTeachingCadence() throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Dev purchase cadence")

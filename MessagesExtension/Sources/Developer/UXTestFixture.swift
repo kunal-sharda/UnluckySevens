@@ -97,6 +97,7 @@ enum UXTestFixtures {
         turnNeedsRollOnly,
         turnAfterRoll,
         devPurchaseCadence,
+        mixedNewDevCards,
         mixedBankSupply,
         newKnight,
         newVictoryPoint,
@@ -398,6 +399,19 @@ enum UXTestFixtures {
             phase: .turn,
             // Core draws deck.first. Keep two equal draws before the next unseen type.
             devDeck: [.knight, .knight, .monopoly, .roadBuilding, .yearOfPlenty, .victoryPoint],
+            turnState: TurnStateV1(step: .afterRoll, lastRoll: DiceRollV1(d1: 3, d2: 5))
+        )
+    )
+
+    private static let mixedNewDevCards = UXTestFixture(
+        id: "mixed-new-dev-cards",
+        title: "Two different new Dev Cards",
+        detail: "Owned spread after buying one Knight and one Monopoly this turn.",
+        defaultActorID: host,
+        state: makeState(
+            rev: 11,
+            phase: .turn,
+            newDevCardsByPlayer: [host: DevCardInventoryV1(knight: 1, monopoly: 1, victoryPoint: 1)],
             turnState: TurnStateV1(step: .afterRoll, lastRoll: DiceRollV1(d1: 3, d2: 5))
         )
     )
