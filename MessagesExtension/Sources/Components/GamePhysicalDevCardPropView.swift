@@ -42,7 +42,7 @@ struct GamePhysicalDevCardPropView: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(width: 66, height: 24, alignment: .center)
-            Text(card.compactStatus)
+            Text(card.compactStatus.replacingOccurrences(of: " · ", with: "\u{2009}·\u{2009}"))
                 .font(.system(size: 9))
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)

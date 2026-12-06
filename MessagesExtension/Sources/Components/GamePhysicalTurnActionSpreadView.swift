@@ -146,7 +146,7 @@ struct GamePhysicalTurnActionSpreadView: View {
     }
 
     private var devCardSpread: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 8) {
             ForEach(devCardPanel?.cards ?? []) { card in
                 GamePhysicalDevCardPropView(
                     card: card,
