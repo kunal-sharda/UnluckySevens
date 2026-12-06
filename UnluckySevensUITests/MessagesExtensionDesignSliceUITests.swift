@@ -4673,6 +4673,37 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         attachGameplayActionEvidence(name: "Choose Robber Victim", before: before, after: after)
     }
 
+    func testCaptureMonopolyResourceChoice() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Turn after roll")
+        prepareExpandedScreenshot()
+        let close = messages.buttons["uls.purchase.close"].firstMatch
+        if close.waitForExistence(timeout: 2) { close.tap() }
+        let before = gameplayActionEvidenceValue()
+        openPlayableDevCard(identifier: "uls.physicalProps.devCard.monopoly")
+        selectDevResource(prefix: "Wood,")
+        XCTAssertTrue(messages.buttons["uls.physicalProps.devResourceConfirm"].firstMatch.isEnabled)
+        attachScreenshot(named: "Monopoly - Choose Wood")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
+    func testCaptureYearOfPlentyResourceChoice() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Turn after roll")
+        prepareExpandedScreenshot()
+        let close = messages.buttons["uls.purchase.close"].firstMatch
+        if close.waitForExistence(timeout: 2) { close.tap() }
+        let before = gameplayActionEvidenceValue()
+        openPlayableDevCard(identifier: "uls.physicalProps.devCard.yearOfPlenty")
+        XCTAssertTrue(messages.descendants(matching: .any)["uls.physicalProps.devResourceSpread"].firstMatch.waitForExistence(timeout: 4))
+        attachScreenshot(named: "Year of Plenty - Choose Resources")
+        selectDevResource(prefix: "Wood,")
+        selectDevResource(prefix: "Brick,")
+        XCTAssertTrue(messages.buttons["uls.physicalProps.devResourceConfirm"].firstMatch.isEnabled)
+        attachScreenshot(named: "Year of Plenty - Two Resources Selected")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
     func testGameplayActionPlayMonopolyCommitsCanonicalState() throws {
         openCanonicalPostRollActionFixture()
         let before = gameplayActionEvidenceValue()
@@ -7236,47 +7267,14 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
     }
 
     private func openPlayableDevCard(identifier: String) {
-        let hand = turnElement(identifier: "uls.physicalProps.hand", labels: ["Hand"])
-        XCTAssertTrue(hand.waitForExistence(timeout: 5))
-        let actionSpread = messages.descendants(matching: .any)[
-            "uls.physicalProps.actionSpread"
-        ].firstMatch
-        let handIsAlreadyOpen = actionSpread.exists
-            && (actionSpread.value as? String) == "Hand"
-        if !handIsAlreadyOpen {
-            tapCurrentFrame(of: hand)
-        }
-        XCTAssertTrue(actionSpread.waitForExistence(timeout: 4))
-        XCTAssertEqual(actionSpread.value as? String, "Hand")
-        let ownedCards = turnElement(
-            identifier: "uls.physicalProps.ownedDevCards",
-            labels: ["Owned Dev Cards"]
-        )
+        let ownedCards = turnElement(identifier: "uls.physicalProps.ownedDevCards", labels: ["Owned Dev Cards"])
         XCTAssertTrue(ownedCards.waitForExistence(timeout: 4))
         XCTAssertTrue(waitForHittable(ownedCards, timeout: 4))
-        XCTAssertTrue(ownedCards.isEnabled)
         tapCurrentFrame(of: ownedCards)
-
-        let visibleTitle: String
-        switch identifier {
-        case "uls.physicalProps.devCard.knight":
-            visibleTitle = "Knight"
-        case "uls.physicalProps.devCard.monopoly":
-            visibleTitle = "Monopoly"
-        case "uls.physicalProps.devCard.yearOfPlenty":
-            visibleTitle = "Year of"
-        case "uls.physicalProps.devCard.roadBuilding":
-            visibleTitle = "Road"
-        case "uls.physicalProps.devCard.victoryPoint":
-            visibleTitle = "Victory"
-        default:
-            XCTFail("Unknown playable Dev Card \(identifier).")
-            return
-        }
-
-        let cardTitle = messages.staticTexts[visibleTitle].firstMatch
-        XCTAssertTrue(cardTitle.waitForExistence(timeout: 4), "Expected playable Dev Card \(visibleTitle).")
-        tapCurrentFrame(of: cardTitle)
+        let card = turnElement(identifier: identifier, labels: [])
+        XCTAssertTrue(card.waitForExistence(timeout: 4))
+        XCTAssertTrue(card.isEnabled)
+        tapCurrentFrame(of: card)
     }
 
     private func selectDevResource(prefix: String) {
