@@ -115,7 +115,11 @@ struct GameShellView: View {
         #endif
     }
 
-    private var cornerOceanExtension: CGFloat { usesCornerPlayerTabs ? 48 : 0 }
+    private var cornerOceanExtension: CGFloat {
+        // Results need less ocean below the island so the score rail clears it.
+        // The canonical viewport fit inputs stay unchanged.
+        usesCornerPlayerTabs ? (shellProjection.gameScreenModel.endScreen != nil ? 24 : 48) : 0
+    }
 
     private var localHiddenPoints: Int {
         guard let local = shellProjection.gameScreenModel.gameInfo.players.first(where: \.isLocalPlayer) else { return 0 }

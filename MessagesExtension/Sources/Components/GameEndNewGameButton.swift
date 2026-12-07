@@ -9,6 +9,7 @@ struct GameEndNewGameButton: View {
                 .font(GameTheme.metaFont)
                 .bold()
                 .imageScale(.medium)
+                .fixedSize(horizontal: true, vertical: false)
         }
             .buttonStyle(GameEndNewGameButtonStyle())
             .accessibilityIdentifier("uls.endScreen.newGame")

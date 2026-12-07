@@ -17,7 +17,7 @@ struct GameEndTopTableauView: View {
             } else {
                 HStack(spacing: GameTheme.blockSpacing) {
                     GameEndOutcomeHeaderView(model: model)
-                        .frame(maxWidth: GamePhysicalTurnLayout.endOutcomeColumnMaxWidth)
+                        .layoutPriority(1)
 
                     GameEndDevelopmentCardSpreadView(
                         groups: model.localDevelopmentCardGroups

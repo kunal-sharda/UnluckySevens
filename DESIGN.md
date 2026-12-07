@@ -55,6 +55,8 @@ Three or four people return to a Catan table inside an iMessage thread in short,
 
 - Lifecycle confirmation destructive actions (Resign and End Game Anyway) use muted red filled, outlined 44pt buttons rather than bare text. Keep Playing retains its existing hierarchy.
 
+- Final results place the outcome and winning score together above the complete recap. New game stays on one line. The terminal ocean tail is shorter to clear the score rail without changing the canonical island fit.
+
 ## Anti-References
 
 - Generic SaaS dashboards, nested cards, debug/log surfaces, oversized hero typography, and ornamental chrome.
