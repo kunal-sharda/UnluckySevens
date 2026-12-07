@@ -34,6 +34,8 @@ Use one `implementation:` label and one `validation:` label on each triaged prod
 - `validation: simulator verified`: all contracted simulator acceptance passes, with linked evidence and any deferred device row in #8.
 - `validation: two-device verified`: the contracted two-device flow also passes; this does not imply unrelated multiplayer cases passed.
 
+Pure verification, decision-document and release-coordination tickets may omit implementation labels when they have no coding deliverable; use validation status against their own acceptance. Closed consolidation records must not receive implemented/verified labels merely because they are closed. Type labels describe the work: `bug` for incorrect behavior, `enhancement` for added capability, `tech debt` for internal maintenance, `test gap` for missing coverage, `documentation` for document deliverables, `accessibility` for explicit inclusive-design work, and `epic` for coordinated child work. Do not add `test gap` to every untested feature. Unused triage/contributor defaults remain available without mandatory use.
+
 Labels summarize evidence, not release membership; milestones still own release scope. Put a short current implementation/evidence/next-check block at the top of the issue. Retain exact evidence and limitations below. #8 owns deferred device/beta validation; do not create one duplicate implementation issue per device check. Record failures there and reopen the source defect or link a new distinct defect as appropriate.
 
 ## Diagnostic TestFlight candidate versus milestone release
