@@ -1451,12 +1451,15 @@ struct GameShellView: View {
                         if resolvedMode == .devCardKnightMove || resolvedMode == .devCardKnightVictim {
                             VStack {
                                 Spacer()
+                                GameDevCardFooterPanel {
                                 Button("Cancel", action: dismissDevCardFlow)
                                     .buttonStyle(GameDevCardActionButtonStyle())
                                     .accessibilityIdentifier("uls.knight.cancel")
                                     .accessibilityHint("Return to your hand without playing the Knight.")
                                     .disabled(isSendingGameUpdate)
-                                    .frame(maxWidth: 350)
+                                    .frame(width: 104)
+                                    .frame(maxWidth: .infinity)
+                                }
                                     .padding(.horizontal, 12)
                                     .padding(.bottom, hostBottomClearance + 12)
                             }.frame(width: shellSize.width, height: shellSize.height).zIndex(3)

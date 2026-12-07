@@ -11,6 +11,7 @@ struct GameRoadBuildingControls: View {
     var confirmationHint = "Confirm and send both pending roads together."
 
     var body: some View {
+        GameDevCardFooterPanel {
         VStack(spacing: 12) {
             if let guidance = draft.guidance {
                 Text(guidance)
@@ -35,8 +36,8 @@ struct GameRoadBuildingControls: View {
                     .accessibilityHint(confirmationHint)
             }
         }
+        }
         .disabled(isSending)
-        .frame(maxWidth: 350)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("\(accessibilityPrefix).controls")
         .accessibilityValue(draft.guidance ?? draft.progress)
