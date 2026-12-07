@@ -55,7 +55,6 @@ struct GameShellView: View {
                 GameRoadBuildingPreviewControls(
                     draft: roadPreviewDraft,
                     onUndo: { roadPreviewDraft.undo() },
-                    onStartOver: { roadPreviewDraft.reset() },
                     onCancel: {
                         roadPreviewDraft.reset()
                         roadPreviewAcknowledgment = "Canceled. No card played."
@@ -82,7 +81,9 @@ struct GameShellView: View {
     private var usesAvailableBuildChooser: Bool { viewModel.isNormalPostRollActiveTurn }
 
     private var showsTopEndTurn: Bool {
-        usesAvailableBuildChooser && shellProjection.gameScreenModel.actionDock.primaryItems.contains {
+        currentMode != .devCardKnightMove && currentMode != .devCardKnightVictim
+            && currentMode != .devCardRoadBuildingFirst && currentMode != .devCardRoadBuildingSecond
+            && usesAvailableBuildChooser && shellProjection.gameScreenModel.actionDock.primaryItems.contains {
             $0.kind == .endTurn && $0.isEnabled
         }
     }
@@ -266,9 +267,9 @@ struct GameShellView: View {
         return GameRoadBuildingDraft()
     }
 
-    private func reviseRoadDraft(undo: Bool) {
+    private func undoRoadDraft() {
         var draft = roadDraft
-        if undo { draft.undo() } else { draft.reset() }
+        draft.undo()
         devCardDraft = draft.devCardDraft
         currentMode = draft.mode
         clearBoardSelection()
@@ -760,7 +761,8 @@ struct GameShellView: View {
 
                         if !isGameOver, !isPhysicalStartTurn, !isActionablePhysicalDiscard,
                            !(usesSharedTableLayout && hasForcedTableAction),
-                           resolvedMode != .devCardRoadBuildingFirst, resolvedMode != .devCardRoadBuildingSecond {
+                           resolvedMode != .devCardRoadBuildingFirst, resolvedMode != .devCardRoadBuildingSecond,
+                           resolvedMode != .devCardKnightMove, resolvedMode != .devCardKnightVictim {
                             Group {
                                 if let setupPlacementModel, isPhysicalSetup {
                                     let setupRail = GamePhysicalSetupPieceRailView(
@@ -1446,17 +1448,29 @@ struct GameShellView: View {
                                     showsGeneralGuidance: purchasedDevShowsGeneralGuidance).padding(12)
                             }.frame(width: shellSize.width, height: shellSize.height).zIndex(6)
                         }
+                        if resolvedMode == .devCardKnightMove || resolvedMode == .devCardKnightVictim {
+                            VStack {
+                                Spacer()
+                                Button("Cancel", action: dismissDevCardFlow)
+                                    .buttonStyle(GameDevCardActionButtonStyle())
+                                    .accessibilityIdentifier("uls.knight.cancel")
+                                    .accessibilityHint("Return to your hand without playing the Knight.")
+                                    .disabled(isSendingGameUpdate)
+                                    .frame(maxWidth: 350)
+                                    .padding(.horizontal, 12)
+                                    .padding(.bottom, hostBottomClearance + 12)
+                            }.frame(width: shellSize.width, height: shellSize.height).zIndex(3)
+                        }
                         if resolvedMode == .devCardRoadBuildingFirst || resolvedMode == .devCardRoadBuildingSecond {
                             VStack {
                                 Spacer()
                                 GameRoadBuildingControls(draft: roadDraft,
-                                    onUndo: { reviseRoadDraft(undo: true) },
-                                    onStartOver: { reviseRoadDraft(undo: false) },
+                                    onUndo: undoRoadDraft,
                                     onCancel: dismissDevCardFlow,
                                     onConfirm: handleConfirmDevCardDraft,
                                     isSending: isSendingGameUpdate)
                                     .padding(.horizontal, 12)
-                                    .padding(.bottom, hostBottomClearance)
+                                    .padding(.bottom, hostBottomClearance + 12)
                             }.frame(width: shellSize.width, height: shellSize.height).zIndex(3)
                         }
                     }

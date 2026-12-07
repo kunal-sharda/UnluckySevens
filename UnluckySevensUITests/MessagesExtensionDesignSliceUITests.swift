@@ -3967,11 +3967,11 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let originalFrame = board.frame
         let originalMount = boardMountIdentity(of: host)
         let before = gameplayActionEvidenceValue()
-        let progress = messages.staticTexts["uls.preview.roads.progress"].firstMatch
+        let progress = messages.descendants(matching: .any)["uls.preview.roads.controls"].firstMatch
         let confirm = messages.buttons["uls.preview.roads.confirm"].firstMatch
         func assertProgress(_ text: String) {
             let expectation = XCTNSPredicateExpectation(
-                predicate: NSPredicate(format: "label == %@", text), object: progress
+                predicate: NSPredicate(format: "value == %@", text), object: progress
             )
             XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 5), .completed)
         }
@@ -3985,11 +3985,11 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             }
         }
         assertProgress("Select Road 1 of 2")
-        XCTAssertFalse(confirm.exists)
+        XCTAssertFalse(confirm.isEnabled)
         attachScreenshot(named: "Preview - Road Building empty draft")
         try tapFirstBoardTarget(kind: "edge", requiresConfirmation: false)
         assertProgress("Select Road 2 of 2")
-        XCTAssertFalse(confirm.exists)
+        XCTAssertFalse(confirm.isEnabled)
         assertUnchanged()
         attachScreenshot(named: "Preview - Road Building first road pending")
         try tapFirstBoardTarget(kind: "edge", requiresConfirmation: false)
@@ -3999,9 +3999,9 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         attachScreenshot(named: "Preview - Road Building two-road review")
         messages.buttons["uls.preview.roads.undo"].firstMatch.tap()
         assertProgress("Select Road 2 of 2")
-        XCTAssertFalse(confirm.exists)
+        XCTAssertFalse(confirm.isEnabled)
         assertUnchanged()
-        messages.buttons["uls.preview.roads.startOver"].firstMatch.tap()
+        messages.buttons["uls.preview.roads.undo"].firstMatch.tap()
         assertProgress("Select Road 1 of 2")
         assertUnchanged()
         try tapFirstBoardTarget(kind: "edge", requiresConfirmation: false)
@@ -4768,7 +4768,12 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let before = gameplayActionEvidenceValue()
         openPlayableDevCard(identifier: "uls.physicalProps.devCard.knight")
         XCTAssertNotNil(try boardTargetCoordinate(kind: "tile", timeout: 4))
+        let cancel = messages.buttons["uls.knight.cancel"].firstMatch
+        XCTAssertTrue(cancel.waitForExistence(timeout: 4))
+        assertMinimumTarget(cancel, message: "Knight Cancel target")
         attachScreenshot(named: "Knight - Move the Robber")
+        cancel.tap()
+        XCTAssertTrue(turnElement(identifier: "uls.physicalProps.ownedDevCards", labels: []).waitForExistence(timeout: 4))
         XCTAssertEqual(gameplayActionEvidenceValue(), before)
     }
 
@@ -4785,10 +4790,20 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         openPlayableDevCard(identifier: "uls.physicalProps.devCard.roadBuilding")
         try tapFirstBoardTarget(kind: "edge", requiresConfirmation: false)
         XCTAssertTrue(messages.buttons["uls.roads.cancel"].firstMatch.waitForExistence(timeout: 4))
+        XCTAssertFalse(messages.buttons["uls.roads.confirm"].firstMatch.isEnabled)
         attachScreenshot(named: "Road Building - First Road Pending")
         try tapFirstBoardTarget(kind: "edge", requiresConfirmation: false)
         XCTAssertTrue(messages.buttons["uls.roads.confirm"].firstMatch.waitForExistence(timeout: 4))
+        let play = messages.buttons["uls.roads.confirm"].firstMatch
+        XCTAssertTrue(play.isEnabled)
+        XCTAssertEqual(play.label, "Play")
+        assertMinimumTarget(play, message: "Road Play target")
         attachScreenshot(named: "Road Building - Review Both Roads")
+        messages.buttons["uls.roads.undo"].firstMatch.tap()
+        XCTAssertFalse(play.isEnabled)
+        messages.buttons["uls.roads.undo"].firstMatch.tap()
+        XCTAssertFalse(messages.buttons["uls.roads.undo"].firstMatch.isEnabled)
+        messages.buttons["uls.roads.cancel"].firstMatch.tap()
         XCTAssertEqual(gameplayActionEvidenceValue(), before)
         assertFrame(of: board, matches: frame, message: "Road choices preserve board frame")
     }
@@ -4819,8 +4834,8 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let undo = messages.buttons["uls.roads.undo"].firstMatch
         XCTAssertTrue(waitForHittable(undo, timeout: 4)); undo.tap()
         try tapFirstBoardTarget(kind: "edge", requiresConfirmation: false)
-        let startOver = messages.buttons["uls.roads.startOver"].firstMatch
-        XCTAssertTrue(waitForHittable(startOver, timeout: 4)); startOver.tap()
+        undo.tap()
+        undo.tap()
         try tapFirstBoardTarget(kind: "edge", requiresConfirmation: false)
         try tapFirstBoardTarget(kind: "edge", requiresConfirmation: false)
         XCTAssertEqual(gameplayActionEvidenceValue(), before)
