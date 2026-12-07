@@ -420,6 +420,7 @@ Additional requirements:
 - Resignation is non-terminal. The player stays in roster/history; their pieces remain inert blockers, their hand returns to the bank, development cards retire, and all active rules skip them. Existing players continue from the next legal setup slot or turn.
 - Any active player can propose a draw. The proposer automatically approves; every remaining active player must approve. Rejection clears the proposal and play continues, with no timeout.
 - The original inviter remains host even after resigning and can end unilaterally. A centered tabletop confirmation leads with `Propose Draw` when no draw has been attempted while retaining destructive `End Game Anyway` and an explicit `Keep Playing` action.
+- Draw proposal confirmation reads “End the game as a draw? Everyone still playing must agree.” Resign and End Game Anyway retain explicit confirmation and use bounded destructive buttons.
 - Agreed draw and host end are neutral terminal results: no winner is declared, while final scores, recap, and board remain inspectable. Victory continues to present the winner.
 - `New Game` returns to the fresh invitation entry without sending, rematching, or archiving the completed game.
 

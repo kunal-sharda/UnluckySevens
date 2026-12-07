@@ -138,7 +138,7 @@ struct GameLifecycleActionsView: View {
 
     private var drawProposal: some View {
         VStack(alignment: .leading, spacing: 18) {
-            explanation("Ask everyone to finish this game as a draw. Every active player must agree; otherwise, play continues.")
+            explanation("End the game as a draw? Everyone still playing must agree.")
 
             confirmationActions { drawProposalButtons }
         }
@@ -202,6 +202,16 @@ struct GameLifecycleActionsView: View {
                     .foregroundStyle(emphasis == .destructive ? Color(red: 1, green: 0.58, blue: 0.52) : GamePhysicalTurnPalette.primaryText)
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .contentShape(Rectangle())
+                    .background {
+                        if emphasis == .destructive {
+                            RoundedRectangle(cornerRadius: 7)
+                                .fill(Color(red: 0.40, green: 0.15, blue: 0.13))
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 7)
+                                        .stroke(Color(red: 1, green: 0.58, blue: 0.52).opacity(0.55), lineWidth: 1)
+                                }
+                        }
+                    }
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("uls.games.\(identifier)")

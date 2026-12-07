@@ -53,6 +53,8 @@ Three or four people return to a Catan table inside an iMessage thread in short,
 - Icon-first controls require stable accessibility labels and identifiers.
 - Player Record uses one centered, scrollable surface: a paper Catan score sheet for overall win/loss/draw, win rate, fastest win, and current streak; a felt Table Honors row built from the shipped road, Knight-card, dice, and robber vocabulary; then a paper ledger for games whose canonical roster exactly matches the current conversation's players. The ledger uses player-color pieces for standings and remains non-interactive. Its storage remains device-local, but the surface does not add storage-scope copy. Resignation and host end remain in current-game Game Information and use the same centered felt confirmation, gold keyline, and focus veil as Players and Trade.
 
+- Lifecycle confirmation destructive actions (Resign and End Game Anyway) use muted red filled, outlined 44pt buttons rather than bare text. Keep Playing retains its existing hierarchy.
+
 ## Anti-References
 
 - Generic SaaS dashboards, nested cards, debug/log surfaces, oversized hero typography, and ornamental chrome.
