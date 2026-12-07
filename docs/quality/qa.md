@@ -15,6 +15,27 @@ For streaming patches, distinguish existing package/simulator tests (`make test-
 
 Select only the evidence required by the change and its locked plan; these routes do not add both lanes to every patch or waive a required lane. Three-account concurrency, exact-build provenance, installed-TestFlight evidence, existing completion gates, and retry budgets remain unchanged. Both streams are evidence routes, not scheduled background tasks.
 
+## Issue closure and visible evidence status
+
+Owner-approved policy, 2026-12-07: before public launch, close implemented product tickets after extensive, issue-scoped simulator verification. Lock proof covering the acceptance criteria, production-control journeys, relevant negative/boundary states, regression and accessibility/layout risks; a build or screenshot alone is insufficient. Require two-device evidence before closure only where the particular acceptance risk cannot be established locally (for example an unresolved recipient-only failure or actual delivery behavior). Record why that exception is needed. Beta testers may supply the remaining candidate/real-world evidence.
+
+Separate implementation closure from field validation. Before closing a simulator-verified ticket with deferred device checks, add an explicit linked row in #8 identifying the source ticket, scenario, candidate/build when known, and pending result. Closing the source ticket does not close that validation work or certify release readiness. An unexplained original failure remains investigating unless its reproduction/fix is established; related passing tests are insufficient. Amend older ticket-specific device closure wording explicitly when applying this policy, preserving its evidence/history.
+
+After public launch, product-fix closure requires two-device verification of the applicable gameplay/Messages flow in addition to scoped automated/simulator proof. Manual second-phone or beta-tester runs qualify with build identity, steps and observed results; full two-device automation is not required. Documentation-only tracking changes need no device run. Release packaging, privacy and release-critical gates remain separate.
+
+Use one `implementation:` label and one `validation:` label on each triaged product issue:
+
+- `implementation: needed`: accepted scope is not integrated; draft branches do not count.
+- `implementation: partial`: some accepted scope is integrated, with remaining work.
+- `implementation: implemented`: accepted scope is integrated; verification can still be pending.
+- `implementation: investigating`: the reported failure or remaining cause is unresolved, even if a related fix landed.
+- `validation: pending`: no applicable passing proof recorded for the accepted implementation.
+- `validation: scoped tests passed`: some applicable tests/journeys pass, but the full closure proof is unfinished.
+- `validation: simulator verified`: all contracted simulator acceptance passes, with linked evidence and any deferred device row in #8.
+- `validation: two-device verified`: the contracted two-device flow also passes; this does not imply unrelated multiplayer cases passed.
+
+Labels summarize evidence, not release membership; milestones still own release scope. Put a short current implementation/evidence/next-check block at the top of the issue. Retain exact evidence and limitations below. #8 owns deferred device/beta validation; do not create one duplicate implementation issue per device check. Record failures there and reopen the source defect or link a new distinct defect as appropriate.
+
 ## Diagnostic TestFlight candidate versus milestone release
 
 Owner-approved revision, 2026-09-28: a diagnostic beta may be distributed to collect evidence for open bugs. It does not need every milestone ticket, three-/four-account scenario, completed match or second automated device to pass before testers can install it. Use the shared [Beta 1.1 testing and delivery plan](../exec-plans/active/testing-streams-implementation.md).
@@ -29,9 +50,9 @@ Owner-approved revision, 2026-09-28: a diagnostic beta may be distributed to col
 
 Finish this candidate contract before claiming ready to upload. Unrelated blocked child contracts remain notices; they do not block a diagnostic candidate. App Store processing/review and tester installation still need observed confirmation after upload. A diagnostic candidate can include the join/trade fixes with physical acceptance explicitly pending.
 
-**After distribution**, verify phone update/install and run the shared two-device smoke and independent report comparison. Friends supply the three-/four-account and full-match evidence. Failed product checks remain open and drive fixes in another candidate. Candidate distribution is not closure of #2/#4/#6/#8/#11/#15/#43/#44/#47/#49.
+**After distribution**, verify phone update/install and run the shared two-device smoke and independent report comparison. Friends supply the three-/four-account and full-match evidence. Failed product checks remain open and drive fixes in another candidate. Candidate distribution alone does not close implementation or validation tickets; apply the issue-closure policy above.
 
-**Before milestone completion or public release**, retain release-critical validation, integrated candidate/device coverage and issue-specific acceptance. Run `make release-gate PLAN=<release-critical-plan>` and the contracted real-device matrix. No required final product/privacy check is deleted by distributing an earlier diagnostic build.
+**Before milestone completion or public release**, retain release-critical validation, candidate coverage and issue-specific acceptance. Select the required device matrix by the pre-launch risk policy above rather than treating every deferred beta check as a release blocker. Run `make release-gate PLAN=<release-critical-plan>` and that contracted matrix. No required final product/privacy check is deleted by distributing an earlier diagnostic build.
 
 ## Practical Gate
 
