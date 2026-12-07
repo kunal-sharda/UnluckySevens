@@ -4759,6 +4759,40 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         attachGameplayActionEvidence(name: "Play Year of Plenty", before: before, after: after)
     }
 
+    func testCaptureKnightBoardChoice() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Turn after roll")
+        prepareExpandedScreenshot()
+        let close = messages.buttons["uls.purchase.close"].firstMatch
+        if close.waitForExistence(timeout: 2) { close.tap() }
+        let before = gameplayActionEvidenceValue()
+        openPlayableDevCard(identifier: "uls.physicalProps.devCard.knight")
+        XCTAssertNotNil(try boardTargetCoordinate(kind: "tile", timeout: 4))
+        attachScreenshot(named: "Knight - Move the Robber")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
+    func testCaptureRoadBuildingBoardChoices() throws {
+        openUnluckySevensExtension()
+        loadDirectGameplayActionFixture(
+            identifier: "uls.uxLab.cleanShot.roadBuildingExpanded.direct",
+            label: "Clean expanded Road Building action"
+        )
+        prepareExpandedScreenshot(expansionAlreadyRequested: true)
+        let before = gameplayActionEvidenceValue()
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let frame = board.frame
+        openPlayableDevCard(identifier: "uls.physicalProps.devCard.roadBuilding")
+        try tapFirstBoardTarget(kind: "edge", requiresConfirmation: false)
+        XCTAssertTrue(messages.buttons["uls.roads.cancel"].firstMatch.waitForExistence(timeout: 4))
+        attachScreenshot(named: "Road Building - First Road Pending")
+        try tapFirstBoardTarget(kind: "edge", requiresConfirmation: false)
+        XCTAssertTrue(messages.buttons["uls.roads.confirm"].firstMatch.waitForExistence(timeout: 4))
+        attachScreenshot(named: "Road Building - Review Both Roads")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        assertFrame(of: board, matches: frame, message: "Road choices preserve board frame")
+    }
+
     func testGameplayActionPlayRoadBuildingCommitsCanonicalState() throws {
         openUnluckySevensExtension()
         loadDirectGameplayActionFixture(
