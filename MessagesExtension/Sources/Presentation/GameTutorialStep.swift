@@ -233,7 +233,7 @@ struct GameTutorialStep: Identifiable, Equatable {
       id: .chooseVictim,
       title: "Choose a Victim",
       guidance:
-        "Select a glowing settlement beside the robber to choose that player. You steal one random resource card from them.",
+        "Select a glowing settlement beside the robber to choose that player. Then tap a face-down card to steal one random resource.",
       previewAccessibilityLabel: "Board showing the neighboring players available for the robber steal.",
       callouts: [
         .init(

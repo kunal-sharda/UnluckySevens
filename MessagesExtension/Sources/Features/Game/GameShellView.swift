@@ -1537,6 +1537,16 @@ struct GameShellView: View {
 
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .allowsHitTesting(viewModel.stealPresentation == nil)
+                .accessibilityHidden(viewModel.stealPresentation != nil)
+                .overlay {
+                    if let steal = viewModel.stealPresentation {
+                        GameStealCardView(presentation: steal, motionPolicy: motionPolicy,
+                                          onChoose: { viewModel.chooseStealCard() },
+                                          onFinish: { viewModel.dismissStealPresentation(id: steal.id) })
+                            .id(steal.id)
+                    }
+                }
                 #if DEBUG
                 .overlayPreferenceValue(BuildReferenceAnchor.self) { anchor in
                     if previewsPortraitReference, let anchor {
@@ -2063,7 +2073,7 @@ struct GameShellView: View {
     private var devTeachingRequest: GameDevTeachingRequest {
         GameDevTeachingRequest(context: shellProjection.devPurchaseTeachingContext,
             canBuy: shellProjection.gameScreenModel.canBuyDevCard && preferences.shouldShowTip(.devPurchase),
-            isBusy: isUtilityPresented || tutorialHeaderTitle != nil || designPreviewID.hasPrefix("preview-")
+            isBusy: isUtilityPresented || viewModel.stealPresentation != nil || tutorialHeaderTitle != nil || designPreviewID.hasPrefix("preview-")
                 || currentMode != .idle || shellRoute != .none || physicalDiceRollResult != nil
                 || showsDevPurchase || showsBuildReference || purchasedDevKind != nil || isSendingGameUpdate)
     }

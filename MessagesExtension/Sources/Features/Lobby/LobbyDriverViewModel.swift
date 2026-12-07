@@ -15,6 +15,9 @@ final class LobbyDriverViewModel: ObservableObject {
     @Published var staleContextWarning: String = "-"
     @Published var boardStrategy: BoardGenStrategyV1
     @Published private(set) var gameShellResetToken: Int = 0
+    @Published private(set) var stealPresentation: GameStealPresentation?
+    private var pendingStealDraft: TurnActionDraft?
+    private var acceptedStealHash: String?
     @Published private(set) var devPurchaseTutorialToken = 0
     private(set) var devPurchaseTutorialPanel: GameDevCardPanelModel?
     private(set) var devPurchaseTutorialKind: GameDevCardVisualKind?
@@ -132,6 +135,11 @@ final class LobbyDriverViewModel: ObservableObject {
 
     var uxTestingGameplayEvidence: String {
         let diagnostics = gameplayShellDiagnostics
+        let knightStealTile = selectedState.flatMap { state in
+            state.legalKnightMoveTilesForDevCard(for: uxTestingActorID).first {
+                !state.legalKnightVictims(for: $0, actor: uxTestingActorID).isEmpty
+            }
+        }
         return [
             "game=\(diagnostics.gameId)",
             "rev=\(diagnostics.rev)",
@@ -148,6 +156,7 @@ final class LobbyDriverViewModel: ObservableObject {
             "submitted=\(diagnostics.submittedDiscardsStatus)",
             "robber=\(diagnostics.boardRobberTile)",
             "victims=\(diagnostics.eligibleStealVictims)",
+            "knightStealTile=\(knightStealTile.map(String.init) ?? "-")",
             "setup=\(diagnostics.setupPlacement)",
             "trade=\(diagnostics.activeTradeOffer)",
             "responses=\(diagnostics.tradeResponses)",
@@ -1027,6 +1036,7 @@ final class LobbyDriverViewModel: ObservableObject {
     }
 
     func clearActiveContext() {
+        clearStealPresentation()
         pendingLobbyReceipts.removeAll()
         selectedState = nil
         activeSource = nil
@@ -1074,6 +1084,7 @@ final class LobbyDriverViewModel: ObservableObject {
     }
 
     func endFreshLobbyActivation() {
+        clearStealPresentation()
         invalidateInvitePublication()
         compactFreshLaunchState.endActivation()
     }
@@ -1085,6 +1096,7 @@ final class LobbyDriverViewModel: ObservableObject {
             conversationIdentity: newIdentity
         )
         if conversationChanged {
+            clearStealPresentation()
             invalidateInvitePublication()
             statePublicationTransaction.invalidate()
             lobbyReconciliationPublication.invalidate()
@@ -1576,6 +1588,7 @@ final class LobbyDriverViewModel: ObservableObject {
         activateAuthoringStateIfNeeded(resolution)
 
         preparedAction = true
+        if stageStealChoice(draft) { return true }
 
         do {
             try applyAndPublishTurnIntent(draft, successStatus: successStatus(for: draft.intent))
@@ -1935,6 +1948,7 @@ final class LobbyDriverViewModel: ObservableObject {
         activateAuthoringStateIfNeeded(resolution)
 
         preparedAction = true
+        if stageStealChoice(draftAction) { return true }
 
         do {
             try applyAndPublishTurnIntent(draftAction, successStatus: successStatus)
@@ -1967,6 +1981,7 @@ final class LobbyDriverViewModel: ObservableObject {
         activateAuthoringStateIfNeeded(resolution)
 
         preparedAction = true
+        if stageStealChoice(draft) { return true }
 
         do {
             try applyAndPublishTurnIntent(draft, successStatus: successStatus(for: draft.intent))
@@ -1975,6 +1990,91 @@ final class LobbyDriverViewModel: ObservableObject {
             setLastError("Steal selection failed: \(error.localizedDescription)")
             return false
         }
+    }
+
+    private func stageStealChoice(_ draft: TurnActionDraft) -> Bool {
+        let victim: String
+        switch draft.intent {
+        case let .selectStealVictim(victimPlayer): victim = victimPlayer
+        case let .playKnight(_, victimPlayer?): victim = victimPlayer
+        default: return false
+        }
+        // An existing choice owns this interaction until accepted or dismissed.
+        guard stealPresentation == nil else { return true }
+        guard !isSendingGameUpdate, let state = selectedState, draft.matches(state),
+              localActorIdentifier(for: state) == draft.actor,
+              let hand = state.visibleResourceHands(for: draft.actor).first(where: { $0.player == victim }),
+              hand.totalCount > 0 else { return false }
+        pendingStealDraft = draft
+        acceptedStealHash = nil
+        stealPresentation = GameStealPresentation(
+            id: UUID(), victimName: PlayerPseudonymResolver.displayName(for: victim, in: state),
+            cardCount: min(hand.totalCount, 5), phase: .choosing
+        )
+        return true
+    }
+
+    /// Card position is deliberately absent: Core determines the random resource.
+    func chooseStealCard() {
+        guard let presentation = stealPresentation, let draft = pendingStealDraft else { return }
+        switch presentation.phase {
+        case .choosing, .failed: break
+        case .sending, .revealed: return
+        }
+        let resolution = actionAuthoringStateResolution(for: draft.anchorGameId)
+        guard let state = resolution.state, draft.matches(state),
+              localActorIdentifier(for: state) == draft.actor,
+              selectedState?.gameId == draft.anchorGameId else {
+            clearStealPresentation()
+            return
+        }
+        let before = state.resourcesByPlayer[draft.actor] ?? .zero
+        stealPresentation?.phase = .sending
+        do {
+            try applyAndPublishTurnIntent(draft, successStatus: successStatus(for: draft.intent), onFailure: { [weak self] in
+                self?.failStealChoice(id: presentation.id)
+            }, onAccepted: { [weak self] accepted in
+                guard let self, self.stealPresentation?.id == presentation.id,
+                      self.selectedState?.gameId == draft.anchorGameId,
+                      self.localActorIdentifier(for: self.selectedState) == draft.actor else { return }
+                guard let resource = GameStealPresentation.stolenResource(
+                    before: before, after: accepted.resourcesByPlayer[draft.actor] ?? .zero
+                ) else {
+                    self.clearStealPresentation()
+                    return
+                }
+                self.acceptedStealHash = accepted.stateHash
+                self.stealPresentation?.phase = .revealed(resource)
+            })
+        } catch {
+            failStealChoice(id: presentation.id)
+            setLastError("Steal was not sent. Try again.")
+        }
+    }
+
+    private func failStealChoice(id: UUID) {
+        guard stealPresentation?.id == id else { return }
+        stealPresentation?.phase = .failed("Couldn’t send. Tap a card to try again.")
+    }
+
+    func dismissStealPresentation(id: UUID) {
+        guard stealPresentation?.id == id,
+              case .revealed = stealPresentation?.phase else { return }
+        clearStealPresentation()
+    }
+
+    func cancelStealChoice() {
+        guard let phase = stealPresentation?.phase else { return }
+        switch phase {
+        case .choosing, .failed: clearStealPresentation()
+        case .sending, .revealed: break
+        }
+    }
+
+    private func clearStealPresentation() {
+        stealPresentation = nil
+        pendingStealDraft = nil
+        acceptedStealHash = nil
     }
 
     private func applyAndPublishSetupIntent(
@@ -2207,6 +2307,12 @@ final class LobbyDriverViewModel: ObservableObject {
     }
 
     private func setActiveContext(_ state: CoreGameStateV1, source: ActiveContextSource) {
+        if let draft = pendingStealDraft,
+           draft.actor != localActorIdentifier(for: state)
+            || draft.anchorGameId != state.gameId
+            || (state.stateHash != draft.anchorHash && state.stateHash != acceptedStealHash) {
+            clearStealPresentation()
+        }
         latestKnownStatesByGameId = TranscriptStateSelection.recording(
             state,
             in: latestKnownStatesByGameId,
@@ -2643,6 +2749,7 @@ final class LobbyDriverViewModel: ObservableObject {
         state: CoreGameStateV1,
         successStatus: String,
         diagnosticAction: ReliabilityDiagnosticBuffer.Action = .publication,
+        onFailure: (() -> Void)? = nil,
         onAccepted: (() -> Void)? = nil
     ) throws {
         guard !isSendingGameUpdate, !isSendingInvite, !isReconcilingLobby else {
@@ -2651,8 +2758,7 @@ final class LobbyDriverViewModel: ObservableObject {
         }
         #if DEBUG
         if uxTestingIsActive {
-            try sendEnvelope(envelope, bubbleCopy: bubbleCopy, sessionPolicy: .state(gameId: state.gameId), diagnosticAction: diagnosticAction)
-            onAccepted?()
+            try applyUXTestingEnvelope(envelope, bubbleCopy: bubbleCopy, onAccepted: onAccepted)
             setActiveContext(state, source: .lastSentState)
             selectionStatus = "\(successStatus) rev\(state.rev)"
             setLastError(nil)
@@ -2678,6 +2784,7 @@ final class LobbyDriverViewModel: ObservableObject {
                 switch result {
                 case .failure(let error):
                     _ = self.statePublicationTransaction.finish(id: attempt.id, accepted: false)
+                    onFailure?()
                     if self.selectedState?.gameId == state.gameId {
                         self.selectionStatus = "Update was not sent"
                         self.setLastError("Publish failed: \(error.localizedDescription). This action was not committed; try it again.")
@@ -2793,7 +2900,8 @@ final class LobbyDriverViewModel: ObservableObject {
     #if DEBUG
     private func applyUXTestingEnvelope(
         _ envelope: EnvelopeV1,
-        bubbleCopy: TranscriptBubbleCopy
+        bubbleCopy: TranscriptBubbleCopy,
+        onAccepted: (() -> Void)? = nil
     ) throws {
         guard case let .state(payload) = envelope.body else {
             setLastError("UX Lab only applies STATE publishes locally.")
@@ -2801,6 +2909,9 @@ final class LobbyDriverViewModel: ObservableObject {
         }
 
         let state = try decodePayload(CoreGameStateV1.self, from: payload)
+        // Match production: notify the local accepted action before installing its successor.
+        // Otherwise context invalidation clears the choice before it can reveal its receipt.
+        onAccepted?()
         gameLedgerStore.record(
             state: state,
             payload: payload,
@@ -3212,6 +3323,7 @@ final class LobbyDriverViewModel: ObservableObject {
     private func applyAndPublishTurnIntent(
         _ draft: TurnActionDraft,
         successStatus: String,
+        onFailure: (() -> Void)? = nil,
         onAccepted: ((CoreGameStateV1) -> Void)? = nil
     ) throws -> CoreGameStateV1 {
         let resolution = actionAuthoringStateResolution(for: draft.anchorGameId)
@@ -3250,6 +3362,7 @@ final class LobbyDriverViewModel: ObservableObject {
             ),
             state: toState,
             successStatus: successStatus, diagnosticAction: ReliabilityDiagnosticBuffer.Action.turn(draft.intent),
+            onFailure: onFailure,
             onAccepted: { onAccepted?(toState) }
         )
         return toState
@@ -3321,6 +3434,8 @@ final class LobbyDriverViewModel: ObservableObject {
             return "Published robber move"
         case .selectStealVictim:
             return "Published steal selection"
+        case .playKnight:
+            return "Published knight play"
         case .buildRoad:
             return "Published road build"
         case .buildSettlement:

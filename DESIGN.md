@@ -116,3 +116,6 @@ Board-card drafts keep the live board unobscured. Knight uses one restrained out
 Knight and Road Building share one shallow darker-felt footer panel, without a border or repeated heading. Both use the same width, padding, normal height and bottom position; Knight Cancel is centered and Road Building retains Cancel / Undo / Play. Exceptional road guidance may expand the panel rather than clip.
 
 The resource hand remains visible above the shared footer during Knight and Road Building drafts. It is inspection-only while selecting board targets; the existing hand spread and board geometry are retained.
+
+### Private steal presentation
+Seven and Knight share the approved dimmed-table card fan. Brown backs use the robber mark and a quiet cream inset line; the selected resource stays fully opaque while the table/hand are dimmed. One restrained lift, flip and transfer replaces a separate result dialog. Card position has no resource meaning. The underlying board remains mounted at the same size. Large text wraps the heading; reduced motion uses fades and screen readers retain an explicit Continue receipt.

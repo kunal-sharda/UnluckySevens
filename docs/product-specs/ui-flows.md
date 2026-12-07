@@ -217,8 +217,11 @@ This records current behavior, not yet an approved universal boundary. Ordinary 
 2. Only the next pending discarder in locked roster order receives an enabled discard action.
 3. Each discard publishes canonical state immediately.
 4. Robber movement remains blocked until the discard queue is empty.
+
 5. The current player moves the robber to a legal tile.
-6. If one victim is eligible, Core may resolve the steal without another choice. If multiple victims are eligible, the player explicitly chooses one.
+6. If eligible victims exist, the player selects a neighboring victim, then picks a face-down card to submit the random steal. Without an eligible victim, play continues without a steal.
+
+After choosing an eligible victim for seven or Knight, a private dimmed card fan asks **Choose a card**. Tapping any back submits the same canonical steal; its position never selects a resource. The fan uses up to five representative backs, or one when the victim has one resource. Core owns the random outcome. Only an accepted local handoff reveals the resource, then the card moves toward the local hand. Sending disables repeat picks. A failure retains a retryable choice without revealing or spending anything. A changed canonical context discards stale choices; reopening/remote replay does not recreate the private receipt. No-victim actions retain their existing flow. Reduce Motion uses fades; Skip Animations and VoiceOver show an explicit Continue for the private receipt. Other players receive the existing public game update, never this face-up reveal.
 
 ### Presentation Direction
 

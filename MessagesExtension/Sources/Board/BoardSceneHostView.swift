@@ -191,7 +191,9 @@ struct BoardSceneHostView: UIViewRepresentable {
             firstVisibleTargetEntry(kind: "node", targets: overlayModel.legalNodeIDs.map(GameBoardTarget.node)),
             firstVisibleTargetEntry(kind: "edge", targets: overlayModel.legalEdgeIDs.map(GameBoardTarget.edge)),
             firstVisibleTargetEntry(kind: "tile", targets: overlayModel.legalTileIDs.map(GameBoardTarget.tile)),
-        ].compactMap { $0 }
+        ].compactMap { $0 } + overlayModel.legalTileIDs.compactMap { tile in
+            firstVisibleTargetEntry(kind: "tile\(tile)", targets: [.tile(tile)])
+        }
     }
 
     private func firstVisibleTargetEntry(

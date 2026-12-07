@@ -4666,6 +4666,8 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertFalse(before.contains("victims=none"), before)
         try tapFirstBoardTarget(kind: "node", requiresConfirmation: false)
 
+        try finishStealCardChoice(captureFan: true, name: "Seven")
+
         let after = waitForGameplayActionEvidenceChange(from: before, timeout: 6)
         XCTAssertTrue(after.contains("status=Published steal selection"), after)
         XCTAssertTrue(after.contains("step=afterRoll"), after)
@@ -4864,17 +4866,36 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         openCanonicalPostRollActionFixture()
         let before = gameplayActionEvidenceValue()
         openPlayableDevCard(identifier: "uls.physicalProps.devCard.knight")
-        try tapFirstBoardTarget(kind: "tile", requiresConfirmation: false)
+        let tile = try XCTUnwrap(evidenceField("knightStealTile", in: before))
+        XCTAssertNotEqual(tile, "-")
+        try tapFirstBoardTarget(kind: "tile" + tile, requiresConfirmation: false)
 
         if let victim = try boardTargetCoordinate(kind: "node", timeout: 1.5) {
             tapBoardTarget(victim)
         }
+
+        try finishStealCardChoice(captureFan: false, name: "Knight")
 
         let after = waitForGameplayActionEvidenceChange(from: before, timeout: 6)
         XCTAssertTrue(after.contains("rev=10"), after)
         XCTAssertTrue(after.contains("status=Published knight play"), after)
         XCTAssertTrue(after.contains("rawError=-"), after)
         attachGameplayActionEvidence(name: "Play Knight", before: before, after: after)
+    }
+
+    private func finishStealCardChoice(captureFan: Bool, name: String) throws {
+        let card = messages.buttons["uls.steal.card.0"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 5), "Expected the real private steal choice")
+        if captureFan { attachScreenshot(named: name + " - Face Down Fan") }
+        card.tap()
+        let overlay = turnElement(identifier: "uls.steal", labels: [])
+        let reveal = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "revealed"), object: overlay)
+        XCTAssertEqual(XCTWaiter.wait(for: [reveal], timeout: 6), .completed)
+        XCTAssertFalse(card.isEnabled, "A chosen card cannot send again")
+        attachScreenshot(named: name + " - Accepted Resource Reveal")
+        let continueButton = messages.buttons["uls.steal.continue"].firstMatch
+        if continueButton.exists { continueButton.tap() }
+        XCTAssertTrue(overlay.waitForNonExistence(timeout: 8))
     }
 
     func testGameplayGuardrailCancelTransientActionsPreserveCanonicalState() throws {
@@ -6256,8 +6277,8 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         assertLaunchFixtureLoaded(title: title)
         prepareExpandedScreenshot()
         let before = canonicalRecoveryFingerprint(from: gameplayActionEvidenceValue())
-        let overlay = turnElement(identifier: "uls.preview.steal", labels: [])
-        let card = messages.buttons["uls.preview.steal.card.0"].firstMatch
+        let overlay = turnElement(identifier: "uls.steal", labels: [])
+        let card = messages.buttons["uls.steal.card.0"].firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 5))
         if capturesFan { attachScreenshot(named: "Steal - Face Down Fan") }
         card.tap()
@@ -6265,8 +6286,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [reveal], timeout: 5), .completed)
         XCTAssertFalse(card.isEnabled)
         attachScreenshot(named: title + " - Resource Reveal")
-        let finish = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "finished"), object: overlay)
-        XCTAssertEqual(XCTWaiter.wait(for: [finish], timeout: 8), .completed)
+        XCTAssertTrue(overlay.waitForNonExistence(timeout: 8))
         XCTAssertEqual(canonicalRecoveryFingerprint(from: gameplayActionEvidenceValue()), before)
     }
 
