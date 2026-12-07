@@ -5,10 +5,9 @@ struct GameEndNewGameButton: View {
 
     var body: some View {
         Button(action: action) {
-            Label("New game", systemImage: "arrow.clockwise")
-                .font(GameTheme.metaFont)
+            Text("New game")
+                .font(.subheadline)
                 .bold()
-                .imageScale(.medium)
                 .fixedSize(horizontal: true, vertical: false)
         }
             .buttonStyle(GameEndNewGameButtonStyle())

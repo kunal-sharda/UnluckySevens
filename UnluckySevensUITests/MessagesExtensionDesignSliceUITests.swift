@@ -6243,6 +6243,35 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
 
     }
 
+    func testCaptureOpponentVictoryResult() throws {
+        captureTerminalReview(title: "Game over", name: "Results - Opponent Victory")
+    }
+
+    func testCaptureAgreedDrawResult() throws {
+        captureTerminalReview(title: "Agreed draw", name: "Results - Agreed Draw")
+    }
+
+    func testCaptureHostEndedResult() throws {
+        captureTerminalReview(title: "Host ended", name: "Results - Host Ended")
+    }
+
+    private func captureTerminalReview(title: String, name: String) {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: title)
+        prepareExpandedScreenshot()
+        let before = canonicalRecoveryFingerprint(from: gameplayActionEvidenceValue())
+        let rail = turnElement(identifier: "uls.endScreen", labels: [])
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let newGame = messages.buttons["uls.endScreen.newGame"].firstMatch
+        XCTAssertTrue(rail.waitForExistence(timeout: 8))
+        XCTAssertTrue(board.exists)
+        XCTAssertTrue(newGame.exists)
+        assertMinimumTarget(newGame, message: "New game retains its 44pt target.")
+        XCTAssertGreaterThanOrEqual(rail.frame.minY - board.frame.maxY, 6)
+        attachScreenshot(named: name)
+        XCTAssertEqual(canonicalRecoveryFingerprint(from: gameplayActionEvidenceValue()), before)
+    }
+
     func testOpenMessagesExtensionAndCaptureEndScreenCandidate() throws {
         openUnluckySevensExtension()
         waitForUXLabChrome()

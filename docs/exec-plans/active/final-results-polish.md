@@ -15,12 +15,13 @@ Fix recap truncation, wrapped New game, and final score/ocean overlap. Keep the 
 | END-001 | mechanical | owner | Existing model/actions and island dimensions preserved | Source diff and native build | report:results-polish-source-and-build | pass | Model/actions and canonical viewport fit unchanged; width-limited island scale preserved |
 | END-002 | observable | observed failed test | Result rail clears ocean by at least 6pt | Existing native end-screen journey | report:results-polish-final | pass | Native journey passes and image inspected |
 | END-003 | judgment | owner | Full recap and single-line New game with readable scores | Native screenshot and fresh review | report:results-polish-final | pass | Native journey passes and image inspected |
+| END-004 | observable | owner follow-up | Smaller quieter New game retains action and 44pt target across three terminal captures | Source diff, three native routes and image review | report:other-results-review-three-routes | pass | All three journeys and 44pt/gap/state assertions passed; images inspected |
 <!-- verification-contract:end -->
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
 | --- | --- | --- | --- |
-| constraint-auditor | yes | pass | report:hand-integration-review-results-polish |
-| product-ux | yes | pass | report:hand-integration-review-results-polish |
+| constraint-auditor | yes | pass | report:hand-integration-review-button-followup |
+| product-ux | yes | pass | report:hand-integration-review-button-followup |
 <!-- fresh-review:end -->
 
 ## Living Record
@@ -32,3 +33,11 @@ Final native journey passed in output/results-polish-final. PNG 0145027B-37DB-48
 
 Fresh independent constraint-auditor and product-UX review passed after inspecting scoped diff, renderer geometry, raw xcresult and PNG. No blocking findings. DESIGN updated; product-flow semantics, architecture, rules, protocol and QA owners intentionally unaffected. No historical cleanup.
 Selected standard completion contract passes. Overall completion gate blocked by the same unrelated harness-audit errors: three active-plan profile/rationale/reviewer declarations and four unowned iPad workbench artifacts. Downstream broad checks not reached. Doc freshness/diff checks pass. Deliver as scoped-verified fix, not repo-wide completion.
+
+## Smaller New game and remaining outcomes
+Owner approves a smaller quieter New game and requests the other end states. Standard/direct button decoration; separate checkpointed capture-only review of opponent victory, agreed draw, host end. Preserve 44pt target and existing action. Lock three new native capture routes (one each), canonical state unchanged during viewing, >=6pt footer/ocean gap and intact result controls. DEBUG neutral fixtures use Core lifecycle reducer, no fabricated production rules. Initial plus one diagnosed retry. Fresh constraint/UX review of button only, docs/gate/commit/push/cleanup as above. Do not redesign newly observed outcome issues before critique.
+
+Follow-up evidence: all three native journeys passed initial attempt in output/other-results-review, with unchanged canonical fingerprints, >=6pt ocean/footer gap and >=44pt New game target. Inspected opponent victory A36C0EEB…, draw EA6B6EBE…, host ended 263D9BD1…; smaller softly outlined button is intact on all three. Outcome review checkpoint findings: Your cards truncates to You… in all three (header priority squeezes narrow card groups); draw/host-end local tab reads7 while final ledger reads5, requiring inspection of private/visible VP presentation. No winner badge in neutral ledger, but active-turn yellow tab outline persists. These are deferred outcome critique, not a claim that these screens are accepted. No gameplay/publication/score semantics changed. Simulator verified Shutdown and app absent.
+
+Fresh independent constraint and UX review passes END-004 button scope after all three raw results/images and source review. Capture-only issues remain for owner critique, with no outcome approval or ticket closure. DESIGN changed, flow semantics/rules/protocol/architecture/QA unaffected; no historical cleanup.
+Follow-up selected completion contract passes; overall gate again stops at the same unrelated three plan-schema and four iPad-workbench errors. No downstream broad checks ran. Doc freshness/diff checks pass. Scoped button integration verified, other outcome design remains at critique checkpoint.

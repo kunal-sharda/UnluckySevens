@@ -124,6 +124,8 @@ enum UXTestFixtures {
         multiTypeTradeOffer,
         victoryAction,
         gameOver,
+        UXTestFixture(id: "game-over-draw", title: "Agreed draw", detail: "All active players agreed to end.", defaultActorID: host, state: makeTerminalReviewState(draw: true)),
+        UXTestFixture(id: "game-over-host-end", title: "Host ended", detail: "Host ended without a winner.", defaultActorID: host, state: makeTerminalReviewState(draw: false)),
         tutorialVictory,
     ]
 
@@ -999,6 +1001,22 @@ enum UXTestFixtures {
             roadsByEdge: [:],
             setupState: initializeSetupState(roster: roster)
         )
+    }
+
+    private static func makeTerminalReviewState(draw: Bool) -> CoreGameStateV1 {
+        do {
+            if draw {
+                var state = makeDrawVoteState()
+                for actor in [alice, ben] {
+                    state = try apply(intent: .voteDraw(approve: true, anchoredTo: state), to: state, actor: actor)
+                }
+                return state
+            }
+            let state = turnAfterRoll.state
+            return try apply(intent: .endGame(anchoredTo: state), to: state, actor: host)
+        } catch {
+            preconditionFailure("Unable to build terminal review fixture: \(error)")
+        }
     }
 
     private static func makeDrawVoteState() -> CoreGameStateV1 {
