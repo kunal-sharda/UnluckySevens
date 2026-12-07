@@ -22,6 +22,7 @@ struct GameEndTopTableauView: View {
                     GameEndDevelopmentCardSpreadView(
                         groups: model.localDevelopmentCardGroups
                     )
+                    .fixedSize(horizontal: true, vertical: false)
                 }
             }
         }

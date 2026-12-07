@@ -527,6 +527,36 @@ final class GameScreenModelBuilderTests: XCTestCase {
         }
     }
 
+    func testNeutralFinalScoresIncludeOnlyViewersHiddenVictoryPoints() throws {
+        let active = makeState(
+            currentPlayer: "A", resourcesByPlayer: ["A": .zero, "B": .zero, "C": .zero],
+            revealedVictoryPointsByPlayer: ["A": 1],
+            devCardsByPlayer: ["A": DevCardInventoryV1(victoryPoint: 1), "B": DevCardInventoryV1(victoryPoint: 3)],
+            newDevCardsByPlayer: ["A": DevCardInventoryV1(victoryPoint: 1)]
+        )
+        let ended = try apply(intent: .endGame(anchoredTo: active), to: active, actor: "A")
+        var draw = try apply(intent: .proposeDraw(anchoredTo: active), to: active, actor: "A")
+        for actor in ["B", "C"] {
+            draw = try apply(intent: .voteDraw(approve: true, anchoredTo: draw), to: draw, actor: actor)
+        }
+        for state in [ended, draw] {
+            for viewer: String? in ["A", "B", nil] {
+                let model = GameScreenModelBuilder.build(context: GameScreenContext(
+                    selectedState: state, actingAs: viewer, contextBanner: "", contextMeta: "",
+                    actionAvailability: .none, modeAvailability: .none
+                ))
+                let result = try XCTUnwrap(model.endScreen)
+                let a = try XCTUnwrap(result.players.first { $0.id == "A" })
+                let b = try XCTUnwrap(result.players.first { $0.id == "B" })
+                XCTAssertEqual(a.victoryPoints, viewer == "A" ? 3 : 1)
+                XCTAssertEqual(a.scoreBreakdown.developmentCardPoints, viewer == "A" ? 3 : 1)
+                XCTAssertEqual(b.victoryPoints, viewer == "B" ? 3 : 0)
+                XCTAssertEqual(b.scoreBreakdown.developmentCardPoints, viewer == "B" ? 3 : 0)
+                XCTAssertFalse(result.players.contains(where: \.isWinner))
+            }
+        }
+    }
+
     func testBuildNeutralHostEndHasNoWinningScore() throws {
         let active = makeState(
             currentPlayer: "A",

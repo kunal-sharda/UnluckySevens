@@ -18,17 +18,19 @@ enum GameEndScreenModelBuilder {
         let rosterOrder = Dictionary(
             uniqueKeysWithValues: state.roster.enumerated().map { ($0.element, $0.offset) }
         )
+        let viewer = gameInfo.players.first(where: \.isLocalPlayer)?.id
         let players = gameInfo.players
             .map { player in
-                GameEndScorePlayer(
+                let hiddenPoints = GamePlayerDetailsModel.hiddenPoints(player: player.id, viewer: viewer, state: state) ?? 0
+                return GameEndScorePlayer(
                     id: player.id,
                     displayName: player.displayName,
                     playerTint: player.playerTint,
-                    victoryPoints: player.victoryPoints,
+                    victoryPoints: player.victoryPoints + hiddenPoints,
                     isWinner: winnerIDs.contains(player.id),
                     isLocalPlayer: player.isLocalPlayer,
                     awardLabels: player.awardLabels,
-                    scoreBreakdown: scoreBreakdown(for: player.id, in: state)
+                    scoreBreakdown: scoreBreakdown(for: player.id, in: state, hiddenPoints: hiddenPoints)
                 )
             }
             .sorted { lhs, rhs in
@@ -113,13 +115,14 @@ enum GameEndScreenModelBuilder {
 
     private static func scoreBreakdown(
         for player: String,
-        in state: CoreGameStateV1
+        in state: CoreGameStateV1,
+        hiddenPoints: Int
     ) -> GameEndScoreBreakdown {
         let settlementPoints = state.settlementsByNode.values.filter { $0 == player }.count
         let cityPoints = state.citiesByNode.values.filter { $0 == player }.count * 2
         return GameEndScoreBreakdown(
             buildingPoints: settlementPoints + cityPoints,
-            developmentCardPoints: state.revealedVictoryPointsByPlayer[player, default: 0],
+            developmentCardPoints: state.revealedVictoryPointsByPlayer[player, default: 0] + hiddenPoints,
             largestArmyPoints: state.largestArmyOwner == player ? 2 : 0,
             longestRoadPoints: state.longestRoadOwner == player ? 2 : 0
         )

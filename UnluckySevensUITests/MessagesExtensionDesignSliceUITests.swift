@@ -6268,6 +6268,11 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(newGame.exists)
         assertMinimumTarget(newGame, message: "New game retains its 44pt target.")
         XCTAssertGreaterThanOrEqual(rail.frame.minY - board.frame.maxY, 6)
+        let localID = title == "Game over" ? "alice" : "host"
+        let seat = turnElement(identifier: "uls.preview.cornerSeat.\(localID)", labels: [])
+        let ledger = turnElement(identifier: "uls.endScreen.player.\(localID)", labels: [])
+        let score = (seat.value as? String)?.components(separatedBy: " VP").first ?? "missing"
+        XCTAssertTrue(ledger.label.contains("\(score) victory points"), "Local final score must match the table tab.")
         attachScreenshot(named: name)
         XCTAssertEqual(canonicalRecoveryFingerprint(from: gameplayActionEvidenceValue()), before)
     }
