@@ -189,8 +189,8 @@ City upgrades accept either two separated taps on the same legal settlement or o
 | Dev Card chooser | `Choose a Dev Card` |
 | Knight robber destination | `Move the Robber` |
 | Knight victim selection | `Select a Settlement Beside the Robber` |
-| Monopoly resource selection | `Choose a Resource` |
-| Year of Plenty before a selection | `Choose Two Resources` |
+| Monopoly resource selection | `Monopolize a Resource` |
+| Year of Plenty before a selection | `Choose Any Two Resources` |
 | Year of Plenty after one selection | `Choose One More` |
 | Road Building first placement | `Place the First Road` |
 | Road Building second placement | `Place the Second Road` |
