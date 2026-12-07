@@ -5,6 +5,7 @@ struct GameCompactPublicRackView: View {
     let bank: GameBankTrayModel
     let revealsBankCounts: Bool
     let developmentDeckCount: Int
+    var resourceChoiceFocus = false
     let onBank: () -> Void
     let onDevelopment: () -> Void
 
@@ -43,6 +44,9 @@ struct GameCompactPublicRackView: View {
                     GameTabletopNameTileView(title: "Dev Cards", width: 74, isSelected: false)
                 }.frame(minHeight: 44).contentShape(Rectangle())
             }
+            .opacity(resourceChoiceFocus ? 0.25 : 1)
+            .disabled(resourceChoiceFocus)
+            .accessibilityHidden(resourceChoiceFocus)
             .accessibilityLabel("Dev Cards")
             .accessibilityValue(revealsBankCounts ? GamePublicPileLevel.devCardSupplyDescription(remaining: developmentDeckCount) : (developmentDeckCount > 0 ? "Cards available" : "Deck empty"))
             .accessibilityHint("Opens purchase information")

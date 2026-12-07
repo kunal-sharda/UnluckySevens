@@ -108,10 +108,7 @@ enum GameBankTrayModelBuilder {
                 return count > 0
             }
             switch draft {
-            case let .yearOfPlenty(first, second):
-                if second != nil {
-                    return true
-                }
+            case let .yearOfPlenty(first, _):
                 if let first, first == resource {
                     return count >= 2
                 }

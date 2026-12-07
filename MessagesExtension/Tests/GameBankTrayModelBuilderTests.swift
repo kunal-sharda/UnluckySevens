@@ -79,6 +79,19 @@ final class GameBankTrayModelBuilderTests: XCTestCase {
         XCTAssertEqual(selectedModel.chips.first(where: { $0.resource == .sheep })?.isEnabled, true)
     }
 
+    func testCompletedPairCannotReplaceSecondPickWithUnavailableDuplicate() {
+        let state = makeState(resourcesByPlayer: ["A": .zero, "B": .zero],
+            bankResources: ResourceHandV1(wood: 1, brick: 0, sheep: 3, wheat: 2, ore: 2))
+        let model = GameBankTrayModelBuilder.build(state: state, actingAs: "A",
+            mode: .devCardYearOfPlenty, draft: .yearOfPlenty(first: .wood, second: .sheep))
+        XCTAssertEqual(model.chips.first { $0.resource == .wood }?.isEnabled, false)
+        XCTAssertEqual(model.chips.first { $0.resource == .brick }?.isEnabled, false)
+        XCTAssertEqual(model.chips.first { $0.resource == .ore }?.isEnabled, true)
+        let monopoly = GameBankTrayModelBuilder.build(state: state, actingAs: "A",
+            mode: .devCardMonopoly, draft: .monopoly(resource: nil))
+        XCTAssertTrue(monopoly.chips.allSatisfy(\.isEnabled))
+    }
+
     private func makeState(
         resourcesByPlayer: [String: ResourceHandV1],
         bankResources: ResourceHandV1 = ResourceHandV1(wood: 19, brick: 19, sheep: 19, wheat: 19, ore: 19)

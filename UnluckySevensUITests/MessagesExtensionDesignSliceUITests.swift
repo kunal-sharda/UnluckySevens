@@ -4685,6 +4685,17 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(messages.buttons["uls.physicalProps.devResourceConfirm"].firstMatch.isEnabled)
         attachScreenshot(named: "Monopoly - Choose Wood")
         XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        let play = messages.buttons["uls.physicalProps.devResourceConfirm"].firstMatch
+        let cancel = messages.buttons["uls.physicalProps.devResourceCancel"].firstMatch
+        XCTAssertEqual(play.label, "Play")
+        XCTAssertEqual(cancel.label, "Cancel")
+        assertMinimumTarget(play, message: "Play target")
+        assertMinimumTarget(cancel, message: "Cancel target")
+        let bank = turnElement(identifier: "uls.tabletop.bankRack", labels: ["Bank"])
+        XCTAssertNotEqual(bank.value as? String, "Supply levels hidden")
+        cancel.tap()
+        XCTAssertTrue(turnElement(identifier: "uls.physicalProps.devCard.monopoly", labels: []).waitForExistence(timeout: 4))
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
     }
 
     func testCaptureYearOfPlentyResourceChoice() throws {
@@ -4696,11 +4707,26 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let before = gameplayActionEvidenceValue()
         openPlayableDevCard(identifier: "uls.physicalProps.devCard.yearOfPlenty")
         XCTAssertTrue(messages.descendants(matching: .any)["uls.physicalProps.devResourceSpread"].firstMatch.waitForExistence(timeout: 4))
-        attachScreenshot(named: "Year of Plenty - Choose Resources")
+        XCTAssertFalse(messages.buttons["uls.physicalProps.devResourceConfirm"].firstMatch.isEnabled)
         selectDevResource(prefix: "Wood,")
         selectDevResource(prefix: "Brick,")
         XCTAssertTrue(messages.buttons["uls.physicalProps.devResourceConfirm"].firstMatch.isEnabled)
         attachScreenshot(named: "Year of Plenty - Two Resources Selected")
+        selectDevResource(prefix: "Wood,")
+        let wood = messages.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Wood,")).firstMatch
+        XCTAssertEqual(wood.value as? String, "2 selected")
+        attachScreenshot(named: "Year of Plenty - Duplicate Resource")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        let play = messages.buttons["uls.physicalProps.devResourceConfirm"].firstMatch
+        let cancel = messages.buttons["uls.physicalProps.devResourceCancel"].firstMatch
+        XCTAssertEqual(play.label, "Play")
+        XCTAssertEqual(cancel.label, "Cancel")
+        assertMinimumTarget(play, message: "Play target")
+        assertMinimumTarget(cancel, message: "Cancel target")
+        let bank = turnElement(identifier: "uls.tabletop.bankRack", labels: ["Bank"])
+        XCTAssertNotEqual(bank.value as? String, "Supply levels hidden")
+        cancel.tap()
+        XCTAssertTrue(turnElement(identifier: "uls.physicalProps.devCard.monopoly", labels: []).waitForExistence(timeout: 4))
         XCTAssertEqual(gameplayActionEvidenceValue(), before)
     }
 

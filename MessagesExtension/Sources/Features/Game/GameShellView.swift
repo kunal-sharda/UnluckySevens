@@ -446,6 +446,8 @@ struct GameShellView: View {
                     physicalLayout.actionSpreadHeight,
                     minimumActionSurfaceHeight ?? 0
                 )
+                let isChoosingDevResources = shellRoute == .devCards
+                    && (resolvedMode == .devCardMonopoly || resolvedMode == .devCardYearOfPlenty)
                 let isTradePanelPresented = projection.tradePanelModel != nil
                     && activeTradeRoute != nil
                 let shouldShowPendingTradeBanner = !isTradePanelPresented
@@ -613,10 +615,12 @@ struct GameShellView: View {
                                         GamePhysicalSetupOrderRailView(model: setupPlacementModel)
                                     } else {
                                         GameCompactPublicRackView(bank: bankTrayModel,
-                                            revealsBankCounts: physicalBankCountsRevealed || isTradePanelPresented,
+                                            revealsBankCounts: physicalBankCountsRevealed || isTradePanelPresented || isChoosingDevResources,
                                             developmentDeckCount: screenModel.devDeckCount,
                                             onBank: { physicalBankCountsRevealed.toggle() },
                                             onDevelopment: handlePublicDevDeckPurchase)
+                                            .opacity(isChoosingDevResources ? 0 : 1)
+                                            .accessibilityHidden(isChoosingDevResources)
                                     }
                                 }
                                 .frame(height: publicRailHeight)
@@ -752,6 +756,7 @@ struct GameShellView: View {
                             alignment: .topLeading
                         )
                         .contentShape(Rectangle())
+                        .accessibilityHidden(isChoosingDevResources)
 
                         if !isGameOver, !isPhysicalStartTurn, !isActionablePhysicalDiscard,
                            !(usesSharedTableLayout && hasForcedTableAction),
@@ -808,8 +813,9 @@ struct GameShellView: View {
                                 .bottom,
                                 physicalLayout.bottomRailPadding
                             )
-                            .allowsHitTesting(!showsBuildReference && !showsDevPurchase)
-                            .accessibilityHidden(showsBuildReference || showsDevPurchase)
+                            .opacity(isChoosingDevResources ? 0 : 1)
+                            .allowsHitTesting(!showsBuildReference && !showsDevPurchase && !isChoosingDevResources)
+                            .accessibilityHidden(showsBuildReference || showsDevPurchase || isChoosingDevResources)
                             .zIndex(0.5)
                         }
 
@@ -1047,22 +1053,23 @@ struct GameShellView: View {
                                         || resolvedMode == .devCardYearOfPlenty {
                                 GamePhysicalDevResourceSpreadView(
                                     bank: bankTrayModel,
-                                    confirmTitle: devCardPanelModel?.confirmTitle,
+                                    draft: devCardDraft,
                                     canConfirm: devCardPanelModel?.canConfirm ?? false,
                                     onSelectResource: {
                                         handleBankResourceSelection($0, mode: resolvedMode)
                                     },
-                                    onConfirm: handleConfirmDevCardDraft
+                                    onConfirm: handleConfirmDevCardDraft,
+                                    onCancel: resetDevCardDraft
                                 )
                                 .scaleEffect(physicalLayout.contentScale)
-                                .frame(height: actionSurfaceHeight)
+                                .frame(height: actionSurfaceHeight + reservedTrayHeight)
                                 .frame(maxWidth: lowerRailWidth)
                                 .padding(.horizontal, GameTheme.shellPadding)
-                                .padding(.bottom, GameTheme.shellPadding + reservedTrayHeight)
+                                .padding(.bottom, GameTheme.shellPadding + physicalLayout.bottomRailPadding)
                                 .transition(.opacity)
                                 .allowsHitTesting(!showsBuildReference && !showsDevPurchase)
                                 .accessibilityHidden(showsBuildReference || showsDevPurchase)
-                                .zIndex(0.75)
+                                .zIndex(3)
                             }
                         }
 
@@ -1130,6 +1137,36 @@ struct GameShellView: View {
                                     + reservedTrayHeight
                             )
                             .zIndex(1)
+                        }
+
+                        if isChoosingDevResources {
+                            GamePhysicalTurnPalette.focusVeil
+                                .opacity(0.8)
+                                .frame(width: shellSize.width,
+                                       height: shellSize.height + geometry.safeAreaInsets.top + geometry.safeAreaInsets.bottom)
+                                .padding(.top, -geometry.safeAreaInsets.top)
+                                .padding(.bottom, -geometry.safeAreaInsets.bottom)
+                                .ignoresSafeArea()
+                                .accessibilityHidden(true)
+                                .zIndex(2.5)
+
+                            // Keep the public supply in its existing slot above the focus veil.
+                            VStack(spacing: 0) {
+                                GameCompactPublicRackView(bank: bankTrayModel,
+                                    revealsBankCounts: true,
+                                    developmentDeckCount: screenModel.devDeckCount,
+                                    resourceChoiceFocus: true,
+                                    onBank: {}, onDevelopment: {})
+                                    .frame(height: publicRailHeight)
+                                Spacer(minLength: 0)
+                            }
+                            .padding(.horizontal, GameTheme.shellPadding)
+                            .padding(.top, GameTheme.shellPadding
+                                + physicalLayout.topBarHeight + tabletopSectionSpacing
+                                + (usesCompactTableLayout ? -4 : 0))
+                            .frame(width: shellSize.width, height: shellSize.height)
+                            .allowsHitTesting(false)
+                            .zIndex(3)
                         }
 
                         if preservesTradeHand {
