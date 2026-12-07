@@ -1519,6 +1519,10 @@ struct GameShellView: View {
                             .padding(.bottom, 8)
                             .frame(width: shellSize.width, height: shellSize.height, alignment: .bottom)
                             .zIndex(6)
+                    } else if designPreviewID == "preview-steal-seven" || designPreviewID == "preview-steal-knight" {
+                        GameStealDesignPreviewView(isKnight: designPreviewID == "preview-steal-knight", motionPolicy: motionPolicy)
+                            .frame(width: shellSize.width, height: shellSize.height)
+                            .zIndex(6)
                     } else if designPreviewID == "preview-lifecycle" {
                         ZStack {
                             GameTheme.felt.opacity(0.48).ignoresSafeArea()

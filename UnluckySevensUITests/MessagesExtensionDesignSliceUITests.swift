@@ -6243,6 +6243,33 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
 
     }
 
+    func testCaptureSevenStealAnimationPreview() throws {
+        try captureStealAnimationPreview(title: "Seven steal preview", capturesFan: true)
+    }
+
+    func testCaptureKnightStealAnimationPreview() throws {
+        try captureStealAnimationPreview(title: "Knight steal preview", capturesFan: false)
+    }
+
+    private func captureStealAnimationPreview(title: String, capturesFan: Bool) throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: title)
+        prepareExpandedScreenshot()
+        let before = canonicalRecoveryFingerprint(from: gameplayActionEvidenceValue())
+        let overlay = turnElement(identifier: "uls.preview.steal", labels: [])
+        let card = messages.buttons["uls.preview.steal.card.0"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        if capturesFan { attachScreenshot(named: "Steal - Face Down Fan") }
+        card.tap()
+        let reveal = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "revealed"), object: overlay)
+        XCTAssertEqual(XCTWaiter.wait(for: [reveal], timeout: 5), .completed)
+        XCTAssertFalse(card.isEnabled)
+        attachScreenshot(named: title + " - Resource Reveal")
+        let finish = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "finished"), object: overlay)
+        XCTAssertEqual(XCTWaiter.wait(for: [finish], timeout: 8), .completed)
+        XCTAssertEqual(canonicalRecoveryFingerprint(from: gameplayActionEvidenceValue()), before)
+    }
+
     func testCaptureOpponentVictoryResult() throws {
         captureTerminalReview(title: "Game over", name: "Results - Opponent Victory")
     }

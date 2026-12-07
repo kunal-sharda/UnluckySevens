@@ -120,6 +120,8 @@ enum UXTestFixtures {
         robberMoveAction,
         robberVictim,
         robberVictimAction,
+        UXTestFixture(id: "preview-steal-seven", title: "Seven steal preview", detail: "Local animation only", defaultActorID: host, state: robberVictimAction.state),
+        UXTestFixture(id: "preview-steal-knight", title: "Knight steal preview", detail: "Local animation only", defaultActorID: host, state: turnAfterRoll.state),
         tradeOffer,
         multiTypeTradeOffer,
         victoryAction,
