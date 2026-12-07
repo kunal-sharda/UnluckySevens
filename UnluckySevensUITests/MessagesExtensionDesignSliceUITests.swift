@@ -4771,6 +4771,9 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let cancel = messages.buttons["uls.knight.cancel"].firstMatch
         XCTAssertTrue(cancel.waitForExistence(timeout: 4))
         assertMinimumTarget(cancel, message: "Knight Cancel target")
+        let hand = turnElement(identifier: "uls.preview.tableHand", labels: [])
+        XCTAssertTrue(hand.waitForExistence(timeout: 4))
+        XCTAssertLessThanOrEqual(hand.frame.maxY, cancel.frame.minY - 8)
         attachScreenshot(named: "Knight - Move the Robber")
         cancel.tap()
         XCTAssertTrue(turnElement(identifier: "uls.physicalProps.ownedDevCards", labels: []).waitForExistence(timeout: 4))
@@ -4798,6 +4801,10 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(play.isEnabled)
         XCTAssertEqual(play.label, "Play")
         assertMinimumTarget(play, message: "Road Play target")
+        let hand = turnElement(identifier: "uls.preview.tableHand", labels: [])
+        XCTAssertTrue(hand.waitForExistence(timeout: 4))
+        let controls = turnElement(identifier: "uls.roads.controls", labels: [])
+        XCTAssertLessThanOrEqual(hand.frame.maxY, controls.frame.minY - 8)
         attachScreenshot(named: "Road Building - Review Both Roads")
         messages.buttons["uls.roads.undo"].firstMatch.tap()
         XCTAssertFalse(play.isEnabled)
@@ -6034,6 +6041,29 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertNotEqual(evidenceField("phase", in: after), "gameOver")
         XCTAssertTrue(after.contains("rawError=-"), after)
         attachGameplayActionEvidence(name: "Production draw rejection", before: before, after: after)
+    }
+
+    func testCaptureGameExitChoices() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Turn after roll")
+        prepareExpandedScreenshot()
+        let close = messages.buttons["uls.purchase.close"].firstMatch
+        if close.waitForExistence(timeout: 2) { close.tap() }
+        let before = canonicalRecoveryFingerprint(from: gameplayActionEvidenceValue())
+        openCurrentGameLifecycleMenu().tap()
+        for (action, confirmation, name) in [
+            ("uls.games.resign", "uls.games.confirmResign", "Leave Game - Resign Confirmation"),
+            ("uls.games.endGame", "uls.games.endAnyway", "Leave Game - Host End Confirmation"),
+            ("uls.games.proposeDraw", "uls.games.confirmProposeDraw", "Leave Game - Draw Proposal")
+        ] {
+            let entry = messages.buttons[action].firstMatch
+            XCTAssertTrue(entry.waitForExistence(timeout: 4))
+            entry.tap()
+            XCTAssertTrue(messages.buttons[confirmation].firstMatch.waitForExistence(timeout: 4))
+            attachScreenshot(named: name)
+            messages.buttons["uls.games.keepPlaying"].firstMatch.tap()
+            XCTAssertEqual(canonicalRecoveryFingerprint(from: gameplayActionEvidenceValue()), before)
+        }
     }
 
     func testCurrentGameHostEndRemainsInCurrentGame() throws {

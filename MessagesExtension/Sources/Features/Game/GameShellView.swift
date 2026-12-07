@@ -365,7 +365,9 @@ struct GameShellView: View {
             ? nil
             : selectionText
         let isPhysicalSetup = isSetup
-        let isPhysicalStartTurn = isNormalPreRollTurn
+        let isBoardDevAction = resolvedMode == .devCardKnightMove || resolvedMode == .devCardKnightVictim
+            || resolvedMode == .devCardRoadBuildingFirst || resolvedMode == .devCardRoadBuildingSecond
+        let isPhysicalStartTurn = isNormalPreRollTurn && !isBoardDevAction
         let isPhysicalNotPrimaryPlayer = notPrimaryPlayerContext != nil
         let isPhysicalDiscard = resolvedMode == .discard
         let isPhysicalRobberFlow = resolvedMode == .robberMove || resolvedMode == .robberVictim
@@ -375,8 +377,8 @@ struct GameShellView: View {
             || notPrimaryPlayerContext?.isWaitingForDiscard == true
         let showsSharedTableHand = usesSharedTableLayout
             && !isSetup && !isGameOver && !isPhysicalStartTurn && !isActionablePhysicalDiscard
-            && (resolvedMode == .idle || isPhysicalRobberFlow || notPrimaryPlayerContext?.isWaitingForDiscard == true)
-            && (shellRoute == .none || shellRoute == .gameInfo)
+            && (resolvedMode == .idle || isPhysicalRobberFlow || isBoardDevAction || notPrimaryPlayerContext?.isWaitingForDiscard == true)
+            && (shellRoute == .none || shellRoute == .gameInfo || isBoardDevAction)
         let isPhysicalGameOver = isGameOver && screenModel.endScreen != nil
         // Every production game phase uses the canonical physical-tabletop shell.
         let isPhysicalGameplayTurn = true
@@ -946,7 +948,7 @@ struct GameShellView: View {
                                     ownedDevelopmentCards: screenModel.ownedDevCards,
                                     buildItems: screenModel.actionDock.buildShelfItems,
                                     devCardPanel: devCardPanelModel,
-                                    canOpenDevCards: !hasForcedTableAction && !screenModel.ownedDevCards.isEmpty,
+                                    canOpenDevCards: !hasForcedTableAction && !isBoardDevAction && !screenModel.ownedDevCards.isEmpty,
                                     playerColor: physicalPlayerColor,
                                     onSelectBuild: handleBuildShelfSelection,
                                     onOpenDevCards: {
@@ -978,9 +980,10 @@ struct GameShellView: View {
                                 .frame(maxWidth: lowerRailWidth)
                                 .padding(.horizontal, GameTheme.shellPadding)
                                 .padding(.bottom, GameTheme.shellPadding + previewReservedTrayHeight
-                                    + (usesSharedTableLayout && hasForcedTableAction ? 16 : 0))
+                                    + (usesSharedTableLayout && hasForcedTableAction ? 16 : 0)
+                                    + (isBoardDevAction ? 24 : 0))
                                 .transition(.opacity)
-                                .allowsHitTesting(!showsBuildReference && !showsDevPurchase && !hasForcedTableAction)
+                                .allowsHitTesting(!showsBuildReference && !showsDevPurchase && !hasForcedTableAction && !isBoardDevAction)
                                 .accessibilityHidden((showsBuildReference && !usesAvailableBuildChooser) || showsDevPurchase)
                                 .zIndex(0.75)
                             } else if shellRoute == .build, resolvedMode == .idle, !usesGatheredSupplyPreview, !usesAvailableBuildChooser {
