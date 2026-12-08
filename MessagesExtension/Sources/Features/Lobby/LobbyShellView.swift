@@ -60,6 +60,7 @@ struct LobbyShellView: View {
             displayNameDraft: $viewModel.lobbyDisplayNameDraft,
             canSaveDisplayName: viewModel.canPublishLobbyDisplayName,
             pausesMotion: pausesMotion,
+            hidesRobber: hidesLobbyRobberForPreview,
             settings: onSettingsTap,
             tutorial: onTutorialTap,
             games: onGamesTap,
@@ -74,6 +75,14 @@ struct LobbyShellView: View {
         // props and controls; Tutorial provides its separate ordered large-text
         // guide and remains outside this subtree.
         .dynamicTypeSize(.large)
+    }
+
+    private var hidesLobbyRobberForPreview: Bool {
+        #if DEBUG
+        showsTipsOptInPreview
+        #else
+        false
+        #endif
     }
 
     private func lobbyCardIdentity(_ model: LobbyScreenModel) -> String {

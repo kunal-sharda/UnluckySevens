@@ -4,55 +4,104 @@ import SwiftUI
 struct GameTutorialOptInView: View {
     let onShowTips: () -> Void
     let onDecline: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var showsExample = false
+    @State private var wearsGlasses = false
 
     var body: some View {
         ViewThatFits(in: .vertical) {
-            content.fixedSize(horizontal: false, vertical: true)
-            ScrollView { content }
+            composition.fixedSize(horizontal: false, vertical: true)
+            ScrollView { composition }
                 .scrollBounceBehavior(.basedOnSize)
         }
-        .padding(24)
         .frame(maxWidth: 350)
         .foregroundStyle(GameTheme.felt)
-        .background(GameTheme.surface, in: RoundedRectangle(cornerRadius: 16))
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
         .accessibilityIdentifier("uls.tipsOptIn.surface")
     }
 
+    private var composition: some View {
+        VStack(spacing: -7) {
+            GameTutorialOptInMascot(wearsGlasses: wearsGlasses)
+                .frame(width: 64, height: 96)
+                .zIndex(1)
+            content
+                .padding(22)
+                .background(GameTheme.surface, in: RoundedRectangle(cornerRadius: 16))
+        }
+    }
+
     private var content: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            Text("Want tips as you play?")
-                .font(.title2.bold())
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("uls.tipsOptIn.title")
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(alignment: .top, spacing: 4) {
+                Text("Want tips as you play?")
+                    .font(.title2.bold())
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("uls.tipsOptIn.title")
+                Button {
+                    showsExample.toggle()
+                    wearsGlasses = true
+                } label: {
+                    Image(systemName: "info.circle")
+                        .font(.title3)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(showsExample ? "Hide example tip" : "Show example tip")
+                .accessibilityValue(showsExample ? "Expanded" : "Collapsed")
+                .accessibilityIdentifier("uls.tipsOptIn.exampleToggle")
+            }
+            if showsExample {
+                Text("This is an example tip, but why did you click this?")
+                    .font(.subheadline.weight(.medium))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("uls.tipsOptIn.example")
+            }
             Text("Learn unfamiliar rules and pick up a little strategy when it’s useful.")
                 .font(.body)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack(alignment: .top, spacing: 10) {
-                Image(systemName: "info.circle")
-                    .font(.title3)
-                    .accessibilityHidden(true)
-                Text("Tap the info button beside an instruction for rules and advice, even with tips off.")
-                    .font(.subheadline)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("uls.tipsOptIn.info")
-            }
-            VStack(spacing: 8) {
-                Button("Show tips", action: onShowTips)
-                    .buttonStyle(GameTabletopActionButtonStyle(emphasis: .primary, solidBackground: true))
-                    .accessibilityIdentifier("uls.tipsOptIn.accept")
-                Button("No thanks", action: onDecline)
-                    .font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .contentShape(Rectangle())
-                    .accessibilityIdentifier("uls.tipsOptIn.decline")
-                Text("Change this in Settings.")
-                    .font(.footnote)
+            Text("Tap the info button beside an instruction for rules and advice, even with tips off.")
+                .font(.subheadline)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("uls.tipsOptIn.info")
+            VStack(spacing: 10) {
+                let layout = dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(spacing: 10))
+                    : AnyLayout(HStackLayout(spacing: 10))
+                layout {
+                    choice("Show tips", primary: true, identifier: "accept", action: onShowTips)
+                    choice("No thanks", primary: false, identifier: "decline", action: onDecline)
+                }
+                Text("Change anytime in Settings")
+                    .font(.caption)
+                    .foregroundStyle(GameTheme.felt.opacity(0.75))
                     .frame(maxWidth: .infinity)
             }
+            .padding(.top, 2)
         }
         .buttonStyle(.plain)
+    }
+
+    private func choice(_ title: String, primary: Bool, identifier: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .foregroundStyle(primary ? GameTheme.surface : GameTheme.felt)
+                .background(primary ? GameTheme.felt : Color.clear, in: RoundedRectangle(cornerRadius: 8))
+                .overlay {
+                    if !primary {
+                        RoundedRectangle(cornerRadius: 8).stroke(GameTheme.felt.opacity(0.3), lineWidth: 1)
+                    }
+                }
+                .contentShape(Rectangle())
+        }
+        .accessibilityIdentifier("uls.tipsOptIn.\(identifier)")
     }
 }

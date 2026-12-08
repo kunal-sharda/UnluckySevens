@@ -10,6 +10,7 @@ struct LobbyTabletopView: View {
     @Binding var displayNameDraft: String
     let canSaveDisplayName: Bool
     let pausesMotion: Bool
+    var hidesRobber = false
     let settings: () -> Void
     let tutorial: () -> Void
     let games: () -> Void
@@ -144,6 +145,7 @@ struct LobbyTabletopView: View {
                     .position(center)
 
                 LobbyHoppingRobber(travelDistance: side * 0.64, pausesMotion: pausesMotion)
+                    .opacity(hidesRobber ? 0 : 1)
                     .position(x: center.x - side * 0.32, y: center.y - tableHeight / 2 - 23)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)

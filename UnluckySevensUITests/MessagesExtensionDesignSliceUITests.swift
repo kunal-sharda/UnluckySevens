@@ -35,9 +35,26 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             XCTAssertGreaterThanOrEqual(button.frame.width, 44)
             XCTAssertTrue(surface.frame.insetBy(dx: -1, dy: -1).contains(button.frame))
         }
-        XCTAssertLessThanOrEqual(accept.frame.maxY, decline.frame.minY)
+        XCTAssertFalse(accept.frame.intersects(decline.frame))
         XCTAssertFalse(messages.buttons["uls.lobby.action.Start Game"].firstMatch.isEnabled)
-        attachScreenshot(named: "Tutorial opt-in - \(choice)")
+        let toggle = messages.buttons["uls.tipsOptIn.exampleToggle"].firstMatch
+        let example = messages.staticTexts["uls.tipsOptIn.example"].firstMatch
+        let mascot = messages.descendants(matching: .any)["uls.tipsOptIn.mascot"].firstMatch
+        if choice == "accept" { attachScreenshot(named: "Tutorial opt-in - Before example") }
+        for _ in 0..<4 where !toggle.isHittable { surface.swipeDown() }
+        XCTAssertTrue(toggle.isHittable)
+        XCTAssertGreaterThanOrEqual(toggle.frame.width, 44)
+        XCTAssertGreaterThanOrEqual(toggle.frame.height, 44)
+        toggle.tap()
+        XCTAssertTrue(example.waitForExistence(timeout: 3))
+        XCTAssertEqual(example.label, "This is an example tip, but why did you click this?")
+        XCTAssertEqual(mascot.value as? String, "Wearing nerd glasses")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        attachScreenshot(named: "Tutorial opt-in - Example \(choice)")
+        toggle.tap()
+        XCTAssertTrue(example.waitForNonExistence(timeout: 3))
+        XCTAssertEqual(mascot.value as? String, "Wearing nerd glasses")
+        for _ in 0..<4 where !messages.buttons["uls.tipsOptIn.\(choice)"].firstMatch.isHittable { surface.swipeUp() }
         messages.buttons["uls.tipsOptIn.\(choice)"].firstMatch.tap()
         XCTAssertTrue(surface.waitForNonExistence(timeout: 4))
         XCTAssertTrue(messages.buttons["uls.lobby.action.Start Game"].firstMatch.isHittable)
