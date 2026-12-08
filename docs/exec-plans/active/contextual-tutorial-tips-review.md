@@ -91,3 +91,14 @@ December 7: owner clarified that obvious controls need no narration; useful conf
 Documentation validation: doc-freshness and diff checks pass. No app tests or new simulator proof were needed for this research-only map. Approval remains pending, so the implementation completion gate is intentionally not run.
 
 December 7 follow-up: owner approves splitting display treatments and requests an agent-built opt-in preview with the ⓘ explanation included. All 21 topic IDs are preserved across three groups (10 inline, 9 expandable help, 2 existing teaching cards); wording and individual placements still await review. This supersedes automatic-popup proposals for setup/discard/robber. Inline factual/status text must remain useful when optional automatic teaching is off; No thanks never removes manually requested help. The opt-in controls future automatic teaching rather than essential action feedback. Agent preview plan separately locks visual proof and approval gate.
+
+## First In-game Review Group — Setup
+Owner authorizes production opt-in integration on December 7; opt-in implementation/proof now belongs to tutorial-opt-in-integration.md. The next content review group is actual setup (#1/#2/#3 plus the short legal-highlight legend #5), not the standalone tutorial. No setup help UI is implemented by this content entry.
+
+| Instruction context | Proposed on-demand help content | Intended presentation |
+| --- | --- | --- |
+| First settlement | Settlements collect from neighboring tiles when their numbers roll. More dots mean more likely production; consider productive numbers and useful resources. | ⓘ directly beside setup heading; a dismissible explanation, preserving placement/camera state. |
+| Second settlement | This placement gives starting resources from each neighboring producing tile. Consider resources your first settlement lacks. | Same help control with context-specific copy, available before committing. |
+| Setup road | Consider which future settlement location this road leads toward. | Optional advice in the same help surface, no automatic pop-up. |
+
+A short placement legend clarifies that highlighted corners/edges are legal choices, not ranked recommendations. It belongs in existing instruction space only if it fits without changing the board frame; detailed rules remain behind ⓘ. Proposed copy, help presentation and placement still require screen review. The current GameSetupPlacementModel already distinguishes first/second settlement and road titles; reuse that context without a new rules implementation. Early automatic teaching is not expanded by this step. Source/history records are unchanged; no new rules or strategy claims are shipped.
