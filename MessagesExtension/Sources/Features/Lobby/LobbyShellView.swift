@@ -6,6 +6,9 @@ struct LobbyShellView: View {
     let onTutorialTap: () -> Void
     let onGamesTap: () -> Void
     let pausesMotion: Bool
+    #if DEBUG
+    @State private var showsTipsOptInPreview = UserDefaults.standard.bool(forKey: "uls.debug.tipsOptInPreview")
+    #endif
 
     init(
         viewModel: LobbyDriverViewModel,
@@ -24,7 +27,28 @@ struct LobbyShellView: View {
     var body: some View {
         let model = viewModel.lobbyScreenModel
 
+        #if DEBUG
+        ZStack {
+            cocktailTable(model: model)
+                .allowsHitTesting(!showsTipsOptInPreview)
+                .disabled(showsTipsOptInPreview)
+                .accessibilityHidden(showsTipsOptInPreview)
+            if showsTipsOptInPreview {
+                Color.black.opacity(0.48).ignoresSafeArea()
+                GeometryReader { geometry in
+                    GameTutorialOptInView(
+                        onShowTips: { showsTipsOptInPreview = false },
+                        onDecline: { showsTipsOptInPreview = false }
+                    )
+                    .frame(maxHeight: max(100, geometry.size.height - 32))
+                    .padding(.horizontal, 20)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
+        }
+        #else
         cocktailTable(model: model)
+        #endif
     }
 
     private func cocktailTable(model: LobbyScreenModel) -> some View {

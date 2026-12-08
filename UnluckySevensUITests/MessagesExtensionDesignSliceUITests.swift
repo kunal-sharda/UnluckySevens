@@ -10,6 +10,40 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         expectedTurnActionWellFrame = nil
     }
 
+    func testTutorialOptInPreviewAccept() throws {
+        verifyTutorialOptInPreview(choice: "accept")
+    }
+
+    func testTutorialOptInPreviewDecline() throws {
+        verifyTutorialOptInPreview(choice: "decline")
+    }
+
+    private func verifyTutorialOptInPreview(choice: String) {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Lobby ready")
+        prepareExpandedScreenshot()
+        hideUXLabChromeWithoutChangingFixture()
+        let surface = messages.descendants(matching: .any)["uls.tipsOptIn.surface"].firstMatch
+        XCTAssertTrue(surface.waitForExistence(timeout: 8))
+        let before = gameplayActionEvidenceValue()
+        let accept = messages.buttons["uls.tipsOptIn.accept"].firstMatch
+        let decline = messages.buttons["uls.tipsOptIn.decline"].firstMatch
+        for button in [accept, decline] {
+            for _ in 0..<4 where !button.isHittable { surface.swipeUp() }
+            XCTAssertTrue(button.isHittable)
+            XCTAssertGreaterThanOrEqual(button.frame.height, 44)
+            XCTAssertGreaterThanOrEqual(button.frame.width, 44)
+            XCTAssertTrue(surface.frame.insetBy(dx: -1, dy: -1).contains(button.frame))
+        }
+        XCTAssertLessThanOrEqual(accept.frame.maxY, decline.frame.minY)
+        XCTAssertFalse(messages.buttons["uls.lobby.action.Start Game"].firstMatch.isEnabled)
+        attachScreenshot(named: "Tutorial opt-in - \(choice)")
+        messages.buttons["uls.tipsOptIn.\(choice)"].firstMatch.tap()
+        XCTAssertTrue(surface.waitForNonExistence(timeout: 4))
+        XCTAssertTrue(messages.buttons["uls.lobby.action.Start Game"].firstMatch.isHittable)
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
     func testSettingsGameInformationFromTurn() throws {
         try verifySettingsGameInformation(fixtureTitle: "Turn after roll", capture: true)
     }
