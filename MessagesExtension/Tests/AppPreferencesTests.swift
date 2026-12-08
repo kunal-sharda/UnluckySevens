@@ -10,6 +10,8 @@ final class AppPreferencesTests: XCTestCase {
         super.setUp()
         suiteName = "AppPreferencesTests.\(UUID().uuidString)"
         userDefaults = UserDefaults(suiteName: suiteName)
+        // Existing cadence tests describe a player who already enabled teaching.
+        userDefaults.set(true, forKey: AppPreferences.tutorialPopupsKey)
     }
 
     override func tearDown() {
@@ -46,8 +48,54 @@ final class AppPreferencesTests: XCTestCase {
         XCTAssertTrue(preferences.claimDevPurchaseTeaching(context: turn, canBuy: true, isBusy: false))
     }
 
-    func testTutorialPopupsDefaultOn() {
-        XCTAssertTrue(AppPreferences(userDefaults: userDefaults).tutorialPopupsEnabled)
+    func testFreshProfileWaitsForDecisionWithoutConsumingTeaching() {
+        userDefaults.removeObject(forKey: AppPreferences.tutorialPopupsKey)
+        let preferences = AppPreferences(userDefaults: userDefaults)
+        XCTAssertTrue(preferences.needsTutorialOptIn)
+        XCTAssertFalse(preferences.tutorialPopupsEnabled)
+        XCTAssertNil(preferences.claimNewDevCardTeaching(kind: .knight))
+        XCTAssertFalse(preferences.claimDevPurchaseTeaching(context: .init(gameID: "g", turnID: "t"), canBuy: true, isBusy: false))
+        XCTAssertNil(userDefaults.object(forKey: AppPreferences.learnedDevCardKindsKey))
+        XCTAssertTrue(AppPreferences(userDefaults: userDefaults).needsTutorialOptIn)
+    }
+
+    func testEachOptInChoicePersistsAndPreservesTopicsLearningAndOtherSettings() {
+        for enabled in [true, false] {
+            userDefaults.removePersistentDomain(forName: suiteName)
+            userDefaults.set([GameTutorialTip.actionCardTiming.rawValue], forKey: AppPreferences.disabledTutorialTipsKey)
+            userDefaults.set(["knight"], forKey: AppPreferences.learnedDevCardKindsKey)
+            userDefaults.set(true, forKey: AppPreferences.devCardGeneralIntroSeenKey)
+            userDefaults.set(true, forKey: AppPreferences.skipAnimationsKey)
+            let preferences = AppPreferences(userDefaults: userDefaults)
+            preferences.chooseTutorialTips(enabled: enabled)
+            let reopened = AppPreferences(userDefaults: userDefaults)
+            XCTAssertFalse(reopened.needsTutorialOptIn)
+            XCTAssertTrue(userDefaults.bool(forKey: AppPreferences.tutorialOptInHandledKey))
+            XCTAssertEqual(reopened.tutorialPopupsEnabled, enabled)
+            XCTAssertFalse(reopened.isTipEnabled(.actionCardTiming))
+            XCTAssertEqual(userDefaults.stringArray(forKey: AppPreferences.learnedDevCardKindsKey), ["knight"])
+            XCTAssertTrue(userDefaults.bool(forKey: AppPreferences.devCardGeneralIntroSeenKey))
+            XCTAssertTrue(reopened.skipsAnimations)
+            reopened.tutorialPopupsEnabled = !enabled
+            let afterSettings = AppPreferences(userDefaults: userDefaults)
+            XCTAssertFalse(afterSettings.needsTutorialOptIn)
+            XCTAssertEqual(afterSettings.tutorialPopupsEnabled, !enabled)
+            XCTAssertFalse(afterSettings.isTipEnabled(.actionCardTiming))
+            XCTAssertEqual(userDefaults.stringArray(forKey: AppPreferences.learnedDevCardKindsKey), ["knight"])
+        }
+    }
+
+    func testLegacyExplicitGlobalValuesSkipPromptWithoutResettingPreferences() {
+        for enabled in [true, false] {
+            userDefaults.removePersistentDomain(forName: suiteName)
+            userDefaults.set(enabled, forKey: AppPreferences.tutorialPopupsKey)
+            userDefaults.set([GameTutorialTip.buildCosts.rawValue], forKey: AppPreferences.disabledTutorialTipsKey)
+            let preferences = AppPreferences(userDefaults: userDefaults)
+            XCTAssertFalse(preferences.needsTutorialOptIn)
+            XCTAssertEqual(preferences.tutorialPopupsEnabled, enabled)
+            XCTAssertFalse(preferences.isTipEnabled(.buildCosts))
+            XCTAssertFalse(AppPreferences(userDefaults: userDefaults).needsTutorialOptIn)
+        }
     }
 
     func testNewDevTeachingShowsGeneralGuidanceOnceAndEachEffectOnceAcrossReopen() {

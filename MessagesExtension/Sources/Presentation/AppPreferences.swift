@@ -4,6 +4,7 @@ import Observation
 @MainActor
 @Observable
 final class AppPreferences {
+    static let tutorialOptInHandledKey = "uls.tutorialOptInHandled"
     static let tutorialPopupsKey = "uls.tutorialPopupsEnabled"
     static let disabledTutorialTipsKey = "uls.disabledTutorialTips"
     static let skipAnimationsKey = "uls.skipAnimations"
@@ -49,8 +50,21 @@ final class AppPreferences {
         }
     }
 
+    private(set) var tutorialOptInHandled: Bool
+
+    var needsTutorialOptIn: Bool { !tutorialOptInHandled }
+
     var tutorialPopupsEnabled: Bool {
-        didSet { userDefaults.set(tutorialPopupsEnabled, forKey: Self.tutorialPopupsKey) }
+        didSet {
+            userDefaults.set(tutorialPopupsEnabled, forKey: Self.tutorialPopupsKey)
+            tutorialOptInHandled = true
+            userDefaults.set(true, forKey: Self.tutorialOptInHandledKey)
+        }
+    }
+
+    /// A first-lobby choice changes only the master switch, never topic/learning history.
+    func chooseTutorialTips(enabled: Bool) {
+        tutorialPopupsEnabled = enabled
     }
 
     private var disabledTutorialTips: Set<String> {
@@ -62,7 +76,7 @@ final class AppPreferences {
     }
 
     func shouldShowTip(_ tip: GameTutorialTip) -> Bool {
-        tutorialPopupsEnabled && isTipEnabled(tip)
+        tutorialOptInHandled && tutorialPopupsEnabled && isTipEnabled(tip)
     }
 
     func setTip(_ tip: GameTutorialTip, enabled: Bool) {
@@ -89,7 +103,14 @@ final class AppPreferences {
     init(userDefaults: UserDefaults = .standard) {
         self.userDefaults = userDefaults
         disabledTutorialTips = Set(userDefaults.stringArray(forKey: Self.disabledTutorialTipsKey) ?? [])
-        tutorialPopupsEnabled = userDefaults.object(forKey: Self.tutorialPopupsKey) as? Bool ?? true
+        let storedGlobal = userDefaults.object(forKey: Self.tutorialPopupsKey) as? Bool
+        let handled = userDefaults.bool(forKey: Self.tutorialOptInHandledKey) || storedGlobal != nil
+        tutorialOptInHandled = handled
+        tutorialPopupsEnabled = storedGlobal ?? false
+        // A legacy explicit Settings value is already a decision. Never replay consent.
+        if handled {
+            userDefaults.set(true, forKey: Self.tutorialOptInHandledKey)
+        }
         skipsAnimations = userDefaults.bool(forKey: Self.skipAnimationsKey)
     }
 }

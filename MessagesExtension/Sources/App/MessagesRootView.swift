@@ -104,6 +104,8 @@ struct MessagesRootView: View {
                         case .lobby:
                             LobbyShellView(
                                 viewModel: viewModel,
+                                preferences: appPreferences,
+                                canOfferTutorialOptIn: hostLayout.presentationStyle == .expanded && utilityRoute == nil,
                                 onSettingsTap: showSettings,
                                 onTutorialTap: showTutorial,
                                 onGamesTap: showGames,

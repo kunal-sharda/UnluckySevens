@@ -119,3 +119,5 @@ The resource hand remains visible above the shared footer during Knight and Road
 
 ### Private steal presentation
 Seven and Knight share the approved dimmed-table card fan. Brown backs use the robber mark and a quiet cream inset line; the selected resource stays fully opaque while the table/hand are dimmed. One restrained lift, flip and transfer replaces a separate result dialog. Card position has no resource meaning. The underlying board remains mounted at the same size. Large text wraps the heading; reduced motion uses fades and screen readers retain an explicit Continue receipt.
+
+The first-lobby tips choice uses a restrained cream card over dimmed felt, with the canonical robber perched above it. The title-adjacent info symbol follows the text baseline and retains a 44-point target extending to its right. Show tips and No thanks form a matched felt-primary/outlined-secondary row (stacked at accessibility sizes), followed by one quiet Settings footnote. The inline example joke changes only the mascot’s local glasses state. First-open eligibility and persistence are owned by ui-flows and AppPreferences, not visual state.

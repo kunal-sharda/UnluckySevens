@@ -10,6 +10,80 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         expectedTurnActionWellFrame = nil
     }
 
+    func testCaptureCurrentSetupForTipsReview() throws {
+        openUnluckySevensExtension()
+        waitForUXLabChrome()
+        loadCleanSetupGameplaySlice()
+        XCTAssertTrue(turnElement(identifier: "uls.setup.status", labels: ["Place Your First Settlement"]).waitForExistence(timeout: 8))
+        XCTAssertFalse(messages.buttons["uls.uxLab.toggle"].firstMatch.exists)
+        XCTAssertFalse(messages.descendants(matching: .any)["uls.tipsOptIn.surface"].firstMatch.exists)
+        attachScreenshot(named: "Current setup - Before contextual info pass")
+    }
+
+    func testTutorialOptInProductionAccept() throws {
+        verifyTutorialOptInProduction(enabled: true)
+    }
+
+    func testTutorialOptInProductionDecline() throws {
+        verifyTutorialOptInProduction(enabled: false)
+    }
+
+    private func verifyTutorialOptInProduction(enabled: Bool) {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Lobby ready")
+        prepareExpandedScreenshot()
+        hideUXLabChromeWithoutChangingFixture()
+        let surface = messages.descendants(matching: .any)["uls.tipsOptIn.surface"].firstMatch
+        XCTAssertTrue(surface.waitForExistence(timeout: 8))
+        let before = gameplayActionEvidenceValue()
+        XCTAssertFalse(messages.buttons["uls.lobby.action.Start Game"].firstMatch.isEnabled)
+        let choice = messages.buttons[enabled ? "uls.tipsOptIn.accept" : "uls.tipsOptIn.decline"].firstMatch
+        XCTAssertTrue(choice.isHittable)
+        XCTAssertGreaterThanOrEqual(choice.frame.height, 44)
+        XCTAssertGreaterThanOrEqual(choice.frame.width, 44)
+        if enabled { attachScreenshot(named: "First lobby - Production tips choice") }
+        choice.tap()
+        XCTAssertTrue(surface.waitForNonExistence(timeout: 4))
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        XCTAssertTrue(messages.buttons["uls.lobby.action.Start Game"].firstMatch.isHittable)
+
+        messages.terminate()
+        reopenUnluckySevensAfterMessagesTermination()
+        prepareExpandedScreenshot()
+        XCTAssertTrue(surface.waitForNonExistence(timeout: 4), "Answered opt-in must not reappear after extension recreation")
+        XCTAssertEqual(canonicalRecoveryFingerprint(from: gameplayActionEvidenceValue()),
+                       canonicalRecoveryFingerprint(from: before))
+        let reopened = gameplayActionEvidenceValue()
+        let settings = messages.buttons["uls.lobby.gameSettings"].firstMatch
+        XCTAssertTrue(settings.waitForExistence(timeout: 5))
+        settings.tap()
+        let popups = messages.switches["uls.settings.tutorialPopups"].firstMatch
+        XCTAssertTrue(popups.waitForExistence(timeout: 4))
+        XCTAssertEqual(popups.value as? String, enabled ? "1" : "0")
+        if enabled {
+            popups.tap()
+            XCTAssertEqual(popups.value as? String, "0")
+            messages.buttons["Done"].firstMatch.tap()
+            XCTAssertFalse(surface.exists)
+            settings.tap()
+            XCTAssertEqual(popups.value as? String, "0", "Settings remains authoritative after opt-in")
+            popups.tap()
+            XCTAssertEqual(popups.value as? String, "1")
+        } else {
+            messages.buttons["uls.settings.showRules"].firstMatch.tap()
+            let setup = messages.buttons["uls.rules.topic.Setup"].firstMatch
+            XCTAssertTrue(setup.waitForExistence(timeout: 4))
+            setup.tap()
+            XCTAssertTrue(messages.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", "Place a settlement and connected road twice.")).firstMatch.exists)
+            attachScreenshot(named: "Tips off - Rules remain available")
+            messages.buttons["Back to Settings"].firstMatch.tap()
+            messages.buttons["uls.settings.help"].firstMatch.tap()
+            XCTAssertTrue(messages.buttons["uls.settings.help.gameUpdate"].firstMatch.waitForExistence(timeout: 4))
+        }
+        XCTAssertFalse(surface.exists)
+        XCTAssertEqual(gameplayActionEvidenceValue(), reopened)
+    }
+
     func testTutorialOptInPreviewAccept() throws {
         verifyTutorialOptInPreview(choice: "accept")
     }

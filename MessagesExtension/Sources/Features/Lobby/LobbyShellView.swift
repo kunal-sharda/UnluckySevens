@@ -5,19 +5,26 @@ struct LobbyShellView: View {
     let onSettingsTap: () -> Void
     let onTutorialTap: () -> Void
     let onGamesTap: () -> Void
+    let preferences: AppPreferences
+    let canOfferTutorialOptIn: Bool
     let pausesMotion: Bool
     #if DEBUG
+    private let isTipsOptInPreview = UserDefaults.standard.bool(forKey: "uls.debug.tipsOptInPreview")
     @State private var showsTipsOptInPreview = UserDefaults.standard.bool(forKey: "uls.debug.tipsOptInPreview")
     #endif
 
     init(
         viewModel: LobbyDriverViewModel,
+        preferences: AppPreferences,
+        canOfferTutorialOptIn: Bool,
         onSettingsTap: @escaping () -> Void = {},
         onTutorialTap: @escaping () -> Void = {},
         onGamesTap: @escaping () -> Void = {},
         pausesMotion: Bool = false
     ) {
         self.viewModel = viewModel
+        self.preferences = preferences
+        self.canOfferTutorialOptIn = canOfferTutorialOptIn
         self.onSettingsTap = onSettingsTap
         self.onTutorialTap = onTutorialTap
         self.onGamesTap = onGamesTap
@@ -27,18 +34,17 @@ struct LobbyShellView: View {
     var body: some View {
         let model = viewModel.lobbyScreenModel
 
-        #if DEBUG
         ZStack {
             cocktailTable(model: model)
-                .allowsHitTesting(!showsTipsOptInPreview)
-                .disabled(showsTipsOptInPreview)
-                .accessibilityHidden(showsTipsOptInPreview)
-            if showsTipsOptInPreview {
+                .allowsHitTesting(!showsTipsOptIn)
+                .disabled(showsTipsOptIn)
+                .accessibilityHidden(showsTipsOptIn)
+            if showsTipsOptIn {
                 Color.black.opacity(0.48).ignoresSafeArea()
                 GeometryReader { geometry in
                     GameTutorialOptInView(
-                        onShowTips: { showsTipsOptInPreview = false },
-                        onDecline: { showsTipsOptInPreview = false }
+                        onShowTips: { chooseTips(enabled: true) },
+                        onDecline: { chooseTips(enabled: false) }
                     )
                     .frame(maxHeight: max(100, geometry.size.height - 32))
                     .padding(.horizontal, 20)
@@ -46,9 +52,6 @@ struct LobbyShellView: View {
                 }
             }
         }
-        #else
-        cocktailTable(model: model)
-        #endif
     }
 
     private func cocktailTable(model: LobbyScreenModel) -> some View {
@@ -60,7 +63,7 @@ struct LobbyShellView: View {
             displayNameDraft: $viewModel.lobbyDisplayNameDraft,
             canSaveDisplayName: viewModel.canPublishLobbyDisplayName,
             pausesMotion: pausesMotion,
-            hidesRobber: hidesLobbyRobberForPreview,
+            hidesRobber: showsTipsOptIn,
             settings: onSettingsTap,
             tutorial: onTutorialTap,
             games: onGamesTap,
@@ -77,12 +80,21 @@ struct LobbyShellView: View {
         .dynamicTypeSize(.large)
     }
 
-    private var hidesLobbyRobberForPreview: Bool {
+    private var showsTipsOptIn: Bool {
         #if DEBUG
-        showsTipsOptInPreview
-        #else
-        false
+        if isTipsOptInPreview { return showsTipsOptInPreview }
         #endif
+        return canOfferTutorialOptIn && preferences.needsTutorialOptIn
+    }
+
+    private func chooseTips(enabled: Bool) {
+        #if DEBUG
+        if isTipsOptInPreview {
+            showsTipsOptInPreview = false
+            return
+        }
+        #endif
+        preferences.chooseTutorialTips(enabled: enabled)
     }
 
     private func lobbyCardIdentity(_ model: LobbyScreenModel) -> String {

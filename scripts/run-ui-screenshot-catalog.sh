@@ -207,6 +207,14 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
       /usr/libexec/PlistBuddy -c "Delete :$KEY" "$PREFERENCES_PATH"
     fi
   done
+  # Production opt-in journeys start undecided; other catalogs retain a decided teaching baseline.
+  if [[ "$TEST_NAME" == testTutorialOptInProduction* ]]; then
+    for KEY in uls.tutorialPopupsEnabled uls.tutorialOptInHandled; do
+      /usr/libexec/PlistBuddy -c "Delete :$KEY" "$PREFERENCES_PATH" >/dev/null 2>&1 || true
+    done
+  elif ! /usr/libexec/PlistBuddy -c 'Print :uls.tutorialPopupsEnabled' "$PREFERENCES_PATH" >/dev/null 2>&1; then
+    /usr/libexec/PlistBuddy -c 'Add :uls.tutorialPopupsEnabled bool true' "$PREFERENCES_PATH"
+  fi
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.tipsOptInPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   if [[ "$TEST_NAME" == testTutorialOptInPreview* ]]; then
     /usr/libexec/PlistBuddy -c 'Add :uls.debug.tipsOptInPreview bool true' "$PREFERENCES_PATH"
