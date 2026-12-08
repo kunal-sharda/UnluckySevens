@@ -34,7 +34,7 @@ struct GameTutorialOptInView: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 18) {
-            HStack(alignment: .top, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text("Want tips as you play?")
                     .font(.title2.bold())
                     .fixedSize(horizontal: false, vertical: true)
@@ -45,7 +45,7 @@ struct GameTutorialOptInView: View {
                     showsExample.toggle()
                     wearsGlasses = true
                 } label: {
-                    Image(systemName: "info.circle")
+                    Text(Image(systemName: "info.circle"))
                         .font(.title3)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
