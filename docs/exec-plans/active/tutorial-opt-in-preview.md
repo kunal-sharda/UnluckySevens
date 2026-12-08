@@ -1,5 +1,7 @@
 # Tutorial opt-in preview
 
+December 7 copy-only owner revision: replace the info explanation with “Even when tips are off, you can press the info button next to the instruction heading in the game to see rules and advice.” Exact source wording checked; no layout/behavior changes intended. No new simulator run for this text edit; previous screenshots predate the longer sentence and do not verify its wrapping. Production owner docs remain unchanged for this DEBUG preview. Diff/doc-freshness checks apply; visual checkpoint remains open.
+
 ## Purpose and Outcome
 Show the requested first-lobby tips choice, including the information-button instruction, in the real native lobby. Related #55; parent content map is contextual-tutorial-tips-review.md.
 

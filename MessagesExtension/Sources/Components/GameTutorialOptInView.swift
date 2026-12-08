@@ -63,7 +63,7 @@ struct GameTutorialOptInView: View {
             Text("Learn unfamiliar rules and pick up a little strategy when it’s useful.")
                 .font(.body)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Tap the info button beside an instruction for rules and advice, even with tips off.")
+            Text("Even when tips are off, you can press the info button next to the instruction heading in the game to see rules and advice.")
                 .font(.subheadline)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("uls.tipsOptIn.info")
