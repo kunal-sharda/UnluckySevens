@@ -38,7 +38,6 @@ struct GameTutorialOptInView: View {
                 Text("Want tips as you play?")
                     .font(.title2.bold())
                     .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("uls.tipsOptIn.title")
                 Button {
@@ -47,13 +46,14 @@ struct GameTutorialOptInView: View {
                 } label: {
                     Text(Image(systemName: "info.circle"))
                         .font(.title3)
-                        .frame(width: 44, height: 44)
+                        .frame(width: 44, height: 44, alignment: .leading)
                         .contentShape(Rectangle())
                 }
                 .accessibilityLabel(showsExample ? "Hide example tip" : "Show example tip")
                 .accessibilityValue(showsExample ? "Expanded" : "Collapsed")
                 .accessibilityIdentifier("uls.tipsOptIn.exampleToggle")
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             if showsExample {
                 Text("This is an example tip, but why did you click this?")
                     .font(.subheadline.weight(.medium))
