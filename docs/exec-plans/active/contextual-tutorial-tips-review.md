@@ -35,7 +35,7 @@ Owner reviews the entire map first, including omissions and overload. All trigge
 
 Recommendations below are design synthesis, not measured confusion rates. App-specific behavior follows the repository, not external variants. Existing contextual categories are buildCosts, devPurchase, actionCardTiming, victoryPointScoring. Dev-type teaching is once per learned type, with general guidance on the first presentation; purchase teaching still has a once-per-eligible-turn gate, so uniform first-time-only cadence is not implemented. The separate standalone tutorial already contains a Strategy lesson, but contextual strategy is not integrated. This corrects any broad impression that strategy content is entirely absent.
 
-## Candidate Map — Regrouped for Review
+## Earlier Candidate Map — Superseded by December 9 Proposal Below
 
 ### Inline explanations
 Short facts inside existing panels or instruction areas. Do not resize the board. If text cannot fit, move elaboration to optional help; do not shrink controls.
@@ -102,3 +102,19 @@ Owner authorizes production opt-in integration on December 7; opt-in implementat
 | Setup road | Consider which future settlement location this road leads toward. | Optional advice in the same help surface, no automatic pop-up. |
 
 A short placement legend clarifies that highlighted corners/edges are legal choices, not ranked recommendations. It belongs in existing instruction space only if it fits without changing the board frame; detailed rules remain behind ⓘ. Proposed copy, help presentation and placement still require screen review. The current GameSetupPlacementModel already distinguishes first/second settlement and road titles; reuse that context without a new rules implementation. Early automatic teaching is not expanded by this step. Source/history records are unchanged; no new rules or strategy claims are shipped.
+
+## December 9 — Two-format Proposal for Whole-game Review
+
+Owner rejects floating/inline tutorial additions because of visual clutter and device-layout fragility. Use full dimmed overlay tips for selected first-time teaching and intentionally opened info boxes for contextual reference. Remove the proposed glowing-corners legend: obvious controls need no narration. Existing action instructions, exact required counts, quotes and truthful unavailable-action feedback remain normal UI, not optional tips. This supersedes the earlier three-format map and setup-only on-demand recommendation. The first-lobby opt-in is integrated separately in tutorial-opt-in-integration.md; gameplay help/cadence below is still proposed.
+
+Proposed automatic topics, only with tips enabled: (1) first settlement probability/resource variety, (2) second settlement starting resources/resource gaps, (3) Bank/Dev interaction discovery at the first eligible local post-roll opportunity if still undiscovered, (4) first required discard rule and keeping a planned build, (5) first robber move blocking/random stealing/avoiding own tiles, (6) first Dev purchase general timing plus received effect, then a brief explanation for each unseen type. VP is part of that last family, not a separate extra popup. Knight teaching can cover robber basics without a duplicate lesson. Bank/Dev introduction is once per learner, replacing the currently recurring eligible-turn teaching only after approval.
+
+Overlay budget: generally 25–40 words, up to 50 for the combined first Dev explanation; later new-type explanations 15–25 words. One idea and at most one strategic implication per panel. No automatic teaching for setup roads, routine building/trading, obvious controls, awards or standard turn transitions. A player's first game need not encounter every topic.
+
+On-demand coverage: setup and production; roads and settlement distance/connection; city production/score benefit; player versus Bank/Port trading; discard/robber details; each Dev effect and timing; Bank supply marks; scoring/hidden VP; awards and development-deck composition. Build Costs remains the central costs/VP/awards/deck reference, with build advice such as productive city upgrades and purposeful road expansion in relevant info boxes. Do not create a second costs sheet or a standalone strategy section.
+
+Info-box budget: 40–90 words for a topic, shorter where sufficient; optional disclosure for uncommon award/timing exceptions rather than one long initial explanation. Use the same topic content for reopening an automatic tip, with extra detail disclosed as needed. All help remains available with tips off.
+
+Cadence proposed: per learner/device rather than per game; never on opponents' turns or during animations; no back-to-back tutorial queue; preserve the current action after dismissal. If a prior explanation already taught a topic, avoid an immediate duplicate. These are proposal constraints, not implemented guarantees. Timing/copy still require owner review and native layout proof before integration.
+
+Documentation-only validation: official CATAN rules reread; no product code or runtime tests changed. ui-flows/DESIGN intentionally await approval. Prior historical/reference text retained under supersession; no ticket closure or implementation claim.
