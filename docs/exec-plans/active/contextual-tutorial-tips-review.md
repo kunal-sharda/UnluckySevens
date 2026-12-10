@@ -133,7 +133,7 @@ The dots under each number show how likely it is to roll. Each dot represents on
 **Your second settlement**
 You get one starting resource from each resource tile touching this settlement. Look for resources your first settlement is missing, and think about what you'd like to build first.
 
-**The Bank and Dev deck**
+**The Bank and Development Cards**
 Tap the Bank to check resource and Dev supply. Each dot represents roughly a third of the starting cards. Tap the Dev deck to buy a card. You can find all build costs and Dev card types in Build Costs.
 
 **Discarding on a seven**
@@ -142,7 +142,7 @@ If a seven rolls and you have more than seven resource cards, you discard half, 
 **Moving the robber**
 The robber stops its tile from producing. You can steal one random resource from a player with resource cards and a settlement or city beside its new tile.
 
-**Your new Dev Card — general introduction, first purchase only**
+**Development Cards — general introduction, first purchase only**
 You can play one action Dev Card per turn, before or after rolling. New action cards wait until your next turn. VP cards count immediately.
 
 Show that introduction with the received card's effect in one panel. Later unseen types get only their effect. Do not repeat on play or previously seen purchases. Card name supplies the heading:
@@ -178,7 +178,7 @@ Trade for something you can use, ideally toward your next build. You can trade w
 **Trading with the Bank**
 You can trade four of the same resource for one you need. A settlement or city on a port gives you a better rate: three of any one type, or two of the resource shown. Check the rate before confirming.
 
-**Development cards — reusable timing reference**
+**Development Cards — reusable timing reference**
 You can play one action Dev Card per turn, before or after rolling. Cards bought this turn wait until your next turn. Victory Point cards are different: they count immediately and don't use your card play.
 
 **Knight — extra advice**
@@ -212,13 +212,15 @@ The longest continuous route of at least five roads earns two points. To take it
 **Largest Army**
 The first player to play three Knights earns two points. To take the award from someone else, play more Knights than they have. Knights still in your hand don't count.
 
-**In the Dev deck**
+**In the Development Card deck**
 14 Knights, 5 Victory Point cards, 2 Road Building, 2 Year of Plenty and 2 Monopoly. These are the starting totals, not the cards remaining.
 
 **Award tie — optional detail**
 A tie doesn't take an award away from its current holder if they still qualify. If Longest Road is broken, the game checks who qualifies again.
 
 ### Shared controls and accessibility wording
+
+Owner naming rule: spell out Development Cards in headings; Dev remains the abbreviation in body copy and other non-heading references. This copy-only change does not approve the remaining info-box wording or change runtime UI.
 
 Automatic overlay primary: Got it. Secondary: Turn off tips. Manual box close: Done. Optional disclosure: More details. Once-only delivery makes a separate Hide this tip checkbox unnecessary on these new surfaces; keep topic preferences in Settings. Do not silently alter existing preference behavior before implementation review.
 
