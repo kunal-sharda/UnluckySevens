@@ -118,3 +118,110 @@ Info-box budget: 40–90 words for a topic, shorter where sufficient; optional d
 Cadence proposed: per learner/device rather than per game; never on opponents' turns or during animations; no back-to-back tutorial queue; preserve the current action after dismissal. If a prior explanation already taught a topic, avoid an immediate duplicate. These are proposal constraints, not implemented guarantees. Timing/copy still require owner review and native layout proof before integration.
 
 Documentation-only validation: official CATAN rules reread; no product code or runtime tests changed. ui-flows/DESIGN intentionally await approval. Prior historical/reference text retained under supersession; no ticket closure or implementation claim.
+
+## December 9 — Full Copy Draft Before Implementation
+
+Owner authorizes implementing the direction but explicitly requests all copy first. This remains the copy-review checkpoint; no production edits yet. Proposed wording below uses plain, conversational language. Reopen the same topic wording through info rather than maintain separate conflicting versions. Additional details are optional disclosures in that box. Do not pad short topics to a word-count minimum.
+
+Owner-approved direction also includes one gentle first-unseen-topic amber info cue per learner, suppressed for an already taught topic, with a static Reduce Motion equivalent. Keep help available with automatic tips off. Current task/action prominence depends on actionability: readable heading and adjacent info, strong available action button, quieter waiting state. Do not pulse task and help together. Exact visual proof and persistence semantics must be locked in an implementation plan after this copy checkpoint. Existing action wording remains unless a concrete issue emerges.
+
+### Automatic overlays, also reopenable through info
+
+**Your first settlement**
+More dots mean that number is more likely to roll. Look for useful resources across a few different numbers, so you're not relying on one roll for everything.
+
+**Your second settlement**
+You get one starting resource from each resource tile touching this settlement. Look for resources your first settlement is missing, and think about what you'd like to build first.
+
+**The Bank and Dev deck**
+Tap the Bank to check resource and Dev supply. Each dot represents roughly a third of the starting cards. Tap the Dev deck to see its cost and buy a card. You can see every Dev type in Build Costs.
+
+**Discarding on a seven**
+If a seven rolls and you have more than seven resource cards, discard half, rounded down. Dev Cards don't count. Try to keep what you need for your next build.
+
+**Moving the robber**
+The robber stops its tile from producing. Move it beside another player's settlement or city to steal one random resource, if they have any. Try not to block your own good tiles.
+
+**Your new Dev Card — general introduction, first purchase only**
+You can play one action Dev Card per turn, before or after rolling. New action cards wait until your next turn. VP cards count immediately.
+
+Show that introduction with the received card's effect in one panel. Later unseen types get only their effect. Do not repeat on play or previously seen purchases. Card name supplies the heading:
+- Knight: Move the robber and steal one random resource from a player beside its new tile, if they have any. Nobody has to discard.
+- Year of Plenty: Take any two resources available in the Bank. They can be the same type.
+- Monopoly: Pick a resource. Every other player gives you all their cards of that type.
+- Road Building: Build up to two roads without paying resources. The usual placement rules still apply.
+- Victory Point: This card adds one hidden point to your score. It counts right away and reveals when you win. You don't need to play it.
+
+### Contextual info and optional detail copy
+
+**Setup — extra detail under either settlement explanation**
+You'll place a settlement and a connected road twice. The order reverses for the second round, so the last player gets their second placement first.
+
+**Resource production**
+When a tile's number rolls, each settlement touching it gets one resource and each city gets two. You collect on other players' rolls too. A tile with the robber produces nothing.
+
+**Your first road**
+Point your road toward somewhere you'd like to settle next. Check the nearby resources and leave enough room for another settlement.
+
+**Building roads**
+Connect new roads to your own roads, settlements or cities. You can't extend through another player's settlement or city. A useful route gets you somewhere you want to build, rather than just making your road longer.
+
+**Building settlements**
+After setup, new settlements must connect to your roads. Leave at least one empty corner between any two settlements or cities, including your own. Look for resources or numbers you don't already have much of.
+
+**Building cities**
+A city replaces one of your settlements. It collects two resources instead of one and is worth two points in total, so upgrading adds one point. Your most productive settlement is often a good place to start.
+
+**Trading with players**
+Trade for something you can use, ideally toward your next build. You can trade with other players on your turn, or with the current player on theirs. The trade only happens once it's accepted.
+
+**Trading with the Bank**
+You can trade four of the same resource for one you need. A settlement or city on a port gives you a better rate: three of any one type, or two of the resource shown. Check the rate before confirming.
+
+**Development cards — reusable timing reference**
+You can play one action Dev Card per turn, before or after rolling. Cards bought this turn wait until your next turn. Victory Point cards are different: they count immediately and don't use your card play.
+
+**Knight — extra advice**
+You can play a ready Knight before rolling. If the robber is blocking a useful tile, moving it first gives that tile a chance to produce.
+
+**Year of Plenty — extra advice**
+Think about what you're one or two resources short of building. You can choose the same resource twice if the Bank has enough.
+
+**Monopoly — extra advice**
+These cards come from other players, not the Bank. Recent rolls and trades can give you clues about what they might be holding.
+
+**Road Building — extra advice**
+Think about where both roads will lead before placing the first. Free roads are most useful when they get you closer to a settlement or an award.
+
+**Choosing who to steal from**
+Choose a player with a settlement or city beside the robber and at least one resource card. You choose the player, but the resource you take is random. Dev Cards can't be stolen.
+
+**Bank supply — extra detail**
+The dots show roughly how much is left, not an exact count. The dots on the board's number tokens mean something different: how likely that number is to roll.
+
+**Your score**
+Your total includes your hidden Victory Point cards. Other players see your public score. Reach 10 points on your turn to win, and your hidden cards will reveal automatically.
+
+### Build Costs reference copy
+
+Keep existing visual resource costs, not duplicate paragraphs. Reference labels/values: Road — 1 wood, 1 brick; Settlement — 1 wood, 1 brick, 1 sheep, 1 wheat; City — 3 ore, 2 wheat; Dev Card — 1 sheep, 1 wheat, 1 ore. Settlement: 1 point. City: 2 points total. Roads carry no direct VP award. Build advice lives in the info topics above.
+
+**Longest Road**
+The longest continuous route of at least five roads earns two points. To take it from someone else, your route must be longer. Branches don't all add together, and another player's settlement or city can break your route.
+
+**Largest Army**
+The first player to play three Knights earns two points. To take the award from someone else, play more Knights than they have. Knights still in your hand don't count.
+
+**In the Dev deck**
+14 Knights, 5 Victory Point cards, 2 Road Building, 2 Year of Plenty and 2 Monopoly. These are the starting totals, not the cards remaining.
+
+**Award tie — optional detail**
+A tie doesn't take an award away from its current holder if they still qualify. If Longest Road is broken, the game checks who qualifies again.
+
+### Shared controls and accessibility wording
+
+Automatic overlay primary: Got it. Secondary: Turn off tips. Manual box close: Done. Optional disclosure: More details. Once-only delivery makes a separate Hide this tip checkbox unnecessary on these new surfaces; keep topic preferences in Settings. Do not silently alter existing preference behavior before implementation review.
+
+Info accessibility label: Rules and tips for [topic]. Unseen-topic accessibility value: New tip available. Visual glow itself needs no extra text or badge. Existing contextual action headings (Place Your First Settlement, Choose Any Two Resources, etc.) stay concise; importance is conveyed by hierarchy, not extra instructional sentences. No new copy for obvious controls or highlights. Show actual unavailability/error reasons as normal required feedback, not optional help.
+
+Copy is proposed, not applied. Local UI-flow/reference/card sources checked; official CATAN FAQ consulted for timing, Knight/discard and award tie details. No app tests or screenshots needed for this text-only checkpoint. Product/DESIGN owners intentionally await wording/layout approval.
