@@ -128,29 +128,29 @@ Owner-approved direction also includes one gentle first-unseen-topic amber info 
 ### Automatic overlays, also reopenable through info
 
 **Your first settlement**
-More dots mean that number is more likely to roll. Look for useful resources across a few different numbers, so you're not relying on one roll for everything.
+The dots under each number show how likely it is to roll. Each dot represents one of the 36 possible dice outcomes, so more dots mean a higher chance. If this is new to you, consider both the roll probability and the value of the resource when choosing where to settle.
 
 **Your second settlement**
 You get one starting resource from each resource tile touching this settlement. Look for resources your first settlement is missing, and think about what you'd like to build first.
 
 **The Bank and Dev deck**
-Tap the Bank to check resource and Dev supply. Each dot represents roughly a third of the starting cards. Tap the Dev deck to see its cost and buy a card. You can see every Dev type in Build Costs.
+Tap the Bank to check resource and Dev supply. Each dot represents roughly a third of the starting cards. Tap the Dev deck to buy a card. You can find all build costs and Dev card types in Build Costs.
 
 **Discarding on a seven**
-If a seven rolls and you have more than seven resource cards, discard half, rounded down. Dev Cards don't count. Try to keep what you need for your next build.
+If a seven rolls and you have more than seven resource cards, you discard half, rounded down.
 
 **Moving the robber**
-The robber stops its tile from producing. Move it beside another player's settlement or city to steal one random resource, if they have any. Try not to block your own good tiles.
+The robber stops its tile from producing. You can steal one random resource from a player with resource cards and a settlement or city beside its new tile.
 
 **Your new Dev Card — general introduction, first purchase only**
 You can play one action Dev Card per turn, before or after rolling. New action cards wait until your next turn. VP cards count immediately.
 
 Show that introduction with the received card's effect in one panel. Later unseen types get only their effect. Do not repeat on play or previously seen purchases. Card name supplies the heading:
-- Knight: Move the robber and steal one random resource from a player beside its new tile, if they have any. Nobody has to discard.
+- Knight: Move the robber and steal one random resource from a neighboring player with resource cards. Playing a Knight doesn't make anyone discard.
 - Year of Plenty: Take any two resources available in the Bank. They can be the same type.
 - Monopoly: Pick a resource. Every other player gives you all their cards of that type.
 - Road Building: Build up to two roads without paying resources. The usual placement rules still apply.
-- Victory Point: This card adds one hidden point to your score. It counts right away and reveals when you win. You don't need to play it.
+- Victory Point: VP cards count immediately and don't need to be played. They stay hidden until you reach the required victory points on your turn, then reveal automatically.
 
 ### Contextual info and optional detail copy
 
@@ -225,3 +225,5 @@ Automatic overlay primary: Got it. Secondary: Turn off tips. Manual box close: D
 Info accessibility label: Rules and tips for [topic]. Unseen-topic accessibility value: New tip available. Visual glow itself needs no extra text or badge. Existing contextual action headings (Place Your First Settlement, Choose Any Two Resources, etc.) stay concise; importance is conveyed by hierarchy, not extra instructional sentences. No new copy for obvious controls or highlights. Show actual unavailability/error reasons as normal required feedback, not optional help.
 
 Copy is proposed, not applied. Local UI-flow/reference/card sources checked; official CATAN FAQ consulted for timing, Knight/discard and award tie details. No app tests or screenshots needed for this text-only checkpoint. Product/DESIGN owners intentionally await wording/layout approval.
+
+Owner's first-copy revisions: explain settlement dots using the 36 equally likely dice outcomes and resource value; explicitly locate costs in Build Costs; shorten discard copy without the Dev-card exclusion; remove generic robber strategy and avoid tacked-on advice/qualifiers; state that VP cards need no play and automatically reveal at the winning threshold. Winning remains on the player's own turn per the existing app contract. The longer first-settlement copy is intentional owner direction, superseding the suggested word budget. These edits apply to the first-time copy only; info boxes remain untouched for the owner's next pass. No runtime implementation in this copy checkpoint.
