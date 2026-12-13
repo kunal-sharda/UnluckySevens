@@ -157,68 +157,68 @@ Show that introduction on the first purchase with the received card's effect in 
 Each bold topic below is the exact visible title. Drafting notes are not titles. Previously revised first-settlement, second-settlement, Bank/Development introduction, discard and robber explanations remain reopenable with their existing titles. Setup is optional additional detail for settlement help. Use no em dashes in player-facing copy. Keep concrete strategy where it explains a useful choice, without appending generic advice to every topic.
 
 **Setup**
-You'll place a settlement and a connected road twice. The order reverses for the second round, so the last player gets their second placement first.
+Everyone places a settlement and a connected road. Then the order reverses for the second pair, starting with the player who went last.
 
-**Resource production**
-When a tile's number rolls, each settlement touching it gets one resource and each city gets two. You collect on other players' rolls too. A tile with the robber produces nothing.
+**Collecting resources**
+When anyone rolls a tile's number, you get one resource for each of your settlements touching that tile, or two for each city. A tile with the robber doesn't produce anything.
 
 **Your first road**
-Your first road connects to the settlement you just placed. Point it toward a spot you'd like to settle next. You'll need at least one empty corner between settlements.
+Start your road at the settlement you just placed. Aim toward a spot you'd like for your next settlement, with at least one empty corner between the two.
 
 **Building roads**
-Connect new roads to your own roads, settlements or cities. You can't extend through another player's settlement or city.
+New roads need to connect to your own roads, settlements or cities. You can't build through another player's settlement or city.
 
 **Building settlements**
-After setup, new settlements must connect to your roads. Leave at least one empty corner between any two settlements or cities, including your own.
+Once setup is over, new settlements need to connect to your roads. Keep at least one empty corner between settlements or cities, including your own.
 
 **Building cities**
-A city replaces one of your settlements. It collects two resources instead of one and is worth two points in total. Upgrading adds one point to your score.
+A city upgrades one of your settlements and collects twice as many resources. It's worth two points, so the upgrade adds one point to your score.
 
 **Trading with players**
-You can trade with other players on your turn, or with the current player on theirs. The trade only happens once it's accepted.
+On your turn, you can trade with anyone. On someone else's turn, you can only trade with them. Both players need to agree before the cards change hands.
 
 **Trading with the Bank**
-You can trade four of the same resource for one you need. A settlement or city on a 3:1 port lets you trade three of the same resource for one. A 2:1 port lets you trade two of the resource shown for one.
+Normally, you give the Bank four matching resources to get one you need. Build a settlement or city on a port for a better deal. A 3:1 port takes three matching resources. A 2:1 port takes two of the resource shown. Either trade gives you one resource.
 
 **Development Cards**
-You can play one action Dev Card per turn, before or after rolling. New action cards wait until your next turn. VP cards count immediately and don't need to be played. You can find costs and all Dev card types in Build Costs.
+You can play one action Dev Card each turn, either before or after rolling. You'll need to wait until your next turn to play a new action card. VP cards count right away without being played. Build Costs lists the costs and every Dev card type.
 
 **Knight**
-Move the robber and steal one random resource from a neighboring player with resource cards. Playing a Knight doesn't make anyone discard. You can play a ready Knight before rolling to give a blocked tile a chance to produce.
+A Knight lets you move the robber and steal one random resource from a neighboring player with resource cards. Nobody has to discard. You can play a ready Knight before rolling to move the robber off a tile you want to produce.
 
 **Year of Plenty**
-Take any two resources available in the Bank. They can be the same type. The Bank needs enough cards for both choices.
+Choose two cards from the resources still in the Bank. You can pick two different resources or two of the same.
 
 **Monopoly**
-Pick a resource. Every other player gives you all their cards of that type. These cards come from their hands, so the Bank's supply doesn't affect your choice.
+Choose a resource and take every card of that type from the other players. You're taking cards from their hands, so it doesn't matter how many are left in the Bank.
 
 **Road Building**
-Build up to two roads without paying resources. The usual placement rules still apply. Your second road can connect to the first.
+Place up to two roads for free. They follow the same rules as roads you build normally, and the second can connect to the first.
 
 **Stealing a resource**
-Choose a player with a settlement or city beside the robber and at least one resource card. You choose the player, but the resource you take is random. Dev Cards can't be stolen.
+Pick a player with a settlement or city next to the robber. They need at least one resource card. You choose who to steal from, but the card is random. You can't steal Dev Cards.
 
 **Bank supply**
-Tap the Bank to check resource and Dev supply. Each dot represents roughly a third of the starting cards in that stack. These are approximate amounts. The dots under numbers on the board show roll probability instead.
+Tap the Bank to see roughly how many resource and Dev cards are left. Each dot stands for about a third of the cards that stack started with. The dots under the board's numbers show the chance of a roll instead.
 
 **Your score**
-Your total includes your hidden VP cards. Other players see your public score. VP cards don't need to be played. They stay hidden until you reach the required victory points on your turn, then reveal automatically.
+You see your full score, including hidden VP cards. Other players only see your public score. You don't need to play your VP cards. They reveal automatically when you reach the required victory points on your turn.
 
 ### Build Costs reference copy
 
 Keep existing visual resource costs, not duplicate paragraphs. Reference labels/values: Road: 1 wood, 1 brick. Settlement: 1 wood, 1 brick, 1 sheep, 1 wheat. City: 3 ore, 2 wheat. Dev Card: 1 sheep, 1 wheat, 1 ore. Settlement: 1 point. City: 2 points total. Roads carry no direct VP award. Build advice lives in the info topics above.
 
 **Longest Road**
-The longest continuous route of at least five roads earns two points. To take it from someone else, your route must be longer. Branches don't all add together, and another player's settlement or city can break your route.
+Have the longest unbroken route of at least five roads to earn two points. If someone already holds the award, you'll need a longer route to take it. Only one continuous route counts, not all the branches. Another player's settlement or city can break your route.
 
 **Largest Army**
-The first player to play three Knights earns two points. To take the award from someone else, play more Knights than they have. Knights still in your hand don't count.
+Be the first to play three Knights to earn two points. After that, you'll need to play more Knights than the current holder to take the award. Knights in your hand don't count.
 
 **In the Development Card deck**
-14 Knights, 5 Victory Point cards, 2 Road Building, 2 Year of Plenty and 2 Monopoly. These are the starting totals, not the cards remaining.
+The deck starts with 14 Knights, 5 VP cards, 2 Road Building, 2 Year of Plenty and 2 Monopoly. This shows what's in a full deck, not what's left.
 
 **Award ties**
-A tie doesn't take an award away from its current holder if they still qualify. If Longest Road is broken, the game checks who qualifies again.
+Matching someone's road length or played Knights doesn't take their award. They keep it as long as they still qualify. If a road gets broken, the game checks Longest Road again.
 
 ### Shared controls and accessibility wording
 
@@ -233,3 +233,5 @@ Copy is proposed, not applied. Local UI-flow/reference/card sources checked; off
 Owner's first-copy revisions: explain settlement dots using the 36 equally likely dice outcomes and resource value; explicitly locate costs in Build Costs; shorten discard copy without the Dev-card exclusion; remove generic robber strategy and avoid tacked-on advice/qualifiers; state that VP cards need no play and automatically reveal at the winning threshold. Winning remains on the player's own turn per the existing app contract. The longer first-settlement copy is intentional owner direction, superseding the suggested word budget. These edits apply to the first-time copy only; info boxes remain untouched for the owner's next pass. No runtime implementation in this copy checkpoint.
 
 Subsequent info-box revision requested by owner: topic names are visible titles with no drafting suffixes or em dashes. Full Development Cards wording remains in headings and Dev in body text. Revised contextual copy applies the prior automatic-copy decisions, removes generic appended advice, keeps concrete rule-linked help, and restores each Dev effect within its self-contained info box. Owner will review these revised boxes next. No app changes or new visual proof claimed.
+
+December 13 natural-language pass: revised the info/reference boxes to read like a plain spoken explanation, retaining rule boundaries, full Development Cards headings, Dev in body text, and no em dashes. Previously owner-revised automatic tips remain unchanged. Copy review is still pending; this is documentation-only work with no UI behavior change. Product/design owner docs intentionally unchanged. Diff and doc-freshness checks are the scoped validation; no app tests or screenshots required for this pass.
