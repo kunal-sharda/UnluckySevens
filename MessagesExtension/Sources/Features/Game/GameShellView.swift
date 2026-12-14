@@ -16,6 +16,8 @@ struct GameShellView: View {
     }
 
     #if DEBUG
+    @AppStorage("uls.debug.setupHelpPreview") private var previewsSetupHelp = false
+    @State private var setupHelpTopic: SetupHelpPreviewTopic?
     @AppStorage("uls.debug.buildSupplyVariant") private var buildSupplyVariant = 0
     @AppStorage("uls.preview.tutorialPopupsEnabled") private var previewTutorialPopupsEnabled = true
     @State private var devTimingPreviewDismissed = false
@@ -569,10 +571,21 @@ struct GameShellView: View {
                         VStack(alignment: .leading, spacing: tabletopSectionSpacing) {
                             Group {
                                 if let setupPlacementModel, isPhysicalSetup {
+                                    #if DEBUG
+                                    if previewsSetupHelp, let topic = SetupHelpPreviewTopic(model: setupPlacementModel) {
+                                        SetupHelpPreviewHeader(model: setupPlacementModel, topic: topic,
+                                            animates: motionPolicy.animatesSpatialMotion, settings: onSettingsTap,
+                                            open: { setupHelpTopic = topic })
+                                            .id(topic)
+                                    } else {
                                         GamePhysicalSetupTopBarView(
                                             model: setupPlacementModel,
                                             onSettingsTap: onSettingsTap
                                         )
+                                    }
+                                    #else
+                                    GamePhysicalSetupTopBarView(model: setupPlacementModel, onSettingsTap: onSettingsTap)
+                                    #endif
                                 } else if isPhysicalGameOver,
                                               let endScreen = screenModel.endScreen {
                                         GameEndTopTableauView(model: endScreen)
@@ -1576,6 +1589,18 @@ struct GameShellView: View {
                 .coordinateSpace(.named(Self.displayCoordinateSpaceName))
         }
         return shell
+        #if DEBUG
+        .disabled(setupHelpTopic != nil)
+        .accessibilityHidden(setupHelpTopic != nil)
+        .overlay {
+            if previewsSetupHelp, let topic = setupHelpTopic {
+                SetupHelpPreviewPanel(topic: topic, playerColor: physicalPlayerColor) {
+                    setupHelpTopic = nil
+                }
+            }
+        }
+        .onChange(of: setupPlacementModel?.piece) { _, _ in setupHelpTopic = nil }
+        #endif
         .onAppear {
             if shellRoute == .build, !usesAvailableBuildChooser, !previewsPortraitReference, preferences.shouldShowTip(.buildCosts) { openBuildReference() }
             synchronizeMode(with: screenModel.modeAvailability)

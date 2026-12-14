@@ -10,6 +10,45 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         expectedTurnActionWellFrame = nil
     }
 
+    func testSetupHelpPreview() throws {
+        openUnluckySevensExtension()
+        waitForUXLabChrome()
+        loadCleanSetupGameplaySlice()
+        verifySetupHelpPreview(isRoad: false)
+        restoreUXLabChrome()
+        activateUXLabQuickState(title: "Setup Road", identifier: "uls.uxLab.cleanShot.setupRoadPlacement")
+        verifySetupHelpPreview(isRoad: true)
+    }
+
+    private func verifySetupHelpPreview(isRoad: Bool) {
+        let info = messages.buttons["uls.setupHelp.info"].firstMatch
+        XCTAssertTrue(info.waitForExistence(timeout: 8))
+        XCTAssertTrue(info.isHittable)
+        XCTAssertGreaterThanOrEqual(info.frame.width, 44)
+        XCTAssertGreaterThanOrEqual(info.frame.height, 44)
+        XCTAssertTrue(info.label.contains(isRoad ? "Your first road" : "Your first settlement"))
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let frame = board.frame
+        XCTAssertGreaterThan(frame.width, 0)
+        let before = gameplayActionEvidenceValue()
+        if !isRoad { attachScreenshot(named: "01 Setup heading") }
+        info.tap()
+        let close = messages.buttons["uls.setupHelp.close"].firstMatch
+        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        if !isRoad {
+            messages.buttons["uls.setupHelp.details"].firstMatch.tap()
+            XCTAssertTrue(messages.staticTexts["uls.setupHelp.order"].firstMatch.waitForExistence(timeout: 4))
+        }
+        XCTAssertGreaterThanOrEqual(close.frame.height, 44)
+        XCTAssertTrue(close.isHittable)
+        attachScreenshot(named: isRoad ? "03 Your first road" : "02 Settlement and setup order")
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 4))
+        XCTAssertTrue(info.isHittable)
+        assertFrame(of: board, matches: frame, message: "Help should preserve the playable board.")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
     func testCaptureCurrentSetupForTipsReview() throws {
         openUnluckySevensExtension()
         waitForUXLabChrome()

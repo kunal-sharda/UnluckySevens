@@ -1,0 +1,36 @@
+# Setup info boxes
+
+## Purpose and Outcome
+December 13. The owner liked the latest conversational draft and requested a visual review. Show a real setup heading with its adjacent info control, the longer settlement help with Setup expanded, and the shorter road box. Related #55 and contextual-tutorial-tips-review.md.
+
+## Execution Settings
+- Validation profile: `standard`
+- Delivery posture: `checkpointed`
+- Rationale: A default-off DEBUG preview lets the owner assess two lengths and the heading before choosing the production treatment.
+
+## Plan of Work and Locked Proof
+One iPhone catalog journey via scripts/run-ui-screenshot-catalog.sh and scripts/ui-screenshot-catalog-setup-help.txt, canonical generation only. Use clean settlement and road fixtures, local preview state, actual game pieces, native controls and the reviewed copy. Inspect three attachments. Check 44pt entry and dismissal, manual opening, detail expansion, dismissal, stable board frame and unchanged gameplay diagnostics per fixture. Initial attempt plus at most two diagnosed retries. Verify simulator cleanup, diff and doc freshness. No changes to preference history, release behavior, or the unrelated build-guide work.
+
+## Approval Gate
+Pause for owner visual review before wider production wiring, persistence, final review and completion gate. The cue illustrates an unseen topic locally. Cross-launch cadence and automatic teaching are outside this visual proof.
+
+## Verification Contract and Fresh Review
+<!-- verification-contract:start -->
+| ID | Class | Source | Acceptance | Verification | Evidence | Status | Rationale |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| HELP-001 | mechanical | owner | Isolated preview | Review DEBUG gating and seed | report:debug-only-setup-help | pass | No release changes |
+| HELP-002 | observable | owner | Open, expand and dismiss without moving board or publishing | Native route and three captures | report:setup-help-dec13-2 | pass | Representative setup fixtures |
+| HELP-003 | judgment | owner | Heading and modal treatment | Owner visual review | current chat | pending | Before integration |
+<!-- verification-contract:end -->
+<!-- fresh-review:start -->
+| Reviewer | Required | Verdict | Evidence |
+| --- | --- | --- | --- |
+| constraint-auditor | yes | pending | Deferred until visual approval |
+<!-- fresh-review:end -->
+
+## Living Record and Validation
+Production UI flow, design and QA owners remain unchanged for this preview. No historical cleanup planned.
+
+Round 1 passed the native checks in output/setup-help-dec13-1. Inspection found an owner-copy mismatch. The saved draft predated the last accepted chat wording for Setup and Your first road. Round 2 will use the same three states and checks with the approved text from chat. No new scope. The first-settlement explanation comes from the separately reviewed automatic copy.
+
+Round 2 passed testSetupHelpPreview on iPhone 17 at the standard large content size in output/setup-help-dec13-2. Inspected all three native screenshots. The adjacent amber info control fits the heading. The expanded order section and Done fit without truncation. The long panel covers most of the board, so Setup starts collapsed. The shorter road panel fits comfortably. The host inset strips remain lighter than the dimmed game area. Both cases pass the tap size, dismissal, board frame and game evidence comparisons. Source review confirms the default-off DEBUG flag is seeded for this route only. The preview uses local cue state and the current player's piece color. The two fixtures have different example scores. No claims for other sizes, production delivery or persisted learning. Simulator shut down and app absence verified. Pending owner visual feedback.
