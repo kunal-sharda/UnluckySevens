@@ -31,11 +31,18 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let frame = board.frame
         XCTAssertGreaterThan(frame.width, 0)
         let before = gameplayActionEvidenceValue()
-        if !isRoad { attachScreenshot(named: "01 Setup heading") }
         info.tap()
         let close = messages.buttons["uls.setupHelp.close"].firstMatch
         XCTAssertTrue(close.waitForExistence(timeout: 5))
-        if !isRoad {
+        let odds = messages.descendants(matching: .any)["uls.setupHelp.odds"].firstMatch
+        if isRoad {
+            XCTAssertFalse(odds.exists)
+        } else {
+            XCTAssertTrue(odds.waitForExistence(timeout: 4))
+            XCTAssertTrue(odds.label.contains("5 of 36") && odds.label.contains("2 of 36"))
+            XCTAssertFalse(messages.staticTexts["uls.setupHelp.order"].firstMatch.exists)
+            XCTAssertLessThan(odds.frame.maxY, close.frame.minY)
+            attachScreenshot(named: "01 Settlement with number tokens")
             messages.buttons["uls.setupHelp.details"].firstMatch.tap()
             XCTAssertTrue(messages.staticTexts["uls.setupHelp.order"].firstMatch.waitForExistence(timeout: 4))
         }

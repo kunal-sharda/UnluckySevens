@@ -17,9 +17,9 @@ enum SetupHelpPreviewTopic: Hashable {
     var text: String {
         switch self {
         case .settlement:
-            "The dots under each number show how likely it is to roll. Each dot represents one of the 36 possible dice outcomes, so more dots mean a higher chance.\n\nIf this is new to you, consider both the roll probability and the value of the resource when choosing where to settle."
+            "More dots mean a number is more likely to roll. When choosing where to settle, consider the odds and which resources you’ll need."
         case .road:
-            "Your first road has to connect to your first settlement. If you’re new to the game, consider where you’d like to place your next settlement before deciding which direction to go."
+            "Your first road starts at your first settlement. Think about where you’d like to settle next before you choose a direction."
         }
     }
 }
@@ -125,6 +125,7 @@ struct SetupHelpPreviewPanel: View {
             }
             Text(topic.text).font(.body).lineSpacing(2)
             if topic == .settlement {
+                SetupRollComparison()
                 VStack(alignment: .leading, spacing: 4) {
                     Divider()
                     Button {
@@ -142,7 +143,7 @@ struct SetupHelpPreviewPanel: View {
                     .accessibilityValue(expanded ? "Expanded" : "Collapsed")
                     .accessibilityIdentifier("uls.setupHelp.details")
                     if expanded {
-                        Text("Each player gets to place two settlements and two roads. Once everyone has placed their first settlement and road, the order reverses, so the last player gets to go twice in a row!")
+                        Text("Everyone places two settlements and two roads. The order reverses after the first round, so the last player goes twice in a row!")
                             .font(.body).lineSpacing(2)
                             .accessibilityIdentifier("uls.setupHelp.order")
                     }
@@ -151,6 +152,57 @@ struct SetupHelpPreviewPanel: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+private struct SetupRollComparison: View {
+    var body: some View {
+        HStack(spacing: 0) {
+            example(6)
+            Divider().frame(height: 32)
+            example(3)
+        }
+        .padding(.vertical, 3)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("With two dice, 5 of 36 outcomes give you a 6, and 2 of 36 give you a 3.")
+        .accessibilityIdentifier("uls.setupHelp.odds")
+    }
+
+    private func example(_ number: Int) -> some View {
+        let dots = GameBoardScene.numberTokenPipCount(for: number)
+        let ink = number == 6 ? Color(red: 0.65, green: 0.18, blue: 0.14) : Color(uiColor: GameBoardPalette.ink)
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                token(number, dots: dots, ink: ink)
+                odds(dots).fixedSize()
+            }
+            VStack(spacing: 5) {
+                token(number, dots: dots, ink: ink)
+                odds(dots)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func odds(_ dots: Int) -> some View {
+        Text("\(dots) in 36").font(.subheadline.weight(.semibold))
+    }
+
+    private func token(_ number: Int, dots: Int, ink: Color) -> some View {
+        ZStack {
+            Circle()
+                .fill(Color(uiColor: GameBoardPalette.tokenFill))
+                .overlay(Circle().strokeBorder(Color(uiColor: GameBoardPalette.tokenStroke), lineWidth: 1.3))
+            Text("\(number)")
+                .font(.system(size: 26, weight: .bold, design: .serif))
+                .offset(y: -4)
+            HStack(spacing: 1.5) {
+                ForEach(0..<dots, id: \.self) { _ in Circle().frame(width: 3, height: 3) }
+            }
+            .offset(y: 12)
+        }
+        .foregroundStyle(ink)
+        .frame(width: 46, height: 46)
     }
 }
 #endif

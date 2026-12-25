@@ -19,7 +19,7 @@ Pause for owner visual review before wider production wiring, persistence, final
 | ID | Class | Source | Acceptance | Verification | Evidence | Status | Rationale |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | HELP-001 | mechanical | owner | Isolated preview | Review DEBUG gating and seed | report:debug-only-setup-help | pass | No release changes |
-| HELP-002 | observable | owner | Open, expand and dismiss without moving board or publishing | Native route and three captures | report:setup-help-dec13-2 | pass | Representative setup fixtures |
+| HELP-002 | observable | owner | Open, expand and dismiss without moving board or publishing | Native route and three captures | report:setup-odds-1 | pass | Representative setup fixtures |
 | HELP-003 | judgment | owner | Heading and modal treatment | Owner visual review | current chat | pending | Before integration |
 <!-- verification-contract:end -->
 <!-- fresh-review:start -->
@@ -29,7 +29,11 @@ Pause for owner visual review before wider production wiring, persistence, final
 <!-- fresh-review:end -->
 
 ## Living Record and Validation
+The owner requested less text, liked Done and endorsed a small visual example. For the next standard, checkpointed DEBUG iteration keep Done, shorten the three setup explanations, and illustrate 6 and 3 with the board's pip counts and odds out of 36. Use the same iPhone route and retry limits above. Replace the heading capture with the initially collapsed settlement box, inspect expanded Setup and road as well, and verify the comparison is accessible only for settlement. Maintain existing opening, dismissal, frame and diagnostics checks. No change to automatic overlays or production screens before visual approval.
+
 Production UI flow, design and QA owners remain unchanged for this preview. No historical cleanup planned.
+
+Shorter copy and odds preview passed testSetupHelpPreview on the first run in output/setup-odds-1 on iPhone 17 at the standard large text size. Inspected all three screenshots. Both token examples fit on one line. Setup starts closed and expands without clipping Done, though the panel covers the island. The odds label exposes both counts to accessibility and is absent for the road. Entry, dismissal, board frame and game diagnostics checks passed. Simulator shutdown and app absence verified. Other sizes remain untested. Awaiting owner review before production integration.
 
 Round 1 passed the native checks in output/setup-help-dec13-1. Inspection found an owner-copy mismatch. The saved draft predated the last accepted chat wording for Setup and Your first road. Round 2 will use the same three states and checks with the approved text from chat. No new scope. The first-settlement explanation comes from the separately reviewed automatic copy.
 
