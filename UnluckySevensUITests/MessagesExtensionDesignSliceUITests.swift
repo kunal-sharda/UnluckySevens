@@ -51,9 +51,12 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             XCTAssertFalse(messages.staticTexts["uls.setupHelp.order"].firstMatch.exists)
             attachScreenshot(named: "01 Settlement with number tokens")
             messages.buttons["uls.setupHelp.details"].firstMatch.tap()
-            XCTAssertTrue(messages.staticTexts["uls.setupHelp.order"].firstMatch.waitForExistence(timeout: 4))
+            let order = messages.staticTexts["uls.setupHelp.order"].firstMatch
+            XCTAssertTrue(order.waitForExistence(timeout: 4))
+            XCTAssertTrue(order.label.contains("Snake order reverses in round 2."))
             let sequence = messages.descendants(matching: .any)["uls.setupHelp.sequence"].firstMatch
             XCTAssertTrue(sequence.exists)
+            XCTAssertLessThan(order.frame.maxY, sequence.frame.minY)
             XCTAssertLessThan(sequence.frame.maxY, close.frame.minY)
         }
         XCTAssertGreaterThanOrEqual(close.frame.height, 44)

@@ -150,8 +150,9 @@ struct SetupHelpPreviewPanel: View {
                     .accessibilityValue(expanded ? "Expanded" : "Collapsed")
                     .accessibilityIdentifier("uls.setupHelp.details")
                     if expanded {
-                        Text("Place a settlement and a road each turn.")
+                        Text("Place a settlement and a road each turn.\nSnake order reverses in round 2.")
                             .font(.subheadline)
+                            .lineSpacing(2)
                             .accessibilityIdentifier("uls.setupHelp.order")
                         SetupOrderExample(order: order)
                             .padding(.top, 8)

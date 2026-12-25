@@ -19,7 +19,7 @@ Pause for owner visual review before wider production wiring, persistence, final
 | ID | Class | Source | Acceptance | Verification | Evidence | Status | Rationale |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | HELP-001 | mechanical | owner | Isolated preview | Review DEBUG gating and seed | report:debug-only-setup-help | pass | No release changes |
-| HELP-002 | observable | owner | Show each illustration above its takeaway, expand and dismiss without moving board or publishing | Native route and three captures | report:setup-visuals-1 | pass | Representative setup fixtures |
+| HELP-002 | observable | owner | Show each illustration above its takeaway, expand and dismiss without moving board or publishing | Native route and three captures | report:setup-snake-1 | pass | Representative setup fixtures |
 | HELP-003 | judgment | owner | Heading and modal treatment | Owner visual review | current chat | pending | Before integration |
 <!-- verification-contract:end -->
 <!-- fresh-review:start -->
@@ -29,6 +29,10 @@ Pause for owner visual review before wider production wiring, persistence, final
 <!-- fresh-review:end -->
 
 ## Living Record and Validation
+The snake order wording passed the scoped Core test and testSetupHelpPreview on iPhone 17 at large text size in output/setup-snake-1. Inspected the expanded capture. Both sentences fit on separate lines above the two player rows with Done fully visible. The simulator is shut down and the app is closed. Randomizing the starting order remains a separate rules decision. The roster also determines host identity and the first ordinary turn, and Core validation requires the lobby roster to remain unchanged at game start.
+
+Snake order wording checkpoint. The owner preferred the illustrated tips and asked to name random snake order. LobbyDriverViewModel.startGame passes the unchanged lobby roster to initializeSetupState. makeSetupOrder appends its reverse and SetupStateMachineV1Tests.testSnakeOrderForThreePlayers confirms that sequence. The PRD's randomized start is absent. Keep the opening tips unchanged and name snake order in the expanded explanation without claiming a shuffle. Keep the standard checkpointed scope, iPhone journey and retry ceiling above. Verify the expanded copy, diagram clearance, original controls and board invariants. Check the Core order test and inspect the expanded screenshot. No gameplay or protocol edits in this copy pass.
+
 The first visual-first run passed testSetupHelpPreview in output/setup-visuals-1 on iPhone 17 at large text size. The three native captures show separate odds labels above a two-line tip, one solid road and a dashed extension above a one-line tip, and the three-player setup sequence reversing in round two. No clipping. Expanded order covers most of the board, so keep it closed initially. Verified topic-specific accessibility labels, vertical gaps, disclosure, tap targets, dismissal, unchanged board frame and gameplay evidence. Simulator shutdown and app absence verified. No other size or roster tested. The preview remains behind the existing DEBUG flag pending owner review.
 
 Visual-first iteration requested after the shorter copy still felt like a paragraph. Retain the standard checkpointed DEBUG scope and the single iPhone journey above. Show odds above a short settlement takeaway and one solid road leading toward a possible future settlement. Keep Done. Only show the player's actual setup sequence on demand. Inspect the two tips and expanded order for spacing, legibility, faithful piece geometry and clipping. Check illustration accessibility, separation from the caption and Done, order disclosure, and the existing interaction and board assertions. One refinement round if needed within the existing two-rerun ceiling. Await visual approval before production work.
