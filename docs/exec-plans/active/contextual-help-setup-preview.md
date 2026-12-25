@@ -19,7 +19,7 @@ Pause for owner visual review before wider production wiring, persistence, final
 | ID | Class | Source | Acceptance | Verification | Evidence | Status | Rationale |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | HELP-001 | mechanical | owner | Isolated preview | Review DEBUG gating and seed | report:debug-only-setup-help | pass | No release changes |
-| HELP-002 | observable | owner | Open, expand and dismiss without moving board or publishing | Native route and three captures | report:setup-odds-1 | pass | Representative setup fixtures |
+| HELP-002 | observable | owner | Show each illustration above its takeaway, expand and dismiss without moving board or publishing | Native route and three captures | report:setup-visuals-1 | pass | Representative setup fixtures |
 | HELP-003 | judgment | owner | Heading and modal treatment | Owner visual review | current chat | pending | Before integration |
 <!-- verification-contract:end -->
 <!-- fresh-review:start -->
@@ -29,6 +29,10 @@ Pause for owner visual review before wider production wiring, persistence, final
 <!-- fresh-review:end -->
 
 ## Living Record and Validation
+The first visual-first run passed testSetupHelpPreview in output/setup-visuals-1 on iPhone 17 at large text size. The three native captures show separate odds labels above a two-line tip, one solid road and a dashed extension above a one-line tip, and the three-player setup sequence reversing in round two. No clipping. Expanded order covers most of the board, so keep it closed initially. Verified topic-specific accessibility labels, vertical gaps, disclosure, tap targets, dismissal, unchanged board frame and gameplay evidence. Simulator shutdown and app absence verified. No other size or roster tested. The preview remains behind the existing DEBUG flag pending owner review.
+
+Visual-first iteration requested after the shorter copy still felt like a paragraph. Retain the standard checkpointed DEBUG scope and the single iPhone journey above. Show odds above a short settlement takeaway and one solid road leading toward a possible future settlement. Keep Done. Only show the player's actual setup sequence on demand. Inspect the two tips and expanded order for spacing, legibility, faithful piece geometry and clipping. Check illustration accessibility, separation from the caption and Done, order disclosure, and the existing interaction and board assertions. One refinement round if needed within the existing two-rerun ceiling. Await visual approval before production work.
+
 The owner requested less text, liked Done and endorsed a small visual example. For the next standard, checkpointed DEBUG iteration keep Done, shorten the three setup explanations, and illustrate 6 and 3 with the board's pip counts and odds out of 36. Use the same iPhone route and retry limits above. Replace the heading capture with the initially collapsed settlement box, inspect expanded Setup and road as well, and verify the comparison is accessible only for settlement. Maintain existing opening, dismissal, frame and diagnostics checks. No change to automatic overlays or production screens before visual approval.
 
 Production UI flow, design and QA owners remain unchanged for this preview. No historical cleanup planned.

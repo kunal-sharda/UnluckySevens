@@ -1593,8 +1593,8 @@ struct GameShellView: View {
         .disabled(setupHelpTopic != nil)
         .accessibilityHidden(setupHelpTopic != nil)
         .overlay {
-            if previewsSetupHelp, let topic = setupHelpTopic {
-                SetupHelpPreviewPanel(topic: topic, playerColor: physicalPlayerColor) {
+            if previewsSetupHelp, let topic = setupHelpTopic, let setupPlacementModel {
+                SetupHelpPreviewPanel(topic: topic, playerColor: physicalPlayerColor, order: setupPlacementModel.order) {
                     setupHelpTopic = nil
                 }
             }

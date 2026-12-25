@@ -35,16 +35,26 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let close = messages.buttons["uls.setupHelp.close"].firstMatch
         XCTAssertTrue(close.waitForExistence(timeout: 5))
         let odds = messages.descendants(matching: .any)["uls.setupHelp.odds"].firstMatch
+        let road = messages.descendants(matching: .any)["uls.setupHelp.roadExample"].firstMatch
+        let caption = messages.staticTexts["uls.setupHelp.takeaway"].firstMatch
+        let illustration = isRoad ? road : odds
+        XCTAssertTrue(illustration.waitForExistence(timeout: 4))
+        XCTAssertTrue(caption.exists)
+        XCTAssertLessThan(illustration.frame.maxY, caption.frame.minY)
+        XCTAssertLessThan(caption.frame.maxY, close.frame.minY)
         if isRoad {
             XCTAssertFalse(odds.exists)
+            XCTAssertTrue(road.label.contains("dashed line"))
         } else {
-            XCTAssertTrue(odds.waitForExistence(timeout: 4))
+            XCTAssertFalse(road.exists)
             XCTAssertTrue(odds.label.contains("5 of 36") && odds.label.contains("2 of 36"))
             XCTAssertFalse(messages.staticTexts["uls.setupHelp.order"].firstMatch.exists)
-            XCTAssertLessThan(odds.frame.maxY, close.frame.minY)
             attachScreenshot(named: "01 Settlement with number tokens")
             messages.buttons["uls.setupHelp.details"].firstMatch.tap()
             XCTAssertTrue(messages.staticTexts["uls.setupHelp.order"].firstMatch.waitForExistence(timeout: 4))
+            let sequence = messages.descendants(matching: .any)["uls.setupHelp.sequence"].firstMatch
+            XCTAssertTrue(sequence.exists)
+            XCTAssertLessThan(sequence.frame.maxY, close.frame.minY)
         }
         XCTAssertGreaterThanOrEqual(close.frame.height, 44)
         XCTAssertTrue(close.isHittable)
