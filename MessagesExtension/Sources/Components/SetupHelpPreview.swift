@@ -139,7 +139,7 @@ struct SetupHelpPreviewPanel: View {
                         expanded.toggle()
                     } label: {
                         HStack {
-                            Text("Snake order").font(.headline)
+                            Text("Snake order setup").font(.headline)
                             Spacer()
                             Image(systemName: expanded ? "chevron.up" : "chevron.down")
                                 .font(.subheadline.bold())
@@ -150,7 +150,7 @@ struct SetupHelpPreviewPanel: View {
                     .accessibilityValue(expanded ? "Expanded" : "Collapsed")
                     .accessibilityIdentifier("uls.setupHelp.details")
                     if expanded {
-                        Text("We shuffle the order for round 1.\nWhoever goes last starts round 2.")
+                        Text("We shuffle the order for round 1,\nthen reverse it for round 2.")
                             .font(.subheadline)
                             .lineSpacing(2)
                             .accessibilityIdentifier("uls.setupHelp.order")
@@ -253,7 +253,7 @@ private struct SetupOrderExample: View {
             round("Round 2", entries: order.dropFirst(split))
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Setup order. " + order.map(\.displayName).joined(separator: ", "))
+        .accessibilityLabel("Snake order setup. " + order.map(\.displayName).joined(separator: ", "))
         .accessibilityIdentifier("uls.setupHelp.sequence")
     }
 

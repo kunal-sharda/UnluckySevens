@@ -19,7 +19,7 @@ Pause for owner visual review before wider production wiring, persistence, final
 | ID | Class | Source | Acceptance | Verification | Evidence | Status | Rationale |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | HELP-001 | mechanical | owner | Isolated preview | Review DEBUG gating and seed | report:debug-only-setup-help | pass | No release changes |
-| HELP-002 | observable | owner | Show each illustration above its takeaway, expand and dismiss without moving board or publishing | Native route and three captures | report:setup-snake-1 | pass | Representative setup fixtures |
+| HELP-002 | observable | owner | Show each illustration above its takeaway, expand and dismiss without moving board or publishing | Native route and three captures | report:snake-wording-1 | pass | Representative setup fixtures |
 | HELP-003 | judgment | owner | Heading and modal treatment | Owner visual review | current chat | pending | Before integration |
 <!-- verification-contract:end -->
 <!-- fresh-review:start -->
@@ -29,6 +29,10 @@ Pause for owner visual review before wider production wiring, persistence, final
 <!-- fresh-review:end -->
 
 ## Living Record and Validation
+The first run in output/snake-wording-1 passed testSetupHelpPreview on iPhone 17. The expanded screenshot shows the new heading on one line and the sentence on two lines, clear of the player rows and Done. Board frame, diagnostics and simulator cleanup checks passed. GitHub issue, edit and event history showed no earlier shuffle ticket before #62. The original PRD specified the shuffle, while the Phase 3 implementation reversed the existing roster. #26 covers explaining setup and #55 covers tip delivery.
+
+The owner requested “Snake order setup” and a replacement for the second sentence. In the existing standard checkpointed preview, use one sentence to explain the shuffle and reversal. Check the heading, caption and diagram spacing on the same iPhone catalog route with its existing limits. No further game rule or production help changes.
+
 The #62 preview supersedes the host-first wording below. The Snake order disclosure explains the shuffle and who places twice. The output/random-help-1 native test and expanded screenshot passed. Wider release wiring remains under #55.
 
 The owner requested the missing random start and more natural wording. [Random snake setup](random-snake-setup.md) owns that rule and the narrow disclosure correction. The broader help preview still awaits approval before release wiring.
