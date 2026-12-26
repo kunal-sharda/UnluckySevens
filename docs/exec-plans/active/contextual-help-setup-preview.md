@@ -29,6 +29,10 @@ Pause for owner visual review before wider production wiring, persistence, final
 <!-- fresh-review:end -->
 
 ## Living Record and Validation
+The #62 preview supersedes the host-first wording below. The Snake order disclosure explains the shuffle and who places twice. The output/random-help-1 native test and expanded screenshot passed. Wider release wiring remains under #55.
+
+The owner requested the missing random start and more natural wording. [Random snake setup](random-snake-setup.md) owns that rule and the narrow disclosure correction. The broader help preview still awaits approval before release wiring.
+
 The snake order wording passed the scoped Core test and testSetupHelpPreview on iPhone 17 at large text size in output/setup-snake-1. Inspected the expanded capture. Both sentences fit on separate lines above the two player rows with Done fully visible. The simulator is shut down and the app is closed. Randomizing the starting order remains a separate rules decision. The roster also determines host identity and the first ordinary turn, and Core validation requires the lobby roster to remain unchanged at game start.
 
 Snake order wording checkpoint. The owner preferred the illustrated tips and asked to name random snake order. LobbyDriverViewModel.startGame passes the unchanged lobby roster to initializeSetupState. makeSetupOrder appends its reverse and SetupStateMachineV1Tests.testSnakeOrderForThreePlayers confirms that sequence. The PRD's randomized start is absent. Keep the opening tips unchanged and name snake order in the expanded explanation without claiming a shuffle. Keep the standard checkpointed scope, iPhone journey and retry ceiling above. Verify the expanded copy, diagram clearance, original controls and board invariants. Check the Core order test and inspect the expanded screenshot. No gameplay or protocol edits in this copy pass.

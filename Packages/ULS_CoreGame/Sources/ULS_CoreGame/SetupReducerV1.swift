@@ -225,7 +225,7 @@ private func applyRoadPlacement(
     let advancedTurnIndex = setupState.turnIndex + 1
 
     if advancedTurnIndex >= setupState.order.count {
-        guard let firstPlayer = roster.first else {
+        guard let firstPlayer = setupState.order.first(where: roster.contains) else {
             throw CoreGameError.setupTurnIndexOutOfRange
         }
         return RoadPlacementResult(

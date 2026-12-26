@@ -78,9 +78,9 @@ The lobby uses a centered warm two-line Unlucky Sevens title above the native nu
 
 1. The active player places a settlement.
 2. The same player places a connected road.
-3. Setup continues in snake order until every player has placed twice.
+3. Core shuffles the first placement round once using the new game's seed. The second round goes in reverse, so the last player places twice in a row. Each update carries the setup order. The host, lobby roster and seat colors stay fixed.
 4. The second completed placement grants starting resources from adjacent non-desert tiles.
-5. The UI advances into the first turn only after Core changes the authoritative phase to `.turn`.
+5. The UI advances into the first turn only after Core changes the authoritative phase to `.turn`. The first remaining player in the setup order rolls first. Ordinary turns then follow the existing circular seating order.
 
 Placement is selection-first:
 

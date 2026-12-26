@@ -18,7 +18,7 @@ final class GameBoardScene: SKScene {
         return 6 - abs(7 - number)
     }
 
-    private static func numberTokenFont(ofSize size: CGFloat) -> UIFont {
+    static func numberTokenFont(ofSize size: CGFloat) -> UIFont {
         let systemFont = UIFont.systemFont(ofSize: size, weight: .bold)
         guard let serifDescriptor = systemFont.fontDescriptor.withDesign(.serif) else {
             return systemFont

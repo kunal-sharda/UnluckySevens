@@ -44,6 +44,7 @@ final class LobbyDriverViewModel: ObservableObject {
     var onRequestExpanded: (() -> Void)?
     var onRequestSelectionWatch: ((MSConversation) -> Void)?
     private var selectedState: CoreGameStateV1?
+    private let newGameSeed: () -> UInt64
     private var selectionStatus: String = "No message selected"
     private var latestKnownStatesByGameId: [String: CoreGameStateV1] = [:]
     private var convergenceContextsByGameId: [String: CanonicalStateConvergenceContextV1] = [:]
@@ -88,8 +89,10 @@ final class LobbyDriverViewModel: ObservableObject {
         userDefaults: UserDefaults = .standard,
         tutorialState: CoreGameStateV1? = nil,
         tutorialActorID: String? = nil,
-        reliabilityDiagnostics: ReliabilityDiagnostics? = nil
+        reliabilityDiagnostics: ReliabilityDiagnostics? = nil,
+        newGameSeed: @escaping () -> UInt64 = { UInt64.random(in: .min ... .max) }
     ) {
+        self.newGameSeed = newGameSeed
         self.userDefaults = userDefaults
         self.reliabilityDiagnostics = reliabilityDiagnostics
         self.tutorialActorID = tutorialActorID
@@ -1363,7 +1366,7 @@ final class LobbyDriverViewModel: ObservableObject {
             return
         }
 
-        let masterSeed = UInt64.random(in: .min ... .max)
+        let masterSeed = newGameSeed()
         let seedDeriver = SeedDeriver(masterSeed: masterSeed)
         let diceSeed = seedDeriver.seed(for: .dice)
         let robberSeed = seedDeriver.seed(for: .robber)
@@ -1371,7 +1374,7 @@ final class LobbyDriverViewModel: ObservableObject {
         let devDeck = makeDeterministicDevDeck(masterSeed: masterSeed)
         let rules = BoardRulesV1(strategy: boardStrategy)
         let board = StandardBoardGeneratorV1.generate(boardSeed: boardSeed, rules: rules)
-        let setupState = initializeSetupState(roster: finalRoster)
+        let setupState = initializeSetupState(roster: finalRoster, masterSeed: masterSeed)
         guard let setupPlayer = setupState.order.first else {
             setLastError("Could not initialize setup state.")
             return

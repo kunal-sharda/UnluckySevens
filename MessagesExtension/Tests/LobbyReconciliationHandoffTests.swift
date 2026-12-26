@@ -6,6 +6,49 @@ import ULS_CoreGame
 
 @MainActor
 final class LobbyReconciliationHandoffTests: XCTestCase {
+    func testHostStartPublishesOneShuffledOrderToEverySeat() throws {
+        for roster in [["host", "a", "b"], ["host", "a", "b", "c"]] {
+            let defaults = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
+            let gameID = UUID().uuidString
+            var lobby = CoreGameStateV1(gameId: gameID, rev: 0, prevHash: nil, stateHash: "",
+                roster: ["host"], currentPlayer: "host", phase: .lobby, seed: nil, diceRngState: nil,
+                resourcesByPlayer: ["host": .zero]).rehashed()
+            for guest in roster.dropFirst() {
+                lobby = try XCTUnwrap(LobbyMembershipResolver.joinedLobbyState(state: lobby, localParticipant: guest))
+            }
+            let host = LobbyDriverViewModel(userDefaults: defaults, newGameSeed: { 2 })
+            host.localParticipantForTesting = "host"
+            try receive(lobby, model: host, trigger: .didSelect)
+            var callbacks: [(Result<Void, Error>) -> Void] = []
+            host.stateHandoffForTesting = { callbacks.append($0) }
+            host.startGame()
+            XCTAssertEqual(host.gameplayShellProjection.stateHash, lobby.stateHash)
+            XCTAssertEqual(callbacks.count, 1, host.lastError)
+            try XCTUnwrap(callbacks.first)(.success(()))
+            let ledger = TranscriptGameLedgerStore(userDefaults: defaults)
+            let started = try XCTUnwrap(ledger.latestState(for: gameID))
+            try validateTransition(from: lobby, to: started, actor: "host")
+            let setup = try XCTUnwrap(started.setupState)
+            XCTAssertEqual(started.roster, roster)
+            XCTAssertEqual(started.hostPlayer, "host")
+            XCTAssertEqual(started.seed, 2)
+            XCTAssertEqual(setup, initializeSetupState(roster: roster, masterSeed: 2))
+            XCTAssertNotEqual(started.currentPlayer, started.hostPlayer)
+            XCTAssertEqual(started.currentPlayer, setup.order.first)
+            let hostView = try XCTUnwrap(host.gameplayShellProjection.setupPlacementModel)
+            XCTAssertFalse(hostView.isLocalPlayerActive)
+            for player in roster {
+                let recipient = LobbyDriverViewModel(userDefaults: try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString)))
+                recipient.localParticipantForTesting = player
+                try receive(started, model: recipient, trigger: .didSelect)
+                XCTAssertEqual(recipient.gameplayShellProjection.stateHash, started.stateHash)
+                let view = try XCTUnwrap(recipient.gameplayShellProjection.setupPlacementModel)
+                XCTAssertEqual(view.order.map(\.playerTint), hostView.order.map(\.playerTint))
+                XCTAssertEqual(view.isLocalPlayerActive, player == started.currentPlayer)
+            }
+        }
+    }
+
     private func scenario() throws -> (LobbyDriverViewModel, TranscriptGameLedgerStore, CoreGameStateV1, CoreGameStateV1) {
         let root = CoreGameStateV1(gameId: "handoff-lobby", rev: 0, prevHash: nil, stateHash: "",
                                    roster: ["host"], currentPlayer: "host", phase: .lobby,

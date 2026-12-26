@@ -139,7 +139,7 @@ struct SetupHelpPreviewPanel: View {
                         expanded.toggle()
                     } label: {
                         HStack {
-                            Text("Setup order").font(.headline)
+                            Text("Snake order").font(.headline)
                             Spacer()
                             Image(systemName: expanded ? "chevron.up" : "chevron.down")
                                 .font(.subheadline.bold())
@@ -150,7 +150,7 @@ struct SetupHelpPreviewPanel: View {
                     .accessibilityValue(expanded ? "Expanded" : "Collapsed")
                     .accessibilityIdentifier("uls.setupHelp.details")
                     if expanded {
-                        Text("Place a settlement and a road each turn.\nSnake order reverses in round 2.")
+                        Text("We shuffle the order for round 1.\nWhoever goes last starts round 2.")
                             .font(.subheadline)
                             .lineSpacing(2)
                             .accessibilityIdentifier("uls.setupHelp.order")
@@ -195,7 +195,7 @@ private struct SetupRollComparison: View {
                 .fill(Color(uiColor: GameBoardPalette.tokenFill))
                 .overlay(Circle().strokeBorder(Color(uiColor: GameBoardPalette.tokenStroke), lineWidth: 1.3))
             Text("\(number)")
-                .font(.system(size: 30, weight: .bold, design: .serif))
+                .font(Font(GameBoardScene.numberTokenFont(ofSize: 30)))
                 .offset(y: -5)
             HStack(spacing: 2) {
                 ForEach(0..<dots, id: \.self) { _ in Circle().frame(width: 3.5, height: 3.5) }

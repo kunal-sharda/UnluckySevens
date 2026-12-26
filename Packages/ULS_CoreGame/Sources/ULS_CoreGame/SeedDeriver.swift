@@ -5,6 +5,7 @@ public enum SeedDomain: String, Codable {
     case dice
     case devDeck
     case robber
+    case setupOrder
 }
 
 public struct SeedDeriver {
@@ -30,6 +31,8 @@ public struct SeedDeriver {
             return 0x4445434B5F56315F
         case .robber:
             return 0x524F42425F56315F
+        case .setupOrder:
+            return 0x53455455505F5631
         }
     }
 }

@@ -9,6 +9,72 @@ final class SetupStateMachineV1Tests: XCTestCase {
         XCTAssertEqual(order, ["A", "B", "C", "C", "B", "A"])
     }
 
+    func testNewGameOrderIsRepeatableAndReachesEveryFirstRound() {
+        for roster in [["A", "B", "C"], ["A", "B", "C", "D"]] {
+            var seen = Set<[String]>()
+            for seed in UInt64(0)..<512 {
+                let setup = initializeSetupState(roster: roster, masterSeed: seed)
+                let first = Array(setup.order.prefix(roster.count))
+                XCTAssertEqual(first.sorted(), roster)
+                XCTAssertEqual(setup.order, first + first.reversed())
+                XCTAssertEqual(setup, initializeSetupState(roster: roster, masterSeed: seed))
+                seen.insert(first)
+            }
+            XCTAssertEqual(seen.count, roster.count == 3 ? 6 : 24)
+        }
+    }
+
+    func testSeededSetupAndSavedOrderDriveFirstRollWithoutMovingHost() throws {
+        let roster = ["A", "B", "C", "D"]
+        let shuffled = initializeSetupState(roster: roster, masterSeed: 1)
+        XCTAssertEqual(shuffled.order, ["C", "A", "D", "B", "B", "D", "A", "C"])
+        for setup in [shuffled, initializeSetupState(roster: roster)] {
+            let first = try XCTUnwrap(setup.order.first)
+            var state = makeState(roster: roster, currentPlayer: first, setupState: setup)
+            for (index, actor) in setup.order.enumerated() {
+                XCTAssertEqual(state.currentPlayer, actor)
+                XCTAssertEqual(state.setupState?.order, setup.order)
+                XCTAssertEqual(state.setupState?.turnIndex, index)
+                let node = try XCTUnwrap(state.legalSetupSettlementNodes(for: actor).first)
+                let edge = try XCTUnwrap(topology.edges(incidentTo: node).first)
+                let previous = state
+                state = try apply(intent: .placeSetupPair(settlementNode: node, roadEdge: edge), to: state, actor: actor)
+                try validateTransition(from: previous, to: state, actor: actor)
+                try validateCanonicalSnapshot(state)
+            }
+            XCTAssertEqual(state.roster, roster)
+            XCTAssertEqual(state.hostPlayer, "A")
+            XCTAssertEqual(state.currentPlayer, first)
+            XCTAssertEqual(state.phase, .turn)
+            XCTAssertEqual(state.turnState?.step, .needsRoll)
+        }
+    }
+
+    func testResignationAtEitherEndOfShuffledSetupKeepsNextPlacerFirst() throws {
+        let roster = ["A", "B", "C", "D"]
+        let setup = initializeSetupState(roster: roster, masterSeed: 2)
+        XCTAssertEqual(setup.order, ["D", "B", "C", "A", "A", "C", "B", "D"])
+        for beforeLastPlacement in [false, true] {
+            var state = makeState(roster: roster, currentPlayer: "D", setupState: setup)
+            while beforeLastPlacement && state.setupState?.turnIndex != setup.order.count - 1 {
+                let actor = state.currentPlayer
+                let node = try XCTUnwrap(state.legalSetupSettlementNodes(for: actor).first)
+                let edge = try XCTUnwrap(topology.edges(incidentTo: node).first)
+                state = try apply(intent: .placeSetupPair(settlementNode: node, roadEdge: edge), to: state, actor: actor)
+            }
+            let resigned = try apply(intent: .resign(anchoredTo: state), to: state, actor: "D")
+            try validateTransition(from: state, to: resigned, actor: "D")
+            XCTAssertEqual(resigned.currentPlayer, "B")
+            XCTAssertEqual(resigned.hostPlayer, "A")
+            if beforeLastPlacement {
+                XCTAssertEqual(resigned.phase, .turn)
+                XCTAssertEqual(resigned.turnState?.step, .needsRoll)
+            } else {
+                XCTAssertEqual(resigned.setupState?.order, ["B", "C", "A", "A", "C", "B"])
+            }
+        }
+    }
+
     func testSetupSequenceAdvancesStepAndTurnAndFillsSlots() throws {
         var state = makeSetupPhaseState(roster: ["A", "B", "C"])
         let firstRoundActors = ["A", "B", "C"]

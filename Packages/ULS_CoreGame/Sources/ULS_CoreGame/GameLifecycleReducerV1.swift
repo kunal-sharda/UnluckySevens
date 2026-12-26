@@ -270,7 +270,7 @@ private func progressionAfterResignation(
         if filteredTurnIndex >= filteredOrder.count {
             return ResignationProgression(
                 phase: .turn,
-                currentPlayer: activePlayers[0],
+                currentPlayer: filteredOrder.first(where: activePlayers.contains) ?? activePlayers[0],
                 setupState: nil,
                 turnState: TurnStateV1(step: .needsRoll, lastRoll: nil)
             )

@@ -70,6 +70,19 @@ public func makeSetupOrder(roster: [String]) -> [String] {
     roster + roster.reversed()
 }
 
+/// Shuffle once for a new game. Resumed games use the order stored in SetupStateV1.
+public func initializeSetupState(roster: [String], masterSeed: UInt64) -> SetupStateV1 {
+    var players = roster
+    var rng = DeterministicRNG(seed: SeedDeriver(masterSeed: masterSeed).seed(for: .setupOrder))
+    // Keep the draw sequence stable across Swift versions.
+    for index in players.indices.reversed() where index > 0 {
+        let other = Int(rng.nextUInt64() % UInt64(index + 1))
+        players.swapAt(index, other)
+    }
+    return initializeSetupState(roster: players)
+}
+
+/// Use a specified first round for scripted games.
 public func initializeSetupState(roster: [String]) -> SetupStateV1 {
     SetupStateV1(
         order: makeSetupOrder(roster: roster),
