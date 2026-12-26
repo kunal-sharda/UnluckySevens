@@ -1636,7 +1636,10 @@ struct GameShellView: View {
                         .padding(12)
                 }
             } else if previewsSetupHelp, let topic = setupHelpTopic {
-                SetupHelpPreviewPanel(topic: topic, playerColor: physicalPlayerColor, order: setupPlacementModel?.order ?? [],
+                let opponent = screenModel.gameInfo.players.first { !$0.isLocalPlayer }?.playerTint
+                SetupHelpPreviewPanel(topic: topic, playerColor: physicalPlayerColor,
+                                      opponentColor: opponent.map { Color(red: $0.red, green: $0.green, blue: $0.blue) } ?? .blue,
+                                      order: setupPlacementModel?.order ?? [],
                                       bank: bankTrayModel, developmentDeckCount: screenModel.devDeckCount) {
                     setupHelpTopic = nil
                 }

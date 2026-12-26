@@ -10,6 +10,55 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         expectedTurnActionWellFrame = nil
     }
 
+    func testBuildHelpPreview() throws {
+        openCanonicalPostRollActionFixture()
+        let initial = gameplayActionEvidenceValue()
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let info = messages.buttons["uls.setupHelp.info"].firstMatch
+        let close = messages.buttons["uls.setupHelp.close"].firstMatch
+        let cancel = messages.buttons["uls.preview.build.cancel"].firstMatch
+        for (choice, title, target, illustration) in [
+            ("buildRoad", "Building roads", "edge", "buildRoad"),
+            ("buildSettlement", "Building settlements", "node", "buildSettlement"),
+            ("buildCity", "Building cities", "node", "production")
+        ] {
+            chooseBuildAction(identifier: "uls.physicalProps.build." + choice)
+            XCTAssertNotNil(try boardTargetCoordinate(kind: target, timeout: 5))
+            XCTAssertTrue(waitForHittable(info, timeout: 5))
+            XCTAssertTrue(info.label.contains(title), info.label)
+            XCTAssertGreaterThanOrEqual(info.frame.width, 44 - 0.001)
+            XCTAssertGreaterThanOrEqual(info.frame.height, 44 - 0.001)
+            let placement = gameplayActionEvidenceValue()
+            let frame = board.frame
+            info.tap()
+            XCTAssertTrue(waitForHittable(close, timeout: 5))
+            let diagram = messages.descendants(matching: .any)["uls.setupHelp." + illustration].firstMatch
+            let text = messages.staticTexts["uls.setupHelp.takeaway"].firstMatch
+            let rule = messages.staticTexts["uls.setupHelp.buildRule"].firstMatch
+            XCTAssertTrue(diagram.exists && text.exists)
+            XCTAssertLessThan(diagram.frame.maxY, text.frame.minY)
+            if choice == "buildCity" {
+                XCTAssertTrue(diagram.label.contains("two VP"))
+                XCTAssertTrue(text.label.contains("1 VP"))
+                XCTAssertLessThan(text.frame.maxY, close.frame.minY)
+            } else {
+                XCTAssertTrue(rule.exists)
+                XCTAssertLessThan(text.frame.maxY, rule.frame.minY)
+                XCTAssertLessThan(rule.frame.maxY, close.frame.minY)
+            }
+            attachScreenshot(named: title)
+            close.tap()
+            XCTAssertTrue(close.waitForNonExistence(timeout: 4))
+            XCTAssertTrue(waitForHittable(cancel, timeout: 4))
+            XCTAssertNotNil(try boardTargetCoordinate(kind: target, timeout: 5))
+            assertFrame(of: board, matches: frame, message: "Help must keep the placement board in place.")
+            XCTAssertEqual(gameplayActionEvidenceValue(), placement)
+            cancel.tap()
+            XCTAssertTrue(waitForHittable(turnElement(identifier: "uls.turnObject.build", labels: ["Build"]), timeout: 5))
+            XCTAssertEqual(gameplayActionEvidenceValue(), initial)
+        }
+    }
+
     func testSevenHelpPreview() throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Nine-card discard")

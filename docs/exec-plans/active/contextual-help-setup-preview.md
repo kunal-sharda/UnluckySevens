@@ -30,6 +30,7 @@ Pause for owner visual review before wider production wiring, persistence, final
 | HELP-010 | observable | owner | Shorten Victory Point and explicitly name the 7 discard exception for Knights | Assert revised effects, inspect Knight and VP during the four-draw simulator journey | report:dev-draw-copy-1 | pass | #55 and #14 preview copy |
 | HELP-011 | observable | owner | Show the supplied hidden VP and 10 VP wording | Exact VP text assertion and visual inspection of the VP draw | report:dev-hidden-vp-1 | pass | #55 and #14 copy preview |
 | HELP-012 | observable | owner | Preview shorter VP copy and the two remaining effects | Native draw journey for all five kinds, capture VP, Year of Plenty and Road Building | report:dev-remaining-effects-1 | pass | #55 and #14 review only |
+| HELP-013 | observable | owner | On-demand road, settlement and city lessons from placement | Native Build journey, inspect three panels, verify dismissal and cancellation without a build | report:build-tips-1 | pass | #55 preview, #13 costs unchanged |
 <!-- verification-contract:end -->
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
@@ -38,6 +39,11 @@ Pause for owner visual review before wider production wiring, persistence, final
 <!-- fresh-review:end -->
 
 ## Living Record and Validation
+
+- build-tips-1 passed on the first run. Inspected the road extension and blocked route, two settlements with an empty corner, and city production with VP totals. The info button opened each lesson only on request. Done restored legal targets, board frame and the same action evidence. Cancel Build returned to the original turn with no publication. Verified shutdown. No small-device, persistence or production claim. Await visual review. Seven entries remain in the 20-entry reference map if the general Dev lesson and four card effects reuse the draw designs: two trades, score, two awards, ties and deck composition.
+
+- Owner accepted the five Dev effects. The automatic topic designs have now been seen. Continue with four proposed on-demand review rounds including this one: building, trades, scoring and awards, then the remaining reference and reopening checks. Count repeated topics once for design review. Delivery, persistence and coverage at different device sizes remain separate.
+- Building review stays standard / checkpointed in the existing DEBUG help preview. Lock proof to testBuildHelpPreview on iPhone 17 Large via canonical generation and the screenshot catalog. Use the existing end-turn action fixture, enter three placement modes through Build, check the info control, illustration and caption, dismiss, confirm a legal target and stable board and action evidence, then cancel. Inspect three captures. One attempt plus two diagnosed retries, scoped diff, doc freshness and shutdown. Keep the existing cost reference, product behavior, rules and tutorial cadence unchanged. Pause before production, audit and completion gate.
 
 - dev-remaining-effects-1 passed on iPhone 17 Large. All six purchases advanced once, the repeat Knight stayed quiet, and each later effect opened without general guidance. Dismissal preserved board and action evidence. Inspected VP (four lines), Year of Plenty and Road Building (three lines each). Verified shutdown. AwardsV1 and TurnReducerV1 agree with the [CATAN FAQ](https://www.catan.com/faq/catan) on an interrupted road transferring the award, while victory requires the active player's own turn. This was a source check, not a simulated win. Production delivery still needs validation under #14 and #55.
 

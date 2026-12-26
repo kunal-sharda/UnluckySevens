@@ -6,9 +6,13 @@ enum SetupHelpPreviewTopic: Hashable {
     case settlement, road, secondSettlement, production, bank
     case discard(hand: [ResourceV1], required: Int)
     case moveRobber, steal
+    case buildRoad, buildSettlement, buildCity
 
     init?(mode: GameMode, discard: GameDiscardPanelModel?) {
         switch mode {
+        case .buildRoad: self = .buildRoad
+        case .buildSettlement: self = .buildSettlement
+        case .buildCity: self = .buildCity
         case .discard:
             guard case let .publishDiscard(required, chips) = discard?.action else { return nil }
             self = .discard(hand: chips.flatMap { Array(repeating: $0.resource, count: $0.count) },
@@ -39,6 +43,9 @@ enum SetupHelpPreviewTopic: Hashable {
         case .discard: "Discarding on a seven"
         case .moveRobber: "Moving the robber"
         case .steal: "Stealing a resource"
+        case .buildRoad: "Building roads"
+        case .buildSettlement: "Building settlements"
+        case .buildCity: "Building cities"
         }
     }
     var text: String {
@@ -59,6 +66,12 @@ enum SetupHelpPreviewTopic: Hashable {
             "The robber blocks the tile you pick.\nNo one collects from that tile."
         case .steal:
             "Tap a highlighted settlement or city\nto steal a random resource card."
+        case .buildRoad:
+            "Connect new roads to your own\nroads, settlements or cities."
+        case .buildSettlement:
+            "Leave at least one empty corner\nbetween buildings, even your own."
+        case .buildCity:
+            "Upgrading to a city doubles what\nyou collect and adds 1 VP."
         }
     }
 
@@ -142,6 +155,7 @@ struct SetupHelpPreviewHeader: View {
 struct SetupHelpPreviewPanel: View {
     let topic: SetupHelpPreviewTopic
     let playerColor: Color
+    let opponentColor: Color
     let order: [GameSetupPlacementModel.OrderEntry]
     let bank: GameBankTrayModel
     let developmentDeckCount: Int
@@ -200,6 +214,12 @@ struct SetupHelpPreviewPanel: View {
                 RobberHelpExample()
             case .steal:
                 StealHelpExample()
+            case .buildRoad:
+                BuildRouteExample(playerColor: playerColor, opponentColor: opponentColor)
+            case .buildSettlement:
+                SettlementSpacingExample(playerColor: playerColor)
+            case .buildCity:
+                ProductionExample(playerColor: playerColor, showsPoints: true)
             }
             balancedText(topic.text)
                 .font(.body)
@@ -207,7 +227,13 @@ struct SetupHelpPreviewPanel: View {
             if let strategy = topic.strategy {
                 QuickStrategyNote(advice: strategy)
             }
-            if topic == .production {
+            if topic == .buildRoad || topic == .buildSettlement {
+                balancedText(topic == .buildRoad
+                    ? "Another player’s settlement or city\nblocks your road at that corner."
+                    : "One of your roads must reach\nthe new settlement.")
+                    .font(.subheadline.weight(.medium))
+                    .accessibilityIdentifier("uls.setupHelp.buildRule")
+            } else if topic == .production {
                 Text("You can’t collect from the robber’s tile.")
                     .font(.subheadline.weight(.medium))
                     .multilineTextAlignment(.center)
@@ -494,16 +520,107 @@ private struct StealHelpExample: View {
     }
 }
 
-private struct ProductionExample: View {
+private struct BuildRouteExample: View {
     let playerColor: Color
+    let opponentColor: Color
 
     var body: some View {
         HStack(spacing: 24) {
-            payout(.settlement, cards: 1)
-            payout(.city, cards: 2)
+            route(blocked: false)
+            route(blocked: true)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Each settlement earns one card. Each city earns two cards.")
+        .accessibilityLabel("You can extend a road past your own settlement, but not past another player’s settlement.")
+        .accessibilityIdentifier("uls.setupHelp.buildRoad")
+    }
+
+    private func route(blocked: Bool) -> some View {
+        VStack(spacing: 6) {
+            RoadCornerExample(color: playerColor, edge: 56, extending: !blocked,
+                              cornerColor: blocked ? opponentColor : playerColor)
+            Text(blocked ? "Blocked" : "Open")
+                .font(.subheadline.weight(.semibold))
+        }
+    }
+}
+
+private struct SettlementSpacingExample: View {
+    let playerColor: Color
+
+    var body: some View {
+        RoadCornerExample(color: playerColor, edge: 86, extending: false, cornerColor: nil)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Two settlements connected by two roads with one empty corner between them.")
+            .accessibilityIdentifier("uls.setupHelp.buildSettlement")
+    }
+}
+
+// Two adjoining hex edges. The middle corner is either occupied or left open for the distance example.
+private struct RoadCornerExample: View {
+    let color: Color
+    let edge: CGFloat
+    let extending: Bool
+    let cornerColor: Color?
+
+    var body: some View {
+        let run = edge * sqrt(3) / 2
+        let center = run + (cornerColor == nil ? 22 : 10)
+        let top: CGFloat = cornerColor == nil ? 10 : 23
+        let bottom = top + edge / 2
+        ZStack {
+            road(angle: -30).position(x: center - run / 2, y: (top + bottom) / 2)
+            if let cornerColor {
+                if extending {
+                    Path { path in
+                        path.move(to: CGPoint(x: center, y: top))
+                        path.addLine(to: CGPoint(x: center + run, y: bottom))
+                    }
+                    .stroke(color, style: StrokeStyle(lineWidth: 5, lineCap: .round, dash: [5, 7]))
+                }
+                settlement(cornerColor).position(x: center, y: top)
+            } else {
+                road(angle: 30).position(x: center + run / 2, y: (top + bottom) / 2)
+                Circle().fill(GameTheme.surface).overlay(Circle().strokeBorder(GameTheme.felt, lineWidth: 2))
+                    .frame(width: 16, height: 16).position(x: center, y: top)
+                settlement(color).position(x: center - run, y: bottom)
+                settlement(color).position(x: center + run, y: bottom)
+            }
+        }
+        .frame(width: center * 2, height: bottom + (cornerColor == nil ? 20 : 8))
+    }
+
+    private func road(angle: Double) -> some View {
+        GameTabletopPiecePropView(kind: .road, color: color, isSelected: false)
+            .frame(width: edge / 0.76, height: 42)
+            .rotationEffect(.degrees(angle))
+    }
+
+    private func settlement(_ tint: Color) -> some View {
+        GameTabletopPiecePropView(kind: .settlement, color: tint, isSelected: false)
+            .frame(width: 39, height: 38)
+    }
+}
+
+private struct ProductionExample: View {
+    let playerColor: Color
+    var showsPoints = false
+
+    var body: some View {
+        HStack(spacing: 24) {
+            VStack(spacing: 8) {
+                payout(.settlement, cards: 1)
+                if showsPoints { Text("1 VP") }
+            }
+            VStack(spacing: 8) {
+                payout(.city, cards: 2)
+                if showsPoints { Text("2 VP") }
+            }
+        }
+        .font(.subheadline.weight(.semibold))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(showsPoints
+            ? "A settlement is worth one VP and earns one card. A city is worth two VP and earns two cards."
+            : "Each settlement earns one card. Each city earns two cards.")
         .accessibilityIdentifier("uls.setupHelp.production")
     }
 
