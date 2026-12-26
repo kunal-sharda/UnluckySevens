@@ -27,6 +27,7 @@ Pause for owner visual review before wider production wiring, persistence, final
 | HELP-007 | observable | owner | Share one strategy style, demonstrate discard, move and steal | Native seven help journey, inspect all three topics and check drafts and gameplay evidence | report:seven-help-2 | pass | #55 preview only |
 | HELP-008 | observable | owner | Demonstrate rounding with nine cards and simplify the steal tip | Native seven help journey, inspect nine to four, one selected before and after, unchanged move, steal, board geometry and action evidence | report:seven-refine-1 | pass | #55 preview only |
 | HELP-009 | observable | owner | First Dev timing with Knight, no repeated Knight tip, effect-only Monopoly and hidden VP | Native purchase journey, inspect three panels and check inventory, revisions, dismissal and board geometry | report:dev-draw-help-2 | pass | #55 and #14 visual checkpoint only |
+| HELP-010 | observable | owner | Shorten Victory Point and explicitly name the 7 discard exception for Knights | Assert revised effects, inspect Knight and VP during the four-draw simulator journey | report:dev-draw-copy-1 | pass | #55 and #14 preview copy |
 <!-- verification-contract:end -->
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
@@ -35,6 +36,10 @@ Pause for owner visual review before wider production wiring, persistence, final
 <!-- fresh-review:end -->
 
 ## Living Record and Validation
+
+- dev-draw-copy-1 passed on iPhone 17 Large. Both updated explanations fit in four lines with all controls visible. Repeat Knight stayed quiet and all four purchase, geometry and dismissal checks passed. Verified shutdown. Only the preview and its copy assertions changed. Shipping delivery remains unverified as recorded below.
+
+- Owner requested shorter VP copy and a direct Knight exception to the 7 discard rule. Keep standard / checkpointed, DEBUG copy only. Lock proof to the existing iPhone 17 Large testDevDrawHelpPreview catalog, checking both effects, repeat suppression, revisions, inventory, dismissal and board geometry. Inspect the two revised panels. Keep the existing three captures, canonical generation, initial run plus two diagnosed retries, scoped diff, doc freshness and verified shutdown. Stop at visual review before production integration, fresh review or the completion gate.
 
 - dev-draw-help-2 passed testDevDrawHelpPreview on iPhone 17 Large. Inspected all three panels. Four purchases advanced revisions 9 through 13 once each. The first Knight showed general guidance, the second stayed quiet, Monopoly and VP each showed just their effect. The local score rose from three to four. Dismissal preserved board geometry and action evidence. Verified shutdown. The VP text wraps to five lines. Consider explicitly saying no play is needed in fewer words. At integration restore the owned-card locator from #14, verify shipping event delivery and accessibility, including opt-out. This test used a fixture-only presentation change and does not close #14 or #55. No production, product, design or QA contract changes. Pause for owner review.
 

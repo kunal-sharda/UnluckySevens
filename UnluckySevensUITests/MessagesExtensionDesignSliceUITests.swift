@@ -4592,10 +4592,12 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             assertFrame(of: board, matches: boardFrame, message: "Drawing cards must preserve board geometry.")
         }
 
-        draw(10, inventory: "k:1, m:0, yop:0, rb:0, vp:0", title: "Knight", effect: "Nobody has to discard")
+        draw(10, inventory: "k:1, m:0, yop:0, rb:0, vp:0", title: "Knight",
+             effect: "The 7 discard rule doesn’t apply to Knights.")
         draw(11, inventory: "k:2, m:0, yop:0, rb:0, vp:0", title: nil)
         draw(12, inventory: "k:2, m:1, yop:0, rb:0, vp:0", title: "Monopoly", effect: "all their cards")
-        draw(13, inventory: "k:2, m:1, yop:0, rb:0, vp:1", title: "Victory Point", effect: "revealed automatically")
+        draw(13, inventory: "k:2, m:1, yop:0, rb:0, vp:1", title: "Victory Point",
+             effect: "You don’t need to play this card. It counts immediately and reveals automatically when you win.")
     }
 
     func testDevPurchaseTeachingCadence() throws {

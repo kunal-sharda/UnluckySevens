@@ -10,9 +10,9 @@ struct DevDrawHelpPreview: View {
 
     private var effect: String {
         switch kind {
-        case .knight: "Move the robber and steal a random resource card. Nobody has to discard."
+        case .knight: "Move the robber and steal a random resource card. The 7 discard rule doesn’t apply to Knights."
         case .monopoly: "Pick a resource. Everyone else gives you all their cards of that type."
-        case .victoryPoint: "This point counts right away. It stays hidden until you reach the winning score on your turn, then it’s revealed automatically."
+        case .victoryPoint: "You don’t need to play this card. It counts immediately and reveals automatically when you win."
         case .roadBuilding: "Build up to two roads for free. The usual placement rules still apply."
         case .yearOfPlenty: "Take any two resources from the Bank. You can take two of the same kind."
         }
