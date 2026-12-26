@@ -23,6 +23,7 @@ Pause for owner visual review before wider production wiring, persistence, final
 | HELP-003 | judgment | owner | Heading and modal treatment | Owner visual review | current chat | pending | Before integration |
 | HELP-004 | observable | owner | Second settlement and dice help in context | Open and dismiss both in the Messages harness, verify board and action stability | report:resource-help-3 | pass | Next group for #55 |
 | HELP-005 | observable | owner | Balanced collection text, clearer robber exception and second settlement strategy | Check both revised captions and layout, verify setup fixture scores | report:resource-copy-1 | pass | Preview only |
+| HELP-006 | observable | owner | Distinct Quick strategy note, Bank and Development Cards discovery and actual supply | Messages preview, dismiss, tap Bank, reopen and check Dev purchase entry without buying | report:bank-help-1 | pass | #55 visual checkpoint |
 <!-- verification-contract:end -->
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
@@ -31,6 +32,10 @@ Pause for owner visual review before wider production wiring, persistence, final
 <!-- fresh-review:end -->
 
 ## Living Record and Validation
+Bank preview passed testBankHelpPreview on the first iPhone 17 Large run in output/bank-help-1. Inspected all three attachments. The left-aligned lightbulb note sits between the setup rule and disclosure. The two illustrations, supply legend, Build Costs copy and Done fit on one screen. Bank reveals both supply levels, and the dice info control reopens the Bank explanation while levels are visible. Hiding levels restores collecting help. Tapping the deck opens confirmation with no duplicate lesson. Closing it preserved the board and gameplay diagnostics. Simulator and app cleanup verified. This is a local preview only, with no proof of once-per-learner persistence or smaller device layouts. Await owner review.
+
+Bank preview. The owner liked the resource text and requested a distinct strategy treatment. Retain standard checkpointed, default-off DEBUG scope. Lock one iPhone 17 Large catalog journey with three captures covering the second settlement note, first eligible Bank and Development Cards explanation, and actual supply after tapping Bank. Verify separate rule and note, the two pile indicators, safe dismissal and reopening, normal purchase confirmation without repeated teaching or a purchase, stable board and action evidence. Use canonical generation, initial attempt plus two diagnosed reruns maximum, diff, doc freshness, cleanup and owner review. No release changes, persisted cadence or edits to the ongoing build-guide work.
+
 Resource copy review passed testResourceHelpPreview on the first run in output/resource-copy-1. The three captures show balanced two-line collection copy, a single-line robber exception, and Quick strategy above the collapsed setup disclosure. Confirmed note spacing, setup scores of 1/2/2, stable board frame and unchanged action evidence on dismissal. Simulator cleanup verified. The narrower-width fallback to natural wrapping was source-reviewed only. No other size tested. Await visual approval.
 
 Resource copy review. Retain standard checkpointed DEBUG scope. Use the iPhone 17 Large resource-help catalog once with up to two diagnosed retries. Reuse the three states and existing interaction checks, inspect the revised line breaks and secondary copy, and verify the setup preview now shows 1/2/2 VP after clearing sample awards in the setup seed. Check the width fallback by inspection, diff, documentation freshness and simulator shutdown. No production copy, scoring, cadence or persistence changes. Await visual approval.

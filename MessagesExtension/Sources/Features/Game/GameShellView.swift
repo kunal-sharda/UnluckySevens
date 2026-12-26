@@ -17,6 +17,8 @@ struct GameShellView: View {
 
     #if DEBUG
     @AppStorage("uls.debug.setupHelpPreview") private var previewsSetupHelp = false
+    @AppStorage("uls.debug.bankHelpPreview") private var previewsBankHelp = false
+    @State private var didPreviewBankHelp = false
     @State private var setupHelpTopic: SetupHelpPreviewTopic?
     @AppStorage("uls.debug.buildSupplyVariant") private var buildSupplyVariant = 0
     @AppStorage("uls.preview.tutorialPopupsEnabled") private var previewTutorialPopupsEnabled = true
@@ -615,9 +617,11 @@ struct GameShellView: View {
                                                 if previewsSetupHelp, !showsDevPurchase, !showsBuildReference,
                                                    emphasizesTopEndTurn, physicalHeaderPrompt == nil,
                                                    physicalHeaderTitle == "Your turn", resolvedMode == .idle, shellRoute == .none {
-                                                    PreviewHelpButton(topic: .production, animates: motionPolicy.animatesSpatialMotion) {
-                                                        setupHelpTopic = .production
+                                                    let topic: SetupHelpPreviewTopic = previewsBankHelp && physicalBankCountsRevealed ? .bank : .production
+                                                    PreviewHelpButton(topic: topic, animates: motionPolicy.animatesSpatialMotion) {
+                                                        setupHelpTopic = topic
                                                     }
+                                                    .id(topic)
                                                     .buttonStyle(.plain)
                                                     .offset(x: 56)
                                                 }
@@ -1607,12 +1611,15 @@ struct GameShellView: View {
         .accessibilityHidden(setupHelpTopic != nil)
         .overlay {
             if previewsSetupHelp, let topic = setupHelpTopic {
-                SetupHelpPreviewPanel(topic: topic, playerColor: physicalPlayerColor, order: setupPlacementModel?.order ?? []) {
+                SetupHelpPreviewPanel(topic: topic, playerColor: physicalPlayerColor, order: setupPlacementModel?.order ?? [],
+                                      bank: bankTrayModel, developmentDeckCount: screenModel.devDeckCount) {
                     setupHelpTopic = nil
                 }
             }
         }
-        .onChange(of: setupPlacementModel?.piece) { _, _ in setupHelpTopic = nil }
+        .onChange(of: setupPlacementModel?.piece) { _, piece in
+            if piece != nil || setupHelpTopic != .bank { setupHelpTopic = nil }
+        }
         #endif
         .onAppear {
             if shellRoute == .build, !usesAvailableBuildChooser, !previewsPortraitReference, preferences.shouldShowTip(.buildCosts) { openBuildReference() }
@@ -1628,6 +1635,15 @@ struct GameShellView: View {
             }
         }
         .task(id: devTeachingRequest) {
+            #if DEBUG
+            if previewsSetupHelp && previewsBankHelp {
+                guard !didPreviewBankHelp, devTeachingRequest.context != nil, !devTeachingRequest.isBusy,
+                      setupHelpTopic == nil, preferences.shouldShowTip(.devPurchase) else { return }
+                didPreviewBankHelp = true
+                setupHelpTopic = .bank
+                return
+            }
+            #endif
             guard preferences.claimDevPurchaseTeaching(context: devTeachingRequest.context,
                 canBuy: devTeachingRequest.canBuy, isBusy: devTeachingRequest.isBusy) else { return }
             withAnimation(motionPolicy.resolvedAnimation()) {
@@ -2082,6 +2098,13 @@ struct GameShellView: View {
         purchasedDevKind = nil
         showsBuildReference = false
         shellRoute = .none
+        #if DEBUG
+        if previewsSetupHelp && previewsBankHelp {
+            showsDevTeaching = false
+            showsDevPurchase = true
+            return
+        }
+        #endif
         showsDevTeaching = preferences.shouldShowTip(.devPurchase)
         // A manually opened eligible tip counts for this turn too; closing it must not summon it again.
         _ = preferences.claimDevPurchaseTeaching(context: shellProjection.devPurchaseTeachingContext,

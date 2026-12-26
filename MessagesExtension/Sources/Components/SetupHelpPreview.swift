@@ -3,7 +3,7 @@ import SwiftUI
 import ULS_CoreGame
 
 enum SetupHelpPreviewTopic: Hashable {
-    case settlement, road, secondSettlement, production
+    case settlement, road, secondSettlement, production, bank
 
     init?(model: GameSetupPlacementModel) {
         guard model.isLocalPlayerActive else { return nil }
@@ -21,6 +21,7 @@ enum SetupHelpPreviewTopic: Hashable {
         case .road: "Your first road"
         case .secondSettlement: "Your second settlement"
         case .production: "Collecting resources"
+        case .bank: "Bank and Development Cards"
         }
     }
     var text: String {
@@ -33,6 +34,8 @@ enum SetupHelpPreviewTopic: Hashable {
             "You start with one card from each resource tile touching this settlement."
         case .production:
             "You collect resources whenever\nanyone rolls one of your numbers."
+        case .bank:
+            "Tap the Bank to see how many\nresource and Dev cards are left."
         }
     }
 }
@@ -106,6 +109,8 @@ struct SetupHelpPreviewPanel: View {
     let topic: SetupHelpPreviewTopic
     let playerColor: Color
     let order: [GameSetupPlacementModel.OrderEntry]
+    let bank: GameBankTrayModel
+    let developmentDeckCount: Int
     let close: () -> Void
     @State private var expanded = false
 
@@ -153,9 +158,11 @@ struct SetupHelpPreviewPanel: View {
                 StartingResourcesExample(playerColor: playerColor)
             case .production:
                 ProductionExample(playerColor: playerColor)
+            case .bank:
+                BankSupplyExample(bank: bank, deckCount: developmentDeckCount)
             }
             Group {
-                if topic == .production {
+                if topic == .production || topic == .bank {
                     balancedText(topic.text)
                 } else {
                     Text(topic.text)
@@ -171,12 +178,23 @@ struct SetupHelpPreviewPanel: View {
                     .multilineTextAlignment(.center)
                     .accessibilityIdentifier("uls.setupHelp.resourceNote")
             } else if topic == .secondSettlement {
-                VStack(spacing: 4) {
-                    Text("Quick strategy").fontWeight(.semibold)
-                    balancedText("Look for resources you’d lack\nbased on your rolls.")
-                        .accessibilityIdentifier("uls.setupHelp.resourceNote")
+                QuickStrategyNote()
+            } else if topic == .bank {
+                Text("Each dot is about ⅓ of the starting supply.")
+                    .font(.subheadline)
+                    .multilineTextAlignment(.center)
+                    .accessibilityIdentifier("uls.setupHelp.supplyKey")
+                Divider()
+                DevPurchaseExample()
+                VStack(spacing: 6) {
+                    Text("Tap Dev Cards to buy one.")
+                        .font(.body)
+                    balancedText("You can find all Dev card types\nand costs in Build Costs.")
+                        .font(.subheadline)
                 }
-                .font(.subheadline)
+                .multilineTextAlignment(.center)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("uls.setupHelp.devInfo")
             }
             if topic == .settlement || topic == .secondSettlement {
                 VStack(alignment: .leading, spacing: 4) {
@@ -218,6 +236,80 @@ struct SetupHelpPreviewPanel: View {
         }
         .multilineTextAlignment(.center)
         .lineSpacing(2)
+    }
+}
+
+private struct QuickStrategyNote: View {
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "lightbulb.fill")
+                .font(.title3)
+                .foregroundStyle(Color(red: 0.62, green: 0.36, blue: 0.08))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Quick strategy")
+                    .font(.caption.bold().smallCaps())
+                    .tracking(0.8)
+                    .foregroundStyle(Color(red: 0.42, green: 0.25, blue: 0.07))
+                Text("Look for resources you’d lack based on your rolls.")
+                    .font(.subheadline)
+                    .accessibilityIdentifier("uls.setupHelp.resourceNote")
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
+    }
+}
+
+private struct BankSupplyExample: View {
+    let bank: GameBankTrayModel
+    let deckCount: Int
+
+    var body: some View {
+        HStack(spacing: 19) {
+            HStack(spacing: 3) {
+                ForEach(bank.chips) { chip in
+                    pile(.resource(chip.resource), level: GamePublicPileLevel.resourceFilledSegments(remaining: chip.count))
+                }
+            }
+            pile(.developmentBack, level: GamePublicPileLevel.devCardFilledSegments(remaining: deckCount), depth: 3)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("The resource cards and the Dev deck both show supply dots.")
+        .accessibilityIdentifier("uls.setupHelp.piles")
+    }
+
+    private func pile(_ face: GameTabletopPortraitCardView.Face, level: Int, depth: Int = 1) -> some View {
+        GameTabletopPortraitCardView(face: face, size: CGSize(width: 35, height: 48), stackDepth: depth)
+            .overlay(alignment: .bottom) {
+                HStack(spacing: 2) {
+                    ForEach(0..<3) { index in
+                        Rectangle()
+                            .fill(index < level ? GameTheme.surface : .clear)
+                            .frame(width: 6, height: 4)
+                            .overlay(Rectangle().strokeBorder(GameTheme.surface, lineWidth: 0.75))
+                    }
+                }
+                .padding(.bottom, 4)
+            }
+    }
+}
+
+private struct DevPurchaseExample: View {
+    var body: some View {
+        HStack(spacing: 14) {
+            HStack(spacing: 4) {
+                ForEach(ResourceV1.allCases.filter { CoreBuildCostsV1.developmentCard.count(for: $0) > 0 }, id: \.self) { resource in
+                    GameTabletopPortraitCardView(face: .resource(resource), size: CGSize(width: 32, height: 43))
+                }
+            }
+            Image(systemName: "arrow.right").font(.headline)
+            GameTabletopPortraitCardView(face: .developmentBack, size: CGSize(width: 32, height: 43))
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("One sheep, one wheat and one ore buy a Dev card.")
+        .accessibilityIdentifier("uls.setupHelp.devPrice")
     }
 }
 

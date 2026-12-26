@@ -10,6 +10,63 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         expectedTurnActionWellFrame = nil
     }
 
+    func testBankHelpPreview() throws {
+        openUnluckySevensExtension()
+        waitForUXLabChrome()
+        activateUXLabQuickState(title: "Second Settlement", identifier: "uls.uxLab.cleanShot.secondSettlement")
+        verifyResourceHelp(isSetup: true)
+        restoreUXLabChrome()
+        loadDirectGameplayActionFixture(identifier: "uls.uxLab.cleanShot.endTurnAction.direct",
+                                        label: "Clean end turn action")
+        let close = messages.buttons["uls.setupHelp.close"].firstMatch
+        let buy = messages.buttons["uls.purchase.confirm"].firstMatch
+        XCTAssertTrue(close.waitForExistence(timeout: 8))
+        XCTAssertFalse(buy.exists)
+        let items = ["piles", "takeaway", "supplyKey", "devPrice", "devInfo"].map {
+            messages.descendants(matching: .any)["uls.setupHelp.\($0)"].firstMatch
+        }
+        for item in items { XCTAssertTrue(item.exists) }
+        XCTAssertTrue(items[1].label.contains("resource and Dev cards"))
+        XCTAssertTrue(items[4].label.contains("Build Costs"))
+        for (upper, lower) in zip(items, items.dropFirst() + [close]) {
+            XCTAssertLessThan(upper.frame.maxY, lower.frame.minY)
+        }
+        XCTAssertTrue(close.isHittable)
+        attachScreenshot(named: "02 Bank and Development Cards")
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 4))
+
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let frame = board.frame
+        let before = gameplayActionEvidenceValue()
+        let bank = messages.buttons["uls.tabletop.bankRack"].firstMatch
+        let dev = messages.buttons["uls.tabletop.devDeck"].firstMatch
+        XCTAssertEqual(bank.value as? String, "Supply levels hidden")
+        bank.tap()
+        XCTAssertTrue((bank.value as? String ?? "").contains("Bank supply"))
+        XCTAssertTrue((dev.value as? String ?? "").contains("Dev Card supply"))
+        let info = messages.buttons["uls.setupHelp.info"].firstMatch
+        XCTAssertTrue(info.label.contains("Bank and Development Cards"))
+        attachScreenshot(named: "03 Both supplies after tapping Bank")
+        info.tap()
+        XCTAssertTrue(close.waitForExistence(timeout: 4))
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 4))
+        XCTAssertTrue((dev.value as? String ?? "").contains("Dev Card supply"))
+        bank.tap()
+        XCTAssertEqual(bank.value as? String, "Supply levels hidden")
+        XCTAssertTrue(info.label.contains("Collecting resources"))
+        dev.tap()
+        XCTAssertTrue(buy.waitForExistence(timeout: 5))
+        XCTAssertFalse(close.exists)
+        XCTAssertFalse(messages.staticTexts["uls.tutorial.purchase.bankExplanation"].firstMatch.exists)
+        messages.buttons["uls.purchase.close"].firstMatch.tap()
+        XCTAssertTrue(buy.waitForNonExistence(timeout: 4))
+        XCTAssertFalse(close.exists)
+        assertFrame(of: board, matches: frame, message: "Checking public piles should preserve the board.")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
     func testResourceHelpPreview() throws {
         openUnluckySevensExtension()
         waitForUXLabChrome()
