@@ -43,6 +43,10 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
                 XCTAssertLessThan(text.frame.maxY, close.frame.minY)
             } else {
                 XCTAssertTrue(rule.exists)
+                if choice == "buildSettlement" {
+                    XCTAssertTrue(text.label.contains("settlement or city, even if it’s yours."))
+                    XCTAssertTrue(rule.label.contains("one of your roads."))
+                }
                 XCTAssertLessThan(text.frame.maxY, rule.frame.minY)
                 XCTAssertLessThan(rule.frame.maxY, close.frame.minY)
             }

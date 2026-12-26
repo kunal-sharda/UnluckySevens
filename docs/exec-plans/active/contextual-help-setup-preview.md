@@ -31,6 +31,7 @@ Pause for owner visual review before wider production wiring, persistence, final
 | HELP-011 | observable | owner | Show the supplied hidden VP and 10 VP wording | Exact VP text assertion and visual inspection of the VP draw | report:dev-hidden-vp-1 | pass | #55 and #14 copy preview |
 | HELP-012 | observable | owner | Preview shorter VP copy and the two remaining effects | Native draw journey for all five kinds, capture VP, Year of Plenty and Road Building | report:dev-remaining-effects-1 | pass | #55 and #14 review only |
 | HELP-013 | observable | owner | On-demand road, settlement and city lessons from placement | Native Build journey, inspect three panels, verify dismissal and cancellation without a build | report:build-tips-1 | pass | #55 preview, #13 costs unchanged |
+| HELP-014 | observable | owner | Conversational settlement wording, retaining both rules | Inspect revised settlement in the existing native Build test and assert both lines | report:settlement-copy-1 | pass | #55 preview copy |
 <!-- verification-contract:end -->
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
@@ -39,6 +40,10 @@ Pause for owner visual review before wider production wiring, persistence, final
 <!-- fresh-review:end -->
 
 ## Living Record and Validation
+
+- settlement-copy-1 passed on iPhone 17 Large. Both revised sentences fit on two lines each under the existing diagram. Dismissal, targets and cancellation checks passed. Simulator shutdown verified. Only preview wording and test assertions changed. Product and design docs remain current for shipping behavior.
+
+- Settlement wording review. Remain standard / checkpointed, DEBUG only. Keep the diagram and use plain language for adjacency and road connection. Lock proof to the iPhone 17 Large testBuildHelpPreview catalog with canonical generation and existing dismissal, geometry and cancellation checks. Inspect the revised settlement among the same three captures. One run plus at most two diagnosed retries, scoped diff, doc freshness and shutdown. Stop at review before integration, audit or completion gate.
 
 - build-tips-1 passed on the first run. Inspected the road extension and blocked route, two settlements with an empty corner, and city production with VP totals. The info button opened each lesson only on request. Done restored legal targets, board frame and the same action evidence. Cancel Build returned to the original turn with no publication. Verified shutdown. No small-device, persistence or production claim. Await visual review. Seven entries remain in the 20-entry reference map if the general Dev lesson and four card effects reuse the draw designs: two trades, score, two awards, ties and deck composition.
 
