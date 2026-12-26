@@ -12,13 +12,13 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
 
     func testSevenHelpPreview() throws {
         openUnluckySevensExtension()
-        assertLaunchFixtureLoaded(title: "Pending discard")
+        assertLaunchFixtureLoaded(title: "Nine-card discard")
         hideUXLabChromeWithoutChangingFixture()
         let progress = turnElement(identifier: "uls.discard.progress", labels: [])
         messages.buttons["uls.discard.hand.wood"].firstMatch.tap()
-        XCTAssertEqual(progress.value as? String, "1 of 5 selected")
+        XCTAssertEqual(progress.value as? String, "1 of 4 selected")
         verifySevenHelp("discard", title: "Discarding on a seven")
-        XCTAssertEqual(progress.value as? String, "1 of 5 selected")
+        XCTAssertEqual(progress.value as? String, "1 of 4 selected")
 
         restoreUXLabChrome()
         activateUXLabQuickState(title: "Robber Move", identifier: "uls.uxLab.cleanShot.robberMove")
@@ -38,6 +38,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let board = turnElement(identifier: "uls.tabletop.board", labels: [])
         let frame = board.frame
         let before = gameplayActionEvidenceValue()
+        if name == "steal" { attachScreenshot(named: "Choose a player") }
         info.tap()
         let close = messages.buttons["uls.setupHelp.close"].firstMatch
         XCTAssertTrue(close.waitForExistence(timeout: 5))
@@ -48,7 +49,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertLessThan(caption.frame.maxY, close.frame.minY)
         let advice = messages.staticTexts["uls.setupHelp.resourceNote"].firstMatch
         if name == "discard" {
-            XCTAssertEqual(example.label, "10 resource cards in hand. Discard 5.")
+            XCTAssertEqual(example.label, "9 resource cards in hand. Discard 4.")
             XCTAssertTrue(advice.label.contains("Build Costs"))
             XCTAssertLessThan(caption.frame.maxY, advice.frame.minY)
             XCTAssertLessThan(advice.frame.maxY, close.frame.minY)
@@ -56,7 +57,11 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             XCTAssertFalse(advice.exists)
         }
         XCTAssertTrue(close.isHittable)
-        attachScreenshot(named: title)
+        if name == "steal" {
+            XCTAssertTrue(caption.label.contains("highlighted settlement or city"))
+            XCTAssertTrue(caption.label.contains("random resource card"))
+        }
+        if name != "robber" { attachScreenshot(named: title) }
         close.tap()
         XCTAssertTrue(close.waitForNonExistence(timeout: 4))
         XCTAssertTrue(info.isHittable)

@@ -58,7 +58,7 @@ enum SetupHelpPreviewTopic: Hashable {
         case .moveRobber:
             "The robber blocks the tile you pick.\nNo one collects from that tile."
         case .steal:
-            "Tap a settlement or city next to\nthe robber. Its owner must have\nat least one resource card."
+            "Tap a highlighted settlement or city\nto steal a random resource card."
         }
     }
 
@@ -215,10 +215,6 @@ struct SetupHelpPreviewPanel: View {
             } else if topic == .moveRobber {
                 balancedText("You can then steal one random\nresource from a neighboring player.")
                     .font(.subheadline.weight(.medium))
-            } else if topic == .steal {
-                Text("You pick the player. The card is random.")
-                    .font(.subheadline.weight(.medium))
-                    .multilineTextAlignment(.center)
             } else if topic == .bank {
                 Text("Each dot is about ⅓ of the starting supply.")
                     .font(.subheadline)
@@ -482,30 +478,18 @@ private struct HiddenResourceExample: View {
 
 private struct StealHelpExample: View {
     var body: some View {
-        HStack(spacing: 19) {
-            HelpResourceHex(resource: .wood, radius: 42, showsStamp: false)
-                .overlay {
-                    RobberIdentityMark().frame(width: 34, height: 62)
-                    GameTabletopPiecePropView(kind: .settlement, color: Color(uiColor: GameBoardPalette.playerColor(owner: "B", playerOrder: ["A", "B"])), isSelected: true)
-                        .frame(width: 28, height: 28)
-                        .offset(x: -36, y: -21)
-                    GameTabletopPiecePropView(kind: .city, color: Color(uiColor: GameBoardPalette.playerColor(owner: "C", playerOrder: ["A", "B", "C"])), isSelected: true)
-                        .frame(width: 38, height: 26)
-                        .offset(x: 36, y: 21)
-                }
-            Image(systemName: "arrow.right").font(.headline)
-            ZStack {
-                ForEach(-1...1, id: \.self) { index in
-                    HiddenResourceExample()
-                        .frame(width: 38, height: 52)
-                        .rotationEffect(.degrees(Double(index) * 12))
-                        .offset(x: CGFloat(index) * 22, y: index == 0 ? -4 : 0)
-                }
+        ZStack {
+            ForEach(-2...2, id: \.self) { index in
+                HiddenResourceExample()
+                    .frame(width: 48, height: 64)
+                    .rotationEffect(.degrees(Double(index) * 8))
+                    .offset(x: CGFloat(index) * 29, y: index == 0 ? -10 : CGFloat(abs(index)) * 5)
+                    .zIndex(index == 0 ? 1 : 0)
             }
-            .frame(width: 90)
         }
+        .frame(width: 180, height: 100)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Choose a neighboring settlement or city to take a random face-down card.")
+        .accessibilityLabel("One card drawn from a face-down hand.")
         .accessibilityIdentifier("uls.setupHelp.steal")
     }
 }

@@ -25,6 +25,7 @@ Pause for owner visual review before wider production wiring, persistence, final
 | HELP-005 | observable | owner | Balanced collection text, clearer robber exception and second settlement strategy | Check both revised captions and layout, verify setup fixture scores | report:resource-copy-1 | pass | Preview only |
 | HELP-006 | observable | owner | Distinct Quick strategy note, Bank and Development Cards discovery and actual supply | Messages preview, dismiss, tap Bank, reopen and check Dev purchase entry without buying | report:bank-help-1 | pass | #55 visual checkpoint |
 | HELP-007 | observable | owner | Share one strategy style, demonstrate discard, move and steal | Native seven help journey, inspect all three topics and check drafts and gameplay evidence | report:seven-help-2 | pass | #55 preview only |
+| HELP-008 | observable | owner | Demonstrate rounding with nine cards and simplify the steal tip | Native seven help journey, inspect nine to four, one selected before and after, unchanged move, steal, board geometry and action evidence | report:seven-refine-1 | pass | #55 preview only |
 <!-- verification-contract:end -->
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
@@ -33,6 +34,10 @@ Pause for owner visual review before wider production wiring, persistence, final
 <!-- fresh-review:end -->
 
 ## Living Record and Validation
+
+- seven-refine-1 passed on the first run. Reviewed the nine-card discard (four due, one selected), two highlighted opponent settlements on the board and a single sentence under a face-down fan. The fan illustrates a draw, not a specific opponent's hand size. All three help topics opened and closed without changing the board frame or gameplay action evidence. The draft survived. Simulator shutdown verified. The existing board heading only mentions settlements, while the tip includes cities. Revisit that heading at integration.
+
+- #55 refinement, standard / checkpointed. Keep the approved move tip and shipping behavior unchanged. Lock proof to the iPhone 17 Large seven-help catalog journey (three captures), visual inspection, scoped diff, doc freshness and simulator cleanup. Allow two diagnosed reruns. Stop for visual review before production integration, fresh audit or completion gate.
 Seven attempt 2 passed testSevenHelpPreview on iPhone 17 with Large text. Inspected the three captures in output/seven-help-2. Dismissal kept one of five discards selected and preserved the board and gameplay diagnostics in all three independent fixtures. The full steal prompt fit at this size, though the existing heading only mentions settlements. Consider “Choose who to steal from” or “Choose a settlement or city” before integration. The shared note is used for first settlement, first road, second settlement and discard. Setup checked by source only this round. Discard labels use the live hand and required count, with a preview illustration capped at ten and five cards respectively. No other hand size or automatic timing tested. Simulator and app cleanup verified. Await owner review.
 
 Seven attempt 1. The discard capture and partial-selection check passed. The xcresult, manifest, hierarchy and still in output/seven-help-1 show that the tappable Move the Robber info control measured 43.99999999999997 points in the width assertion. Match the existing 0.001pt geometry tolerance and repeat the same catalog. Refine the short final discard line and the victim sentence in this visual round.

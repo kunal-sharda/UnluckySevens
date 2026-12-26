@@ -116,7 +116,8 @@ enum UXTestFixtures {
         cityAtSettlementLimit,
         waitingOnAlice,
         waitingOnDiscard,
-        pendingDiscard,
+        pendingDiscard(oddHand: false),
+        pendingDiscard(oddHand: true),
         robberMove,
         robberMoveAction,
         robberVictim,
@@ -619,26 +620,28 @@ enum UXTestFixtures {
         )
     )
 
-    private static let pendingDiscard = UXTestFixture(
-        id: "pending-discard",
-        title: "Pending discard",
-        detail: "Seven was rolled; local player must discard.",
-        defaultActorID: host,
-        state: makeTurnFixture(
-            rev: 11,
-            currentPlayer: alice,
-            resourcesByPlayer: [
-                host: ResourceHandV1(wood: 3, brick: 2, sheep: 2, wheat: 2, ore: 1),
-                alice: ResourceHandV1(wood: 2, brick: 1, sheep: 1, wheat: 1, ore: 1),
-                ben: ResourceHandV1(wood: 1, brick: 1, sheep: 1),
-            ],
-            turnState: TurnStateV1(
-                step: .pendingDiscards,
-                lastRoll: DiceRollV1(d1: 4, d2: 3),
-                discardRequirementsByPlayer: [host: 5]
+    private static func pendingDiscard(oddHand: Bool) -> UXTestFixture {
+        UXTestFixture(
+            id: oddHand ? "pending-discard-nine" : "pending-discard",
+            title: oddHand ? "Nine-card discard" : "Pending discard",
+            detail: "Seven was rolled; local player must discard.",
+            defaultActorID: host,
+            state: makeTurnFixture(
+                rev: 11,
+                currentPlayer: alice,
+                resourcesByPlayer: [
+                    host: ResourceHandV1(wood: oddHand ? 2 : 3, brick: 2, sheep: 2, wheat: 2, ore: 1),
+                    alice: ResourceHandV1(wood: 2, brick: 1, sheep: 1, wheat: 1, ore: 1),
+                    ben: ResourceHandV1(wood: 1, brick: 1, sheep: 1),
+                ],
+                turnState: TurnStateV1(
+                    step: .pendingDiscards,
+                    lastRoll: DiceRollV1(d1: 4, d2: 3),
+                    discardRequirementsByPlayer: [host: oddHand ? 4 : 5]
+                )
             )
         )
-    )
+    }
 
     private static let robberMove = UXTestFixture(
         id: "robber-move",
