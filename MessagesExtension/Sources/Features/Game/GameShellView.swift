@@ -575,7 +575,7 @@ struct GameShellView: View {
                                 if let setupPlacementModel, isPhysicalSetup {
                                     #if DEBUG
                                     if previewsSetupHelp, let topic = SetupHelpPreviewTopic(model: setupPlacementModel) {
-                                        SetupHelpPreviewHeader(model: setupPlacementModel, topic: topic,
+                                        SetupHelpPreviewHeader(title: setupPlacementModel.title, topic: topic,
                                             animates: motionPolicy.animatesSpatialMotion, settings: onSettingsTap,
                                             open: { setupHelpTopic = topic })
                                             .id(topic)
@@ -601,7 +601,7 @@ struct GameShellView: View {
                                                 .accessibilityIdentifier("uls.tutorial.progress")
                                         } else {
                                             Group {
-                                            GamePhysicalTurnTopBarView(
+                                            let turnBar = GamePhysicalTurnTopBarView(
                                                 title: physicalHeaderTitle,
                                                 subtitle: headerModel.statusLine.subtitle,
                                                 prompt: physicalHeaderPrompt,
@@ -613,7 +613,15 @@ struct GameShellView: View {
                                                 emphasizesEndTurn: emphasizesTopEndTurn
                                             )
                                             #if DEBUG
-                                            .overlay {
+                                            if previewsSetupHelp, !showsBuildReference, !showsDevPurchase,
+                                               viewModel.stealPresentation == nil,
+                                               let topic = SetupHelpPreviewTopic(mode: resolvedMode, discard: projection.discardPanelModel) {
+                                                SetupHelpPreviewHeader(title: physicalHeaderPrompt?.text ?? physicalHeaderTitle,
+                                                    isSetup: false, topic: topic, animates: motionPolicy.animatesSpatialMotion,
+                                                    settings: onSettingsTap, open: { setupHelpTopic = topic })
+                                                    .id(topic)
+                                            } else {
+                                            turnBar.overlay {
                                                 if previewsSetupHelp, !showsDevPurchase, !showsBuildReference,
                                                    emphasizesTopEndTurn, physicalHeaderPrompt == nil,
                                                    physicalHeaderTitle == "Your turn", resolvedMode == .idle, shellRoute == .none {
@@ -626,6 +634,9 @@ struct GameShellView: View {
                                                     .offset(x: 56)
                                                 }
                                             }
+                                            }
+                                            #else
+                                            turnBar
                                             #endif
                                             }
                                         }

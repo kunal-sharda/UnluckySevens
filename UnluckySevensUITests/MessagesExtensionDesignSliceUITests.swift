@@ -10,6 +10,60 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         expectedTurnActionWellFrame = nil
     }
 
+    func testSevenHelpPreview() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Pending discard")
+        hideUXLabChromeWithoutChangingFixture()
+        let progress = turnElement(identifier: "uls.discard.progress", labels: [])
+        messages.buttons["uls.discard.hand.wood"].firstMatch.tap()
+        XCTAssertEqual(progress.value as? String, "1 of 5 selected")
+        verifySevenHelp("discard", title: "Discarding on a seven")
+        XCTAssertEqual(progress.value as? String, "1 of 5 selected")
+
+        restoreUXLabChrome()
+        activateUXLabQuickState(title: "Robber Move", identifier: "uls.uxLab.cleanShot.robberMove")
+        verifySevenHelp("robber", title: "Moving the robber")
+        restoreUXLabChrome()
+        activateUXLabQuickState(title: "Robber Victim", identifier: "uls.uxLab.cleanShot.robberVictim")
+        verifySevenHelp("steal", title: "Stealing a resource")
+    }
+
+    private func verifySevenHelp(_ name: String, title: String) {
+        let info = messages.buttons["uls.setupHelp.info"].firstMatch
+        XCTAssertTrue(info.waitForExistence(timeout: 6))
+        XCTAssertTrue(info.label.contains(title))
+        XCTAssertTrue(info.isHittable)
+        XCTAssertGreaterThanOrEqual(info.frame.width, 44 - 0.001)
+        XCTAssertGreaterThanOrEqual(info.frame.height, 44 - 0.001)
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let frame = board.frame
+        let before = gameplayActionEvidenceValue()
+        info.tap()
+        let close = messages.buttons["uls.setupHelp.close"].firstMatch
+        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        let example = messages.descendants(matching: .any)["uls.setupHelp.\(name)"].firstMatch
+        let caption = messages.staticTexts["uls.setupHelp.takeaway"].firstMatch
+        XCTAssertTrue(example.exists)
+        XCTAssertLessThan(example.frame.maxY, caption.frame.minY)
+        XCTAssertLessThan(caption.frame.maxY, close.frame.minY)
+        let advice = messages.staticTexts["uls.setupHelp.resourceNote"].firstMatch
+        if name == "discard" {
+            XCTAssertEqual(example.label, "10 resource cards in hand. Discard 5.")
+            XCTAssertTrue(advice.label.contains("Build Costs"))
+            XCTAssertLessThan(caption.frame.maxY, advice.frame.minY)
+            XCTAssertLessThan(advice.frame.maxY, close.frame.minY)
+        } else {
+            XCTAssertFalse(advice.exists)
+        }
+        XCTAssertTrue(close.isHittable)
+        attachScreenshot(named: title)
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 4))
+        XCTAssertTrue(info.isHittable)
+        assertFrame(of: board, matches: frame, message: "Seven help should preserve board geometry.")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
     func testBankHelpPreview() throws {
         openUnluckySevensExtension()
         waitForUXLabChrome()

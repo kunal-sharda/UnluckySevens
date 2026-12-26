@@ -4,6 +4,20 @@ import ULS_CoreGame
 
 enum SetupHelpPreviewTopic: Hashable {
     case settlement, road, secondSettlement, production, bank
+    case discard(hand: [ResourceV1], required: Int)
+    case moveRobber, steal
+
+    init?(mode: GameMode, discard: GameDiscardPanelModel?) {
+        switch mode {
+        case .discard:
+            guard case let .publishDiscard(required, chips) = discard?.action else { return nil }
+            self = .discard(hand: chips.flatMap { Array(repeating: $0.resource, count: $0.count) },
+                            required: required)
+        case .robberMove: self = .moveRobber
+        case .robberVictim: self = .steal
+        default: return nil
+        }
+    }
 
     init?(model: GameSetupPlacementModel) {
         guard model.isLocalPlayerActive else { return nil }
@@ -22,20 +36,39 @@ enum SetupHelpPreviewTopic: Hashable {
         case .secondSettlement: "Your second settlement"
         case .production: "Collecting resources"
         case .bank: "Bank and Development Cards"
+        case .discard: "Discarding on a seven"
+        case .moveRobber: "Moving the robber"
+        case .steal: "Stealing a resource"
         }
     }
     var text: String {
         switch self {
         case .settlement:
-            "More dots mean better odds.\nLook for resources you’ll need!"
+            "More dots mean better odds."
         case .road:
-            "Build toward your next settlement."
+            "Your first road has to connect\nto your first settlement."
         case .secondSettlement:
             "You start with one card from each resource tile touching this settlement."
         case .production:
             "You collect resources whenever\nanyone rolls one of your numbers."
         case .bank:
             "Tap the Bank to see how many\nresource and Dev cards are left."
+        case .discard:
+            "If you have more than seven\nresource cards, you discard\nhalf, rounded down."
+        case .moveRobber:
+            "The robber blocks the tile you pick.\nNo one collects from that tile."
+        case .steal:
+            "Tap a settlement or city next to\nthe robber. Its owner must have\nat least one resource card."
+        }
+    }
+
+    var strategy: String? {
+        switch self {
+        case .settlement: "Look for resources you’ll need!"
+        case .road: "Build toward your next settlement."
+        case .secondSettlement: "Look for resources you’d lack based on your rolls."
+        case .discard: "Check Build Costs and keep the cards you need for your next build."
+        default: nil
         }
     }
 }
@@ -72,7 +105,8 @@ struct PreviewHelpButton: View {
 }
 
 struct SetupHelpPreviewHeader: View {
-    let model: GameSetupPlacementModel
+    let title: String
+    var isSetup = true
     let topic: SetupHelpPreviewTopic
     let animates: Bool
     let settings: () -> Void
@@ -85,12 +119,12 @@ struct SetupHelpPreviewHeader: View {
                 .font(.system(size: 20, weight: .semibold))
                 .frame(width: 44, height: 44)
             HStack(alignment: .firstTextBaseline, spacing: 5) {
-                Text(model.title)
-                    .font(.headline.bold())
+                Text(title)
+                    .font(isSetup ? .headline.bold() : .subheadline.weight(.semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.74)
                     .accessibilityAddTraits(.isHeader)
-                    .accessibilityIdentifier("uls.setup.status")
+                    .accessibilityIdentifier(isSetup ? "uls.setup.status" : "uls.turn.status")
                 PreviewHelpButton(topic: topic, animates: animates, open: open)
             }
             .padding(.leading, 44)
@@ -101,7 +135,7 @@ struct SetupHelpPreviewHeader: View {
         .foregroundStyle(GamePhysicalTurnPalette.primaryText)
         .padding(.horizontal, 4)
         .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("uls.setup.topBar")
+        .accessibilityIdentifier(isSetup ? "uls.setup.topBar" : "uls.turn.topBar")
     }
 }
 
@@ -160,25 +194,31 @@ struct SetupHelpPreviewPanel: View {
                 ProductionExample(playerColor: playerColor)
             case .bank:
                 BankSupplyExample(bank: bank, deckCount: developmentDeckCount)
+            case let .discard(hand, required):
+                DiscardHelpExample(hand: hand, required: required)
+            case .moveRobber:
+                RobberHelpExample()
+            case .steal:
+                StealHelpExample()
             }
-            Group {
-                if topic == .production || topic == .bank {
-                    balancedText(topic.text)
-                } else {
-                    Text(topic.text)
-                        .multilineTextAlignment(.center)
-                        .lineSpacing(2)
-                }
+            balancedText(topic.text)
+                .font(.body)
+                .accessibilityIdentifier("uls.setupHelp.takeaway")
+            if let strategy = topic.strategy {
+                QuickStrategyNote(advice: strategy)
             }
-            .font(.body)
-            .accessibilityIdentifier("uls.setupHelp.takeaway")
             if topic == .production {
                 Text("You can’t collect from the robber’s tile.")
                     .font(.subheadline.weight(.medium))
                     .multilineTextAlignment(.center)
                     .accessibilityIdentifier("uls.setupHelp.resourceNote")
-            } else if topic == .secondSettlement {
-                QuickStrategyNote()
+            } else if topic == .moveRobber {
+                balancedText("You can then steal one random\nresource from a neighboring player.")
+                    .font(.subheadline.weight(.medium))
+            } else if topic == .steal {
+                Text("You pick the player. The card is random.")
+                    .font(.subheadline.weight(.medium))
+                    .multilineTextAlignment(.center)
             } else if topic == .bank {
                 Text("Each dot is about ⅓ of the starting supply.")
                     .font(.subheadline)
@@ -240,6 +280,8 @@ struct SetupHelpPreviewPanel: View {
 }
 
 private struct QuickStrategyNote: View {
+    let advice: String
+
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "lightbulb.fill")
@@ -251,7 +293,7 @@ private struct QuickStrategyNote: View {
                     .font(.caption.bold().smallCaps())
                     .tracking(0.8)
                     .foregroundStyle(Color(red: 0.42, green: 0.25, blue: 0.07))
-                Text("Look for resources you’d lack based on your rolls.")
+                Text(advice)
                     .font(.subheadline)
                     .accessibilityIdentifier("uls.setupHelp.resourceNote")
             }
@@ -321,11 +363,11 @@ private struct StartingResourcesExample: View {
         let width = sqrt(3) * radius
         HStack(spacing: 12) {
             ZStack {
-                tile(.wood, radius: radius)
+                HelpResourceHex(resource: .wood, radius: radius)
                     .position(x: width / 2, y: radius)
-                tile(.brick, radius: radius)
+                HelpResourceHex(resource: .brick, radius: radius)
                     .position(x: width * 1.5, y: radius)
-                tile(.wheat, radius: radius)
+                HelpResourceHex(resource: .wheat, radius: radius)
                     .position(x: width, y: radius * 2.5)
                 GameTabletopPiecePropView(kind: .settlement, color: playerColor, isSelected: false)
                     .frame(width: 27, height: 27)
@@ -344,7 +386,14 @@ private struct StartingResourcesExample: View {
         .accessibilityIdentifier("uls.setupHelp.startingCards")
     }
 
-    private func tile(_ resource: ResourceV1, radius: CGFloat) -> some View {
+}
+
+private struct HelpResourceHex: View {
+    let resource: ResourceV1
+    let radius: CGFloat
+    var showsStamp = true
+
+    var body: some View {
         let hex = Path { path in
             for i in 0..<6 {
                 let angle = CGFloat(i) * .pi / 3 - .pi / 6
@@ -356,10 +405,108 @@ private struct StartingResourcesExample: View {
         return ZStack {
             hex.fill(Color(uiColor: GameBoardPalette.resourceFill(for: resource)))
             hex.stroke(GameTheme.surface, lineWidth: 1.5)
-            GameTabletopResourceStampView(resource: resource, size: CGSize(width: 25, height: 25),
-                                          usesMiniatureAsset: false)
+            if showsStamp {
+                GameTabletopResourceStampView(resource: resource, size: CGSize(width: 25, height: 25),
+                                              usesMiniatureAsset: false)
+            }
         }
         .frame(width: radius * 2, height: radius * 2)
+    }
+}
+
+private struct DiscardHelpExample: View {
+    let hand: [ResourceV1]
+    let required: Int
+
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(spacing: 8) {
+                HStack(spacing: -18) {
+                    ForEach(hand.prefix(10).indices, id: \.self) { index in
+                        GameTabletopPortraitCardView(face: .resource(hand[index]), size: CGSize(width: 28, height: 39))
+                    }
+                }
+                Text("\(hand.count) in hand")
+            }
+            Image(systemName: "arrow.right").offset(y: -13)
+            VStack(spacing: 8) {
+                HStack(spacing: -15) {
+                    ForEach(0..<min(required, 5), id: \.self) { _ in
+                        HiddenResourceExample().frame(width: 28, height: 39)
+                    }
+                }
+                Text("Discard \(required)")
+            }
+        }
+        .font(.subheadline.weight(.semibold))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(hand.count) resource cards in hand. Discard \(required).")
+        .accessibilityIdentifier("uls.setupHelp.discard")
+    }
+}
+
+private struct RobberHelpExample: View {
+    var body: some View {
+        HStack(spacing: 18) {
+            HelpResourceHex(resource: .wheat, radius: 40, showsStamp: false)
+                .overlay { RobberIdentityMark().frame(width: 34, height: 62) }
+            Image(systemName: "arrow.right").font(.headline)
+            GameTabletopPortraitCardView(face: .resource(.wheat), size: CGSize(width: 39, height: 52))
+                .overlay(alignment: .bottomTrailing) {
+                    Image(systemName: "nosign")
+                        .font(.system(size: 24, weight: .bold))
+                        .foregroundStyle(Color(red: 0.66, green: 0.15, blue: 0.10))
+                        .background(GameTheme.surface, in: Circle())
+                        .offset(x: 10, y: 7)
+                }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("The robber blocks this wheat tile, so it gives no wheat.")
+        .accessibilityIdentifier("uls.setupHelp.robber")
+    }
+}
+
+private struct HiddenResourceExample: View {
+    var body: some View {
+        RoundedRectangle(cornerRadius: 5)
+            .fill(GamePhysicalTurnPalette.nameTileFill)
+            .overlay {
+                RoundedRectangle(cornerRadius: 3)
+                    .strokeBorder(GamePhysicalTurnPalette.nameTileInk.opacity(0.6), lineWidth: 1)
+                    .padding(2)
+                RobberIdentityMark().padding(7)
+            }
+            .shadow(color: .black.opacity(0.18), radius: 1, y: 1)
+    }
+}
+
+private struct StealHelpExample: View {
+    var body: some View {
+        HStack(spacing: 19) {
+            HelpResourceHex(resource: .wood, radius: 42, showsStamp: false)
+                .overlay {
+                    RobberIdentityMark().frame(width: 34, height: 62)
+                    GameTabletopPiecePropView(kind: .settlement, color: Color(uiColor: GameBoardPalette.playerColor(owner: "B", playerOrder: ["A", "B"])), isSelected: true)
+                        .frame(width: 28, height: 28)
+                        .offset(x: -36, y: -21)
+                    GameTabletopPiecePropView(kind: .city, color: Color(uiColor: GameBoardPalette.playerColor(owner: "C", playerOrder: ["A", "B", "C"])), isSelected: true)
+                        .frame(width: 38, height: 26)
+                        .offset(x: 36, y: 21)
+                }
+            Image(systemName: "arrow.right").font(.headline)
+            ZStack {
+                ForEach(-1...1, id: \.self) { index in
+                    HiddenResourceExample()
+                        .frame(width: 38, height: 52)
+                        .rotationEffect(.degrees(Double(index) * 12))
+                        .offset(x: CGFloat(index) * 22, y: index == 0 ? -4 : 0)
+                }
+            }
+            .frame(width: 90)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Choose a neighboring settlement or city to take a random face-down card.")
+        .accessibilityIdentifier("uls.setupHelp.steal")
     }
 }
 

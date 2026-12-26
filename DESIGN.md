@@ -29,6 +29,8 @@ Three or four people return to a Catan table inside an iMessage thread in short,
 
 ## Component Vocabulary
 
+- In contextual game tips, set optional advice apart from rules with the shared Quick strategy note. Use a lightbulb, a warm amber tint, a small caps label and one left-aligned suggestion. Include it only when the player has a useful decision to make.
+
 - One compact command surface states the current phase or action.
 - The active player’s normal post-roll screen is one fixed tabletop with five zones: compact top bar, public table rail, live board, reserved action well, and turn-object rail.
 - Compact Bank and Dev Cards objects communicate public ownership. Exact public counts stay concealed; Bank reveal shows coarse three-segment supply bars and per-resource qualitative VoiceOver descriptions, including the Dev pile. Trade automatically reveals supply while open and restores the manual Bank toggle state on close. Give/hand counts and selected Give/Get quantities remain exact. The persistent hand owns resource counts and the nested owned-Dev entry; its legal actions remain Core-derived.
