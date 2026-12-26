@@ -92,6 +92,7 @@ enum UXTestFixtures {
         lobbyReady,
         setupPlacement,
         setupRoadPlacement,
+        secondSettlement,
         setupHandoff,
         turnNeedsRoll,
         turnNeedsRollOnly,
@@ -137,6 +138,7 @@ enum UXTestFixtures {
     static let lobbyReadyID = "lobby-ready"
     static let setupPlacementID = "setup-placement"
     static let setupRoadPlacementID = "setup-road-placement"
+    static let secondSettlementID = "setup-second-settlement"
     static let setupHandoffID = "setup-handoff"
     static let turnNeedsRollID = "turn-needs-roll"
     static let turnNeedsRollOnlyID = "turn-needs-roll-only"
@@ -335,6 +337,14 @@ enum UXTestFixtures {
         detail: "Connected-road prompt after the first settlement.",
         defaultActorID: host,
         state: makeSetupRoadPlacementState()
+    )
+
+    private static let secondSettlement = UXTestFixture(
+        id: secondSettlementID,
+        title: "Second settlement",
+        detail: "Last player in the second round, before choosing starting resources.",
+        defaultActorID: host,
+        state: makeSetupHandoffState(stopBeforeLastPair: true)
     )
 
     private static let setupHandoff = UXTestFixture(
@@ -1098,7 +1108,7 @@ enum UXTestFixtures {
         }
     }
 
-    private static func makeSetupHandoffState() -> CoreGameStateV1 {
+    private static func makeSetupHandoffState(stopBeforeLastPair: Bool = false) -> CoreGameStateV1 {
         var state = makeInitialSetupState()
 
         do {
@@ -1109,6 +1119,9 @@ enum UXTestFixtures {
                 let actor = state.currentPlayer
                 switch setupState.step {
                 case .placeSettlement:
+                    if stopBeforeLastPair, setupState.turnIndex == setupState.order.count - 1 {
+                        return state
+                    }
                     guard let node = state.legalSetupSettlementNodes(for: actor).first else {
                         preconditionFailure("Setup fixture requires a legal settlement for \(actor).")
                     }

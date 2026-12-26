@@ -10,6 +10,55 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         expectedTurnActionWellFrame = nil
     }
 
+    func testResourceHelpPreview() throws {
+        openUnluckySevensExtension()
+        waitForUXLabChrome()
+        activateUXLabQuickState(title: "Second Settlement", identifier: "uls.uxLab.cleanShot.secondSettlement")
+        verifyResourceHelp(isSetup: true)
+        restoreUXLabChrome()
+        loadTurnGameplaySlice()
+        let purchase = messages.buttons["uls.purchase.close"].firstMatch
+        if purchase.waitForExistence(timeout: 5) {
+            XCTAssertFalse(messages.buttons["uls.setupHelp.info"].firstMatch.exists)
+            purchase.tap()
+            XCTAssertTrue(purchase.waitForNonExistence(timeout: 4))
+        }
+        verifyResourceHelp(isSetup: false)
+    }
+
+    private func verifyResourceHelp(isSetup: Bool) {
+        let info = messages.buttons["uls.setupHelp.info"].firstMatch
+        XCTAssertTrue(info.waitForExistence(timeout: 8))
+        XCTAssertTrue(info.isHittable)
+        XCTAssertGreaterThanOrEqual(info.frame.width, 44)
+        XCTAssertTrue(info.label.contains(isSetup ? "Your second settlement" : "Collecting resources"))
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let frame = board.frame
+        XCTAssertGreaterThan(frame.width, 0)
+        let before = gameplayActionEvidenceValue()
+        if !isSetup { attachScreenshot(named: "02 Dice info entry") }
+        info.tap()
+        let close = messages.buttons["uls.setupHelp.close"].firstMatch
+        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        let identifier = isSetup ? "uls.setupHelp.startingCards" : "uls.setupHelp.production"
+        let diagram = messages.descendants(matching: .any)[identifier].firstMatch
+        let caption = messages.staticTexts["uls.setupHelp.takeaway"].firstMatch
+        XCTAssertTrue(diagram.waitForExistence(timeout: 4))
+        XCTAssertTrue(diagram.label.contains(isSetup ? "one wood" : "two cards"))
+        XCTAssertTrue(caption.label.contains(isSetup ? "one card" : "anyone rolls"))
+        XCTAssertLessThan(diagram.frame.maxY, caption.frame.minY)
+        XCTAssertLessThan(caption.frame.maxY, close.frame.minY)
+        XCTAssertEqual(messages.buttons["uls.setupHelp.details"].firstMatch.exists, isSetup)
+        XCTAssertGreaterThanOrEqual(close.frame.height, 44)
+        XCTAssertTrue(close.isHittable)
+        attachScreenshot(named: isSetup ? "01 Starting cards" : "03 Collecting resources")
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 4))
+        XCTAssertTrue(info.isHittable)
+        assertFrame(of: board, matches: frame, message: "Dismissing resource help should preserve the board.")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
     func testSetupHelpPreview() throws {
         openUnluckySevensExtension()
         waitForUXLabChrome()
@@ -7765,7 +7814,11 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
                 let participant = conversation.staticTexts[label].firstMatch
                 XCTAssertTrue(participant.waitForExistence(timeout: 2))
                 participant.tap()
-                XCTAssertTrue(messages.buttons["add"].firstMatch.waitForExistence(timeout: 5),
+                let add = messages.buttons["add"].firstMatch
+                if !add.waitForExistence(timeout: 3), participant.exists, participant.isHittable {
+                    participant.tap()
+                }
+                XCTAssertTrue(add.waitForExistence(timeout: 5),
                               "Expected the selected conversation to open before app drawer navigation.")
                 return
             }

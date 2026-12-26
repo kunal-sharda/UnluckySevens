@@ -610,6 +610,19 @@ struct GameShellView: View {
                                                 } : nil,
                                                 emphasizesEndTurn: emphasizesTopEndTurn
                                             )
+                                            #if DEBUG
+                                            .overlay {
+                                                if previewsSetupHelp, !showsDevPurchase, !showsBuildReference,
+                                                   emphasizesTopEndTurn, physicalHeaderPrompt == nil,
+                                                   physicalHeaderTitle == "Your turn", resolvedMode == .idle, shellRoute == .none {
+                                                    PreviewHelpButton(topic: .production, animates: motionPolicy.animatesSpatialMotion) {
+                                                        setupHelpTopic = .production
+                                                    }
+                                                    .buttonStyle(.plain)
+                                                    .offset(x: 56)
+                                                }
+                                            }
+                                            #endif
                                             }
                                         }
                                 }
@@ -1593,8 +1606,8 @@ struct GameShellView: View {
         .disabled(setupHelpTopic != nil)
         .accessibilityHidden(setupHelpTopic != nil)
         .overlay {
-            if previewsSetupHelp, let topic = setupHelpTopic, let setupPlacementModel {
-                SetupHelpPreviewPanel(topic: topic, playerColor: physicalPlayerColor, order: setupPlacementModel.order) {
+            if previewsSetupHelp, let topic = setupHelpTopic {
+                SetupHelpPreviewPanel(topic: topic, playerColor: physicalPlayerColor, order: setupPlacementModel?.order ?? []) {
                     setupHelpTopic = nil
                 }
             }

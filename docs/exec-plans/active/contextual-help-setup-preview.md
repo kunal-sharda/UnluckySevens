@@ -21,6 +21,7 @@ Pause for owner visual review before wider production wiring, persistence, final
 | HELP-001 | mechanical | owner | Isolated preview | Review DEBUG gating and seed | report:debug-only-setup-help | pass | No release changes |
 | HELP-002 | observable | owner | Show each illustration above its takeaway, expand and dismiss without moving board or publishing | Native route and three captures | report:snake-wording-1 | pass | Representative setup fixtures |
 | HELP-003 | judgment | owner | Heading and modal treatment | Owner visual review | current chat | pending | Before integration |
+| HELP-004 | observable | owner | Second settlement and dice help in context | Open and dismiss both in the Messages harness, verify board and action stability | report:resource-help-3 | pass | Next group for #55 |
 <!-- verification-contract:end -->
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
@@ -29,6 +30,16 @@ Pause for owner visual review before wider production wiring, persistence, final
 <!-- fresh-review:end -->
 
 ## Living Record and Validation
+Resource attempt 3 passed testResourceHelpPreview on iPhone 17 with Large text. The three inspected attachments show the tile-to-card example, visible dice cue on the unobstructed table and the one-versus-two card comparison with clear city edges and Done. Dismissal preserved board frame and gameplay evidence. Simulator shut down and app absent. Setup scores in this fixture include the shared UXTestFixtures.makeState sample awards (host and Alice each get two extra points). Treat as a fixture-only follow-up for the next setup capture. Neither real scoring nor automatic cadence is under test. Await owner review.
+
+Resource attempt 2 passed the interaction assertions, but the screenshots show the legacy purchase lesson under the new dice help, a clipped city and a one-word final line. Use the final refinement round on the same three captures. Hide the DEBUG dice control during the purchase lesson and Build Costs, dismiss the lesson through its real control before evaluating dice info, widen the city canvas and tighten the text. Verify that the purchase panel cannot stack with this tip. No release changes.
+
+Read-only coverage check against the briefs, review discussion and current open and closed issues. #62 covers shuffle behavior. GameRulesReferenceView and GameTutorialStep still explain reversal without the random first round. Reconcile the former under #26 and the latter with the #55 help copy when approved. #42 retains identity and piece accessibility work. PR #57 is a draft, so it supplies no integration proof. The deferred wordmark comparison in DESIGN.md and lobby-tabletop-preview.md has no matching issue. No issues changed in this review.
+
+Resource attempt 1 stopped before entering the extension. The xcresult, hierarchy and simulator still in output/resource-help-1 show the Messages conversation list after the participant tap, with no composer. Retry the same route once with a guarded second tap only while the original conversation-list participant is still hittable and the composer absent. No product change.
+
+Resource preview. Continue the standard checkpointed approach for #55. Pair starting resources with collecting on any roll. Use the existing DEBUG opt-in for previews, a legal second setup placement and a clean post-roll turn. Lock one iPhone catalog journey with three captures (starting cards, dice entry, production), check tappable controls, illustration spacing, unchanged board frame and gameplay evidence on dismissal. Use the same retry, cleanup and documentation limits above. No production triggers or tip history changes. Pause for visual approval.
+
 The first run in output/snake-wording-1 passed testSetupHelpPreview on iPhone 17. The expanded screenshot shows the new heading on one line and the sentence on two lines, clear of the player rows and Done. Board frame, diagnostics and simulator cleanup checks passed. GitHub issue, edit and event history showed no earlier shuffle ticket before #62. The original PRD specified the shuffle, while the Phase 3 implementation reversed the existing roster. #26 covers explaining setup and #55 covers tip delivery.
 
 The owner requested “Snake order setup” and a replacement for the second sentence. In the existing standard checkpointed preview, use one sentence to explain the shuffle and reversal. Check the heading, caption and diagram spacing on the same iPhone catalog route with its existing limits. No further game rule or production help changes.

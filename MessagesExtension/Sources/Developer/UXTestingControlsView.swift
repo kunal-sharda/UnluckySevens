@@ -119,6 +119,11 @@ struct UXTestingControlsView: View {
             }
             .accessibilityIdentifier("uls.uxLab.cleanShot.setupRoadPlacement")
 
+            Button("Second Settlement", systemImage: "house.fill") {
+                activateCleanFixture(id: UXTestFixtures.secondSettlementID)
+            }
+            .accessibilityIdentifier("uls.uxLab.cleanShot.secondSettlement")
+
             Button("Setup Handoff", systemImage: "arrow.forward.to.line") {
                 activateCleanFixture(
                     id: UXTestFixtures.setupHandoffID,

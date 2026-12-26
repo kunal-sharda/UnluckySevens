@@ -1,25 +1,69 @@
 #if DEBUG
 import SwiftUI
+import ULS_CoreGame
 
 enum SetupHelpPreviewTopic: Hashable {
-    case settlement, road
+    case settlement, road, secondSettlement, production
 
     init?(model: GameSetupPlacementModel) {
-        guard model.pairNumber == 1, model.isLocalPlayerActive else { return nil }
-        switch model.piece {
-        case .settlement: self = .settlement
-        case .road: self = .road
-        case .done: return nil
+        guard model.isLocalPlayerActive else { return nil }
+        switch (model.pairNumber, model.piece) {
+        case (1, .settlement): self = .settlement
+        case (1, .road): self = .road
+        case (2, .settlement): self = .secondSettlement
+        default: return nil
         }
     }
 
-    var title: String { self == .settlement ? "Your first settlement" : "Your first road" }
+    var title: String {
+        switch self {
+        case .settlement: "Your first settlement"
+        case .road: "Your first road"
+        case .secondSettlement: "Your second settlement"
+        case .production: "Collecting resources"
+        }
+    }
     var text: String {
         switch self {
         case .settlement:
             "More dots mean better odds.\nLook for resources you’ll need!"
         case .road:
             "Build toward your next settlement."
+        case .secondSettlement:
+            "You start with one card from each resource tile touching this settlement."
+        case .production:
+            "You collect resources when anyone rolls one of your numbers."
+        }
+    }
+}
+
+struct PreviewHelpButton: View {
+    let topic: SetupHelpPreviewTopic
+    let animates: Bool
+    let open: () -> Void
+    @State private var seen = false
+    @State private var glow = false
+
+    var body: some View {
+        Button {
+            seen = true
+            open()
+        } label: {
+            Text(Image(systemName: "info.circle"))
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(seen ? GameTheme.surface : GameTheme.accent)
+                .shadow(color: GameTheme.accent.opacity(glow && !seen ? 0.72 : 0), radius: 5)
+                .frame(width: 44, height: 44, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel("Rules and tips for " + topic.title)
+        .accessibilityValue(seen ? "" : "New tip available")
+        .accessibilityIdentifier("uls.setupHelp.info")
+        .task {
+            guard animates, !seen else { return }
+            withAnimation(.easeInOut(duration: 0.75).repeatCount(2, autoreverses: true)) {
+                glow = true
+            }
         }
     }
 }
@@ -30,8 +74,6 @@ struct SetupHelpPreviewHeader: View {
     let animates: Bool
     let settings: () -> Void
     let open: () -> Void
-    @State private var seen = false
-    @State private var glow = false
 
     var body: some View {
         ZStack(alignment: .leading) {
@@ -46,26 +88,7 @@ struct SetupHelpPreviewHeader: View {
                     .minimumScaleFactor(0.74)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("uls.setup.status")
-                Button {
-                    seen = true
-                    open()
-                } label: {
-                    Text(Image(systemName: "info.circle"))
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(seen ? GameTheme.surface : GameTheme.accent)
-                        .shadow(color: GameTheme.accent.opacity(glow && !seen ? 0.72 : 0), radius: 5)
-                        .frame(width: 44, height: 44, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityLabel("Rules and tips for " + topic.title)
-                .accessibilityValue(seen ? "" : "New tip available")
-                .accessibilityIdentifier("uls.setupHelp.info")
-                .task {
-                    guard animates, !seen else { return }
-                    withAnimation(.easeInOut(duration: 0.75).repeatCount(2, autoreverses: true)) {
-                        glow = true
-                    }
-                }
+                PreviewHelpButton(topic: topic, animates: animates, open: open)
             }
             .padding(.leading, 44)
             .padding(.trailing, 20)
@@ -126,13 +149,22 @@ struct SetupHelpPreviewPanel: View {
                 SetupRollComparison()
             case .road:
                 SetupRoadExample(playerColor: playerColor)
+            case .secondSettlement:
+                StartingResourcesExample(playerColor: playerColor)
+            case .production:
+                ProductionExample(playerColor: playerColor)
             }
             Text(topic.text)
                 .font(.body)
                 .multilineTextAlignment(.center)
                 .lineSpacing(2)
                 .accessibilityIdentifier("uls.setupHelp.takeaway")
-            if topic == .settlement {
+            if topic == .production {
+                Text("A tile with the robber produces nothing.")
+                    .font(.subheadline.weight(.medium))
+                    .multilineTextAlignment(.center)
+            }
+            if topic == .settlement || topic == .secondSettlement {
                 VStack(alignment: .leading, spacing: 4) {
                     Divider()
                     Button {
@@ -162,6 +194,83 @@ struct SetupHelpPreviewPanel: View {
         }
         .frame(maxWidth: .infinity)
         .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+private struct StartingResourcesExample: View {
+    let playerColor: Color
+
+    var body: some View {
+        let radius: CGFloat = 28
+        let width = sqrt(3) * radius
+        HStack(spacing: 12) {
+            ZStack {
+                tile(.wood, radius: radius)
+                    .position(x: width / 2, y: radius)
+                tile(.brick, radius: radius)
+                    .position(x: width * 1.5, y: radius)
+                tile(.wheat, radius: radius)
+                    .position(x: width, y: radius * 2.5)
+                GameTabletopPiecePropView(kind: .settlement, color: playerColor, isSelected: false)
+                    .frame(width: 27, height: 27)
+                    .position(x: width, y: radius * 1.5)
+            }
+            .frame(width: 2 * width, height: 3.5 * radius)
+            Image(systemName: "arrow.right").font(.headline)
+            HStack(spacing: 4) {
+                ForEach([ResourceV1.wood, .brick, .wheat], id: \.self) { resource in
+                    GameTabletopPortraitCardView(face: .resource(resource), size: CGSize(width: 31, height: 41))
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("For example, settling here gives you one wood, one brick and one wheat.")
+        .accessibilityIdentifier("uls.setupHelp.startingCards")
+    }
+
+    private func tile(_ resource: ResourceV1, radius: CGFloat) -> some View {
+        let hex = Path { path in
+            for i in 0..<6 {
+                let angle = CGFloat(i) * .pi / 3 - .pi / 6
+                let point = CGPoint(x: radius * (1 + cos(angle)), y: radius * (1 + sin(angle)))
+                if i == 0 { path.move(to: point) } else { path.addLine(to: point) }
+            }
+            path.closeSubpath()
+        }
+        return ZStack {
+            hex.fill(Color(uiColor: GameBoardPalette.resourceFill(for: resource)))
+            hex.stroke(GameTheme.surface, lineWidth: 1.5)
+            GameTabletopResourceStampView(resource: resource, size: CGSize(width: 25, height: 25),
+                                          usesMiniatureAsset: false)
+        }
+        .frame(width: radius * 2, height: radius * 2)
+    }
+}
+
+private struct ProductionExample: View {
+    let playerColor: Color
+
+    var body: some View {
+        HStack(spacing: 24) {
+            payout(.settlement, cards: 1)
+            payout(.city, cards: 2)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Each settlement earns one card. Each city earns two cards.")
+        .accessibilityIdentifier("uls.setupHelp.production")
+    }
+
+    private func payout(_ piece: GameTabletopPiecePropView.Kind, cards: Int) -> some View {
+        HStack(spacing: 6) {
+            GameTabletopPiecePropView(kind: piece, color: playerColor, isSelected: false)
+                .frame(width: cards == 2 ? 48 : 36, height: 34)
+            Image(systemName: "arrow.right").font(.subheadline.weight(.semibold))
+            HStack(spacing: 3) {
+                ForEach(0..<cards, id: \.self) { _ in
+                    GameTabletopPortraitCardView(face: .resource(.wheat), size: CGSize(width: 29, height: 39))
+                }
+            }
+        }
     }
 }
 

@@ -216,7 +216,7 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
     /usr/libexec/PlistBuddy -c 'Add :uls.tutorialPopupsEnabled bool true' "$PREFERENCES_PATH"
   fi
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.setupHelpPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-  if [[ "$TEST_NAME" == testSetupHelpPreview ]]; then
+  if [[ "$TEST_NAME" == testSetupHelpPreview || "$TEST_NAME" == testResourceHelpPreview ]]; then
     /usr/libexec/PlistBuddy -c 'Add :uls.debug.setupHelpPreview bool true' "$PREFERENCES_PATH"
   fi
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.tipsOptInPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
