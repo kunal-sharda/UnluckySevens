@@ -37,18 +37,20 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             let rule = messages.staticTexts["uls.setupHelp.buildRule"].firstMatch
             XCTAssertTrue(diagram.exists && text.exists)
             XCTAssertLessThan(diagram.frame.maxY, text.frame.minY)
-            if choice == "buildCity" {
-                XCTAssertTrue(diagram.label.contains("two VP"))
-                XCTAssertTrue(text.label.contains("1 VP"))
-                XCTAssertLessThan(text.frame.maxY, close.frame.minY)
-            } else {
+            if choice == "buildRoad" {
                 XCTAssertTrue(rule.exists)
-                if choice == "buildSettlement" {
-                    XCTAssertTrue(text.label.contains("settlement or city, even if it’s yours."))
-                    XCTAssertTrue(rule.label.contains("one of your roads."))
-                }
                 XCTAssertLessThan(text.frame.maxY, rule.frame.minY)
                 XCTAssertLessThan(rule.frame.maxY, close.frame.minY)
+            } else {
+                XCTAssertFalse(rule.exists)
+                XCTAssertLessThan(text.frame.maxY, close.frame.minY)
+                if choice == "buildSettlement" {
+                    XCTAssertEqual(text.label.replacingOccurrences(of: "\n", with: " "),
+                                   "You can build a settlement anywhere along your roads as long as all neighboring corners are empty.")
+                } else {
+                    XCTAssertTrue(diagram.label.contains("two VP"))
+                    XCTAssertTrue(text.label.contains("1 VP"))
+                }
             }
             attachScreenshot(named: title)
             close.tap()

@@ -69,7 +69,7 @@ enum SetupHelpPreviewTopic: Hashable {
         case .buildRoad:
             "Connect new roads to your own\nroads, settlements or cities."
         case .buildSettlement:
-            "You can’t build right next to a\nsettlement or city, even if it’s yours."
+            "You can build a settlement anywhere\nalong your roads as long as all\nneighboring corners are empty."
         case .buildCity:
             "Upgrading to a city doubles what\nyou collect and adds 1 VP."
         }
@@ -227,10 +227,8 @@ struct SetupHelpPreviewPanel: View {
             if let strategy = topic.strategy {
                 QuickStrategyNote(advice: strategy)
             }
-            if topic == .buildRoad || topic == .buildSettlement {
-                balancedText(topic == .buildRoad
-                    ? "Another player’s settlement or city\nblocks your road at that corner."
-                    : "Your settlement has to touch\none of your roads.")
+            if topic == .buildRoad {
+                balancedText("Another player’s settlement or city\nblocks your road at that corner.")
                     .font(.subheadline.weight(.medium))
                     .accessibilityIdentifier("uls.setupHelp.buildRule")
             } else if topic == .production {

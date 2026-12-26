@@ -32,6 +32,7 @@ Pause for owner visual review before wider production wiring, persistence, final
 | HELP-012 | observable | owner | Preview shorter VP copy and the two remaining effects | Native draw journey for all five kinds, capture VP, Year of Plenty and Road Building | report:dev-remaining-effects-1 | pass | #55 and #14 review only |
 | HELP-013 | observable | owner | On-demand road, settlement and city lessons from placement | Native Build journey, inspect three panels, verify dismissal and cancellation without a build | report:build-tips-1 | pass | #55 preview, #13 costs unchanged |
 | HELP-014 | observable | owner | Conversational settlement wording, retaining both rules | Inspect revised settlement in the existing native Build test and assert both lines | report:settlement-copy-1 | pass | #55 preview copy |
+| HELP-015 | observable | owner | Approved single settlement sentence with the existing illustration | Assert the full caption and absence of a second rule, inspect native placement help | report:settlement-approved-1 | pass | #55 preview copy |
 <!-- verification-contract:end -->
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
@@ -40,6 +41,10 @@ Pause for owner visual review before wider production wiring, persistence, final
 <!-- fresh-review:end -->
 
 ## Living Record and Validation
+
+- settlement-approved-1 passed on iPhone 17 Large. The approved sentence wraps across three lines with no additional caption. The three placement and cancellation checks passed. Verified simulator shutdown. Shipping behavior and owner docs are unchanged.
+
+- Owner approved one sentence combining the road connection and adjacent empty corners. Keep remaining tips direct, without trailing qualifications. Standard / checkpointed DEBUG review. Lock proof to the existing iPhone 17 Large Build catalog with canonical generation, caption, layout, dismissal and cancellation checks and visual inspection of the settlement capture. Initial run plus at most two diagnosed retries, scoped diff, doc freshness and verified shutdown. Keep shipping, fresh audit and completion gate for the later integration stage.
 
 - settlement-copy-1 passed on iPhone 17 Large. Both revised sentences fit on two lines each under the existing diagram. Dismissal, targets and cancellation checks passed. Simulator shutdown verified. Only preview wording and test assertions changed. Product and design docs remain current for shipping behavior.
 
