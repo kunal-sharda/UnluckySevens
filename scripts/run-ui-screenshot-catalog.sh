@@ -321,8 +321,12 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
     /usr/libexec/PlistBuddy -c 'Add :uls.debug.portraitReference bool true' "$PREFERENCES_PATH"
     /usr/libexec/PlistBuddy -c 'Delete :uls.skipAnimations' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   fi
+  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.devDrawHelpPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
+  if [[ "$TEST_NAME" == testDevDrawHelpPreview ]]; then
+    /usr/libexec/PlistBuddy -c 'Add :uls.debug.devDrawHelpPreview bool true' "$PREFERENCES_PATH"
+  fi
   # These teaching journeys need a fresh local preference baseline, not a fresh game rule state.
-  if [[ "$TEST_NAME" == testSlidingBuildCostsReference* || "$TEST_NAME" == testAutomaticDevBankTeaching || "$TEST_NAME" == testTableReferenceCopyPreview || "$TEST_NAME" == testDevPurchaseTeachingCadence || "$TEST_NAME" == testGameplayActionBuyDevCardCommitsCanonicalState || "$TEST_NAME" == testTutorialTimingPreferenceControls || "$TEST_NAME" == testDevPolishBankAndOwnedCards ]]; then
+  if [[ "$TEST_NAME" == testSlidingBuildCostsReference* || "$TEST_NAME" == testAutomaticDevBankTeaching || "$TEST_NAME" == testTableReferenceCopyPreview || "$TEST_NAME" == testDevPurchaseTeachingCadence || "$TEST_NAME" == testDevDrawHelpPreview || "$TEST_NAME" == testGameplayActionBuyDevCardCommitsCanonicalState || "$TEST_NAME" == testTutorialTimingPreferenceControls || "$TEST_NAME" == testDevPolishBankAndOwnedCards ]]; then
     for KEY in uls.tutorialPopupsEnabled uls.disabledTutorialTips uls.devTeachingTurns uls.learnedDevCardKinds uls.devCardGeneralIntroSeen; do
       /usr/libexec/PlistBuddy -c "Delete :$KEY" "$PREFERENCES_PATH" >/dev/null 2>&1 || true
     done

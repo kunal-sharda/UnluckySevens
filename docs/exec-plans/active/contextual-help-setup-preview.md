@@ -26,6 +26,7 @@ Pause for owner visual review before wider production wiring, persistence, final
 | HELP-006 | observable | owner | Distinct Quick strategy note, Bank and Development Cards discovery and actual supply | Messages preview, dismiss, tap Bank, reopen and check Dev purchase entry without buying | report:bank-help-1 | pass | #55 visual checkpoint |
 | HELP-007 | observable | owner | Share one strategy style, demonstrate discard, move and steal | Native seven help journey, inspect all three topics and check drafts and gameplay evidence | report:seven-help-2 | pass | #55 preview only |
 | HELP-008 | observable | owner | Demonstrate rounding with nine cards and simplify the steal tip | Native seven help journey, inspect nine to four, one selected before and after, unchanged move, steal, board geometry and action evidence | report:seven-refine-1 | pass | #55 preview only |
+| HELP-009 | observable | owner | First Dev timing with Knight, no repeated Knight tip, effect-only Monopoly and hidden VP | Native purchase journey, inspect three panels and check inventory, revisions, dismissal and board geometry | report:dev-draw-help-2 | pass | #55 and #14 visual checkpoint only |
 <!-- verification-contract:end -->
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
@@ -34,6 +35,12 @@ Pause for owner visual review before wider production wiring, persistence, final
 <!-- fresh-review:end -->
 
 ## Living Record and Validation
+
+- dev-draw-help-2 passed testDevDrawHelpPreview on iPhone 17 Large. Inspected all three panels. Four purchases advanced revisions 9 through 13 once each. The first Knight showed general guidance, the second stayed quiet, Monopoly and VP each showed just their effect. The local score rose from three to four. Dismissal preserved board geometry and action evidence. Verified shutdown. The VP text wraps to five lines. Consider explicitly saying no play is needed in fewer words. At integration restore the owned-card locator from #14, verify shipping event delivery and accessibility, including opt-out. This test used a fixture-only presentation change and does not close #14 or #55. No production, product, design or QA contract changes. Pause for owner review.
+
+- dev-draw-help-1 stopped at the first dismiss lookup. The xcresult and still show a successful revision 10 and a new Knight but no panel. The extension preferences recorded Knight and the general introduction as seen. The accepted event precedes installation of the successor in UX Lab. For attempt 2, use a DEBUG-only presentation after the new projection arrives in the draw fixture, keeping the real accepted event, inventory and preference checks. This is a preview fix, not proof of shipping timing. Carry the missing first tip forward under #14 / #55. Same proof and budget.
+
+- The owner accepted the revised discard and steal and the move tip. Next group is the purchased Development Cards preview. Remain standard / checkpointed, default-off DEBUG, existing purchase and teaching paths only. Lock proof to testDevDrawHelpPreview on iPhone 17 Large using the screenshot catalog and canonical generation. Capture the first Knight, later Monopoly and VP. Verify the repeat Knight stays quiet, each purchase changes inventory once, guidance appears once and dismissal preserves action evidence and board geometry. Inspect three attachments, run scoped diff and doc freshness and verify shutdown. One attempt plus two diagnosed reruns. Pause for visual review before production, audit or completion gate.
 
 - seven-refine-1 passed on the first run. Reviewed the nine-card discard (four due, one selected), two highlighted opponent settlements on the board and a single sentence under a face-down fan. The fan illustrates a draw, not a specific opponent's hand size. All three help topics opened and closed without changing the board frame or gameplay action evidence. The draft survived. Simulator shutdown verified. The existing board heading only mentions settlements, while the tip includes cities. Revisit that heading at integration.
 

@@ -98,6 +98,7 @@ enum UXTestFixtures {
         turnNeedsRollOnly,
         turnAfterRoll,
         devPurchaseCadence,
+        devDrawHelp,
         mixedNewDevCards,
         mixedBankSupply,
         newKnight,
@@ -401,6 +402,21 @@ enum UXTestFixtures {
                 step: .afterRoll,
                 lastRoll: DiceRollV1(d1: 3, d2: 5)
             )
+        )
+    )
+
+    private static let devDrawHelp = UXTestFixture(
+        id: "dev-draw-help",
+        title: "Development Card tips",
+        detail: "First Knight, repeated Knight, Monopoly and a hidden point.",
+        defaultActorID: host,
+        state: makeState(
+            rev: 9, phase: .turn,
+            devDeck: [.knight, .knight, .monopoly, .victoryPoint, .yearOfPlenty, .roadBuilding],
+            devCardsByPlayer: [:], newDevCardsByPlayer: [:],
+            knightsPlayedByPlayer: [:], largestArmyOwner: nil, largestArmySize: 0,
+            longestRoadOwner: nil, longestRoadLength: 0,
+            turnState: TurnStateV1(step: .afterRoll, lastRoll: DiceRollV1(d1: 3, d2: 5))
         )
     )
 

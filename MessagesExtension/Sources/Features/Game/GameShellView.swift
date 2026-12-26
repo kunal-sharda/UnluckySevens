@@ -18,6 +18,9 @@ struct GameShellView: View {
     #if DEBUG
     @AppStorage("uls.debug.setupHelpPreview") private var previewsSetupHelp = false
     @AppStorage("uls.debug.bankHelpPreview") private var previewsBankHelp = false
+    @AppStorage("uls.debug.devDrawHelpPreview") private var previewsDrawHelp = false
+    @State private var pendingDrawToken: Int?
+    @State private var previewDraw: GameDevCardVisualKind?
     @State private var didPreviewBankHelp = false
     @State private var setupHelpTopic: SetupHelpPreviewTopic?
     @AppStorage("uls.debug.buildSupplyVariant") private var buildSupplyVariant = 0
@@ -1621,12 +1624,36 @@ struct GameShellView: View {
         .disabled(setupHelpTopic != nil)
         .accessibilityHidden(setupHelpTopic != nil)
         .overlay {
-            if previewsSetupHelp, let topic = setupHelpTopic {
+            if previewsDrawHelp, let kind = previewDraw {
+                ZStack {
+                    Color.black.opacity(0.52).ignoresSafeArea()
+                    DevDrawHelpPreview(kind: kind, firstDraw: purchasedDevShowsGeneralGuidance,
+                                       dismiss: { previewDraw = nil },
+                                       disable: {
+                                           preferences.tutorialPopupsEnabled = false
+                                           previewDraw = nil
+                                       })
+                        .padding(12)
+                }
+            } else if previewsSetupHelp, let topic = setupHelpTopic {
                 SetupHelpPreviewPanel(topic: topic, playerColor: physicalPlayerColor, order: setupPlacementModel?.order ?? [],
                                       bank: bankTrayModel, developmentDeckCount: screenModel.devDeckCount) {
                     setupHelpTopic = nil
                 }
             }
+        }
+        .onChange(of: shellProjection.stateHash) { _, _ in
+            guard previewsDrawHelp else { return }
+            previewDraw = nil
+            defer { pendingDrawToken = nil }
+            guard designPreviewID == "dev-draw-help",
+                  pendingDrawToken == viewModel.devPurchaseTutorialToken,
+                  let kind = viewModel.devPurchaseTutorialKind,
+                  let panel = viewModel.devPurchaseTutorialPanel,
+                  panel.newCounts.contains(where: { $0.title == kind.title && $0.count > 0 }),
+                  let first = preferences.claimNewDevCardTeaching(kind: kind) else { return }
+            purchasedDevShowsGeneralGuidance = first
+            previewDraw = kind
         }
         .onChange(of: setupPlacementModel?.piece) { _, piece in
             if piece != nil || setupHelpTopic != .bank { setupHelpTopic = nil }
@@ -1665,8 +1692,15 @@ struct GameShellView: View {
         .animation(motionPolicy.resolvedAnimation(), value: showsBuildReference)
         .animation(motionPolicy.resolvedAnimation(), value: showsDevPurchase)
         .onReceive(viewModel.$isSendingGameUpdate.removeDuplicates()) { isSendingGameUpdate = $0 }
-        .onReceive(viewModel.$devPurchaseTutorialToken.dropFirst()) { _ in
+        .onReceive(viewModel.$devPurchaseTutorialToken.dropFirst()) { token in
             showsDevPurchase = false
+            #if DEBUG
+            if previewsDrawHelp, designPreviewID == "dev-draw-help" {
+                // UX Lab accepts the purchase before it installs the updated board.
+                pendingDrawToken = token
+                return
+            }
+            #endif
             if let kind = viewModel.devPurchaseTutorialKind,
                let showGeneral = preferences.claimNewDevCardTeaching(kind: kind) {
                 purchasedDevShowsGeneralGuidance = showGeneral
