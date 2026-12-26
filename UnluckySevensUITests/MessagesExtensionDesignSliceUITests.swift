@@ -4597,7 +4597,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         draw(11, inventory: "k:2, m:0, yop:0, rb:0, vp:0", title: nil)
         draw(12, inventory: "k:2, m:1, yop:0, rb:0, vp:0", title: "Monopoly", effect: "all their cards")
         draw(13, inventory: "k:2, m:1, yop:0, rb:0, vp:1", title: "Victory Point",
-             effect: "You don’t need to play this card. It counts immediately and reveals automatically when you win.")
+             effect: "This adds one hidden VP to your total. If you ever hit 10 VPs with the inclusion of these cards, they get automatically played!")
     }
 
     func testDevPurchaseTeachingCadence() throws {

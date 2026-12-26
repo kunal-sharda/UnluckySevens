@@ -28,6 +28,7 @@ Pause for owner visual review before wider production wiring, persistence, final
 | HELP-008 | observable | owner | Demonstrate rounding with nine cards and simplify the steal tip | Native seven help journey, inspect nine to four, one selected before and after, unchanged move, steal, board geometry and action evidence | report:seven-refine-1 | pass | #55 preview only |
 | HELP-009 | observable | owner | First Dev timing with Knight, no repeated Knight tip, effect-only Monopoly and hidden VP | Native purchase journey, inspect three panels and check inventory, revisions, dismissal and board geometry | report:dev-draw-help-2 | pass | #55 and #14 visual checkpoint only |
 | HELP-010 | observable | owner | Shorten Victory Point and explicitly name the 7 discard exception for Knights | Assert revised effects, inspect Knight and VP during the four-draw simulator journey | report:dev-draw-copy-1 | pass | #55 and #14 preview copy |
+| HELP-011 | observable | owner | Show the supplied hidden VP and 10 VP wording | Exact VP text assertion and visual inspection of the VP draw | report:dev-hidden-vp-1 | pass | #55 and #14 copy preview |
 <!-- verification-contract:end -->
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
@@ -36,6 +37,10 @@ Pause for owner visual review before wider production wiring, persistence, final
 <!-- fresh-review:end -->
 
 ## Living Record and Validation
+
+- dev-hidden-vp-1 passed on iPhone 17 Large. Inspected the five-line VP explanation with both actions fully visible. No repeated general guidance. Four purchases and dismissal checks passed. Verified shutdown. The wording uses “played” for the automatic reveal. Core still resolves victory on the player's own turn. The draw fixture does not test winning. No changes to production or owner docs.
+
+- VP wording review. Retain standard / checkpointed DEBUG preview scope. Use the supplied copy verbatim. Lock validation to testDevDrawHelpPreview on iPhone 17 Large via the same three-capture catalog with canonical generation, review the VP attachment and verify unchanged purchase and dismissal checks. Initial run plus at most two diagnosed retries, shutdown, scoped diff and doc freshness. Leave rules and shipping screens untouched and stop at visual review before integration, fresh review or completion gate.
 
 - dev-draw-copy-1 passed on iPhone 17 Large. Both updated explanations fit in four lines with all controls visible. Repeat Knight stayed quiet and all four purchase, geometry and dismissal checks passed. Verified shutdown. Only the preview and its copy assertions changed. Shipping delivery remains unverified as recorded below.
 
