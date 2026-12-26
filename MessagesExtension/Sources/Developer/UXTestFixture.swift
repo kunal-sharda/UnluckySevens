@@ -408,10 +408,13 @@ enum UXTestFixtures {
     private static let devDrawHelp = UXTestFixture(
         id: "dev-draw-help",
         title: "Development Card tips",
-        detail: "First Knight, repeated Knight, Monopoly and a hidden point.",
+        detail: "All five Dev card tips, including a second Knight to check that its tip stays dismissed.",
         defaultActorID: host,
         state: makeState(
             rev: 9, phase: .turn,
+            resourcesByPlayer: defaultResources.merging([
+                host: ResourceHandV1(wood: 2, brick: 2, sheep: 6, wheat: 6, ore: 6)
+            ]) { _, hand in hand },
             devDeck: [.knight, .knight, .monopoly, .victoryPoint, .yearOfPlenty, .roadBuilding],
             devCardsByPlayer: [:], newDevCardsByPlayer: [:],
             knightsPlayedByPlayer: [:], largestArmyOwner: nil, largestArmySize: 0,

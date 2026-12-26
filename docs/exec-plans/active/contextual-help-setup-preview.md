@@ -29,6 +29,7 @@ Pause for owner visual review before wider production wiring, persistence, final
 | HELP-009 | observable | owner | First Dev timing with Knight, no repeated Knight tip, effect-only Monopoly and hidden VP | Native purchase journey, inspect three panels and check inventory, revisions, dismissal and board geometry | report:dev-draw-help-2 | pass | #55 and #14 visual checkpoint only |
 | HELP-010 | observable | owner | Shorten Victory Point and explicitly name the 7 discard exception for Knights | Assert revised effects, inspect Knight and VP during the four-draw simulator journey | report:dev-draw-copy-1 | pass | #55 and #14 preview copy |
 | HELP-011 | observable | owner | Show the supplied hidden VP and 10 VP wording | Exact VP text assertion and visual inspection of the VP draw | report:dev-hidden-vp-1 | pass | #55 and #14 copy preview |
+| HELP-012 | observable | owner | Preview shorter VP copy and the two remaining effects | Native draw journey for all five kinds, capture VP, Year of Plenty and Road Building | report:dev-remaining-effects-1 | pass | #55 and #14 review only |
 <!-- verification-contract:end -->
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
@@ -37,6 +38,10 @@ Pause for owner visual review before wider production wiring, persistence, final
 <!-- fresh-review:end -->
 
 ## Living Record and Validation
+
+- dev-remaining-effects-1 passed on iPhone 17 Large. All six purchases advanced once, the repeat Knight stayed quiet, and each later effect opened without general guidance. Dismissal preserved board and action evidence. Inspected VP (four lines), Year of Plenty and Road Building (three lines each). Verified shutdown. AwardsV1 and TurnReducerV1 agree with the [CATAN FAQ](https://www.catan.com/faq/catan) on an interrupted road transferring the award, while victory requires the active player's own turn. This was a source check, not a simulated win. Production delivery still needs validation under #14 and #55.
+
+- The owner asked about scoring off-turn, a shorter VP tip and the next group. Remain standard / checkpointed. Check the Longest Road and victory timing against Core and the CATAN FAQ. Extend the DEBUG draw fixture to fund six purchases including the second Knight. Lock proof to testDevDrawHelpPreview via the existing iPhone 17 Large catalog and canonical generation. Inspect only VP, Year of Plenty and Road Building. Verify inventory, one revision per draw, no second Knight lesson, no repeated general introduction, dismissal and board geometry. One initial attempt plus two diagnosed reruns, scoped diff, doc freshness and simulator cleanup. No production, preference, rules or protocol changes. Stop for visual review before integration, fresh review or completion gate.
 
 - dev-hidden-vp-1 passed on iPhone 17 Large. Inspected the five-line VP explanation with both actions fully visible. No repeated general guidance. Four purchases and dismissal checks passed. Verified shutdown. The wording uses “played” for the automatic reveal. Core still resolves victory on the player's own turn. The draw fixture does not test winning. No changes to production or owner docs.
 

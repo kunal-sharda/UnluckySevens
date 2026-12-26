@@ -4562,7 +4562,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let general = messages.descendants(matching: .any)["uls.tutorial.devTiming.generalGuidance"].firstMatch
         let explanation = messages.staticTexts["uls.tutorial.devTiming.explanation"].firstMatch
 
-        func draw(_ rev: Int, inventory: String, title: String?, effect: String = "") {
+        func draw(_ rev: Int, inventory: String, title: String?, effect: String = "", capture: Bool = false) {
             let before = gameplayActionEvidenceValue()
             let deck = turnElement(identifier: "uls.tabletop.devDeck", labels: ["Dev Cards"])
             XCTAssertTrue(waitForHittable(deck, timeout: 4))
@@ -4582,7 +4582,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
                 XCTAssertTrue(explanation.label.contains(effect))
                 XCTAssertLessThan(explanation.frame.maxY, dismiss.frame.minY)
                 XCTAssertTrue(messages.buttons["uls.tutorial.devTiming.disableTutorials"].firstMatch.isHittable)
-                attachScreenshot(named: "Development Cards - " + title)
+                if capture { attachScreenshot(named: "Development Cards - " + title) }
                 dismiss.tap()
                 XCTAssertTrue(dismiss.waitForNonExistence(timeout: 4))
             } else {
@@ -4597,7 +4597,11 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         draw(11, inventory: "k:2, m:0, yop:0, rb:0, vp:0", title: nil)
         draw(12, inventory: "k:2, m:1, yop:0, rb:0, vp:0", title: "Monopoly", effect: "all their cards")
         draw(13, inventory: "k:2, m:1, yop:0, rb:0, vp:1", title: "Victory Point",
-             effect: "This adds one hidden VP to your total. If you ever hit 10 VPs with the inclusion of these cards, they get automatically played!")
+             effect: "This adds 1 hidden VP. If you have 10+ points on your turn, your VP cards reveal automatically.", capture: true)
+        draw(14, inventory: "k:2, m:1, yop:1, rb:0, vp:1", title: "Year of Plenty",
+             effect: "Take any two resources from the Bank. You can take two of the same kind.", capture: true)
+        draw(15, inventory: "k:2, m:1, yop:1, rb:1, vp:1", title: "Road Building",
+             effect: "Build up to two roads for free. The usual placement rules still apply.", capture: true)
     }
 
     func testDevPurchaseTeachingCadence() throws {

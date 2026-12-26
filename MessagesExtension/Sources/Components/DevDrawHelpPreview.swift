@@ -12,7 +12,7 @@ struct DevDrawHelpPreview: View {
         switch kind {
         case .knight: "Move the robber and steal a random resource card. The 7 discard rule doesn’t apply to Knights."
         case .monopoly: "Pick a resource. Everyone else gives you all their cards of that type."
-        case .victoryPoint: "This adds one hidden VP to your total. If you ever hit 10 VPs with the inclusion of these cards, they get automatically played!"
+        case .victoryPoint: "This adds 1 hidden VP. If you have 10+ points on your turn, your VP cards reveal automatically."
         case .roadBuilding: "Build up to two roads for free. The usual placement rules still apply."
         case .yearOfPlenty: "Take any two resources from the Bank. You can take two of the same kind."
         }
