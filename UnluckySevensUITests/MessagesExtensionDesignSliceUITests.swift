@@ -32,6 +32,12 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(info.isHittable)
         XCTAssertGreaterThanOrEqual(info.frame.width, 44)
         XCTAssertTrue(info.label.contains(isSetup ? "Your second settlement" : "Collecting resources"))
+        if isSetup {
+            for (id, points) in [("host", 1), ("alice", 2), ("ben", 2)] {
+                let seat = turnElement(identifier: "uls.preview.cornerSeat.\(id)", labels: [])
+                XCTAssertTrue((seat.value as? String ?? "").hasPrefix("\(points) VP"))
+            }
+        }
         let board = turnElement(identifier: "uls.tabletop.board", labels: [])
         let frame = board.frame
         XCTAssertGreaterThan(frame.width, 0)
@@ -47,7 +53,10 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(diagram.label.contains(isSetup ? "one wood" : "two cards"))
         XCTAssertTrue(caption.label.contains(isSetup ? "one card" : "anyone rolls"))
         XCTAssertLessThan(diagram.frame.maxY, caption.frame.minY)
-        XCTAssertLessThan(caption.frame.maxY, close.frame.minY)
+        let note = messages.staticTexts["uls.setupHelp.resourceNote"].firstMatch
+        XCTAssertTrue(note.label.contains(isSetup ? "you’d lack" : "robber’s tile"))
+        XCTAssertLessThan(caption.frame.maxY, note.frame.minY)
+        XCTAssertLessThan(note.frame.maxY, close.frame.minY)
         XCTAssertEqual(messages.buttons["uls.setupHelp.details"].firstMatch.exists, isSetup)
         XCTAssertGreaterThanOrEqual(close.frame.height, 44)
         XCTAssertTrue(close.isHittable)

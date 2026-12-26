@@ -32,7 +32,7 @@ enum SetupHelpPreviewTopic: Hashable {
         case .secondSettlement:
             "You start with one card from each resource tile touching this settlement."
         case .production:
-            "You collect resources when anyone rolls one of your numbers."
+            "You collect resources whenever\nanyone rolls one of your numbers."
         }
     }
 }
@@ -154,15 +154,29 @@ struct SetupHelpPreviewPanel: View {
             case .production:
                 ProductionExample(playerColor: playerColor)
             }
-            Text(topic.text)
-                .font(.body)
-                .multilineTextAlignment(.center)
-                .lineSpacing(2)
-                .accessibilityIdentifier("uls.setupHelp.takeaway")
+            Group {
+                if topic == .production {
+                    balancedText(topic.text)
+                } else {
+                    Text(topic.text)
+                        .multilineTextAlignment(.center)
+                        .lineSpacing(2)
+                }
+            }
+            .font(.body)
+            .accessibilityIdentifier("uls.setupHelp.takeaway")
             if topic == .production {
-                Text("A tile with the robber produces nothing.")
+                Text("You can’t collect from the robber’s tile.")
                     .font(.subheadline.weight(.medium))
                     .multilineTextAlignment(.center)
+                    .accessibilityIdentifier("uls.setupHelp.resourceNote")
+            } else if topic == .secondSettlement {
+                VStack(spacing: 4) {
+                    Text("Quick strategy").fontWeight(.semibold)
+                    balancedText("Look for resources you’d lack\nbased on your rolls.")
+                        .accessibilityIdentifier("uls.setupHelp.resourceNote")
+                }
+                .font(.subheadline)
             }
             if topic == .settlement || topic == .secondSettlement {
                 VStack(alignment: .leading, spacing: 4) {
@@ -194,6 +208,16 @@ struct SetupHelpPreviewPanel: View {
         }
         .frame(maxWidth: .infinity)
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder
+    private func balancedText(_ copy: String) -> some View {
+        ViewThatFits(in: .horizontal) {
+            Text(copy).fixedSize(horizontal: true, vertical: true)
+            Text(copy.replacingOccurrences(of: "\n", with: " "))
+        }
+        .multilineTextAlignment(.center)
+        .lineSpacing(2)
     }
 }
 

@@ -22,6 +22,7 @@ Pause for owner visual review before wider production wiring, persistence, final
 | HELP-002 | observable | owner | Show each illustration above its takeaway, expand and dismiss without moving board or publishing | Native route and three captures | report:snake-wording-1 | pass | Representative setup fixtures |
 | HELP-003 | judgment | owner | Heading and modal treatment | Owner visual review | current chat | pending | Before integration |
 | HELP-004 | observable | owner | Second settlement and dice help in context | Open and dismiss both in the Messages harness, verify board and action stability | report:resource-help-3 | pass | Next group for #55 |
+| HELP-005 | observable | owner | Balanced collection text, clearer robber exception and second settlement strategy | Check both revised captions and layout, verify setup fixture scores | report:resource-copy-1 | pass | Preview only |
 <!-- verification-contract:end -->
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
@@ -30,6 +31,10 @@ Pause for owner visual review before wider production wiring, persistence, final
 <!-- fresh-review:end -->
 
 ## Living Record and Validation
+Resource copy review passed testResourceHelpPreview on the first run in output/resource-copy-1. The three captures show balanced two-line collection copy, a single-line robber exception, and Quick strategy above the collapsed setup disclosure. Confirmed note spacing, setup scores of 1/2/2, stable board frame and unchanged action evidence on dismissal. Simulator cleanup verified. The narrower-width fallback to natural wrapping was source-reviewed only. No other size tested. Await visual approval.
+
+Resource copy review. Retain standard checkpointed DEBUG scope. Use the iPhone 17 Large resource-help catalog once with up to two diagnosed retries. Reuse the three states and existing interaction checks, inspect the revised line breaks and secondary copy, and verify the setup preview now shows 1/2/2 VP after clearing sample awards in the setup seed. Check the width fallback by inspection, diff, documentation freshness and simulator shutdown. No production copy, scoring, cadence or persistence changes. Await visual approval.
+
 Resource attempt 3 passed testResourceHelpPreview on iPhone 17 with Large text. The three inspected attachments show the tile-to-card example, visible dice cue on the unobstructed table and the one-versus-two card comparison with clear city edges and Done. Dismissal preserved board frame and gameplay evidence. Simulator shut down and app absent. Setup scores in this fixture include the shared UXTestFixtures.makeState sample awards (host and Alice each get two extra points). Treat as a fixture-only follow-up for the next setup capture. Neither real scoring nor automatic cadence is under test. Await owner review.
 
 Resource attempt 2 passed the interaction assertions, but the screenshots show the legacy purchase lesson under the new dice help, a clipped city and a one-word final line. Use the final refinement round on the same three captures. Hide the DEBUG dice control during the purchase lesson and Build Costs, dismiss the lesson through its real control before evaluating dice info, widen the city canvas and tighten the text. Verify that the purchase panel cannot stack with this tip. No release changes.

@@ -1011,7 +1011,12 @@ enum UXTestFixtures {
             settlementsByNode: [:],
             citiesByNode: [:],
             roadsByEdge: [:],
-            setupState: initializeSetupState(roster: roster)
+            setupState: initializeSetupState(roster: roster),
+            knightsPlayedByPlayer: [:],
+            largestArmyOwner: nil,
+            largestArmySize: 0,
+            longestRoadOwner: nil,
+            longestRoadLength: 0
         )
     }
 
