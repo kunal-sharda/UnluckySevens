@@ -9,6 +9,8 @@ enum SetupHelpPreviewTopic: Hashable {
     case buildRoad, buildSettlement, buildCity
     case playerTrade
     case bankTrade(give: ResourceV1, receive: ResourceV1, rate: Int)
+    case score(shown: Int, hidden: Int, total: Int)
+    case longestRoad, largestArmy
 
     init?(mode: GameMode, discard: GameDiscardPanelModel?) {
         switch mode {
@@ -50,6 +52,9 @@ enum SetupHelpPreviewTopic: Hashable {
         case .buildCity: "Building cities"
         case .playerTrade: "Trading with players"
         case .bankTrade: "Trading with the Bank"
+        case .score: "Your score"
+        case .longestRoad: "Longest Road"
+        case .largestArmy: "Largest Army"
         }
     }
     var text: String {
@@ -78,6 +83,12 @@ enum SetupHelpPreviewTopic: Hashable {
             "Upgrading to a city doubles what\nyou collect and adds 1 VP."
         case .playerTrade:
             "Every trade has to include the\nplayer whose turn it is."
+        case .score:
+            "Your VP cards count right away.\nOnly you can see them until you win."
+        case .longestRoad:
+            "The first player to connect five roads\nin one route earns 2 VP."
+        case .largestArmy:
+            "If you’re the first to play three Knights,\nyou earn 2 VP."
         case let .bankTrade(_, _, rate):
             switch rate {
             case 2: "Your port lets you trade two of the\nresource shown instead of four."
@@ -101,6 +112,7 @@ enum SetupHelpPreviewTopic: Hashable {
 struct PreviewHelpButton: View {
     let topic: SetupHelpPreviewTopic
     let animates: Bool
+    var restingColor: Color = GameTheme.surface
     let open: () -> Void
     @State private var seen = false
     @State private var glow = false
@@ -112,7 +124,7 @@ struct PreviewHelpButton: View {
         } label: {
             Text(Image(systemName: "info.circle"))
                 .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(seen ? GameTheme.surface : GameTheme.accent)
+                .foregroundStyle(seen ? restingColor : GameTheme.accent)
                 .shadow(color: GameTheme.accent.opacity(glow && !seen ? 0.72 : 0), radius: 5)
                 .frame(width: 44, height: 44, alignment: .leading)
                 .contentShape(Rectangle())
@@ -237,6 +249,12 @@ struct SetupHelpPreviewPanel: View {
                 PlayerTradeHelpExample(players: players)
             case let .bankTrade(give, receive, rate):
                 BankTradeHelpExample(give: give, receive: receive, rate: rate)
+            case let .score(shown, hidden, total):
+                ScoreHelpExample(shown: shown, hidden: hidden, total: total)
+            case .longestRoad:
+                LongestRoadHelpExample(color: playerColor)
+            case .largestArmy:
+                LargestArmyHelpExample()
             }
             balancedText(topic.text)
                 .font(.body)
@@ -244,7 +262,16 @@ struct SetupHelpPreviewPanel: View {
             if let strategy = topic.strategy {
                 QuickStrategyNote(advice: strategy)
             }
-            if topic == .playerTrade {
+            if case .score = topic {
+                balancedText("You win when you have at least 10 VP\nand it’s your turn.")
+                    .font(.subheadline.weight(.medium))
+            } else if topic == .longestRoad {
+                balancedText("To take the award, build a longer route.\nBranches don’t add together.")
+                    .font(.subheadline.weight(.medium))
+            } else if topic == .largestArmy {
+                balancedText("To take the award, play more Knights\nthan the current holder.")
+                    .font(.subheadline.weight(.medium))
+            } else if topic == .playerTrade {
                 balancedText("You can send an offer to several players,\nbut only one trade goes through.")
                     .font(.subheadline.weight(.medium))
                     .accessibilityIdentifier("uls.setupHelp.offerRule")

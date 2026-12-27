@@ -1621,7 +1621,7 @@ struct GameShellView: View {
         }
         return shell
         #if DEBUG
-        .environment(\.tradeHelpPreview, previewsSetupHelp ? $setupHelpTopic : nil)
+        .environment(\.panelHelpPreview, previewsSetupHelp ? $setupHelpTopic : nil)
         .disabled(setupHelpTopic != nil)
         .accessibilityHidden(setupHelpTopic != nil)
         .overlay {

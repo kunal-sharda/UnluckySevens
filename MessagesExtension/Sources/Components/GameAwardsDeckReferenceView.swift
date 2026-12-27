@@ -3,6 +3,11 @@ import ULS_CoreGame
 
 /// Original deck composition only; never inspects remaining or private cards.
 struct GameAwardsDeckReferenceView: View {
+    private enum Award: String {
+        case road = "Longest Road"
+        case army = "Largest Army"
+    }
+
     @State private var isExpanded = false
     private let deck = makeDeterministicDevDeck(masterSeed: 0)
 
@@ -19,8 +24,8 @@ struct GameAwardsDeckReferenceView: View {
             .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
             .accessibilityIdentifier("uls.buildCosts.extras")
             if isExpanded {
-                award("Longest Road", detail: "At least 5 roads in one continuous route. Branches don’t add together; another player’s settlement or city breaks the route.")
-                award("Largest Army", detail: "Play at least 3 Knights. Knights still in your hand don’t count.")
+                award(.road, detail: "At least 5 roads in one continuous route. Branches don’t add together; another player’s settlement or city breaks the route.")
+                award(.army, detail: "Play at least 3 Knights. Knights still in your hand don’t count.")
                 Text("To take either award, exceed its holder’s count. The holder keeps it on a tie.")
                     .font(.caption).fixedSize(horizontal: false, vertical: true)
                 Divider()
@@ -41,10 +46,13 @@ struct GameAwardsDeckReferenceView: View {
         }
     }
 
-    private func award(_ title: String, detail: String) -> some View {
+    private func award(_ award: Award, detail: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text(title).font(.subheadline.bold())
+                Text(award.rawValue).font(.subheadline.bold())
+                #if DEBUG
+                ReferenceHelpLink(topic: award == .road ? .longestRoad : .largestArmy)
+                #endif
                 Spacer()
                 Text("2 VP").font(.caption.weight(.semibold))
             }

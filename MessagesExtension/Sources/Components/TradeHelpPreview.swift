@@ -2,13 +2,9 @@
 import SwiftUI
 import ULS_CoreGame
 
-extension EnvironmentValues {
-    @Entry var tradeHelpPreview: Binding<SetupHelpPreviewTopic?>? = nil
-}
-
 /// Keep the help control in the panel, above the scrim that covers the normal turn heading.
 struct TradeHelpHeading: ViewModifier {
-    @Environment(\.tradeHelpPreview) private var help
+    @Environment(\.panelHelpPreview) private var help
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let topic: SetupHelpPreviewTopic
 
@@ -75,6 +71,12 @@ struct PlayerTradeHelpExample: View {
     private func seat(_ player: GameInfoPlayerSummary) -> some View {
         VStack(spacing: 5) {
             GamePlayerAvatarView(player: player, size: 42)
+                .overlay {
+                    let tint = player.playerTint
+                    if min(tint.red, tint.green, tint.blue) > 0.7 {
+                        Circle().stroke(GameTheme.felt.opacity(0.62), lineWidth: 1.25)
+                    }
+                }
                 .frame(width: 54, height: 54)
                 .overlay {
                     if player.isCurrentPlayer {

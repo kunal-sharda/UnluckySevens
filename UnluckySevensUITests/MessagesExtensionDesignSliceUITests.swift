@@ -10,6 +10,77 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         expectedTurnActionWellFrame = nil
     }
 
+    func testScoreHelpPreview() throws {
+        openCanonicalPostRollActionFixture()
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let frame = board.frame
+        let initial = gameplayActionEvidenceValue()
+        let done = messages.buttons["uls.setupHelp.close"].firstMatch
+        let close = messages.buttons["uls.playerDetails.close"].firstMatch
+        let score = messages.descendants(matching: .any)["uls.playerDetails.score"].firstMatch
+        let extras = messages.buttons["uls.buildCosts.extras"].firstMatch
+        let scroll = messages.scrollViews["uls.buildCosts.scroll"].firstMatch
+        let costs = messages.buttons["uls.buildCosts.open"].firstMatch
+
+        func link(_ title: String) -> XCUIElement {
+            messages.buttons.matching(NSPredicate(format: "label == %@", "Rules and tips for " + title)).firstMatch
+        }
+
+        func checkTip(_ title: String, _ id: String, scoreValue: String? = nil) {
+            let button = link(title)
+            XCTAssertTrue(button.waitForExistence(timeout: 5))
+            if !button.isHittable && scroll.exists { scroll.swipeUp() }
+            XCTAssertTrue(waitForHittable(button, timeout: 5))
+            XCTAssertGreaterThanOrEqual(button.frame.width, 43.99)
+            XCTAssertGreaterThanOrEqual(button.frame.height, 43.99)
+            button.tap()
+            XCTAssertTrue(waitForHittable(done, timeout: 5))
+            let art = turnElement(identifier: "uls.setupHelp." + id, labels: [])
+            if let scoreValue { XCTAssertEqual(art.value as? String, scoreValue) }
+            let caption = messages.staticTexts["uls.setupHelp.takeaway"].firstMatch
+            XCTAssertTrue(art.exists && caption.exists)
+            XCTAssertLessThan(art.frame.maxY, caption.frame.minY)
+            XCTAssertLessThan(caption.frame.maxY, done.frame.minY)
+            attachScreenshot(named: title)
+            done.tap()
+            XCTAssertTrue(done.waitForNonExistence(timeout: 4))
+            XCTAssertTrue(button.exists)
+        }
+
+        for id in ["alice", "host"] {
+            let seat = turnElement(identifier: "uls.preview.cornerSeat." + id, labels: [])
+            XCTAssertTrue(waitForHittable(seat, timeout: 5))
+            seat.tap()
+            XCTAssertTrue(waitForHittable(close, timeout: 5))
+            XCTAssertFalse(done.exists)
+            if id == "host" {
+                let value = "5 VP, 3 shown, 2 hidden"
+                XCTAssertEqual(score.value as? String, value)
+                checkTip("Your score", "score", scoreValue: value)
+                XCTAssertEqual(score.value as? String, value)
+            } else {
+                XCTAssertFalse(link("Your score").exists)
+                XCTAssertEqual(score.value as? String, "2 VP, shown points")
+            }
+            close.tap()
+            XCTAssertTrue(close.waitForNonExistence(timeout: 5))
+        }
+        XCTAssertTrue(waitForHittable(costs, timeout: 5))
+        costs.tap()
+        XCTAssertTrue(extras.waitForExistence(timeout: 4))
+        if !extras.isHittable { scroll.swipeUp() }
+        extras.tap()
+        XCTAssertFalse(done.exists)
+        checkTip("Longest Road", "longestRoad")
+        XCTAssertEqual(extras.value as? String, "Expanded")
+        checkTip("Largest Army", "largestArmy")
+        XCTAssertEqual(extras.value as? String, "Expanded")
+        messages.buttons["uls.purchase.close"].firstMatch.tap()
+        XCTAssertTrue(waitForHittable(costs, timeout: 5))
+        assertFrame(of: board, matches: frame, message: "Reading tips must preserve the board.")
+        XCTAssertEqual(gameplayActionEvidenceValue(), initial)
+    }
+
     func testTradeHelpPreview() throws {
         openCanonicalPostRollActionFixture()
         let board = turnElement(identifier: "uls.tabletop.board", labels: [])
