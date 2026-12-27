@@ -15,7 +15,25 @@ struct GameBuildCostReferenceView: View {
     let onEnableTip: () -> Void
     let onDisableAll: () -> Void
 
-    var body: some View { compactReference }
+    #if DEBUG
+    @Environment(\.panelHelpPreview) private var help
+    #endif
+
+    var body: some View {
+        #if DEBUG
+        if help != nil {
+            ScrollViewReader { proxy in
+                compactReference {
+                    proxy.scrollTo(GameAwardsDeckReferenceView.anchor, anchor: .top)
+                }
+            }
+        } else {
+            compactReference()
+        }
+        #else
+        compactReference()
+        #endif
+    }
 
     private func piece(_ kind: GameBuildShelfItem.Kind) -> GameTabletopPiecePropView.Kind {
         switch kind { case .buildRoad: .road; case .buildSettlement: .settlement; case .buildCity: .city }
@@ -28,7 +46,7 @@ struct GameBuildCostReferenceView: View {
         (.buildCity, "City", CoreBuildCostsV1.city)
     ]
 
-    private var compactReference: some View {
+    private func compactReference(onExpand: (() -> Void)? = nil) -> some View {
         VStack(spacing: 8) {
             HStack {
                 Text("Build Costs").font(.headline).accessibilityAddTraits(.isHeader)
@@ -66,7 +84,8 @@ struct GameBuildCostReferenceView: View {
                         Spacer(minLength: 4)
                         GameBuildCostRow(cost: CoreBuildCostsV1.developmentCard)
                     }.frame(minHeight: 52)
-                    GameAwardsDeckReferenceView()
+                    GameAwardsDeckReferenceView(playerColor: playerColor, onExpand: onExpand)
+                        .id(GameAwardsDeckReferenceView.anchor)
                 }
             }.scrollBounceBehavior(.basedOnSize)
                 .accessibilityIdentifier("uls.buildCosts.scroll")
