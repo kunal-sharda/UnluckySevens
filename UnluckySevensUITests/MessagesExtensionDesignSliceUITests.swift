@@ -131,10 +131,14 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertFalse(link("Longest Road").exists || link("Largest Army").exists)
         XCTAssertEqual(scroll.staticTexts.matching(NSPredicate(format: "label == '2 VP'")).count, 2)
         XCTAssertLessThan(road.frame.maxY, army.frame.minY)
+        let sharedTitle = scroll.staticTexts["Taking either award"].firstMatch
+        let armyRule = scroll.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Play 3 Knights'")).firstMatch
         let tie = scroll.staticTexts.matching(NSPredicate(format: "label CONTAINS 'wins ties'")).firstMatch
-        XCTAssertTrue(tie.exists)
+        XCTAssertTrue(armyRule.exists && sharedTitle.exists && tie.exists)
+        XCTAssertLessThan(armyRule.frame.maxY, sharedTitle.frame.minY)
+        XCTAssertLessThan(sharedTitle.frame.maxY, tie.frame.minY)
         if capture {
-            XCTAssertLessThanOrEqual(tie.frame.maxY, scroll.frame.maxY + 1)
+            XCTAssertLessThanOrEqual(tie.frame.maxY + 9, scroll.frame.maxY + 1)
             attachScreenshot(named: "Inline awards")
         }
         extras.tap()
