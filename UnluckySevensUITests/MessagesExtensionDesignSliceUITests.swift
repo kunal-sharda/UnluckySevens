@@ -10,6 +10,85 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         expectedTurnActionWellFrame = nil
     }
 
+    func testTradeHelpPreview() throws {
+        openCanonicalPostRollActionFixture()
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let frame = board.frame
+        let initial = gameplayActionEvidenceValue()
+        let trade = turnElement(identifier: "uls.turnObject.trade", labels: ["Trade"])
+        let info = messages.buttons["uls.setupHelp.info"].firstMatch
+        let done = messages.buttons["uls.setupHelp.close"].firstMatch
+        let ports = messages.buttons["uls.setupHelp.ports"].firstMatch
+
+        func openHelp(_ title: String, example: String) {
+            XCTAssertTrue(waitForHittable(info, timeout: 5))
+            XCTAssertTrue(info.label.contains(title), info.label)
+            XCTAssertGreaterThanOrEqual(info.frame.height, 44 - 0.001)
+            XCTAssertGreaterThanOrEqual(info.frame.width, 44 - 0.001)
+            info.tap()
+            XCTAssertTrue(waitForHittable(done, timeout: 5))
+            let illustration = turnElement(identifier: "uls.setupHelp." + example, labels: [])
+            let caption = messages.staticTexts["uls.setupHelp.takeaway"].firstMatch
+            XCTAssertTrue(illustration.exists && caption.exists)
+            XCTAssertLessThan(illustration.frame.maxY, caption.frame.minY)
+            XCTAssertLessThan(caption.frame.maxY, done.frame.minY)
+            attachScreenshot(named: title)
+        }
+
+        func closeTrade(_ id: String) {
+            messages.buttons["uls.physicalTrade." + id].firstMatch.tap()
+            XCTAssertTrue(waitForHittable(trade, timeout: 5))
+            assertFrame(of: board, matches: frame, message: "Trade help must preserve the board.")
+            XCTAssertEqual(gameplayActionEvidenceValue(), initial)
+        }
+
+        trade.tap()
+        messages.buttons["Player Trade"].firstMatch.tap()
+        let give = messages.buttons["Add Wood to Give"].firstMatch
+        let get = messages.buttons["Add Brick to Get"].firstMatch
+        give.tap()
+        get.tap()
+        let giveValue = give.value as? String
+        let getValue = get.value as? String
+        XCTAssertTrue(giveValue?.contains("1 selected") == true && getValue?.contains("1 selected") == true)
+        openHelp("Trading with players", example: "tradePlayers")
+        XCTAssertFalse(ports.exists)
+        XCTAssertTrue(messages.staticTexts["uls.setupHelp.offerRule"].firstMatch.exists)
+        done.tap()
+        XCTAssertTrue(done.waitForNonExistence(timeout: 4))
+        XCTAssertEqual(give.value as? String, giveValue)
+        XCTAssertEqual(get.value as? String, getValue)
+        XCTAssertTrue(messages.buttons["Choose Players"].firstMatch.isEnabled)
+        closeTrade("close")
+
+        trade.tap()
+        messages.buttons["Bank or Port"].firstMatch.tap()
+        let confirm = turnElement(identifier: "uls.physicalTrade.confirmMaritime", labels: [])
+        let position = turnElement(identifier: "uls.physicalTrade.maritimePosition", labels: [])
+        XCTAssertTrue(waitForHittable(confirm, timeout: 5))
+        let first = position.label
+        messages.buttons["uls.physicalTrade.nextMaritime"].firstMatch.tap()
+        let page = position.label
+        let quote = confirm.value as? String
+        XCTAssertNotEqual(first, page)
+        XCTAssertNotNil(quote)
+        openHelp("Trading with the Bank", example: "tradeBank")
+        let generic = messages.descendants(matching: .any)["uls.setupHelp.portAny"].firstMatch
+        let specific = messages.descendants(matching: .any)["uls.setupHelp.portSpecific"].firstMatch
+        XCTAssertFalse(generic.exists || specific.exists)
+        ports.tap()
+        XCTAssertTrue(generic.waitForExistence(timeout: 4) && specific.exists)
+        XCTAssertLessThan(generic.frame.maxY, specific.frame.minY)
+        XCTAssertLessThan(specific.frame.maxY, done.frame.minY)
+        attachScreenshot(named: "Port rates")
+        done.tap()
+        XCTAssertTrue(done.waitForNonExistence(timeout: 4))
+        XCTAssertEqual(position.label, page)
+        XCTAssertEqual(confirm.value as? String, quote)
+        XCTAssertTrue(confirm.isHittable)
+        closeTrade("maritimeClose")
+    }
+
     func testBuildHelpPreview() throws {
         openCanonicalPostRollActionFixture()
         let initial = gameplayActionEvidenceValue()

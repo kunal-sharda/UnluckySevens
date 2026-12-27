@@ -1621,6 +1621,7 @@ struct GameShellView: View {
         }
         return shell
         #if DEBUG
+        .environment(\.tradeHelpPreview, previewsSetupHelp ? $setupHelpTopic : nil)
         .disabled(setupHelpTopic != nil)
         .accessibilityHidden(setupHelpTopic != nil)
         .overlay {
@@ -1639,6 +1640,7 @@ struct GameShellView: View {
                 let opponent = screenModel.gameInfo.players.first { !$0.isLocalPlayer }?.playerTint
                 SetupHelpPreviewPanel(topic: topic, playerColor: physicalPlayerColor,
                                       opponentColor: opponent.map { Color(red: $0.red, green: $0.green, blue: $0.blue) } ?? .blue,
+                                      players: screenModel.gameInfo.players,
                                       order: setupPlacementModel?.order ?? [],
                                       bank: bankTrayModel, developmentDeckCount: screenModel.devDeckCount) {
                     setupHelpTopic = nil

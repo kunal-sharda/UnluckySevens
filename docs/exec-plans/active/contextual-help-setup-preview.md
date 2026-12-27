@@ -33,6 +33,7 @@ Pause for owner visual review before wider production wiring, persistence, final
 | HELP-013 | observable | owner | On-demand road, settlement and city lessons from placement | Native Build journey, inspect three panels, verify dismissal and cancellation without a build | report:build-tips-1 | pass | #55 preview, #13 costs unchanged |
 | HELP-014 | observable | owner | Conversational settlement wording, retaining both rules | Inspect revised settlement in the existing native Build test and assert both lines | report:settlement-copy-1 | pass | #55 preview copy |
 | HELP-015 | observable | owner | Approved single settlement sentence with the existing illustration | Assert the full caption and absence of a second rule, inspect native placement help | report:settlement-approved-1 | pass | #55 preview copy |
+| HELP-016 | observable | owner | On-demand player and Bank trade tips with port details | Native trade draft and paged exchange, inspect three attachments, verify dismissal preserves draft, quote, board and action evidence | report:trade-tips-1 | pass | #55 preview. No #47 closure |
 <!-- verification-contract:end -->
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
@@ -41,6 +42,9 @@ Pause for owner visual review before wider production wiring, persistence, final
 <!-- fresh-review:end -->
 
 ## Living Record and Validation
+- Trading preview passed on the first iPhone 17 Large run. Done preserved the Wood for Brick draft and the second Bank exchange, including its quote and position. Board geometry and gameplay action evidence stayed unchanged. Reviewed all three captures including the expanded 3:1 and 2:1 rows. The white avatar ring is faint on cream. Simulator shutdown verified. No trade submissions, smaller device checks or production integration in this checkpoint.
+
+- Trading review stays standard / checkpointed, DEBUG only. Put info beside the active trade panel heading and keep ports in an optional Bank disclosure. Lock proof to testTradeHelpPreview via canonical generation and the iPhone 17 Large catalog. Open player help after choosing both resources and Bank help on the second exchange. Check that Done preserves selections, quote and position, and that closing both trade panels preserves board geometry and action evidence. Inspect player, Bank and expanded port views. One attempt plus two diagnosed retries, scoped diff, doc freshness and simulator shutdown. No shipping behavior, trade logic, preference or ticket status changes. Stop before integration, fresh review or completion gate.
 
 - settlement-approved-1 passed on iPhone 17 Large. The approved sentence wraps across three lines with no additional caption. The three placement and cancellation checks passed. Verified simulator shutdown. Shipping behavior and owner docs are unchanged.
 

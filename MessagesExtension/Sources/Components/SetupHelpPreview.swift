@@ -7,6 +7,8 @@ enum SetupHelpPreviewTopic: Hashable {
     case discard(hand: [ResourceV1], required: Int)
     case moveRobber, steal
     case buildRoad, buildSettlement, buildCity
+    case playerTrade
+    case bankTrade(give: ResourceV1, receive: ResourceV1, rate: Int)
 
     init?(mode: GameMode, discard: GameDiscardPanelModel?) {
         switch mode {
@@ -46,6 +48,8 @@ enum SetupHelpPreviewTopic: Hashable {
         case .buildRoad: "Building roads"
         case .buildSettlement: "Building settlements"
         case .buildCity: "Building cities"
+        case .playerTrade: "Trading with players"
+        case .bankTrade: "Trading with the Bank"
         }
     }
     var text: String {
@@ -72,6 +76,14 @@ enum SetupHelpPreviewTopic: Hashable {
             "You can build a settlement anywhere\nalong your roads as long as all\nneighboring corners are empty."
         case .buildCity:
             "Upgrading to a city doubles what\nyou collect and adds 1 VP."
+        case .playerTrade:
+            "Every trade has to include the\nplayer whose turn it is."
+        case let .bankTrade(_, _, rate):
+            switch rate {
+            case 2: "Your port lets you trade two of the\nresource shown instead of four."
+            case 3: "Your port lets you trade three\nmatching cards instead of four."
+            default: "You can trade four matching cards\nfor any one resource in the Bank."
+            }
         }
     }
 
@@ -156,6 +168,7 @@ struct SetupHelpPreviewPanel: View {
     let topic: SetupHelpPreviewTopic
     let playerColor: Color
     let opponentColor: Color
+    let players: [GameInfoPlayerSummary]
     let order: [GameSetupPlacementModel.OrderEntry]
     let bank: GameBankTrayModel
     let developmentDeckCount: Int
@@ -220,6 +233,10 @@ struct SetupHelpPreviewPanel: View {
                 SettlementSpacingExample(playerColor: playerColor)
             case .buildCity:
                 ProductionExample(playerColor: playerColor, showsPoints: true)
+            case .playerTrade:
+                PlayerTradeHelpExample(players: players)
+            case let .bankTrade(give, receive, rate):
+                BankTradeHelpExample(give: give, receive: receive, rate: rate)
             }
             balancedText(topic.text)
                 .font(.body)
@@ -227,7 +244,13 @@ struct SetupHelpPreviewPanel: View {
             if let strategy = topic.strategy {
                 QuickStrategyNote(advice: strategy)
             }
-            if topic == .buildRoad {
+            if topic == .playerTrade {
+                balancedText("You can send an offer to several players,\nbut only one trade goes through.")
+                    .font(.subheadline.weight(.medium))
+                    .accessibilityIdentifier("uls.setupHelp.offerRule")
+            } else if case .bankTrade = topic {
+                PortHelpDisclosure(expanded: $expanded)
+            } else if topic == .buildRoad {
                 balancedText("Another player’s settlement or city\nblocks your road at that corner.")
                     .font(.subheadline.weight(.medium))
                     .accessibilityIdentifier("uls.setupHelp.buildRule")

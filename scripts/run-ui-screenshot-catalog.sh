@@ -217,7 +217,7 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
   fi
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.setupHelpPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.bankHelpPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-  if [[ "$TEST_NAME" == testSetupHelpPreview || "$TEST_NAME" == testResourceHelpPreview || "$TEST_NAME" == testBankHelpPreview || "$TEST_NAME" == testSevenHelpPreview || "$TEST_NAME" == testBuildHelpPreview ]]; then
+  if [[ "$TEST_NAME" == testSetupHelpPreview || "$TEST_NAME" == testResourceHelpPreview || "$TEST_NAME" == testBankHelpPreview || "$TEST_NAME" == testSevenHelpPreview || "$TEST_NAME" == testBuildHelpPreview || "$TEST_NAME" == testTradeHelpPreview ]]; then
     /usr/libexec/PlistBuddy -c 'Add :uls.debug.setupHelpPreview bool true' "$PREFERENCES_PATH"
   fi
   if [[ "$TEST_NAME" == testBankHelpPreview ]]; then
