@@ -10,6 +10,48 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         expectedTurnActionWellFrame = nil
     }
 
+    func testBuildCostsAwardsReference() throws {
+        openCanonicalPostRollActionFixture()
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let initialFrame = board.frame
+        let initialAction = gameplayActionEvidenceValue()
+        let costs = messages.buttons["uls.buildCosts.open"].firstMatch
+        XCTAssertTrue(waitForHittable(costs, timeout: 5))
+        costs.tap()
+        let extras = messages.buttons["uls.buildCosts.extras"].firstMatch
+        let scroll = messages.scrollViews["uls.buildCosts.scroll"].firstMatch
+        XCTAssertTrue(extras.waitForExistence(timeout: 5))
+        XCTAssertEqual(extras.value as? String, "Collapsed")
+        attachScreenshot(named: "Build Costs")
+        if !extras.isHittable { scroll.swipeUp() }
+        extras.tap()
+        XCTAssertEqual(extras.value as? String, "Expanded")
+        XCTAssertFalse(messages.buttons["uls.setupHelp.info"].firstMatch.exists)
+        let start = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.86))
+        let end = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.18))
+        start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+        for name in ["Longest Road", "Largest Army"] {
+            XCTAssertTrue(scroll.staticTexts[name].firstMatch.exists)
+        }
+        XCTAssertEqual(scroll.staticTexts.matching(NSPredicate(format: "label == '2 VP'")).count, 2)
+        for rule in ["5 roads", "3 Knights", "on a tie"] {
+            XCTAssertTrue(scroll.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", rule)).firstMatch.exists)
+        }
+        attachScreenshot(named: "Award rules")
+        let last = messages.descendants(matching: .any)["uls.buildCosts.deck.monopoly"].firstMatch
+        if !last.isHittable { scroll.swipeUp() }
+        for (card, count) in [("knight", "14"), ("victoryPoint", "5"), ("roadBuilding", "2"),
+                              ("yearOfPlenty", "2"), ("monopoly", "2")] {
+            let row = messages.descendants(matching: .any)["uls.buildCosts.deck." + card].firstMatch
+            XCTAssertEqual(row.value as? String, count)
+        }
+        attachScreenshot(named: "Original deck")
+        messages.buttons["uls.purchase.close"].firstMatch.tap()
+        XCTAssertTrue(waitForHittable(costs, timeout: 5))
+        assertFrame(of: board, matches: initialFrame, message: "Reading awards must preserve the board.")
+        XCTAssertEqual(gameplayActionEvidenceValue(), initialAction)
+    }
+
     func testScoreHelpPreview() throws {
         openCanonicalPostRollActionFixture()
         let board = turnElement(identifier: "uls.tabletop.board", labels: [])
