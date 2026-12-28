@@ -12,44 +12,12 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
 
     func testBuildCostsAwardsReference() throws {
         openCanonicalPostRollActionFixture()
-        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
-        let initialFrame = board.frame
-        let initialAction = gameplayActionEvidenceValue()
-        let costs = messages.buttons["uls.buildCosts.open"].firstMatch
-        XCTAssertTrue(waitForHittable(costs, timeout: 5))
-        costs.tap()
-        let extras = messages.buttons["uls.buildCosts.extras"].firstMatch
-        let scroll = messages.scrollViews["uls.buildCosts.scroll"].firstMatch
-        XCTAssertTrue(extras.waitForExistence(timeout: 5))
-        XCTAssertEqual(extras.value as? String, "Collapsed")
-        attachScreenshot(named: "Build Costs")
-        if !extras.isHittable { scroll.swipeUp() }
-        extras.tap()
-        XCTAssertEqual(extras.value as? String, "Expanded")
-        XCTAssertFalse(messages.buttons["uls.setupHelp.info"].firstMatch.exists)
-        let start = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.86))
-        let end = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.18))
-        start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
-        for name in ["Longest Road", "Largest Army"] {
-            XCTAssertTrue(scroll.staticTexts[name].firstMatch.exists)
-        }
-        XCTAssertEqual(scroll.staticTexts.matching(NSPredicate(format: "label == '2 VP'")).count, 2)
-        for rule in ["5 roads", "3 Knights", "on a tie"] {
-            XCTAssertTrue(scroll.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", rule)).firstMatch.exists)
-        }
-        attachScreenshot(named: "Award rules")
-        let last = messages.descendants(matching: .any)["uls.buildCosts.deck.monopoly"].firstMatch
-        if !last.isHittable { scroll.swipeUp() }
-        for (card, count) in [("knight", "14"), ("victoryPoint", "5"), ("roadBuilding", "2"),
-                              ("yearOfPlenty", "2"), ("monopoly", "2")] {
-            let row = messages.descendants(matching: .any)["uls.buildCosts.deck." + card].firstMatch
-            XCTAssertEqual(row.value as? String, count)
-        }
-        attachScreenshot(named: "Original deck")
-        messages.buttons["uls.purchase.close"].firstMatch.tap()
-        XCTAssertTrue(waitForHittable(costs, timeout: 5))
-        assertFrame(of: board, matches: initialFrame, message: "Reading awards must preserve the board.")
-        XCTAssertEqual(gameplayActionEvidenceValue(), initialAction)
+        checkBuildCostsAwards(capture: true, captureCosts: true)
+    }
+
+    func testBuildCostsAwardsReferenceLargeText() throws {
+        openCanonicalPostRollActionFixture()
+        checkBuildCostsAwards(capture: false)
     }
 
     func testScoreHelpPreview() throws {
@@ -68,10 +36,6 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let done = messages.buttons["uls.setupHelp.close"].firstMatch
         let close = messages.buttons["uls.playerDetails.close"].firstMatch
         let score = messages.descendants(matching: .any)["uls.playerDetails.score"].firstMatch
-        let extras = messages.buttons["uls.buildCosts.extras"].firstMatch
-        let scroll = messages.scrollViews["uls.buildCosts.scroll"].firstMatch
-        let costs = messages.buttons["uls.buildCosts.open"].firstMatch
-
         func link(_ title: String) -> XCUIElement {
             messages.buttons.matching(NSPredicate(format: "label == %@", "Rules and tips for " + title)).firstMatch
         }
@@ -115,9 +79,25 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             close.tap()
             XCTAssertTrue(close.waitForNonExistence(timeout: 5))
         }
+        assertFrame(of: board, matches: frame, message: "Reading scores must preserve the board.")
+        XCTAssertEqual(gameplayActionEvidenceValue(), initial)
+        checkBuildCostsAwards(capture: capture)
+    }
+
+    private func checkBuildCostsAwards(capture: Bool, captureCosts: Bool = false) {
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let frame = board.frame
+        let initial = gameplayActionEvidenceValue()
+        let done = messages.buttons["uls.setupHelp.close"].firstMatch
+        let extras = messages.buttons["uls.buildCosts.extras"].firstMatch
+        let scroll = messages.scrollViews["uls.buildCosts.scroll"].firstMatch
+        let costs = messages.buttons["uls.buildCosts.open"].firstMatch
+
         XCTAssertTrue(waitForHittable(costs, timeout: 5))
         costs.tap()
         XCTAssertTrue(extras.waitForExistence(timeout: 4))
+        XCTAssertEqual(extras.value as? String, "Collapsed")
+        if captureCosts { attachScreenshot(named: "Build Costs") }
         if !extras.isHittable || extras.frame.maxY > scroll.frame.maxY { scroll.swipeUp() }
         XCTAssertTrue(waitForHittable(extras, timeout: 5))
         extras.tap()
@@ -128,7 +108,8 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(waitForHittable(road, timeout: 5))
         XCTAssertLessThanOrEqual(extras.frame.minY, scroll.frame.minY + 22)
         XCTAssertGreaterThanOrEqual(extras.frame.minY, scroll.frame.minY - 1)
-        XCTAssertFalse(link("Longest Road").exists || link("Largest Army").exists)
+        XCTAssertFalse(scroll.buttons["uls.setupHelp.info"].firstMatch.exists)
+        XCTAssertTrue(scroll.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Connect 5 roads'")).firstMatch.exists)
         XCTAssertEqual(scroll.staticTexts.matching(NSPredicate(format: "label == '2 VP'")).count, 2)
         XCTAssertLessThan(road.frame.maxY, army.frame.minY)
         let sharedTitle = scroll.staticTexts["Taking either award"].firstMatch
@@ -155,6 +136,8 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             let row = messages.descendants(matching: .any)["uls.buildCosts.deck." + card].firstMatch
             XCTAssertEqual(row.value as? String, count)
         }
+        XCTAssertTrue(scroll.staticTexts["Starting deck"].firstMatch.exists)
+        XCTAssertTrue(scroll.staticTexts["25 cards"].firstMatch.exists)
         if capture { attachScreenshot(named: "Starting deck") }
         messages.buttons["uls.purchase.close"].firstMatch.tap()
         XCTAssertTrue(waitForHittable(costs, timeout: 5))
@@ -3520,8 +3503,8 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         }
         XCTAssertTrue(messages.staticTexts["Longest Road"].firstMatch.exists)
         XCTAssertTrue(messages.staticTexts["Largest Army"].firstMatch.exists)
-        XCTAssertTrue(messages.staticTexts.matching(NSPredicate(format: "label CONTAINS 'At least 5 roads'")).firstMatch.exists)
-        XCTAssertTrue(messages.staticTexts.matching(NSPredicate(format: "label CONTAINS 'at least 3 Knights'")).firstMatch.exists)
+        XCTAssertTrue(messages.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Connect 5 roads'")).firstMatch.exists)
+        XCTAssertTrue(messages.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Play 3 Knights'")).firstMatch.exists)
         XCTAssertEqual(reference.staticTexts.matching(NSPredicate(format: "label == '2 VP'")).count, 2)
         XCTAssertTrue(wood.exists)
         XCTAssertLessThanOrEqual(reference.frame.maxY, wood.frame.minY)

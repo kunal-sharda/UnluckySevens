@@ -10,12 +10,12 @@ struct GameAwardsDeckReferenceView: View {
 
     static let anchor = "buildCosts.awards"
     let playerColor: Color
-    let onExpand: (() -> Void)?
+    let onExpand: () -> Void
     @State private var isExpanded = false
     private let deck = makeDeterministicDevDeck(masterSeed: 0)
 
     var body: some View {
-        VStack(alignment: .leading, spacing: onExpand == nil ? 12 : 8) {
+        VStack(alignment: .leading, spacing: 8) {
             Divider()
             Button { isExpanded.toggle() } label: {
                 HStack {
@@ -27,44 +27,20 @@ struct GameAwardsDeckReferenceView: View {
             .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
             .accessibilityIdentifier("uls.buildCosts.extras")
             if isExpanded {
-                #if DEBUG
-                if let onExpand {
-                    illustratedAwards.onAppear(perform: onExpand)
-                } else {
-                    standardAwards
-                }
-                #else
-                standardAwards
-                #endif
-                VStack(spacing: onExpand == nil ? 6 : 9) {
+                illustratedAwards.onAppear(perform: onExpand)
+                VStack(spacing: 9) {
                     category("Knights", card: .knight)
                     category("Victory Points", card: .victoryPoint)
                     category("Road Building", card: .roadBuilding)
                     category("Year of Plenty", card: .yearOfPlenty)
                     category("Monopoly", card: .monopoly)
                 }
-                .foregroundStyle(onExpand == nil ? GameTheme.felt : GameTheme.ink)
-                .padding(.bottom, onExpand == nil ? 0 : 8)
+                .foregroundStyle(GameTheme.ink)
+                .padding(.bottom, 8)
             }
         }
     }
 
-    @ViewBuilder
-    private var standardAwards: some View {
-        award(.road, detail: "At least 5 roads in one continuous route. Branches don’t add together; another player’s settlement or city breaks the route.")
-        award(.army, detail: "Play at least 3 Knights. Knights still in your hand don’t count.")
-        Text("To take either award, exceed its holder’s count. The holder keeps it on a tie.")
-            .font(.caption).fixedSize(horizontal: false, vertical: true)
-        Divider()
-        HStack {
-            Text("Development deck").font(.subheadline.bold())
-            Spacer()
-            Text("\(deck.count) cards").font(.caption)
-        }
-        Text("Original totals").font(.caption)
-    }
-
-    #if DEBUG
     private var illustratedAwards: some View {
         VStack(alignment: .leading, spacing: 11) {
             illustratedAward(.road, detail: "Connect 5 roads in a row. Don’t count side branches. Another player’s settlement or city can break your route.")
@@ -142,37 +118,23 @@ struct GameAwardsDeckReferenceView: View {
             }
         }
     }
-    #endif
-
-    private func award(_ award: Award, detail: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(award.rawValue).font(.subheadline.bold())
-                Spacer()
-                Text("2 VP").font(.caption.weight(.semibold))
-            }
-            Text(detail).font(.caption).fixedSize(horizontal: false, vertical: true)
-        }
-    }
 
     private func category(_ name: String, card: DevCardV1) -> some View {
         let count = deck.filter { $0 == card }.count
         return HStack {
-            #if DEBUG
-            if onExpand != nil, let kind = GameDevCardVisualKind(rawValue: card.rawValue) {
+            if let kind = GameDevCardVisualKind(rawValue: card.rawValue) {
                 Image(systemName: kind.systemImage)
                     .foregroundStyle(GamePhysicalTurnPalette.devCardFill)
                     .saturation(1.25)
                     .contrast(1.15)
                     .frame(width: 22)
             }
-            #endif
             Text(name)
             Spacer()
             Text("\(count)").monospacedDigit()
-                .fontWeight(onExpand == nil ? nil : .bold)
+                .fontWeight(.bold)
         }
-        .font(onExpand == nil ? .caption : .subheadline)
+        .font(.subheadline)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(name)
         .accessibilityValue("\(count)")

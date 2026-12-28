@@ -15,24 +15,12 @@ struct GameBuildCostReferenceView: View {
     let onEnableTip: () -> Void
     let onDisableAll: () -> Void
 
-    #if DEBUG
-    @Environment(\.panelHelpPreview) private var help
-    #endif
-
     var body: some View {
-        #if DEBUG
-        if help != nil {
-            ScrollViewReader { proxy in
-                compactReference {
-                    proxy.scrollTo(GameAwardsDeckReferenceView.anchor, anchor: .top)
-                }
+        ScrollViewReader { proxy in
+            compactReference {
+                proxy.scrollTo(GameAwardsDeckReferenceView.anchor, anchor: .top)
             }
-        } else {
-            compactReference()
         }
-        #else
-        compactReference()
-        #endif
     }
 
     private func piece(_ kind: GameBuildShelfItem.Kind) -> GameTabletopPiecePropView.Kind {
@@ -46,7 +34,7 @@ struct GameBuildCostReferenceView: View {
         (.buildCity, "City", CoreBuildCostsV1.city)
     ]
 
-    private func compactReference(onExpand: (() -> Void)? = nil) -> some View {
+    private func compactReference(onExpand: @escaping () -> Void) -> some View {
         VStack(spacing: 8) {
             HStack {
                 Text("Build Costs").font(.headline).accessibilityAddTraits(.isHeader)
