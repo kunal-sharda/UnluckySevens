@@ -1,6 +1,9 @@
 /// Stable device-local categories for implemented contextual tutorials.
 enum GameTutorialTip: String, CaseIterable, Identifiable {
-    case buildCosts
+    case firstSettlement
+    case secondSettlement
+    case discard
+    case moveRobber
     case devPurchase
     case actionCardTiming
     case victoryPointScoring
@@ -9,9 +12,12 @@ enum GameTutorialTip: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .buildCosts: "Building costs"
-        case .devPurchase: "Buying Dev Cards"
-        case .actionCardTiming: "When to play Dev Cards"
+        case .firstSettlement: "Your first settlement"
+        case .secondSettlement: "Your second settlement"
+        case .discard: "Discarding on a seven"
+        case .moveRobber: "Moving the robber"
+        case .devPurchase: "Bank and Development Cards"
+        case .actionCardTiming: "Playing Development Cards"
         case .victoryPointScoring: "Victory Point cards"
         }
     }

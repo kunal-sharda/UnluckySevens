@@ -41,9 +41,7 @@ struct GamePlayerDetailsView: View {
                     .accessibilityLabel(model.player.isLocalPlayer ? "Your score" : "Shown score")
                     .accessibilityValue(scoreDescription)
                     .accessibilityIdentifier("uls.playerDetails.score")
-                    #if DEBUG
                     .modifier(ScoreHelpLink(model: model))
-                    #endif
                     HStack(spacing: 20) {
                         Label("\(model.player.resourceCardCount) resources", systemImage: "rectangle.stack")
                         Label("\(model.player.developmentCardCount) dev cards held", systemImage: "rectangle.portrait")

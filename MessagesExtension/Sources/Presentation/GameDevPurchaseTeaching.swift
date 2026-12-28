@@ -13,9 +13,3 @@ struct GameDevPurchaseTeachingContext: Equatable {
         return Self(gameID: state.gameId, turnID: "\(state.currentPlayer):\(rollState)")
     }
 }
-
-struct GameDevTeachingRequest: Equatable {
-    let context: GameDevPurchaseTeachingContext?
-    let canBuy: Bool
-    let isBusy: Bool
-}

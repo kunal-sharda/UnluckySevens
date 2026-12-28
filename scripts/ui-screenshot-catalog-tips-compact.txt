@@ -1,0 +1,1 @@
+testCompactSetupHelp|setup-placement|host

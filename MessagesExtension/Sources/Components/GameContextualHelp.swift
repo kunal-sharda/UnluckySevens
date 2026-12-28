@@ -1,8 +1,12 @@
-#if DEBUG
 import SwiftUI
 import ULS_CoreGame
 
-enum SetupHelpPreviewTopic: Hashable {
+extension EnvironmentValues {
+    @Entry var helpPreferences: AppPreferences? = nil
+}
+
+enum GameHelpTopic: Hashable {
+    case development
     case settlement, road, secondSettlement, production, bank
     case discard(hand: [ResourceV1], required: Int)
     case moveRobber, steal
@@ -20,8 +24,8 @@ enum SetupHelpPreviewTopic: Hashable {
             guard case let .publishDiscard(required, chips) = discard?.action else { return nil }
             self = .discard(hand: chips.flatMap { Array(repeating: $0.resource, count: $0.count) },
                             required: required)
-        case .robberMove: self = .moveRobber
-        case .robberVictim: self = .steal
+        case .robberMove, .devCardKnightMove: self = .moveRobber
+        case .robberVictim, .devCardKnightVictim: self = .steal
         default: return nil
         }
     }
@@ -36,8 +40,37 @@ enum SetupHelpPreviewTopic: Hashable {
         }
     }
 
+    var lesson: GameTutorialTip? {
+        switch self {
+        case .settlement: .firstSettlement
+        case .secondSettlement: .secondSettlement
+        case .discard: .discard
+        case .moveRobber: .moveRobber
+        case .bank: .devPurchase
+        default: nil
+        }
+    }
+
+    var cueID: String {
+        if let lesson { return lesson.rawValue }
+        switch self {
+        case .road: return "setupRoad"
+        case .production: return "production"
+        case .buildRoad: return "buildRoad"
+        case .buildCity: return "buildCity"
+        case .buildSettlement: return "buildSettlement"
+        case .steal: return "steal"
+        case .bankTrade: return "bankTrade"
+        case .playerTrade: return "playerTrade"
+        case .score: return "score"
+        case .development: return "development"
+        default: return title
+        }
+    }
+
     var title: String {
         switch self {
+        case .development: "Development Cards"
         case .settlement: "Your first settlement"
         case .road: "Your first road"
         case .secondSettlement: "Your second settlement"
@@ -56,6 +89,8 @@ enum SetupHelpPreviewTopic: Hashable {
     }
     var text: String {
         switch self {
+        case .development:
+            "New action cards are ready next turn. You can play one per turn, before or after you roll."
         case .settlement:
             "More dots mean better odds."
         case .road:
@@ -102,22 +137,29 @@ enum SetupHelpPreviewTopic: Hashable {
     }
 }
 
-struct PreviewHelpButton: View {
-    let topic: SetupHelpPreviewTopic
+struct GameHelpButton: View {
+    let topic: GameHelpTopic
     let animates: Bool
-    var restingColor: Color = GameTheme.surface
+    var onPaper = false
+    private var restingColor: Color { onPaper ? GameTheme.felt : GameTheme.surface }
+    private var cueColor: Color {
+        onPaper ? Color(red: 0.62, green: 0.36, blue: 0.08) : GameTheme.accent
+    }
     let open: () -> Void
-    @State private var seen = false
+    @Environment(\.helpPreferences) private var preferences
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var seen = true
     @State private var glow = false
 
     var body: some View {
         Button {
             seen = true
+            if let lesson = topic.lesson { preferences?.markRead(lesson) }
             open()
         } label: {
             Text(Image(systemName: "info.circle"))
                 .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(seen ? restingColor : GameTheme.accent)
+                .foregroundStyle(seen ? restingColor : cueColor)
                 .shadow(color: GameTheme.accent.opacity(glow && !seen ? 0.72 : 0), radius: 5)
                 .frame(width: 44, height: 44, alignment: .leading)
                 .contentShape(Rectangle())
@@ -125,8 +167,12 @@ struct PreviewHelpButton: View {
         .accessibilityLabel("Rules and tips for " + topic.title)
         .accessibilityValue(seen ? "" : "New tip available")
         .accessibilityIdentifier("uls.setupHelp.info")
-        .task {
-            guard animates, !seen else { return }
+        .task(id: preferences == nil ? nil : topic.cueID) {
+            seen = true
+            glow = false
+            guard let preferences, preferences.claimCue(topic.cueID) else { return }
+            seen = false
+            guard animates, !preferences.skipsAnimations, !reduceMotion else { return }
             withAnimation(.easeInOut(duration: 0.75).repeatCount(2, autoreverses: true)) {
                 glow = true
             }
@@ -134,10 +180,10 @@ struct PreviewHelpButton: View {
     }
 }
 
-struct SetupHelpPreviewHeader: View {
+struct GameHelpHeader: View {
     let title: String
     var isSetup = true
-    let topic: SetupHelpPreviewTopic
+    let topic: GameHelpTopic
     let animates: Bool
     let settings: () -> Void
     let open: () -> Void
@@ -155,7 +201,7 @@ struct SetupHelpPreviewHeader: View {
                     .minimumScaleFactor(0.74)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier(isSetup ? "uls.setup.status" : "uls.turn.status")
-                PreviewHelpButton(topic: topic, animates: animates, open: open)
+                GameHelpButton(topic: topic, animates: animates, open: open)
             }
             .padding(.leading, 44)
             .padding(.trailing, 20)
@@ -169,14 +215,15 @@ struct SetupHelpPreviewHeader: View {
     }
 }
 
-struct SetupHelpPreviewPanel: View {
-    let topic: SetupHelpPreviewTopic
+struct GameHelpPanel: View {
+    let topic: GameHelpTopic
     let playerColor: Color
     let opponentColor: Color
     let players: [GameInfoPlayerSummary]
     let order: [GameSetupPlacementModel.OrderEntry]
     let bank: GameBankTrayModel
     let developmentDeckCount: Int
+    let disable: (() -> Void)?
     let close: () -> Void
     @State private var expanded = false
 
@@ -188,18 +235,12 @@ struct SetupHelpPreviewPanel: View {
                     explanation.fixedSize(horizontal: false, vertical: true)
                     ScrollView { explanation }.scrollBounceBehavior(.basedOnSize)
                 }
-                Button(action: close) {
-                    Text("Done")
-                        .font(.headline)
-                        .foregroundStyle(GameTheme.surface)
-                        .frame(maxWidth: .infinity, minHeight: 46)
-                        .background(GameTheme.felt, in: RoundedRectangle(cornerRadius: 9))
-                }
-                .accessibilityIdentifier("uls.setupHelp.close")
+                GameHelpActions(close: close, disable: disable)
             }
             .buttonStyle(.plain)
             .foregroundStyle(GameTheme.felt)
-            .padding(22)
+            .padding([.horizontal, .top], 22)
+            .padding(.bottom, disable == nil ? 22 : 10)
             .frame(maxWidth: 350)
             .background(GameTheme.surface, in: RoundedRectangle(cornerRadius: 16))
             .padding(20)
@@ -216,6 +257,8 @@ struct SetupHelpPreviewPanel: View {
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
             switch topic {
+            case .development:
+                EmptyView()
             case .settlement:
                 SetupRollComparison()
             case .road:
@@ -251,7 +294,12 @@ struct SetupHelpPreviewPanel: View {
             if let strategy = topic.strategy {
                 QuickStrategyNote(advice: strategy)
             }
-            if case .score = topic {
+            if topic == .development {
+                ForEach(GameDevCardVisualKind.allCases) { kind in
+                    Divider()
+                    GameDevelopmentEffect(kind: kind, compact: true)
+                }
+            } else if case .score = topic {
                 balancedText("You win when you have at least 10 VP\nand it’s your turn.")
                     .font(.subheadline.weight(.medium))
             } else if topic == .playerTrade {
@@ -790,4 +838,29 @@ private struct SetupOrderExample: View {
         .fixedSize()
     }
 }
-#endif
+
+struct GameHelpActions: View {
+    let close: () -> Void
+    let disable: (() -> Void)?
+    var isDraw = false
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Button(action: close) {
+                Text(disable == nil ? "Done" : "Got it")
+                    .font(.headline)
+                    .foregroundStyle(GameTheme.surface)
+                    .frame(maxWidth: .infinity, minHeight: 46)
+                    .background(GameTheme.felt, in: RoundedRectangle(cornerRadius: 9))
+            }
+            .accessibilityIdentifier(isDraw ? "uls.tutorial.devTiming.dismiss" : "uls.setupHelp.close")
+            if let disable {
+                Button("Turn off tips", action: disable)
+                    .font(.subheadline.weight(.medium))
+                    .frame(minHeight: 44)
+                    .accessibilityIdentifier(isDraw ? "uls.tutorial.devTiming.disableTutorials" : "uls.setupHelp.disable")
+            }
+        }
+        .buttonStyle(.plain)
+    }
+}

@@ -3,17 +3,8 @@ import ULS_CoreGame
 
 /// Read-only reference; costs come from Core independently of current build eligibility.
 struct GameBuildCostReferenceView: View {
-    let items: [GameBuildShelfItem]
     let playerColor: Color
-    let canBuy: Bool
-    let buyUnavailableReason: String?
-    let showsTutorialControls: Bool
-    let onBuild: (GameBuildShelfItem.Kind) -> Void
-    let onDev: () -> Void
     let onClose: () -> Void
-    let onDisableTip: () -> Void
-    let onEnableTip: () -> Void
-    let onDisableAll: () -> Void
 
     var body: some View {
         ScrollViewReader { proxy in

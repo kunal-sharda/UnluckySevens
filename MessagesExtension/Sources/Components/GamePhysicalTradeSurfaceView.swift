@@ -145,9 +145,7 @@ struct GamePhysicalTradeSurfaceView: View {
                 Text(draft.isCounter ? "Counter Trade" : "Player Trade")
                     .font(.headline)
                     .foregroundStyle(GamePhysicalTurnPalette.primaryText)
-                    #if DEBUG
                     .modifier(TradeHelpHeading(topic: .playerTrade))
-                    #endif
                     .frame(maxWidth: .infinity)
 
                 HStack {
@@ -566,9 +564,7 @@ struct GamePhysicalTradeSurfaceView: View {
                 Text("Bank or Port Trade")
                     .font(.headline)
                     .foregroundStyle(GamePhysicalTurnPalette.primaryText)
-                    #if DEBUG
                     .modifier(TradeHelpHeading(quote: selectedMaritimeOption))
-                    #endif
 
                 HStack {
                     Button("Back", systemImage: "chevron.left", action: onBack)

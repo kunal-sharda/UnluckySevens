@@ -25,11 +25,18 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
     }
 
     func testScoreHelpPreviewLargeText() throws {
-        checkScoreAndAwards(capture: false)
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "End turn action")
+        hideUXLabChromeWithoutChangingFixture()
+        verifyPersonalScoreAndAwards(capture: false)
     }
 
     private func checkScoreAndAwards(capture: Bool) {
         openCanonicalPostRollActionFixture()
+        verifyPersonalScoreAndAwards(capture: capture)
+    }
+
+    private func verifyPersonalScoreAndAwards(capture: Bool) {
         let board = turnElement(identifier: "uls.tabletop.board", labels: [])
         let frame = board.frame
         let initial = gameplayActionEvidenceValue()
@@ -108,7 +115,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(waitForHittable(road, timeout: 5))
         XCTAssertLessThanOrEqual(extras.frame.minY, scroll.frame.minY + 22)
         XCTAssertGreaterThanOrEqual(extras.frame.minY, scroll.frame.minY - 1)
-        XCTAssertFalse(scroll.buttons["uls.setupHelp.info"].firstMatch.exists)
+        XCTAssertFalse(scroll.buttons["Rules and tips for Longest Road"].firstMatch.exists)
         XCTAssertTrue(scroll.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Connect 5 roads'")).firstMatch.exists)
         XCTAssertEqual(scroll.staticTexts.matching(NSPredicate(format: "label == '2 VP'")).count, 2)
         XCTAssertLessThan(road.frame.maxY, army.frame.minY)
@@ -139,6 +146,23 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(scroll.staticTexts["Starting deck"].firstMatch.exists)
         XCTAssertTrue(scroll.staticTexts["25 cards"].firstMatch.exists)
         if capture { attachScreenshot(named: "Starting deck") }
+        let rules = scroll.buttons["uls.setupHelp.info"].firstMatch
+        if !rules.isHittable, rules.frame.minY < scroll.frame.minY {
+            let start = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
+            let end = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+            start.press(forDuration: 0.15, thenDragTo: end)
+        }
+        XCTAssertTrue(waitForHittable(rules, timeout: 5))
+        if !capture { attachScreenshot(named: "Starting deck help control") }
+        rules.tap()
+        XCTAssertTrue(waitForHittable(done, timeout: 4))
+        if !capture { attachScreenshot(named: "Manual Development Cards") }
+        for name in ["Knight", "Monopoly", "Year of Plenty", "Road Building", "Victory Point"] {
+            XCTAssertTrue(messages.staticTexts[name].firstMatch.exists, name)
+        }
+        done.tap()
+        XCTAssertTrue(done.waitForNonExistence(timeout: 4))
+        XCTAssertEqual(extras.value as? String, "Expanded")
         messages.buttons["uls.purchase.close"].firstMatch.tap()
         XCTAssertTrue(waitForHittable(costs, timeout: 5))
         assertFrame(of: board, matches: frame, message: "Reading tips must preserve the board.")
@@ -147,6 +171,10 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
 
     func testTradeHelpPreview() throws {
         openCanonicalPostRollActionFixture()
+        try verifyTradeHelp()
+    }
+
+    private func verifyTradeHelp() throws {
         let board = turnElement(identifier: "uls.tabletop.board", labels: [])
         let frame = board.frame
         let initial = gameplayActionEvidenceValue()
@@ -226,6 +254,10 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
 
     func testBuildHelpPreview() throws {
         openCanonicalPostRollActionFixture()
+        try verifyBuildHelp()
+    }
+
+    private func verifyBuildHelp() throws {
         let initial = gameplayActionEvidenceValue()
         let board = turnElement(identifier: "uls.tabletop.board", labels: [])
         let info = messages.buttons["uls.setupHelp.info"].firstMatch
@@ -277,6 +309,85 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             XCTAssertTrue(waitForHittable(turnElement(identifier: "uls.turnObject.build", labels: ["Build"]), timeout: 5))
             XCTAssertEqual(gameplayActionEvidenceValue(), initial)
         }
+    }
+
+    private func acknowledgeFirstTip(_ title: String, disable: Bool = false) {
+        let close = messages.buttons["uls.setupHelp.close"].firstMatch
+        XCTAssertTrue(waitForHittable(close, timeout: 6), title)
+        XCTAssertEqual(close.label, "Got it")
+        XCTAssertTrue(messages.staticTexts[title].firstMatch.exists)
+        let turnOff = messages.buttons["uls.setupHelp.disable"].firstMatch
+        XCTAssertTrue(turnOff.isHittable)
+        attachScreenshot(named: "First time " + title)
+        (disable ? turnOff : close).tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 4))
+    }
+
+    func testCompactSetupHelp() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Setup placement")
+        hideUXLabChromeWithoutChangingFixture()
+        acknowledgeFirstTip("Your first settlement", disable: true)
+        verifySetupHelpPreview(isRoad: false)
+        let first = messages.staticTexts["uls.setup.orderLabel"].firstMatch
+        let count = messages.staticTexts["uls.setup.orderCount"].firstMatch
+        XCTAssertTrue(first.exists && count.exists)
+        XCTAssertEqual(count.label, "1 / 6")
+        XCTAssertGreaterThanOrEqual(first.frame.minX, messages.frame.minX + 4)
+        XCTAssertLessThanOrEqual(count.frame.maxX, messages.frame.maxX - 4)
+        attachScreenshot(named: "Compact setup order")
+    }
+
+    func testManualTableHelp() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "End turn action")
+        hideUXLabChromeWithoutChangingFixture()
+        verifyResourceHelp(isSetup: false)
+        try verifyBuildHelp()
+        try verifyTradeHelp()
+        verifyPersonalScoreAndAwards(capture: true)
+    }
+
+    func testManualSetupHelp() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Setup placement")
+        hideUXLabChromeWithoutChangingFixture()
+        verifySetupHelpPreview(isRoad: false)
+        restoreUXLabChrome()
+        activateUXLabQuickState(title: "Setup Road", identifier: "uls.uxLab.cleanShot.setupRoadPlacement")
+        verifySetupHelpPreview(isRoad: true)
+        restoreUXLabChrome()
+        activateUXLabQuickState(title: "Second Settlement", identifier: "uls.uxLab.cleanShot.secondSettlement")
+        verifyResourceHelp(isSetup: true)
+    }
+
+    func testAutomaticSetupTeaching() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Setup placement")
+        hideUXLabChromeWithoutChangingFixture()
+        acknowledgeFirstTip("Your first settlement")
+        restoreUXLabChrome()
+        activateUXLabQuickState(title: "Setup Road", identifier: "uls.uxLab.cleanShot.setupRoadPlacement")
+        verifySetupHelpPreview(isRoad: true)
+        restoreUXLabChrome()
+        loadCleanSetupGameplaySlice()
+        XCTAssertFalse(messages.buttons["uls.setupHelp.close"].waitForExistence(timeout: 2))
+        XCTAssertTrue(messages.buttons["uls.setupHelp.info"].firstMatch.isHittable)
+        XCTAssertEqual(messages.buttons["uls.setupHelp.info"].firstMatch.value as? String ?? "", "")
+        restoreUXLabChrome()
+        activateUXLabQuickState(title: "Second Settlement", identifier: "uls.uxLab.cleanShot.secondSettlement")
+        verifyAutomaticBankDiscovery()
+    }
+
+    func testAutomaticSevenTeaching() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Nine-card discard")
+        hideUXLabChromeWithoutChangingFixture()
+        acknowledgeFirstTip("Discarding on a seven")
+        restoreUXLabChrome()
+        activateUXLabQuickState(title: "Robber Move", identifier: "uls.uxLab.cleanShot.robberMove")
+        acknowledgeFirstTip("Moving the robber", disable: true)
+        verifySevenHelp("robber", title: "Moving the robber")
     }
 
     func testSevenHelpPreview() throws {
@@ -342,7 +453,11 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         openUnluckySevensExtension()
         waitForUXLabChrome()
         activateUXLabQuickState(title: "Second Settlement", identifier: "uls.uxLab.cleanShot.secondSettlement")
-        verifyResourceHelp(isSetup: true)
+        verifyAutomaticBankDiscovery()
+    }
+
+    private func verifyAutomaticBankDiscovery() {
+        acknowledgeFirstTip("Your second settlement")
         restoreUXLabChrome()
         loadDirectGameplayActionFixture(identifier: "uls.uxLab.cleanShot.endTurnAction.direct",
                                         label: "Clean end turn action")
@@ -511,6 +626,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         close.tap()
         XCTAssertTrue(close.waitForNonExistence(timeout: 4))
         XCTAssertTrue(info.isHittable)
+        XCTAssertEqual(info.value as? String ?? "", "")
         assertFrame(of: board, matches: frame, message: "Help should preserve the playable board.")
         XCTAssertEqual(gameplayActionEvidenceValue(), before)
     }
@@ -4819,8 +4935,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Development Card tips")
         prepareExpandedScreenshot()
-        let teachingClose = messages.buttons["uls.purchase.close"].firstMatch
-        if teachingClose.waitForExistence(timeout: 2) { teachingClose.tap() }
+        acknowledgeFirstTip("Bank and Development Cards")
         let board = turnElement(identifier: "uls.tabletop.board", labels: [])
         XCTAssertTrue(board.waitForExistence(timeout: 4))
         let boardFrame = board.frame
@@ -4870,15 +4985,14 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         draw(14, inventory: "k:2, m:1, yop:1, rb:0, vp:1", title: "Year of Plenty",
              effect: "Take any two resources from the Bank. You can take two of the same kind.", capture: true)
         draw(15, inventory: "k:2, m:1, yop:1, rb:1, vp:1", title: "Road Building",
-             effect: "Build up to two roads for free. The usual placement rules still apply.", capture: true)
+             effect: "Build two roads for free. The usual placement rules still apply.", capture: true)
     }
 
     func testDevPurchaseTeachingCadence() throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Dev purchase cadence")
         prepareExpandedScreenshot()
-        let teachingClose = messages.buttons["uls.purchase.close"].firstMatch
-        if teachingClose.waitForExistence(timeout: 2) { teachingClose.tap() }
+        acknowledgeFirstTip("Bank and Development Cards")
         let board = turnElement(identifier: "uls.tabletop.board", labels: [])
         XCTAssertTrue(board.waitForExistence(timeout: 4))
         let boardFrame = board.frame
@@ -4899,7 +5013,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             XCTAssertTrue(after.contains("rev=\(expectedRevision)"), after)
             XCTAssertTrue(after.contains("status=Published dev-card purchase"), after)
             XCTAssertTrue(after.contains(newInventory), after)
-            XCTAssertEqual(board.frame, boardFrame, "A purchase must preserve board geometry.")
+            // The modal hides the table from VoiceOver. Compare its frame again on dismissal.
             attachGameplayActionEvidence(name: "Dev purchase revision \(expectedRevision)", before: before, after: after)
             return after
         }
@@ -4911,6 +5025,8 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(general.exists, "The first purchased type must include general Dev guidance.")
         attachScreenshot(named: "Dev cadence 01 - First Knight with general guidance")
         dismiss.tap()
+        XCTAssertTrue(dismiss.waitForNonExistence(timeout: 4))
+        XCTAssertEqual(board.frame, boardFrame)
         XCTAssertEqual(gameplayActionEvidenceValue(), first, "Dismissing teaching must not publish.")
 
         let second = purchase(expectedRevision: 11, newInventory: "/new:k:2, m:0, yop:0, rb:0, vp:1")
@@ -4934,7 +5050,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertFalse(general.exists, "A later new type must show only its effect.")
         let effect = messages.descendants(matching: .any)["uls.tutorial.devTiming.explanation"].firstMatch
         XCTAssertTrue(effect.exists)
-        XCTAssertEqual(effect.label, "Choose a resource and take all cards of that type from the other players.")
+        XCTAssertEqual(effect.label, "Pick a resource. Everyone else gives you all their cards of that type.")
         attachScreenshot(named: "Dev cadence 03 - New Monopoly effect only")
         dismiss.tap()
         XCTAssertEqual(gameplayActionEvidenceValue(), third, "Later teaching dismissal must not publish.")
@@ -4945,8 +5061,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         openUnluckySevensExtension()
         waitForUXLabChrome()
         loadTurnGameplaySlice()
-        let teachingClose = messages.buttons["uls.purchase.close"].firstMatch
-        if teachingClose.waitForExistence(timeout: 2) { teachingClose.tap() }
+        acknowledgeFirstTip("Bank and Development Cards")
 
         let before = gameplayActionEvidenceValue()
         let board = turnElement(identifier: "uls.tabletop.board", labels: [])
@@ -4976,7 +5091,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         attachGameplayActionEvidence(name: "Buy Dev Card", before: before, after: after)
         let gotIt = messages.buttons["uls.tutorial.devTiming.dismiss"].firstMatch
         XCTAssertTrue(waitForHittable(gotIt, timeout: 4))
-        XCTAssertTrue(messages.buttons["uls.tutorial.devTiming.disableTip"].firstMatch.exists)
+        XCTAssertFalse(messages.buttons["uls.tutorial.devTiming.disableTip"].firstMatch.exists)
         XCTAssertTrue(messages.buttons["uls.tutorial.devTiming.disableTutorials"].firstMatch.exists)
         if captureTiming { attachScreenshot(named: "New Dev Card timing") }
         gotIt.tap()
@@ -5013,58 +5128,10 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             proof.lifetime = .keepAlways
             add(proof)
         }
-        let before = gameplayActionEvidenceValue()
-        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
         let host = turnElement(identifier: "uls.tabletop.boardHost", labels: [])
-        let frame = board.frame
         let mount = boardMountIdentity(of: host)
-        turnElement(identifier: "uls.turnObject.build", labels: ["Build"]).tap()
-        let reference = messages.descendants(matching: .any)["uls.buildCosts.reference"].firstMatch
-        XCTAssertTrue(reference.waitForExistence(timeout: 5))
-        for kind in ["buildRoad", "buildSettlement", "buildCity"] {
-            XCTAssertTrue(messages.buttons["uls.tutorial.build.\(kind)"].firstMatch.exists)
-        }
-        let hide = messages.buttons["uls.tutorial.purchase.disableTip"].firstMatch
-        let all = messages.buttons["uls.tutorial.purchase.disable"].firstMatch
-        // XCTest may report a clipped button frame as hittable. At AX sizes explicitly reveal the footer.
-        if verifiesReduceMotion { reference.swipeUp() }
-        for _ in 0..<4 where !all.isHittable || all.frame.maxY > reference.frame.maxY + 1 { reference.swipeUp() }
-        XCTAssertTrue(waitForHittable(hide, timeout: 4))
-        XCTAssertTrue(waitForHittable(all, timeout: 4))
-        XCTAssertGreaterThanOrEqual(hide.frame.height, 44)
-        XCTAssertGreaterThanOrEqual(all.frame.height, 44)
-        XCTAssertLessThanOrEqual(all.frame.maxY, reference.frame.maxY + 1, "All-tip action must be fully inside the reference card")
-        XCTAssertGreaterThanOrEqual(hide.frame.minY, reference.frame.minY, "Checkbox must remain inside the card")
-        if capture { attachScreenshot(named: "Build Costs - Sliding reference") }
-        hide.tap()
-        XCTAssertEqual(hide.value as? String, "Checked")
-        XCTAssertTrue(reference.exists, "Hiding a topic must leave the current reference usable")
-        let close = messages.buttons["uls.purchase.close"].firstMatch
-        for _ in 0..<4 where !close.isHittable { reference.swipeDown() }
-        close.tap()
-        let prop = messages.buttons["uls.buildCosts.open"].firstMatch
-        XCTAssertTrue(waitForHittable(prop, timeout: 4))
-        prop.tap()
-        XCTAssertTrue(reference.waitForExistence(timeout: 4))
-        XCTAssertFalse(hide.exists, "Reference remains available with its optional teaching disabled")
-        XCTAssertEqual(gameplayActionEvidenceValue(), before)
-        assertFrame(of: board, matches: frame, message: "Sliding card must keep the board steady")
+        checkBuildCostsAwards(capture: capture)
         XCTAssertEqual(boardMountIdentity(of: host), mount)
-        if !verifiesReduceMotion {
-            messages.buttons["uls.buildCosts.dev"].firstMatch.tap()
-            XCTAssertTrue(messages.buttons["uls.purchase.confirm"].firstMatch.waitForExistence(timeout: 4))
-            XCTAssertEqual(gameplayActionEvidenceValue(), before, "Reference Dev row opens confirmation without buying")
-            messages.buttons["uls.purchase.close"].firstMatch.tap()
-            XCTAssertFalse(messages.buttons["uls.purchase.confirm"].firstMatch.waitForExistence(timeout: 2))
-            turnElement(identifier: "uls.turnObject.build", labels: ["Build"]).tap()
-            messages.buttons["uls.buildCosts.open"].firstMatch.tap()
-            let road = messages.buttons["uls.tutorial.build.buildRoad"].firstMatch
-            for _ in 0..<4 where !road.isHittable { reference.swipeDown() }
-            road.tap()
-            try tapFirstBoardTarget(kind: "edge", requiresConfirmation: true)
-            let after = waitForGameplayActionEvidenceChange(from: before, timeout: 6)
-            XCTAssertTrue(after.contains("status=Published road build"), after)
-        }
     }
 
     func testPortraitReferencePickup() throws {
@@ -5119,47 +5186,25 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "End turn action")
         hideUXLabChromeWithoutChangingFixture()
+        acknowledgeFirstTip("Bank and Development Cards")
         let before = gameplayActionEvidenceValue()
-        let explanation = messages.staticTexts["uls.tutorial.purchase.bankExplanation"].firstMatch
-        XCTAssertTrue(explanation.waitForExistence(timeout: 5))
-        attachScreenshot(named: "Dev and Bank - Timely teaching")
         let bank = messages.buttons["uls.tabletop.bankRack"].firstMatch
         XCTAssertTrue(bank.isHittable)
         bank.tap()
         XCTAssertTrue((bank.value as? String ?? "").contains("supply"))
-        let hide = messages.buttons["uls.tutorial.purchase.disableTip"].firstMatch
-        hide.tap()
-        XCTAssertEqual(hide.value as? String, "Checked")
-        XCTAssertTrue(explanation.exists)
-        hide.tap()
-        XCTAssertEqual(hide.value as? String, "Unchecked")
-        messages.buttons["uls.purchase.close"].firstMatch.tap()
-        XCTAssertTrue(explanation.waitForNonExistence(timeout: 3))
-        turnElement(identifier: "", labels: ["Settings"]).tap()
-        messages.buttons["uls.settings.chooseTutorialTips"].firstMatch.tap()
-        XCTAssertTrue(messages.switches["uls.settings.tip.devPurchase"].firstMatch.waitForExistence(timeout: 4))
-        messages.navigationBars["Tutorial Tips"].buttons.firstMatch.tap()
-        messages.buttons["Done"].firstMatch.tap()
-        XCTAssertFalse(explanation.waitForExistence(timeout: 2), "Returning to the same turn must not repeat teaching")
-        XCTAssertEqual(gameplayActionEvidenceValue(), before)
-        messages.buttons["uls.tabletop.devDeck"].firstMatch.tap()
-        // Global Settings suppression applies to a currently open teaching card.
         turnElement(identifier: "", labels: ["Settings"]).tap()
         messages.switches["uls.settings.tutorialPopups"].firstMatch.tap()
         messages.buttons["Done"].firstMatch.tap()
-        XCTAssertFalse(explanation.exists)
-        XCTAssertTrue(messages.buttons["uls.purchase.confirm"].firstMatch.exists)
-        // Players replaces the card rather than opening underneath it.
-        currentGameInformationEntry().tap()
-        XCTAssertTrue(messages.buttons["uls.purchase.confirm"].firstMatch.waitForNonExistence(timeout: 3))
-        messages.buttons["uls.gameInfo.close"].firstMatch.tap()
+        XCTAssertFalse(messages.buttons["uls.setupHelp.close"].waitForExistence(timeout: 2))
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
         messages.buttons["uls.tabletop.devDeck"].firstMatch.tap()
-        XCTAssertFalse(explanation.exists)
         let buy = messages.buttons["uls.purchase.confirm"].firstMatch
-        XCTAssertTrue(buy.isHittable, "Disabling teaching must retain explicit purchase confirmation")
+        XCTAssertTrue(buy.isHittable)
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
         buy.tap()
         let after = waitForGameplayActionEvidenceChange(from: before, timeout: 6)
         XCTAssertTrue(after.contains("status=Published dev-card purchase"), after)
+        XCTAssertFalse(messages.buttons["uls.tutorial.devTiming.dismiss"].waitForExistence(timeout: 2))
     }
 
     func testProductionTutorialPreferenceAndInspection() throws {
@@ -5177,58 +5222,40 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let host = turnElement(identifier: "uls.tabletop.boardHost", labels: [])
         let frame = board.frame
         let mount = boardMountIdentity(of: host)
-        let build = turnElement(identifier: "uls.turnObject.build", labels: ["Build"])
-        build.tap()
-        let disable = messages.buttons["uls.tutorial.purchase.disable"].firstMatch
-        let disableTip = messages.buttons["uls.tutorial.purchase.disableTip"].firstMatch
-        XCTAssertTrue(waitForHittable(disableTip, timeout: 4))
-        XCTAssertTrue(waitForHittable(disable, timeout: 4))
-        XCTAssertGreaterThanOrEqual(disableTip.frame.height, 44)
-        XCTAssertGreaterThanOrEqual(disable.frame.height, 44)
-        if captureBuild { attachScreenshot(named: "Tutorial - Disable this or all") }
-        disableTip.tap()
-        XCTAssertEqual(disableTip.value as? String, "Checked")
-        messages.buttons["uls.purchase.close"].firstMatch.tap()
-        XCTAssertEqual(gameplayActionEvidenceValue(), before)
-        let deck = messages.buttons["uls.tabletop.devDeck"].firstMatch
-        XCTAssertTrue(deck.isHittable)
-        deck.tap()
-        XCTAssertTrue(waitForHittable(disableTip, timeout: 4), "Disabling Build must preserve Dev teaching.")
-        let buy = messages.buttons["uls.purchase.confirm"].firstMatch
-        XCTAssertTrue(waitForHittable(buy, timeout: 4))
-        disable.tap()
-        XCTAssertTrue(disable.waitForNonExistence(timeout: 4))
-        XCTAssertTrue(buy.exists, "Global tutorial suppression must keep explicit purchase confirmation.")
-        XCTAssertEqual(gameplayActionEvidenceValue(), before)
-        messages.buttons["uls.purchase.close"].firstMatch.tap()
-        turnElement(identifier: "", labels: ["Settings"]).tap()
+        let settings = turnElement(identifier: "", labels: ["Settings"])
+        settings.tap()
         let toggle = messages.switches["uls.settings.tutorialPopups"].firstMatch
         XCTAssertTrue(toggle.waitForExistence(timeout: 4))
         XCTAssertEqual(toggle.value as? String, "0")
+        let choose = messages.buttons["uls.settings.chooseTutorialTips"].firstMatch
+        choose.tap()
+        let tip = messages.switches["uls.settings.tip.firstSettlement"].firstMatch
+        XCTAssertTrue(tip.waitForExistence(timeout: 4))
+        XCTAssertEqual(tip.value as? String, "1")
+        tip.tap()
+        XCTAssertEqual(tip.value as? String, "0")
+        messages.navigationBars["Tutorial Tips"].buttons.firstMatch.tap()
         toggle.tap()
-        messages.buttons["uls.settings.chooseTutorialTips"].firstMatch.tap()
-        let buildTip = messages.switches["uls.settings.tip.buildCosts"].firstMatch
-        let devTip = messages.switches["uls.settings.tip.devPurchase"].firstMatch
-        XCTAssertTrue(buildTip.waitForExistence(timeout: 4))
-        XCTAssertEqual(buildTip.value as? String, "0", "Master re-enable must retain individual choices.")
-        XCTAssertEqual(devTip.value as? String, "1")
-        buildTip.tap()
-        XCTAssertEqual(buildTip.value as? String, "1")
-        attachScreenshot(named: "Tutorial - Individual Settings")
-        buildTip.tap()
-        XCTAssertEqual(buildTip.value as? String, "0")
+        choose.tap()
+        XCTAssertTrue(tip.waitForExistence(timeout: 4))
+        XCTAssertEqual(tip.value as? String, "0")
         let list = messages.scrollViews["uls.settings.tips.list"].firstMatch
         let enableAll = messages.buttons["uls.settings.tips.enableAll"].firstMatch
+        if captureBuild { attachScreenshot(named: "Tutorial - Individual Settings") }
         for _ in 0..<4 where !enableAll.isHittable { list.swipeUp() }
         XCTAssertTrue(waitForHittable(enableAll, timeout: 4))
         enableAll.tap()
+        XCTAssertEqual(tip.value as? String, "1")
         messages.navigationBars["Tutorial Tips"].buttons.firstMatch.tap()
         messages.buttons["Done"].firstMatch.tap()
-        build.tap()
-        XCTAssertTrue(disableTip.waitForExistence(timeout: 4))
+        acknowledgeFirstTip("Bank and Development Cards", disable: true)
+        settings.tap()
+        XCTAssertTrue(toggle.waitForExistence(timeout: 4))
+        XCTAssertEqual(toggle.value as? String, "0")
+        messages.buttons["Done"].firstMatch.tap()
+        messages.buttons["uls.tabletop.devDeck"].firstMatch.tap()
+        XCTAssertTrue(messages.buttons["uls.purchase.confirm"].firstMatch.waitForExistence(timeout: 4))
         messages.buttons["uls.purchase.close"].firstMatch.tap()
-        messages.buttons["uls.buildCosts.open"].firstMatch.tap()
-        XCTAssertTrue(disableTip.waitForExistence(timeout: 4), "Close must dismiss only this occurrence.")
         XCTAssertEqual(gameplayActionEvidenceValue(), before)
         assertFrame(of: board, matches: frame, message: "Tutorial preferences preserve board")
         XCTAssertEqual(boardMountIdentity(of: host), mount)
@@ -8327,7 +8354,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             ],
             timeout: 2
         )
-        if messageField.exists {
+        if messageField.exists && messageField.isHittable {
             messageField.tap()
         }
     }
@@ -8403,6 +8430,9 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             }
 
             guard launchAttempt < 2 else { break }
+            // The host can finish expanding after the last poll, especially after sleep.
+            // A composer still present in the hierarchy may already be behind the game.
+            if waitForUnluckySevensSurface(timeout: 3) { return }
             focusMessageComposer()
             tapMessagesDrawerButton()
             XCTAssertTrue(

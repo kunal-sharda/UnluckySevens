@@ -207,21 +207,15 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
       /usr/libexec/PlistBuddy -c "Delete :$KEY" "$PREFERENCES_PATH"
     fi
   done
-  # Production opt-in journeys start undecided; other catalogs retain a decided teaching baseline.
+  # Only opt-in journeys start undecided.
   if [[ "$TEST_NAME" == testTutorialOptInProduction* ]]; then
     for KEY in uls.tutorialPopupsEnabled uls.tutorialOptInHandled; do
       /usr/libexec/PlistBuddy -c "Delete :$KEY" "$PREFERENCES_PATH" >/dev/null 2>&1 || true
     done
-  elif ! /usr/libexec/PlistBuddy -c 'Print :uls.tutorialPopupsEnabled' "$PREFERENCES_PATH" >/dev/null 2>&1; then
-    /usr/libexec/PlistBuddy -c 'Add :uls.tutorialPopupsEnabled bool true' "$PREFERENCES_PATH"
-  fi
-  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.setupHelpPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.bankHelpPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-  if [[ "$TEST_NAME" == testSetupHelpPreview || "$TEST_NAME" == testResourceHelpPreview || "$TEST_NAME" == testBankHelpPreview || "$TEST_NAME" == testSevenHelpPreview || "$TEST_NAME" == testBuildHelpPreview || "$TEST_NAME" == testTradeHelpPreview || "$TEST_NAME" == testScoreHelpPreview* ]]; then
-    /usr/libexec/PlistBuddy -c 'Add :uls.debug.setupHelpPreview bool true' "$PREFERENCES_PATH"
-  fi
-  if [[ "$TEST_NAME" == testBankHelpPreview ]]; then
-    /usr/libexec/PlistBuddy -c 'Add :uls.debug.bankHelpPreview bool true' "$PREFERENCES_PATH"
+  else
+    # Gameplay and manual-help routes use the ordinary No thanks baseline.
+    /usr/libexec/PlistBuddy -c 'Delete :uls.tutorialPopupsEnabled' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
+    /usr/libexec/PlistBuddy -c 'Add :uls.tutorialPopupsEnabled bool false' "$PREFERENCES_PATH"
   fi
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.tipsOptInPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   if [[ "$TEST_NAME" == testTutorialOptInPreview* ]]; then
@@ -321,13 +315,9 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
     /usr/libexec/PlistBuddy -c 'Add :uls.debug.portraitReference bool true' "$PREFERENCES_PATH"
     /usr/libexec/PlistBuddy -c 'Delete :uls.skipAnimations' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   fi
-  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.devDrawHelpPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-  if [[ "$TEST_NAME" == testDevDrawHelpPreview ]]; then
-    /usr/libexec/PlistBuddy -c 'Add :uls.debug.devDrawHelpPreview bool true' "$PREFERENCES_PATH"
-  fi
   # These teaching journeys need a fresh local preference baseline, not a fresh game rule state.
-  if [[ "$TEST_NAME" == testSlidingBuildCostsReference* || "$TEST_NAME" == testAutomaticDevBankTeaching || "$TEST_NAME" == testTableReferenceCopyPreview || "$TEST_NAME" == testDevPurchaseTeachingCadence || "$TEST_NAME" == testDevDrawHelpPreview || "$TEST_NAME" == testGameplayActionBuyDevCardCommitsCanonicalState || "$TEST_NAME" == testTutorialTimingPreferenceControls || "$TEST_NAME" == testDevPolishBankAndOwnedCards ]]; then
-    for KEY in uls.tutorialPopupsEnabled uls.disabledTutorialTips uls.devTeachingTurns uls.learnedDevCardKinds uls.devCardGeneralIntroSeen; do
+  if [[ "$TEST_NAME" == testCompactSetupHelp || "$TEST_NAME" == testBankHelpPreview || "$TEST_NAME" == testAutomaticSetupTeaching || "$TEST_NAME" == testAutomaticSevenTeaching || "$TEST_NAME" == testAutomaticDevBankTeaching || "$TEST_NAME" == testTableReferenceCopyPreview || "$TEST_NAME" == testDevPurchaseTeachingCadence || "$TEST_NAME" == testDevDrawHelpPreview || "$TEST_NAME" == testGameplayActionBuyDevCardCommitsCanonicalState || "$TEST_NAME" == testTutorialTimingPreferenceControls || "$TEST_NAME" == testDevPolishBankAndOwnedCards ]]; then
+    for KEY in uls.tutorialPopupsEnabled uls.disabledTutorialTips uls.seenHelpCues uls.seenLessons uls.learnedDevCardKinds uls.devCardGeneralIntroSeen; do
       /usr/libexec/PlistBuddy -c "Delete :$KEY" "$PREFERENCES_PATH" >/dev/null 2>&1 || true
     done
     /usr/libexec/PlistBuddy -c 'Add :uls.tutorialPopupsEnabled bool true' "$PREFERENCES_PATH"

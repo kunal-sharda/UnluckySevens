@@ -3,6 +3,8 @@ import ULS_CoreGame
 
 /// Original deck composition only; never inspects remaining or private cards.
 struct GameAwardsDeckReferenceView: View {
+    @Environment(\.panelHelp) private var help
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private enum Award: String {
         case road = "Longest Road"
         case army = "Largest Army"
@@ -48,6 +50,12 @@ struct GameAwardsDeckReferenceView: View {
             sharedAwardRule
             HStack {
                 Text("Starting deck").font(.headline.bold())
+                if let help {
+                    GameHelpButton(topic: .development, animates: !reduceMotion, onPaper: true) {
+                        help.wrappedValue = .development
+                    }
+                    .buttonStyle(.plain)
+                }
                 Spacer()
                 Text("\(deck.count) cards").font(.subheadline.weight(.semibold))
             }

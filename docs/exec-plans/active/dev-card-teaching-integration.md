@@ -1,6 +1,8 @@
 # Dev teaching and owned-card integration
 
 ## Purpose and Outcome
+The newer [gameplay tips integration](gameplay-tips-integration.md) resumed the owner-requested verification. testDevPurchaseTeachingCadence passed in output/tips-live-2, including the third draw. The diagnostic record below remains historical.
+
 Owner approves portrait-card/ready-label direction and first-purchase general guidance followed by one effect explanation per new type. Integrate approved Dev/Bank visuals, make multiple purchases fit, and keep VP free of ready/new labels. Issues #13/#14/#55 remain broader acceptance owners.
 
 ## Execution Settings

@@ -29,6 +29,7 @@ Three or four people return to a Catan table inside an iMessage thread in short,
 
 ## Component Vocabulary
 
+- Use a single cream panel over dimmed play for contextual help. Pair the topic title with an illustration and a short takeaway. Keep Done visible while longer content scrolls. Automatic lessons use Got it and Turn off tips. Keep each ⓘ beside its heading with a 44-point target. A new topic can glow amber once. Reduce Motion and Skip Animations use static emphasis.
 - In contextual game tips, set optional advice apart from rules with the shared Quick strategy note. Use a lightbulb, a warm amber tint, a small caps label and one left-aligned suggestion. Include it only when the player has a useful decision to make.
 
 - One compact command surface states the current phase or action.

@@ -11,7 +11,36 @@ final class AppPreferences {
     static let learnedDevCardKindsKey = "uls.learnedDevCardKinds"
     static let devCardGeneralIntroSeenKey = "uls.devCardGeneralIntroSeen"
 
-    private static let devTeachingTurnsKey = "uls.devTeachingTurns"
+    private static let seenLessonsKey = "uls.seenLessons"
+    private static let seenCuesKey = "uls.seenHelpCues"
+
+    // Only store stable lesson IDs. Never persist hands, scores, quotes or game IDs.
+    private func record(_ id: String, key: String) -> Bool {
+        var ids = Set(userDefaults.stringArray(forKey: key) ?? [])
+        guard ids.insert(id).inserted else { return false }
+        userDefaults.set(ids.sorted(), forKey: key)
+        return true
+    }
+
+    func claimCue(_ id: String) -> Bool {
+        record(id, key: Self.seenCuesKey)
+    }
+
+    func markRead(_ lesson: GameTutorialTip) {
+        _ = record(lesson.rawValue, key: Self.seenLessonsKey)
+        _ = claimCue(lesson.rawValue)
+    }
+
+    func hasUnreadLesson(_ lesson: GameTutorialTip) -> Bool {
+        shouldShowTip(lesson)
+            && !(userDefaults.stringArray(forKey: Self.seenLessonsKey) ?? []).contains(lesson.rawValue)
+    }
+
+    func claimLesson(_ lesson: GameTutorialTip) -> Bool {
+        guard shouldShowTip(lesson), record(lesson.rawValue, key: Self.seenLessonsKey) else { return false }
+        _ = claimCue(lesson.rawValue)
+        return true
+    }
 
     /// Call only for an accepted local purchase whose tutorial can be presented.
     /// The result selects general guidance on the first presentation, then only
@@ -30,16 +59,6 @@ final class AppPreferences {
         let knownKinds = Set(GameDevCardVisualKind.allCases.map(\.rawValue))
         return Set(userDefaults.stringArray(forKey: Self.learnedDevCardKindsKey) ?? [])
             .intersection(knownKinds)
-    }
-
-    /// Consume only when the card can actually appear. Closing/reopening the host does not repeat it.
-    func claimDevPurchaseTeaching(context: GameDevPurchaseTeachingContext?, canBuy: Bool, isBusy: Bool) -> Bool {
-        guard shouldShowTip(.devPurchase), canBuy, !isBusy, let context else { return false }
-        var turns = userDefaults.dictionary(forKey: Self.devTeachingTurnsKey) as? [String: String] ?? [:]
-        guard turns[context.gameID] != context.turnID else { return false }
-        turns[context.gameID] = context.turnID
-        userDefaults.set(turns, forKey: Self.devTeachingTurnsKey)
-        return true
     }
 
     private let userDefaults: UserDefaults
@@ -83,6 +102,10 @@ final class AppPreferences {
         if enabled {
             let wasDisabled = disabledTutorialTips.remove(tip.rawValue) != nil
             if wasDisabled {
+                for key in [Self.seenLessonsKey, Self.seenCuesKey] {
+                    let remaining = (userDefaults.stringArray(forKey: key) ?? []).filter { $0 != tip.rawValue }
+                    userDefaults.set(remaining, forKey: key)
+                }
                 let replayedKinds = Set(GameDevCardVisualKind.allCases
                     .filter { GameTutorialTip.newCard($0) == tip }
                     .map(\.rawValue))
@@ -95,6 +118,8 @@ final class AppPreferences {
 
     func enableAllTutorialTips() {
         disabledTutorialTips.removeAll()
+        userDefaults.removeObject(forKey: Self.seenLessonsKey)
+        userDefaults.removeObject(forKey: Self.seenCuesKey)
         userDefaults.removeObject(forKey: Self.learnedDevCardKindsKey)
         userDefaults.removeObject(forKey: Self.devCardGeneralIntroSeenKey)
         tutorialPopupsEnabled = true

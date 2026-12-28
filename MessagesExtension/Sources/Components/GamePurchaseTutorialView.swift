@@ -1,16 +1,12 @@
 import SwiftUI
 import ULS_CoreGame
 
-/// Explicit purchase confirmation, with optional teaching about the public piles.
+/// Inspection is always separate from automatic help. Only the explicit Buy action publishes.
 struct GamePurchaseTutorialView: View {
     let canBuy: Bool
     let unavailableReason: String?
-    let tutorialsEnabled: Bool
     let onBuy: () -> Void
     let onClose: () -> Void
-    let onDisable: () -> Void
-    let onDisableTip: () -> Void
-    let onEnableTip: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -62,13 +58,6 @@ struct GamePurchaseTutorialView: View {
                     GameBuildCostRow(cost: CoreBuildCostsV1.developmentCard)
                 }
             }
-            if tutorialsEnabled {
-                Text("See all Dev Card types in Build Costs.")
-                    .font(.subheadline).fixedSize(horizontal: false, vertical: true)
-                Text("Tap Bank to check resource and Dev Card supply. Each filled dot represents roughly a third of the starting supply.")
-                    .font(.subheadline).fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("uls.tutorial.purchase.bankExplanation")
-            }
             if !canBuy, let unavailableReason {
                 Text(unavailableReason).font(.subheadline).fixedSize(horizontal: false, vertical: true)
             }
@@ -76,12 +65,6 @@ struct GamePurchaseTutorialView: View {
                 .buttonStyle(GameTabletopActionButtonStyle(emphasis: .primary, solidBackground: true))
                 .frame(minHeight: 44).disabled(!canBuy)
                 .accessibilityIdentifier("uls.purchase.confirm")
-            if tutorialsEnabled {
-                Divider()
-                GameTutorialPreferenceControls(onDisableTip: onDisableTip, onDisableAll: onDisable,
-                    accessibilityPrefix: "uls.tutorial.purchase", disableAllIdentifier: "uls.tutorial.purchase.disable",
-                    onEnableTip: onEnableTip)
-            }
         }.buttonStyle(.plain)
     }
 
@@ -99,7 +82,7 @@ struct GamePurchaseTutorialView: View {
                 Spacer(minLength: 3)
                 GameBuildCostRow(cost: CoreBuildCostsV1.developmentCard)
             }.padding(.vertical, 4)
-            if tutorialsEnabled {
+            Group {
                 Divider()
                 ForEach([GameDevCardVisualKind.knight, .roadBuilding, .yearOfPlenty, .monopoly, .victoryPoint]) { kind in
                     HStack(spacing: 10) {
@@ -117,11 +100,6 @@ struct GamePurchaseTutorialView: View {
             Button("Buy Dev Card", action: onBuy)
                 .buttonStyle(GameTabletopActionButtonStyle(emphasis: .primary, solidBackground: true))
                 .frame(minHeight: 44).disabled(!canBuy).accessibilityIdentifier("uls.purchase.confirm")
-            if tutorialsEnabled {
-                Divider()
-                GameTutorialPreferenceControls(onDisableTip: onDisableTip, onDisableAll: onDisable,
-                    accessibilityPrefix: "uls.tutorial.purchase", disableAllIdentifier: "uls.tutorial.purchase.disable", onEnableTip: onEnableTip)
-            }
         }.accessibilityElement(children: .contain).accessibilityIdentifier("uls.purchase.surface")
     }
 

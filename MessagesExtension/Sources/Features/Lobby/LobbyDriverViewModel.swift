@@ -19,6 +19,7 @@ final class LobbyDriverViewModel: ObservableObject {
     private var pendingStealDraft: TurnActionDraft?
     private var acceptedStealHash: String?
     @Published private(set) var devPurchaseTutorialToken = 0
+    private(set) var devPurchaseTutorialHash: String?
     private(set) var devPurchaseTutorialPanel: GameDevCardPanelModel?
     private(set) var devPurchaseTutorialKind: GameDevCardVisualKind?
     @Published private(set) var recoveredGames: [ActiveGameRecoverySummary] = []
@@ -1842,13 +1843,14 @@ final class LobbyDriverViewModel: ObservableObject {
             preparedAction = true
             do {
                 let before = GameDevCardPanelModelBuilder.build(state: resolution.state, actingAs: draft.actor)
-                try applyAndPublishTurnIntent(draft, successStatus: "Published dev-card purchase") { [weak self] accepted in
+                try applyAndPublishTurnIntent(draft, successStatus: "Published dev-card purchase", onAccepted: { [weak self] accepted in
                     guard let self, self.selectedState?.gameId == accepted.gameId else { return }
                     let after = GameDevCardPanelModelBuilder.build(state: accepted, actingAs: draft.actor)
                     self.devPurchaseTutorialKind = GameDevPurchaseTutorial.newKind(before: before, after: after)
+                    self.devPurchaseTutorialHash = accepted.stateHash
                     self.devPurchaseTutorialPanel = after
                     self.devPurchaseTutorialToken += 1
-                }
+                })
                 return true
             } catch {
                 setLastError("Dev-card action failed: \(error.localizedDescription)")

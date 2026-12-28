@@ -1,12 +1,11 @@
-#if DEBUG
 import SwiftUI
 
 extension EnvironmentValues {
-    @Entry var panelHelpPreview: Binding<SetupHelpPreviewTopic?>? = nil
+    @Entry var panelHelp: Binding<GameHelpTopic?>? = nil
 }
 
 struct ScoreHelpLink: ViewModifier {
-    @Environment(\.panelHelpPreview) private var help
+    @Environment(\.panelHelp) private var help
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let model: GamePlayerDetailsModel
 
@@ -14,9 +13,9 @@ struct ScoreHelpLink: ViewModifier {
         if let help, model.player.isLocalPlayer, let hidden = model.hiddenVictoryPoints {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 content
-                let topic = SetupHelpPreviewTopic.score(shown: model.player.victoryPoints,
+                let topic = GameHelpTopic.score(shown: model.player.victoryPoints,
                                                         hidden: hidden, total: model.totalVictoryPoints)
-                PreviewHelpButton(topic: topic, animates: !reduceMotion, restingColor: GameTheme.felt) {
+                GameHelpButton(topic: topic, animates: !reduceMotion, onPaper: true) {
                     help.wrappedValue = topic
                 }
                 .buttonStyle(.plain)
@@ -55,4 +54,3 @@ struct ScoreHelpExample: View {
         .frame(maxWidth: 76)
     }
 }
-#endif

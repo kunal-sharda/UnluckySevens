@@ -1,1 +1,1 @@
-testScoreHelpPreviewLargeText
+testScoreHelpPreviewLargeText|end-turn-action|host

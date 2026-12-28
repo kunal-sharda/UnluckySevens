@@ -15,14 +15,11 @@ struct GameShellView: View {
         #endif
     }
 
-    #if DEBUG
-    @AppStorage("uls.debug.setupHelpPreview") private var previewsSetupHelp = false
-    @AppStorage("uls.debug.bankHelpPreview") private var previewsBankHelp = false
-    @AppStorage("uls.debug.devDrawHelpPreview") private var previewsDrawHelp = false
     @State private var pendingDrawToken: Int?
-    @State private var previewDraw: GameDevCardVisualKind?
-    @State private var didPreviewBankHelp = false
-    @State private var setupHelpTopic: SetupHelpPreviewTopic?
+    @State private var helpTopic: GameHelpTopic?
+    @State private var automaticHelp = false
+
+    #if DEBUG
     @AppStorage("uls.debug.buildSupplyVariant") private var buildSupplyVariant = 0
     @AppStorage("uls.preview.tutorialPopupsEnabled") private var previewTutorialPopupsEnabled = true
     @State private var devTimingPreviewDismissed = false
@@ -239,6 +236,7 @@ struct GameShellView: View {
     private let initialRouteOnReset: GameShellRoute
     private let minimumActionSurfaceHeight: CGFloat?
     private let tutorialTradeTarget: GameTutorialTarget?
+    private let allowsContextualHelp: Bool
     private let tutorialHeaderTitle: String?
 
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
@@ -262,9 +260,7 @@ struct GameShellView: View {
     @State private var physicalDiceCompletionGate = GameDiceRollCompletionGate()
     @State private var showsPhysicalTradeRecipients = false
     @State private var showsDevPurchase = false
-    @State private var showsDevTeaching = false
     @State private var showsBuildReference = false
-    @State private var buildReferenceHasTeaching = false
     private let gameInfoRequest: Int
     private let isUtilityPresented: Bool
     @State private var isSendingGameUpdate = false
@@ -296,6 +292,7 @@ struct GameShellView: View {
         minimumActionSurfaceHeight: CGFloat? = nil,
         tutorialTradeTarget: GameTutorialTarget? = nil,
         tutorialHeaderTitle: String? = nil,
+        allowsContextualHelp: Bool = true,
         isUtilityPresented: Bool = false,
         gameInfoRequest: Int = 0
     ) {
@@ -308,6 +305,7 @@ struct GameShellView: View {
         self.minimumActionSurfaceHeight = minimumActionSurfaceHeight
         self.tutorialTradeTarget = tutorialTradeTarget
         self.tutorialHeaderTitle = tutorialHeaderTitle
+        self.allowsContextualHelp = allowsContextualHelp
         self.gameInfoRequest = gameInfoRequest
         self.isUtilityPresented = isUtilityPresented
         let initialProjection = viewModel.gameplayShellProjection
@@ -576,11 +574,10 @@ struct GameShellView: View {
                         VStack(alignment: .leading, spacing: tabletopSectionSpacing) {
                             Group {
                                 if let setupPlacementModel, isPhysicalSetup {
-                                    #if DEBUG
-                                    if previewsSetupHelp, let topic = SetupHelpPreviewTopic(model: setupPlacementModel) {
-                                        SetupHelpPreviewHeader(title: setupPlacementModel.title, topic: topic,
+                                    if allowsContextualHelp, let topic = GameHelpTopic(model: setupPlacementModel) {
+                                        GameHelpHeader(title: setupPlacementModel.title, topic: topic,
                                             animates: motionPolicy.animatesSpatialMotion, settings: onSettingsTap,
-                                            open: { setupHelpTopic = topic })
+                                            open: { helpTopic = topic })
                                             .id(topic)
                                     } else {
                                         GamePhysicalSetupTopBarView(
@@ -588,9 +585,6 @@ struct GameShellView: View {
                                             onSettingsTap: onSettingsTap
                                         )
                                     }
-                                    #else
-                                    GamePhysicalSetupTopBarView(model: setupPlacementModel, onSettingsTap: onSettingsTap)
-                                    #endif
                                 } else if isPhysicalGameOver,
                                               let endScreen = screenModel.endScreen {
                                         GameEndTopTableauView(model: endScreen)
@@ -604,43 +598,39 @@ struct GameShellView: View {
                                                 .accessibilityIdentifier("uls.tutorial.progress")
                                         } else {
                                             Group {
-                                            let turnBar = GamePhysicalTurnTopBarView(
-                                                title: physicalHeaderTitle,
-                                                subtitle: headerModel.statusLine.subtitle,
-                                                prompt: physicalHeaderPrompt,
-                                                onSettingsTap: onSettingsTap,
-                                                onEndTurn: showsTopEndTurn ? {
-                                                    handleActionSelection(.endTurn, currentMode: resolvedMode,
-                                                        availability: screenModel.modeAvailability, actionDock: screenModel.actionDock)
-                                                } : nil,
-                                                emphasizesEndTurn: emphasizesTopEndTurn
-                                            )
-                                            #if DEBUG
-                                            if previewsSetupHelp, !showsBuildReference, !showsDevPurchase,
-                                               viewModel.stealPresentation == nil,
-                                               let topic = SetupHelpPreviewTopic(mode: resolvedMode, discard: projection.discardPanelModel) {
-                                                SetupHelpPreviewHeader(title: physicalHeaderPrompt?.text ?? physicalHeaderTitle,
-                                                    isSetup: false, topic: topic, animates: motionPolicy.animatesSpatialMotion,
-                                                    settings: onSettingsTap, open: { setupHelpTopic = topic })
-                                                    .id(topic)
-                                            } else {
-                                            turnBar.overlay {
-                                                if previewsSetupHelp, !showsDevPurchase, !showsBuildReference,
-                                                   emphasizesTopEndTurn, physicalHeaderPrompt == nil,
-                                                   physicalHeaderTitle == "Your turn", resolvedMode == .idle, shellRoute == .none {
-                                                    let topic: SetupHelpPreviewTopic = previewsBankHelp && physicalBankCountsRevealed ? .bank : .production
-                                                    PreviewHelpButton(topic: topic, animates: motionPolicy.animatesSpatialMotion) {
-                                                        setupHelpTopic = topic
+                                                let turnBar = GamePhysicalTurnTopBarView(
+                                                    title: physicalHeaderTitle,
+                                                    subtitle: headerModel.statusLine.subtitle,
+                                                    prompt: physicalHeaderPrompt,
+                                                    onSettingsTap: onSettingsTap,
+                                                    onEndTurn: showsTopEndTurn ? {
+                                                        handleActionSelection(.endTurn, currentMode: resolvedMode,
+                                                            availability: screenModel.modeAvailability, actionDock: screenModel.actionDock)
+                                                    } : nil,
+                                                    emphasizesEndTurn: emphasizesTopEndTurn
+                                                )
+                                                if allowsContextualHelp, !showsBuildReference, !showsDevPurchase,
+                                                   viewModel.stealPresentation == nil,
+                                                   let topic = GameHelpTopic(mode: resolvedMode, discard: projection.discardPanelModel) {
+                                                    GameHelpHeader(title: physicalHeaderPrompt?.text ?? physicalHeaderTitle,
+                                                        isSetup: false, topic: topic, animates: motionPolicy.animatesSpatialMotion,
+                                                        settings: onSettingsTap, open: { helpTopic = topic })
+                                                        .id(topic)
+                                                } else {
+                                                    turnBar.overlay {
+                                                        if allowsContextualHelp, !showsDevPurchase, !showsBuildReference,
+                                                           emphasizesTopEndTurn, physicalHeaderPrompt == nil,
+                                                           physicalHeaderTitle == "Your turn", resolvedMode == .idle, shellRoute == .none {
+                                                            let topic: GameHelpTopic = physicalBankCountsRevealed ? .bank : .production
+                                                            GameHelpButton(topic: topic, animates: motionPolicy.animatesSpatialMotion) {
+                                                                helpTopic = topic
+                                                            }
+                                                            .id(topic)
+                                                            .buttonStyle(.plain)
+                                                            .offset(x: 56)
+                                                        }
                                                     }
-                                                    .id(topic)
-                                                    .buttonStyle(.plain)
-                                                    .offset(x: 56)
                                                 }
-                                            }
-                                            }
-                                            #else
-                                            turnBar
-                                            #endif
                                             }
                                         }
                                 }
@@ -668,7 +658,10 @@ struct GameShellView: View {
                                         GameCompactPublicRackView(bank: bankTrayModel,
                                             revealsBankCounts: physicalBankCountsRevealed || isTradePanelPresented || isChoosingDevResources,
                                             developmentDeckCount: screenModel.devDeckCount,
-                                            onBank: { physicalBankCountsRevealed.toggle() },
+                                            onBank: {
+                                                physicalBankCountsRevealed.toggle()
+                                                if allowsContextualHelp { preferences.markRead(.devPurchase) }
+                                            },
                                             onDevelopment: handlePublicDevDeckPurchase)
                                             .opacity(isChoosingDevResources ? 0 : 1)
                                             .accessibilityHidden(isChoosingDevResources)
@@ -1450,25 +1443,14 @@ struct GameShellView: View {
                             ZStack(alignment: .bottom) {
                                 Group {
                                     if showsBuildReference {
-                                        GameBuildCostReferenceView(
-                                            items: screenModel.actionDock.buildShelfItems, playerColor: physicalPlayerColor,
-                                            canBuy: screenModel.canBuyDevCard, buyUnavailableReason: viewModel.devPurchaseUnavailableReason(),
-                                            showsTutorialControls: buildReferenceHasTeaching,
-                                            onBuild: handleBuildShelfSelection, onDev: handlePublicDevDeckPurchase,
-                                            onClose: closeTableCard,
-                                            onDisableTip: { preferences.setTip(.buildCosts, enabled: false) },
-                                            onEnableTip: { preferences.setTip(.buildCosts, enabled: true) },
-                                            onDisableAll: { preferences.tutorialPopupsEnabled = false; closeTableCard() })
+                                        GameBuildCostReferenceView(playerColor: physicalPlayerColor,
+                                                                   onClose: closeTableCard)
                                     } else {
                                         GamePurchaseTutorialView(
                                             canBuy: screenModel.canBuyDevCard,
                                             unavailableReason: viewModel.devPurchaseUnavailableReason(),
-                                            tutorialsEnabled: showsDevTeaching,
                                             onBuy: confirmPublicDevDeckPurchase,
-                                            onClose: closeTableCard,
-                                            onDisable: { preferences.tutorialPopupsEnabled = false; showsDevTeaching = false },
-                                            onDisableTip: { preferences.setTip(.devPurchase, enabled: false) },
-                                            onEnableTip: { preferences.setTip(.devPurchase, enabled: true) })
+                                            onClose: closeTableCard)
                                     }
                                 }
                                 .padding(.horizontal, 12)
@@ -1482,22 +1464,6 @@ struct GameShellView: View {
                             .frame(width: shellSize.width, height: shellSize.height)
                             .transition(motionPolicy.animatesSpatialMotion ? .move(edge: .bottom).combined(with: .opacity) : .opacity)
                             .zIndex(6)
-                        } else if let purchasedDevKind,
-                                  let panel = viewModel.devPurchaseTutorialPanel {
-                            ZStack {
-                                Color.black.opacity(0.3)
-                                GameDevTimingTutorialView(panel: panel, kind: purchasedDevKind,
-                                    onDismiss: { self.purchasedDevKind = nil },
-                                    onDisableTutorialPopups: {
-                                        preferences.tutorialPopupsEnabled = false
-                                        self.purchasedDevKind = nil
-                                    },
-                                    onDisableTip: {
-                                        preferences.setTip(.newCard(purchasedDevKind), enabled: false)
-                                    },
-                                    onEnableTip: { preferences.setTip(.newCard(purchasedDevKind), enabled: true) },
-                                    showsGeneralGuidance: purchasedDevShowsGeneralGuidance).padding(12)
-                            }.frame(width: shellSize.width, height: shellSize.height).zIndex(6)
                         }
                         if resolvedMode == .devCardKnightMove || resolvedMode == .devCardKnightVictim {
                             VStack {
@@ -1619,53 +1585,49 @@ struct GameShellView: View {
                 #endif
                 .coordinateSpace(.named(Self.displayCoordinateSpaceName))
         }
+        let helpIsOpen = helpTopic != nil || purchasedDevKind != nil
+        let nextLesson = automaticTopic(mode: resolvedMode)
+        let canCue = allowsContextualHelp && !helpIsOpen && !isUtilityPresented
+            && viewModel.stealPresentation == nil && physicalDiceRollResult == nil
+            && !isSendingGameUpdate && !showsDevPurchase && pendingDrawToken == nil
+            && nextLesson == nil
         return shell
-        #if DEBUG
-        .environment(\.panelHelpPreview, previewsSetupHelp ? $setupHelpTopic : nil)
-        .disabled(setupHelpTopic != nil)
-        .accessibilityHidden(setupHelpTopic != nil)
+        .environment(\.helpPreferences, canCue ? preferences : nil)
+        .environment(\.panelHelp, allowsContextualHelp ? $helpTopic : nil)
+        .disabled(helpIsOpen)
+        .accessibilityHidden(helpIsOpen)
         .overlay {
-            if previewsDrawHelp, let kind = previewDraw {
+            if let kind = purchasedDevKind {
                 ZStack {
                     Color.black.opacity(0.52).ignoresSafeArea()
-                    DevDrawHelpPreview(kind: kind, firstDraw: purchasedDevShowsGeneralGuidance,
-                                       dismiss: { previewDraw = nil },
-                                       disable: {
-                                           preferences.tutorialPopupsEnabled = false
-                                           previewDraw = nil
-                                       })
+                    GameDevelopmentHelp(kind: kind, firstDraw: purchasedDevShowsGeneralGuidance,
+                                        dismiss: { purchasedDevKind = nil },
+                                        disable: disableHelp)
                         .padding(12)
                 }
-            } else if previewsSetupHelp, let topic = setupHelpTopic {
+            } else if let topic = helpTopic {
                 let opponent = screenModel.gameInfo.players.first { !$0.isLocalPlayer }?.playerTint
-                SetupHelpPreviewPanel(topic: topic, playerColor: physicalPlayerColor,
-                                      opponentColor: opponent.map { Color(red: $0.red, green: $0.green, blue: $0.blue) } ?? .blue,
-                                      players: screenModel.gameInfo.players,
-                                      order: setupPlacementModel?.order ?? [],
-                                      bank: bankTrayModel, developmentDeckCount: screenModel.devDeckCount) {
-                    setupHelpTopic = nil
-                }
+                GameHelpPanel(topic: topic, playerColor: physicalPlayerColor,
+                              opponentColor: opponent.map { Color(red: $0.red, green: $0.green, blue: $0.blue) } ?? .blue,
+                              players: screenModel.gameInfo.players, order: setupPlacementModel?.order ?? [],
+                              bank: bankTrayModel, developmentDeckCount: screenModel.devDeckCount,
+                              disable: automaticHelp ? disableHelp : nil, close: closeHelp)
             }
         }
-        .onChange(of: shellProjection.stateHash) { _, _ in
-            guard previewsDrawHelp else { return }
-            previewDraw = nil
+        .onChange(of: shellProjection.stateHash) { _, newHash in
+            closeHelp()
+            // Both Messages and UX Lab accept a purchase before installing its successor.
+            // Only teach after that exact local successor reaches this shell.
             defer { pendingDrawToken = nil }
-            guard designPreviewID == "dev-draw-help",
-                  pendingDrawToken == viewModel.devPurchaseTutorialToken,
+            guard pendingDrawToken == viewModel.devPurchaseTutorialToken,
+                  viewModel.devPurchaseTutorialHash == newHash, allowsContextualHelp,
+                  !isUtilityPresented, !isGameOver, viewModel.stealPresentation == nil,
                   let kind = viewModel.devPurchaseTutorialKind,
-                  let panel = viewModel.devPurchaseTutorialPanel,
-                  panel.newCounts.contains(where: { $0.title == kind.title && $0.count > 0 }),
                   let first = preferences.claimNewDevCardTeaching(kind: kind) else { return }
             purchasedDevShowsGeneralGuidance = first
-            previewDraw = kind
+            purchasedDevKind = kind
         }
-        .onChange(of: setupPlacementModel?.piece) { _, piece in
-            if piece != nil || setupHelpTopic != .bank { setupHelpTopic = nil }
-        }
-        #endif
         .onAppear {
-            if shellRoute == .build, !usesAvailableBuildChooser, !previewsPortraitReference, preferences.shouldShowTip(.buildCosts) { openBuildReference() }
             synchronizeMode(with: screenModel.modeAvailability)
             synchronizeBoardSelection(mode: resolvedMode)
             synchronizeHandTrayVisibility(for: resolvedMode)
@@ -1677,42 +1639,19 @@ struct GameShellView: View {
                 devCardDraft = nil
             }
         }
-        .task(id: devTeachingRequest) {
-            #if DEBUG
-            if previewsSetupHelp && previewsBankHelp {
-                guard !didPreviewBankHelp, devTeachingRequest.context != nil, !devTeachingRequest.isBusy,
-                      setupHelpTopic == nil, preferences.shouldShowTip(.devPurchase) else { return }
-                didPreviewBankHelp = true
-                setupHelpTopic = .bank
-                return
-            }
-            #endif
-            guard preferences.claimDevPurchaseTeaching(context: devTeachingRequest.context,
-                canBuy: devTeachingRequest.canBuy, isBusy: devTeachingRequest.isBusy) else { return }
-            withAnimation(motionPolicy.resolvedAnimation()) {
-                showsDevTeaching = true
-                showsDevPurchase = true
-            }
+        .task(id: nextLesson) {
+            guard let nextLesson, !Task.isCancelled,
+                  let lesson = nextLesson.lesson, helpTopic == nil, purchasedDevKind == nil,
+                  preferences.claimLesson(lesson) else { return }
+            automaticHelp = true
+            helpTopic = nextLesson
         }
         .animation(motionPolicy.resolvedAnimation(), value: showsBuildReference)
         .animation(motionPolicy.resolvedAnimation(), value: showsDevPurchase)
         .onReceive(viewModel.$isSendingGameUpdate.removeDuplicates()) { isSendingGameUpdate = $0 }
         .onReceive(viewModel.$devPurchaseTutorialToken.dropFirst()) { token in
             showsDevPurchase = false
-            #if DEBUG
-            if previewsDrawHelp, designPreviewID == "dev-draw-help" {
-                // UX Lab accepts the purchase before it installs the updated board.
-                pendingDrawToken = token
-                return
-            }
-            #endif
-            if let kind = viewModel.devPurchaseTutorialKind,
-               let showGeneral = preferences.claimNewDevCardTeaching(kind: kind) {
-                purchasedDevShowsGeneralGuidance = showGeneral
-                purchasedDevKind = kind
-            } else {
-                purchasedDevKind = nil
-            }
+            if allowsContextualHelp { pendingDrawToken = token }
         }
         .onReceive(viewModel.$gameplayShellProjection.removeDuplicates()) { projection in
             if shellProjection.gameId != projection.gameId || shellProjection.stateHash != projection.stateHash {
@@ -1752,6 +1691,7 @@ struct GameShellView: View {
             clearBoardSelection()
         }
         .onChange(of: viewModel.gameShellResetToken) { _, _ in
+            closeHelp()
             resetLocalShellInteractionState()
             currentMode = initialModeOnReset
             shellRoute = initialRouteOnReset
@@ -1764,17 +1704,11 @@ struct GameShellView: View {
             handleResolvedModeChange(newMode)
         }
         .onChange(of: preferences.tutorialPopupsEnabled) { _, enabled in
-            if !enabled {
-                if buildReferenceHasTeaching { showsBuildReference = false }
-                buildReferenceHasTeaching = false
-                showsDevTeaching = false
-                purchasedDevKind = nil
-            }
+            if !enabled && (automaticHelp || purchasedDevKind != nil) { closeHelp() }
         }
         .onChange(of: shellRoute) { _, newRoute in
             if newRoute != .gameInfo { selectedPlayerID = nil }
             if usesAvailableBuildChooser && newRoute == .none { isHandOpen = true }
-            if newRoute == .build, !usesAvailableBuildChooser, !previewsPortraitReference, preferences.shouldShowTip(.buildCosts) { openBuildReference() }
             if newRoute != .build { showsBuildReference = false }
             NotificationCenter.default.post(
                 name: .gameBoardPanelOcclusionChanged,
@@ -2148,18 +2082,43 @@ struct GameShellView: View {
         purchasedDevKind = nil
         showsBuildReference = false
         shellRoute = .none
-        #if DEBUG
-        if previewsSetupHelp && previewsBankHelp {
-            showsDevTeaching = false
-            showsDevPurchase = true
-            return
-        }
-        #endif
-        showsDevTeaching = preferences.shouldShowTip(.devPurchase)
-        // A manually opened eligible tip counts for this turn too; closing it must not summon it again.
-        _ = preferences.claimDevPurchaseTeaching(context: shellProjection.devPurchaseTeachingContext,
-            canBuy: shellProjection.gameScreenModel.canBuyDevCard, isBusy: false)
         showsDevPurchase = true
+    }
+
+    private func closeHelp() {
+        automaticHelp = false
+        helpTopic = nil
+        purchasedDevKind = nil
+    }
+
+    private func disableHelp() {
+        preferences.tutorialPopupsEnabled = false
+        closeHelp()
+    }
+
+    private func automaticTopic(mode: GameMode) -> GameHelpTopic? {
+        guard let topic = lessonCandidate(mode: mode), let lesson = topic.lesson,
+              preferences.hasUnreadLesson(lesson) else { return nil }
+        return topic
+    }
+
+    private func lessonCandidate(mode: GameMode) -> GameHelpTopic? {
+        guard allowsContextualHelp, preferences.tutorialPopupsEnabled,
+              !isUtilityPresented, !designPreviewID.hasPrefix("preview-"),
+              viewModel.stealPresentation == nil, physicalDiceRollResult == nil,
+              !isSendingGameUpdate, !showsBuildReference, !showsDevPurchase,
+              shellRoute == .none, boardCommitDraft == nil, pendingDrawToken == nil,
+              helpTopic == nil, purchasedDevKind == nil else { return nil }
+        if let model = shellProjection.setupPlacementModel {
+            return GameHelpTopic(model: model)
+        }
+        if mode == .discard || mode == .robberMove {
+            return GameHelpTopic(mode: mode, discard: shellProjection.discardPanelModel)
+        }
+        guard mode == .idle, shellProjection.devPurchaseTeachingContext != nil,
+              shellProjection.tradePanelModel?.activeOffer == nil,
+              viewModel.isNormalPostRollActiveTurn, !physicalBankCountsRevealed else { return nil }
+        return .bank
     }
 
     private var previewsPortraitReference: Bool {
@@ -2171,22 +2130,12 @@ struct GameShellView: View {
     }
 
     private func openBuildReference() {
-        buildReferenceHasTeaching = !previewsPortraitReference && preferences.shouldShowTip(.buildCosts)
         showsBuildReference = true
     }
 
     private func closeTableCard() {
         showsBuildReference = false
         showsDevPurchase = false
-        showsDevTeaching = false
-    }
-
-    private var devTeachingRequest: GameDevTeachingRequest {
-        GameDevTeachingRequest(context: shellProjection.devPurchaseTeachingContext,
-            canBuy: shellProjection.gameScreenModel.canBuyDevCard && preferences.shouldShowTip(.devPurchase),
-            isBusy: isUtilityPresented || viewModel.stealPresentation != nil || tutorialHeaderTitle != nil || designPreviewID.hasPrefix("preview-")
-                || currentMode != .idle || shellRoute != .none || physicalDiceRollResult != nil
-                || showsDevPurchase || showsBuildReference || purchasedDevKind != nil || isSendingGameUpdate)
     }
 
     private func confirmPublicDevDeckPurchase() {
@@ -2603,7 +2552,6 @@ struct GameShellView: View {
     private func resetLocalShellInteractionState() {
         isInspectingPreRollBoard = false
         showsBuildReference = false
-        showsDevTeaching = false
         showsDevPurchase = false
         purchasedDevKind = nil
         roadSubmissionHash = nil

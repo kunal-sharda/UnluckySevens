@@ -21,31 +21,42 @@ final class AppPreferencesTests: XCTestCase {
         super.tearDown()
     }
 
-    func testDevTeachingWaitsForEligibilityAndFreeSurfaceThenPersistsForTurn() {
-        let preferences = AppPreferences(userDefaults: userDefaults)
-        let turn = GameDevPurchaseTeachingContext(gameID: "game", turnID: "A:123")
-        XCTAssertFalse(preferences.claimDevPurchaseTeaching(context: turn, canBuy: false, isBusy: false))
-        XCTAssertFalse(preferences.claimDevPurchaseTeaching(context: turn, canBuy: true, isBusy: true))
-        XCTAssertTrue(preferences.claimDevPurchaseTeaching(context: turn, canBuy: true, isBusy: false))
-        XCTAssertFalse(preferences.claimDevPurchaseTeaching(context: turn, canBuy: false, isBusy: false))
-        XCTAssertFalse(preferences.claimDevPurchaseTeaching(context: turn, canBuy: true, isBusy: false))
-        let reopened = AppPreferences(userDefaults: userDefaults)
-        XCTAssertFalse(reopened.claimDevPurchaseTeaching(context: turn, canBuy: true, isBusy: false))
-        XCTAssertTrue(reopened.claimDevPurchaseTeaching(context: .init(gameID: "game", turnID: "A:456"), canBuy: true, isBusy: false))
-        XCTAssertTrue(reopened.claimDevPurchaseTeaching(context: .init(gameID: "other", turnID: "A:123"), canBuy: true, isBusy: false))
+    func testContextualLessonsAreOncePerLearnerAndReadHelpSuppressesAutomaticTeaching() {
+        let prefs = AppPreferences(userDefaults: userDefaults)
+        let topics: [GameTutorialTip] = [.firstSettlement, .secondSettlement, .discard, .moveRobber, .devPurchase]
+        for tip in topics {
+            XCTAssertTrue(prefs.hasUnreadLesson(tip))
+            XCTAssertTrue(prefs.claimLesson(tip))
+            XCTAssertFalse(prefs.hasUnreadLesson(tip))
+            XCTAssertFalse(prefs.claimCue(tip.rawValue))
+            XCTAssertFalse(AppPreferences(userDefaults: userDefaults).claimLesson(tip))
+        }
+        prefs.setTip(.discard, enabled: false)
+        prefs.setTip(.discard, enabled: true)
+        XCTAssertTrue(prefs.claimLesson(.discard))
+        XCTAssertFalse(prefs.claimLesson(.devPurchase))
+        prefs.enableAllTutorialTips()
+        prefs.markRead(.devPurchase)
+        XCTAssertFalse(AppPreferences(userDefaults: userDefaults).claimLesson(.devPurchase))
+        XCTAssertTrue(prefs.claimLesson(.firstSettlement))
     }
 
-    func testDevTeachingSuppressionDoesNotConsumeAnUnseenTurn() {
-        let preferences = AppPreferences(userDefaults: userDefaults)
-        let turn = GameDevPurchaseTeachingContext(gameID: "game", turnID: "A:123")
-        preferences.setTip(.devPurchase, enabled: false)
-        XCTAssertFalse(preferences.claimDevPurchaseTeaching(context: turn, canBuy: true, isBusy: false))
-        preferences.setTip(.devPurchase, enabled: true)
-        preferences.tutorialPopupsEnabled = false
-        XCTAssertFalse(preferences.claimDevPurchaseTeaching(context: turn, canBuy: true, isBusy: false))
-        preferences.tutorialPopupsEnabled = true
-        XCTAssertFalse(preferences.claimDevPurchaseTeaching(context: nil, canBuy: true, isBusy: false))
-        XCTAssertTrue(preferences.claimDevPurchaseTeaching(context: turn, canBuy: true, isBusy: false))
+    func testDisabledLessonsWaitAndCuesPersistByTopicWithoutPrivateValues() {
+        let prefs = AppPreferences(userDefaults: userDefaults)
+        prefs.tutorialPopupsEnabled = false
+        XCTAssertFalse(prefs.claimLesson(.devPurchase))
+        let id = GameHelpTopic.score(shown: 5, hidden: 2, total: 7).cueID
+        XCTAssertTrue(prefs.claimCue(id))
+        let reopened = AppPreferences(userDefaults: userDefaults)
+        XCTAssertFalse(reopened.claimCue(GameHelpTopic.score(shown: 1, hidden: 0, total: 1).cueID))
+        XCTAssertTrue(reopened.claimCue(GameHelpTopic.playerTrade.cueID))
+        reopened.setTip(.devPurchase, enabled: false)
+        reopened.tutorialPopupsEnabled = true
+        XCTAssertFalse(reopened.claimLesson(.devPurchase))
+        reopened.setTip(.devPurchase, enabled: true)
+        XCTAssertTrue(reopened.claimLesson(.devPurchase))
+        reopened.enableAllTutorialTips()
+        XCTAssertTrue(reopened.claimCue(id))
     }
 
     func testFreshProfileWaitsForDecisionWithoutConsumingTeaching() {
@@ -54,7 +65,7 @@ final class AppPreferencesTests: XCTestCase {
         XCTAssertTrue(preferences.needsTutorialOptIn)
         XCTAssertFalse(preferences.tutorialPopupsEnabled)
         XCTAssertNil(preferences.claimNewDevCardTeaching(kind: .knight))
-        XCTAssertFalse(preferences.claimDevPurchaseTeaching(context: .init(gameID: "g", turnID: "t"), canBuy: true, isBusy: false))
+        XCTAssertFalse(preferences.claimLesson(.devPurchase))
         XCTAssertNil(userDefaults.object(forKey: AppPreferences.learnedDevCardKindsKey))
         XCTAssertTrue(AppPreferences(userDefaults: userDefaults).needsTutorialOptIn)
     }
@@ -89,11 +100,11 @@ final class AppPreferencesTests: XCTestCase {
         for enabled in [true, false] {
             userDefaults.removePersistentDomain(forName: suiteName)
             userDefaults.set(enabled, forKey: AppPreferences.tutorialPopupsKey)
-            userDefaults.set([GameTutorialTip.buildCosts.rawValue], forKey: AppPreferences.disabledTutorialTipsKey)
+            userDefaults.set(["buildCosts"], forKey: AppPreferences.disabledTutorialTipsKey)
             let preferences = AppPreferences(userDefaults: userDefaults)
             XCTAssertFalse(preferences.needsTutorialOptIn)
             XCTAssertEqual(preferences.tutorialPopupsEnabled, enabled)
-            XCTAssertFalse(preferences.isTipEnabled(.buildCosts))
+            XCTAssertEqual(userDefaults.stringArray(forKey: AppPreferences.disabledTutorialTipsKey), ["buildCosts"])
             XCTAssertFalse(AppPreferences(userDefaults: userDefaults).needsTutorialOptIn)
         }
     }
@@ -198,28 +209,28 @@ final class AppPreferencesTests: XCTestCase {
     func testIndividualTipsDefaultOnAndPersistIndependently() {
         let preferences = AppPreferences(userDefaults: userDefaults)
         XCTAssertTrue(GameTutorialTip.allCases.allSatisfy { preferences.shouldShowTip($0) })
-        preferences.setTip(.buildCosts, enabled: false)
+        preferences.setTip(.firstSettlement, enabled: false)
         let reopened = AppPreferences(userDefaults: userDefaults)
-        XCTAssertFalse(reopened.shouldShowTip(.buildCosts))
+        XCTAssertFalse(reopened.shouldShowTip(.firstSettlement))
         XCTAssertTrue(reopened.shouldShowTip(.devPurchase))
         XCTAssertTrue(reopened.shouldShowTip(.actionCardTiming))
         XCTAssertTrue(reopened.shouldShowTip(.victoryPointScoring))
-        reopened.setTip(.buildCosts, enabled: true)
-        XCTAssertTrue(AppPreferences(userDefaults: userDefaults).shouldShowTip(.buildCosts))
+        reopened.setTip(.firstSettlement, enabled: true)
+        XCTAssertTrue(AppPreferences(userDefaults: userDefaults).shouldShowTip(.firstSettlement))
     }
 
     func testGlobalPausePreservesIndividualChoicesAndLegacyOffPreference() {
         userDefaults.set(false, forKey: AppPreferences.tutorialPopupsKey)
         let preferences = AppPreferences(userDefaults: userDefaults)
         XCTAssertTrue(GameTutorialTip.allCases.allSatisfy { !preferences.shouldShowTip($0) })
-        preferences.setTip(.buildCosts, enabled: false)
+        preferences.setTip(.firstSettlement, enabled: false)
         preferences.tutorialPopupsEnabled = true
-        XCTAssertFalse(preferences.shouldShowTip(.buildCosts))
+        XCTAssertFalse(preferences.shouldShowTip(.firstSettlement))
         XCTAssertTrue(preferences.shouldShowTip(.devPurchase))
         preferences.tutorialPopupsEnabled = false
         let reopened = AppPreferences(userDefaults: userDefaults)
         reopened.tutorialPopupsEnabled = true
-        XCTAssertFalse(reopened.shouldShowTip(.buildCosts))
+        XCTAssertFalse(reopened.shouldShowTip(.firstSettlement))
         XCTAssertTrue(reopened.shouldShowTip(.devPurchase))
     }
 

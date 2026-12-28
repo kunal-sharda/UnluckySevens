@@ -1,0 +1,8 @@
+testManualSetupHelp|setup-placement|host
+testDevPurchaseTeachingCadence|dev-purchase-cadence|host
+testAutomaticSetupTeaching|setup-placement|host
+testAutomaticSevenTeaching|pending-discard-nine|host
+testSevenHelpPreview|pending-discard-nine|host
+testManualTableHelp|end-turn-action|host
+testDevDrawHelpPreview|dev-draw-help|host
+testProductionTutorialPreferenceAndInspection|turn-after-roll|host

@@ -1,14 +1,13 @@
-#if DEBUG
 import SwiftUI
 import ULS_CoreGame
 
 /// Keep the help control in the panel, above the scrim that covers the normal turn heading.
 struct TradeHelpHeading: ViewModifier {
-    @Environment(\.panelHelpPreview) private var help
+    @Environment(\.panelHelp) private var help
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    let topic: SetupHelpPreviewTopic
+    let topic: GameHelpTopic
 
-    init(topic: SetupHelpPreviewTopic) {
+    init(topic: GameHelpTopic) {
         self.topic = topic
     }
 
@@ -26,7 +25,7 @@ struct TradeHelpHeading: ViewModifier {
         if let help {
             HStack(alignment: .firstTextBaseline, spacing: 5) {
                 content.lineLimit(1).minimumScaleFactor(0.8)
-                PreviewHelpButton(topic: topic, animates: !reduceMotion) {
+                GameHelpButton(topic: topic, animates: !reduceMotion) {
                     help.wrappedValue = topic
                 }
                 .buttonStyle(.plain)
@@ -162,4 +161,3 @@ struct PortHelpDisclosure: View {
         .font(.subheadline)
     }
 }
-#endif

@@ -85,6 +85,8 @@ One topic system combining a necessary rule with at most one directly useful str
 Do not add automatic tips for Open Lobby, Build, Give/Get basics, Cancel, End Turn or opening Build Costs. Improve disclosure of awards/deck content within the reference rather than teach scrolling. No generic 8+ hand warning every turn, automatic late-game tactical coaching, personalised hidden-hand analysis, or unsolicited full Longest Road explanation. Rare shortages/unavailable actions need truthful state feedback, not lengthy preemptive lessons.
 
 ## Living Record and Validation
+The owner approved production wiring of the reviewed topics. [Gameplay tips integration](gameplay-tips-integration.md) owns implementation and evidence, superseding the preview gates and earlier cadence proposals below.
+
 December 7: owner clarified that obvious controls need no narration; useful confusing rules and beginner strategic implications belong together by topic. This map supersedes the previous first-group suggestions “Check costs and points here” and “Choose a piece you can build now” recorded in steal-card-animation-preview.md. No screenshots were generated or UI changed. Product/design/QA owners intentionally unchanged until a direction is selected. Scope remains research awaiting owner review; no feature or ticket closure.
 
 

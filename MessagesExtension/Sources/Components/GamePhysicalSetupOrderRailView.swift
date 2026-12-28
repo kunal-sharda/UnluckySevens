@@ -9,7 +9,10 @@ struct GamePhysicalSetupOrderRailView: View {
                 .font(.caption2.bold())
                 .tracking(0.6)
                 .foregroundStyle(GamePhysicalTurnPalette.tertiaryText)
-                .frame(width: 64, alignment: .leading)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+                .frame(minWidth: 44, maxWidth: 64, alignment: .leading)
+                .accessibilityIdentifier("uls.setup.orderLabel")
 
             HStack(spacing: 4) {
                 ForEach(Array(model.visibleOrder.enumerated()), id: \.element.id) { index, entry in
@@ -40,7 +43,7 @@ struct GamePhysicalSetupOrderRailView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                     }
-                    .frame(width: 70)
+                    .frame(minWidth: 32, maxWidth: 70)
                     .opacity(slotOpacity(at: index))
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(entry.displayName)
@@ -67,7 +70,7 @@ struct GamePhysicalSetupOrderRailView: View {
                             .foregroundStyle(GamePhysicalTurnPalette.secondaryText)
                             .lineLimit(1)
                     }
-                    .frame(width: 70)
+                    .frame(minWidth: 32, maxWidth: 70)
                     .opacity(slotOpacity(at: slotIndex))
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("No queued placement")
@@ -77,7 +80,10 @@ struct GamePhysicalSetupOrderRailView: View {
             Text("\(model.placementNumber) / \(model.placementCount)")
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(GamePhysicalTurnPalette.secondaryText)
-                .frame(width: 64, alignment: .trailing)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(minWidth: 44, maxWidth: 64, alignment: .trailing)
+                .accessibilityIdentifier("uls.setup.orderCount")
         }
         .padding(.horizontal, 8)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
