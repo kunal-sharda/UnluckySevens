@@ -1,0 +1,2 @@
+testStandingsIdentityAndScoreFit|standings-stress|host
+testPreRollMapInspectionExpandsCompactRollOnly|turn-needs-roll-only|host

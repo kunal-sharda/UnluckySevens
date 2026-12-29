@@ -11,6 +11,9 @@ struct GamePlayerAvatarView: View {
                                         blue: player.playerTint.blue), lineWidth: size > 30 ? 3 : 2)
             Text(String(player.displayName.prefix(1)).uppercased())
                 .font(size > 30 ? .title2.weight(.semibold) : .caption2.weight(.bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.35)
+                .frame(width: size - 4, height: size - 4)
                 .foregroundStyle(GameTheme.felt)
         }
         .frame(width: size, height: size)

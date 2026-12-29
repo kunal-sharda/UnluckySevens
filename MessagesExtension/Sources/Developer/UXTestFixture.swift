@@ -114,6 +114,7 @@ enum UXTestFixtures {
         buildBowlAffordable,
         bottomRosterFourPlayers,
         longUsernamePlayers,
+        standingsStress,
         cityAtSettlementLimit,
         blockedConstruction,
         waitingOnAlice,
@@ -531,6 +532,28 @@ enum UXTestFixtures {
             ],
             largestArmyOwner: nil, largestArmySize: 0,
             longestRoadOwner: nil, longestRoadLength: 0,
+            turnState: TurnStateV1(step: .afterRoll, lastRoll: DiceRollV1(d1: 3, d2: 5))
+        )
+    )
+
+    private static let standingsStress = UXTestFixture(
+        id: "standings-stress",
+        title: "Standings stress",
+        detail: "Synthetic score and name fit test, not a playable win.",
+        defaultActorID: host,
+        state: makeState(
+            rev: 9, names: [host: "Kunal", alice: "alexander_17", ben: "alexander_27", "jules": "山田あかり"], roster: [host, alice, ben, "jules"], phase: .turn,
+            resourcesByPlayer: [
+                host: ResourceHandV1(wood: 3, brick: 3, sheep: 0, wheat: 2, ore: 3),
+                alice: ResourceHandV1(wood: 1, brick: 2, sheep: 3, wheat: 1, ore: 1),
+                ben: ResourceHandV1(wood: 2, brick: 1, sheep: 1, wheat: 3),
+                "jules": ResourceHandV1(wood: 1, brick: 1, sheep: 1, wheat: 1, ore: 1)
+            ],
+            devCardsByPlayer: [host: DevCardInventoryV1(victoryPoint: 3), alice: DevCardInventoryV1(victoryPoint: 1)],
+            newDevCardsByPlayer: [:],
+            knightsPlayedByPlayer: [host: 3],
+            largestArmyOwner: host, largestArmySize: 3,
+            longestRoadOwner: host, longestRoadLength: 5,
             turnState: TurnStateV1(step: .afterRoll, lastRoll: DiceRollV1(d1: 3, d2: 5))
         )
     )

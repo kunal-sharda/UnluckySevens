@@ -3,6 +3,21 @@ import XCTest
 @testable import MessagesExtensionSupport
 
 final class GamePlayerDetailsTests: XCTestCase {
+    func testCompactTabNamesKeepTheDistinguishingCharacters() {
+        let names = ["alexander_17", "alexander_27", "山田あかり"]
+        XCTAssertEqual(names.map { GameInfoPlayerSummary.compactName($0, among: names) },
+                       ["al…17", "al…27", "山田あかり"])
+        let unequal = ["alexander_17", "alexander_117"]
+        XCTAssertEqual(unequal.map { GameInfoPlayerSummary.compactName($0, among: unequal) },
+                       ["al…7", "al…17"])
+        let prefix = ["alexander", "alexander_17"]
+        XCTAssertEqual(prefix.map { GameInfoPlayerSummary.compactName($0, among: prefix) },
+                       ["alexander", "al…_1…"])
+        let shared = ["山田あかり姉さん", "山田あかり妹さん"]
+        XCTAssertEqual(shared.map { GameInfoPlayerSummary.compactName($0, among: shared) },
+                       ["山田…姉さ…", "山田…妹さ…"])
+    }
+
     func testHiddenScoreIsVisibleOnlyToOwnerAndIncludesNewCards() {
         let state = makeState()
         let local = model(player: "A", viewer: "A", state: state)

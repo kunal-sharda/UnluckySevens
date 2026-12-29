@@ -71,9 +71,14 @@ struct GameCornerPlayerTabsView: View {
             HStack(spacing: 4) {
                 GamePlayerAvatarView(player: player, size: crowded ? 16 : 18)
                     .padding(.leading, leading ? 4 : 0)
-                Text(player.isLocalPlayer ? "You" : player.displayName)
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                let name = player.isLocalPlayer ? "You" : player.displayName
+                ViewThatFits(in: .horizontal) {
+                    Text(name).fixedSize()
+                    Text(GameInfoPlayerSummary.compactName(name, among: opponents.map(\.displayName)))
+                        .minimumScaleFactor(0.8)
+                }
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 scoreCircle(points)
                     .padding(.trailing, trailing ? 6 : 0)
             }
@@ -102,6 +107,9 @@ struct GameCornerPlayerTabsView: View {
         Text("\(points)")
             .font(.caption2.weight(.bold))
             .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.35)
+            .padding(.horizontal, 1)
             .foregroundStyle(GameTheme.ink)
             .frame(width: 18, height: 18)
             .background(Color(red: 0.78, green: 0.68, blue: 0.43), in: Circle())

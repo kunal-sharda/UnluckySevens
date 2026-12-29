@@ -9,9 +9,13 @@ struct GamePlayerDetailsView: View {
             HStack(spacing: 12) {
                 GamePlayerAvatarView(player: model.player, size: 44)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(model.player.displayName)
-                        .font(.title2.weight(.semibold))
-                        .lineLimit(2)
+                    ViewThatFits(in: .horizontal) {
+                        Text(model.player.displayName).fixedSize()
+                        Text(model.player.displayName).font(.system(size: 18, weight: .semibold)).fixedSize()
+                        Text(model.player.displayName).font(.headline)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .font(.title2.weight(.semibold))
                     if model.player.isLocalPlayer || model.player.isCurrentPlayer {
                         Text(model.player.isLocalPlayer
                              ? (model.player.isCurrentPlayer ? "You · Current turn" : "You")

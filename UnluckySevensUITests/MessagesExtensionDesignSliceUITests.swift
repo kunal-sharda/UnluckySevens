@@ -10,6 +10,51 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         expectedTurnActionWellFrame = nil
     }
 
+    func testStandingsIdentityAndScoreFit() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Standings stress")
+        hideUXLabChromeWithoutChangingFixture()
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let host = turnElement(identifier: "uls.tabletop.boardHost", labels: [])
+        let frame = board.frame
+        let mount = boardMountIdentity(of: host)
+        let before = gameplayActionEvidenceValue()
+        var seats: [CGRect] = []
+        let players = [("alice", "alexander_17", "2 VP"), ("ben", "alexander_27", "2 VP"),
+                       ("jules", "山田あかり", "0 VP"), ("host", "You", "10 VP, current turn")]
+        for (id, name, value) in players {
+            let seat = turnElement(identifier: "uls.preview.cornerSeat." + id, labels: [])
+            XCTAssertTrue(seat.isHittable)
+            XCTAssertEqual(seat.label, name)
+            XCTAssertEqual(seat.value as? String, value)
+            XCTAssertGreaterThanOrEqual(seat.frame.height, 43.99)
+            XCTAssertGreaterThanOrEqual(seat.frame.width, 43.99)
+            assertElement(seat, isContainedIn: frame, message: "Keep each player within the ocean.")
+            XCTAssertFalse(seats.contains { $0.intersects(seat.frame) })
+            seats.append(seat.frame)
+        }
+        attachScreenshot(named: "Standings and matching names")
+        for (id, name, value) in players {
+            let seat = turnElement(identifier: "uls.preview.cornerSeat." + id, labels: [])
+            seat.tap()
+            let close = messages.buttons["uls.playerDetails.close"].firstMatch
+            XCTAssertTrue(close.waitForExistence(timeout: 5))
+            let score = turnElement(identifier: "uls.playerDetails.score", labels: [])
+            if id == "host" {
+                XCTAssertEqual(score.value as? String, "10 VP, 7 shown, 3 hidden")
+            } else {
+                XCTAssertTrue(messages.staticTexts[name].firstMatch.exists)
+                XCTAssertEqual(score.value as? String, value + ", shown points")
+            }
+            if id == "alice" { attachScreenshot(named: "Standings public detail") }
+            close.tap()
+            XCTAssertTrue(waitForHittable(seat, timeout: 5))
+            assertFrame(of: board, matches: frame, message: "Reading scores must preserve the board.")
+            XCTAssertEqual(boardMountIdentity(of: host), mount)
+            XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        }
+    }
+
     /// The long-name table has four real seats, a playable Knight, no sheep
     /// and enough material for both a road and a city. Use the shipping controls.
     func testMixedPurchaseAvailabilityAndStandings() throws {
@@ -4276,7 +4321,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
     }
 
     func testPreRollMapInspectionExpandsCompactRollOnly() throws {
-        try verifyProductionMapInspection(withDev: false, capturePrompt: false, captureMap: false)
+        try verifyProductionMapInspection(withDev: false, capturePrompt: true, captureMap: true)
     }
 
     func testPreRollMapInspectionAtAccessibilitySize() throws {
