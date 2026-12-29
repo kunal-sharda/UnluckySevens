@@ -1,0 +1,33 @@
+# Avatar and in-image Messages comparison for [#17](https://github.com/kunal-sharda/UnluckySevens/issues/17)
+
+## Execution Settings
+- Validation profile: `standard`
+- Delivery posture: `checkpointed`
+- Rationale: Owner wants to judge the player avatar treatment and moving both text lines inside the image. This reopens artwork direction only. Pause for visual approval before production changes, fresh reviews or completion gate.
+
+## Locked proof
+Compare the [current integration](beta-1.2-continuation-preview.md) with three isolated simulator drafts using the same UX Lab fixtures for turn handoff, trade offer and agreed draw. Use the actual avatar and board, trade and result surfaces. Hide native caption fields only in these preview drafts. Keep public summary and accessibility text, with no actual sends, no new wire fields and no changes to the playable board. Check legibility, badge clearance and avatar identity. Canonical screenshot catalog, installed hash, attachment inspection, doc freshness and diff check. Initial plus two diagnosed retries, at most two design rounds. A local draft does not prove delivered behavior or text scaling.
+
+## Verification Contract
+<!-- verification-contract:start -->
+| ID | Class | Source | Acceptance | Verification | Evidence | Status | Rationale |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AB-001 | mechanical | user and #17 | Real player avatars and public copy in disposable preview only | Review driver, installed hash and diff | report:driver-inspected | pass | No production changes |
+| AB-002 | observable | user | Show readable text and avatars inside native bubbles | Inspect three Messages composer captures | report:three-drafts | pass | No remote delivery claim |
+| AB-003 | judgment | owner | Select an artwork direction | Owner review | report:pending | pending | Approval gate |
+<!-- verification-contract:end -->
+<!-- fresh-review:start -->
+| Reviewer | Required | Verdict | Evidence |
+| --- | --- | --- | --- |
+| constraint-auditor | yes | pending | report:pending |
+| product-ux | yes | pending | report:pending |
+<!-- fresh-review:end -->
+
+## Living record
+Round one uses an isolated DEBUG worktree based on 846f89a. Compare against the existing native caption captures. Raster text cannot track a recipient’s preferred type size. Preserve native text fallback if adopted.
+
+The handoff passed. The first trade route failed at the preview trigger lookup before rendering. The runner summary and hierarchy still showed restoreChrome and the simulator still showed the trade screen. Expose the dedicated draft button directly on hidden UX Lab fixtures and wait for the host to settle. Retry only trade and final draw.
+
+### Round one results
+The handoff capture passed on build c83cf921. The focused follow-up passed for the trade and agreed draw on 889db7dc. Both installed hashes matched their built extensions. Inspected the three composer screenshots and the isolated driver. The handoff has a cream avatar beside the action and receipt on felt. The trade roster keeps status symbols and the sender clears the app badge. The final board sits above a single draw title and three named avatar/score entries. Native caption and subcaption were nil in these drafts. History and accessibility values remained populated. These fixtures use short names at a fixed image size. Long names, Dynamic Type, received transcript behavior and VoiceOver need production proof after approval.
+The temporary simulator was removed and Simulator verified closed. Doc freshness and diff checks passed. Production owner docs remain unchanged while the visual decision is pending. No fresh reviews or completion gate at this checkpoint.
