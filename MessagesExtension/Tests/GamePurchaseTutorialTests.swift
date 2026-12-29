@@ -161,7 +161,51 @@ final class GamePurchaseTutorialTests: XCTestCase {
         try XCTUnwrap(GameDevCardPanelModelBuilder.build(state: makeState(newCards: newCards), actingAs: actor))
     }
 
-    private func makeState(deck: [DevCardV1] = [.knight], newCards: DevCardInventoryV1 = .zero) -> CoreGameStateV1 {
+    func testDevInspectionMatchesCoreWithoutAuthoringAnAction() {
+        let stocked = ResourceHandV1(sheep: 2, wheat: 2, ore: 2)
+        let short = ResourceHandV1(wheat: 1, ore: 1)
+        let cases: [(TurnStepV1, String, ResourceHandV1, [DevCardV1], String?)] = [
+            (.afterRoll, "A", stocked, [.knight], nil),
+            (.afterRoll, "A", short, [.knight], "Need 1 Sheep"),
+            (.afterRoll, "A", stocked, [], "No Dev Cards left"),
+            (.afterRoll, "A", short, [], "No Dev Cards left"),
+            (.afterRoll, "B", stocked, [.knight], "Wait for your turn"),
+            (.needsRoll, "A", stocked, [.knight], "Roll first"),
+            (.pendingDiscards, "A", stocked, [.knight], "Finish the current action first"),
+            (.needsRobberMove, "A", stocked, [.knight], "Finish the current action first"),
+            (.needsRobberSteal, "A", stocked, [.knight], "Finish the current action first")
+        ]
+        for (step, viewer, hand, deck, reason) in cases {
+            let state = makeState(deck: deck, hand: hand, step: step)
+            let model = LobbyDriverViewModel(userDefaults: defaults, tutorialState: state, tutorialActorID: viewer)
+            model.stateHandoffForTesting = { _ in XCTFail("Reading the cost cannot publish") }
+            let context = "step=\(step), viewer=\(viewer), reason=\(reason ?? "none")"
+            XCTAssertEqual(model.devPurchaseUnavailableReason(), reason, context)
+            XCTAssertEqual(model.gameplayShellProjection.gameScreenModel.canBuyDevCard, reason == nil, context)
+            XCTAssertEqual(model.gameplayShellProjection.stateHash, state.stateHash, context)
+            XCTAssertNil(model.devPurchaseTutorialKind, context)
+        }
+    }
+
+    func testBuildBlockerLabelsPreserveTheReasonForEachPiece() {
+        for (kind, stock, location) in [
+            (CorePurchaseKindV1.road, "No roads left", "No legal placement"),
+            (.settlement, "No settlements left", "No legal placement"),
+            (.city, "No cities left", "No settlement to upgrade")
+        ] {
+            XCTAssertNil(GamePurchaseBlockerCopy.message(nil, kind: kind))
+            XCTAssertEqual(GamePurchaseBlockerCopy.message(.noPieces, kind: kind), stock)
+            XCTAssertEqual(GamePurchaseBlockerCopy.message(.noLegalPlacement, kind: kind), location)
+            XCTAssertEqual(GamePurchaseBlockerCopy.message(.wrongPhase, kind: kind), "Available during normal play")
+        }
+    }
+
+    private func makeState(
+        deck: [DevCardV1] = [.knight],
+        newCards: DevCardInventoryV1 = .zero,
+        hand: ResourceHandV1 = ResourceHandV1(sheep: 2, wheat: 2, ore: 2),
+        step: TurnStepV1 = .afterRoll
+    ) -> CoreGameStateV1 {
         let rules = BoardRulesV1(strategy: .noRedAdjacentV1)
         let board = StandardBoardGeneratorV1.generate(
             boardSeed: SeedDeriver(masterSeed: 17).seed(for: .board), rules: rules
@@ -170,11 +214,11 @@ final class GamePurchaseTutorialTests: XCTestCase {
             gameId: UUID().uuidString, rev: 11, prevHash: "previous", stateHash: "",
             roster: ["A", "B"], currentPlayer: "A", phase: .turn,
             seed: 17, diceRngState: 23, robberRngState: 29,
-            resourcesByPlayer: ["A": ResourceHandV1(sheep: 2, wheat: 2, ore: 2), "B": .zero],
-            bankResources: ResourceHandV1(wood: 19, brick: 19, sheep: 17, wheat: 17, ore: 17),
+            resourcesByPlayer: ["A": hand, "B": .zero],
+            bankResources: ResourceHandV1(wood: 19, brick: 19, sheep: 19 - hand.sheep, wheat: 19 - hand.wheat, ore: 19 - hand.ore),
             devDeck: deck, newDevCardsByPlayer: ["A": newCards],
             boardRules: rules, board: board,
-            turnState: TurnStateV1(step: .afterRoll, lastRoll: DiceRollV1(d1: 4, d2: 2))
+            turnState: TurnStateV1(step: step, lastRoll: step == .needsRoll ? nil : DiceRollV1(d1: 4, d2: step == .afterRoll ? 2 : 3))
         ).rehashed()
     }
 }

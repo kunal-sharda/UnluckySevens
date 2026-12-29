@@ -144,6 +144,8 @@ UI_SCREENSHOT_CONTENT_SIZE=accessibility-medium \
 
 The runner asks the target simulator for its current content-size category, applies the requested category only after the clean boot, records both values in the manifest, and restores the original category on exit. The route must prove the fixed lobby composition remains operable, tutorial guidance switches to the complete ordered guide, and a representative terminal surface and primary target remain contained. Do not infer Dynamic Type coverage from default-size screenshots.
 
+For mixed purchase availability and four-player score tabs, run `scripts/ui-screenshot-catalog-mixed-purchases.txt` through the same iPhone runner with `UI_SCREENSHOT_CONTENT_SIZE=large` and `accessibility-medium` in separate runs. Inspect the attachments as well as the assertions. The long-name fixture can build a road or city but lacks sheep for a settlement or Dev Card. Use the production pile and owned stack for this check. A design preview cannot establish purchase eligibility.
+
 Before multi-device gameplay testing, run the deterministic single-device action lane:
 
 ```bash

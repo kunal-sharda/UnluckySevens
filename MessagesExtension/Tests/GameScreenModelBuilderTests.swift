@@ -633,6 +633,34 @@ final class GameScreenModelBuilderTests: XCTestCase {
         XCTAssertEqual(continued.phase, .turn)
     }
 
+    func testStandingsFollowPublicPointSourcesAndTransferWithoutLeakingEitherHand() {
+        for holder in ["A", "B"] {
+            let state = makeState(
+                resourcesByPlayer: ["A": .zero, "B": .zero],
+                settlementsByNode: [1: "A", 3: "B"], citiesByNode: [5: "A"],
+                revealedVictoryPointsByPlayer: ["A": 1, "B": 0],
+                devCardsByPlayer: ["A": DevCardInventoryV1(victoryPoint: 1)],
+                newDevCardsByPlayer: ["B": DevCardInventoryV1(victoryPoint: 1)],
+                largestArmyOwner: "B", longestRoadOwner: holder
+            )
+            let publicPoints = victoryPointsByPlayer(in: state)
+            XCTAssertEqual(publicPoints, holder == "A" ? ["A": 6, "B": 3] : ["A": 4, "B": 5])
+            for viewer in ["A", "B", "spectator"] {
+                let screen = GameScreenModelBuilder.build(context: GameScreenContext(
+                    selectedState: state, actingAs: viewer, contextBanner: "", contextMeta: "",
+                    actionAvailability: .none, modeAvailability: .none
+                ))
+                XCTAssertEqual(Dictionary(uniqueKeysWithValues: screen.gameInfo.players.map { ($0.id, $0.victoryPoints) }),
+                               publicPoints)
+                XCTAssertEqual(Dictionary(uniqueKeysWithValues: screen.opponents.map { ($0.id, $0.victoryPoints) }),
+                               publicPoints.filter { $0.key != viewer })
+                let owners = screen.gameInfo.players.filter { $0.awardLabels.contains("Longest Road") }
+                XCTAssertEqual(owners.map(\.id), [holder])
+                XCTAssertEqual(screen.ownedDevCards.isEmpty, viewer == "spectator")
+            }
+        }
+    }
+
     private func makeState(
         currentPlayer: String = "A",
         resourcesByPlayer: [String: ResourceHandV1],

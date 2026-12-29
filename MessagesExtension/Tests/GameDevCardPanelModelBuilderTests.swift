@@ -224,6 +224,35 @@ final class GameDevCardPanelModelBuilderTests: XCTestCase {
         }
     }
 
+    func testOffTurnInspectionKeepsOnlyViewersCardsAndCannotAct() throws {
+        let state = makeState(
+            currentPlayer: "A", resourcesByPlayer: ["A": .zero, "B": .zero],
+            devCardsByPlayer: ["A": DevCardInventoryV1(knight: 2),
+                               "B": DevCardInventoryV1(monopoly: 1, victoryPoint: 1)]
+        )
+        let panel = try XCTUnwrap(GameDevCardPanelModelBuilder.build(state: state, actingAs: "B"))
+        XCTAssertEqual(panel.cards.count, 2)
+        XCTAssertFalse(panel.cards.contains { $0.kind == .knight })
+        XCTAssertTrue(panel.cards.allSatisfy { !$0.isEnabled && $0.actionKind == nil })
+        XCTAssertEqual(panel.cards.first { $0.kind == .monopoly }?.heldCount, 1)
+        XCTAssertEqual(panel.cards.first { $0.kind == .victoryPoint }?.compactStatus, "")
+        XCTAssertTrue(panel.playActions.isEmpty)
+        XCTAssertFalse(panel.canConfirm)
+    }
+
+    func testRequiredSevenStepsNeverOfferDevActions() {
+        for step in [TurnStepV1.pendingDiscards, .needsRobberMove, .needsRobberSteal] {
+            let state = makeState(
+                currentPlayer: "A", resourcesByPlayer: ["A": ResourceHandV1(wood: 9), "B": .zero],
+                devCardsByPlayer: ["A": DevCardInventoryV1(knight: 1, monopoly: 1)],
+                turnState: TurnStateV1(step: step, lastRoll: DiceRollV1(d1: 3, d2: 4))
+            )
+            let panel = GameDevCardPanelModelBuilder.build(state: state, actingAs: "A")
+            XCTAssertTrue(panel?.playActions.isEmpty ?? true)
+            XCTAssertFalse(panel?.canConfirm ?? false)
+        }
+    }
+
     private func makeState(
         currentPlayer: String,
         resourcesByPlayer: [String: ResourceHandV1],

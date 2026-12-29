@@ -10,6 +10,103 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         expectedTurnActionWellFrame = nil
     }
 
+    /// The long-name table has four real seats, a playable Knight, no sheep
+    /// and enough material for both a road and a city. Use the shipping controls.
+    func testMixedPurchaseAvailabilityAndStandings() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Long username table")
+        hideUXLabChromeWithoutChangingFixture()
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let host = turnElement(identifier: "uls.tabletop.boardHost", labels: [])
+        let frame = board.frame
+        let mount = boardMountIdentity(of: host)
+        let before = gameplayActionEvidenceValue()
+        let close = messages.buttons["uls.purchase.close"].firstMatch
+        func checkTable() {
+            assertFrame(of: board, matches: frame, message: "Inspecting costs or cards must preserve the board.")
+            XCTAssertEqual(boardMountIdentity(of: host), mount)
+            XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        }
+
+        var seats: [CGRect] = []
+        for (id, name, points) in [("host", "You", "5 VP, current turn"), ("alice", "LongestRoadEnjoyer", "2 VP"),
+                                   ("ben", "DefinitelyNotTheRobber", "2 VP"), ("jules", "brick_bandit", "0 VP")] {
+            let seat = turnElement(identifier: "uls.preview.cornerSeat." + id, labels: [])
+            XCTAssertTrue(seat.isHittable)
+            XCTAssertEqual(seat.label, name)
+            XCTAssertEqual(seat.value as? String, points)
+            XCTAssertGreaterThanOrEqual(seat.frame.height, 43.99)
+            assertElement(seat, isContainedIn: frame, message: "Score tab must stay on the ocean.")
+            XCTAssertFalse(seats.contains { $0.intersects(seat.frame) })
+            seats.append(seat.frame)
+        }
+        attachScreenshot(named: "01 Long names and scores")
+        let costs = messages.buttons["uls.buildCosts.open"].firstMatch
+        XCTAssertTrue(waitForHittable(costs, timeout: 4))
+        costs.tap()
+        let reference = messages.scrollViews["uls.buildCosts.scroll"].firstMatch
+        XCTAssertTrue(reference.waitForExistence(timeout: 5))
+        attachScreenshot(named: "02 Planning costs")
+        for label in ["Road", "Settlement", "City", "Dev Card", "0 VP", "1 VP", "2 VP total"] {
+            XCTAssertTrue(reference.staticTexts[label].firstMatch.exists, label)
+        }
+        let last = reference.staticTexts["Dev Card"].firstMatch
+        if !last.isHittable || last.frame.maxY > reference.frame.maxY {
+            reference.swipeUp()
+            attachScreenshot(named: "02b Scrolled costs")
+        }
+        XCTAssertTrue(waitForHittable(last, timeout: 4))
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 4))
+        checkTable()
+
+        let build = messages.buttons["uls.turnObject.build"].firstMatch
+        XCTAssertTrue(waitForHittable(build, timeout: 4))
+        build.tap()
+        let road = messages.buttons["uls.preview.build.choice.buildRoad"].firstMatch
+        let city = messages.buttons["uls.preview.build.choice.buildCity"].firstMatch
+        XCTAssertTrue(waitForHittable(road, timeout: 4))
+        XCTAssertTrue(city.isHittable)
+        XCTAssertFalse(messages.buttons["uls.preview.build.choice.buildSettlement"].firstMatch.exists)
+        XCTAssertEqual(road.value as? String, "1 Wood, 1 Brick")
+        XCTAssertEqual(city.value as? String, "2 Wheat, 3 Ore")
+        attachScreenshot(named: "03 Only Road and City")
+        messages.buttons["uls.preview.build.cancel"].firstMatch.tap()
+        XCTAssertTrue(road.waitForNonExistence(timeout: 4))
+        checkTable()
+
+        let deck = messages.buttons["uls.tabletop.devDeck"].firstMatch
+        XCTAssertTrue(waitForHittable(deck, timeout: 5))
+        deck.tap()
+        let buy = messages.buttons["uls.purchase.confirm"].firstMatch
+        XCTAssertTrue(buy.waitForExistence(timeout: 5))
+        attachScreenshot(named: "04 Unavailable purchase")
+        XCTAssertFalse(buy.isEnabled)
+        let panel = messages.descendants(matching: .any)["uls.purchase.surface"].firstMatch
+        let need = panel.staticTexts["Need 1 Sheep"].firstMatch
+        XCTAssertTrue(need.isHittable)
+        for label in ["1 Sheep", "1 Wheat", "1 Ore"] {
+            let cost = panel.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label))
+            XCTAssertEqual(cost.count, 1, label)
+        }
+        XCTAssertTrue(close.isHittable)
+        close.tap()
+        XCTAssertTrue(buy.waitForNonExistence(timeout: 4))
+        checkTable()
+
+        let owned = messages.buttons["uls.physicalProps.ownedDevCards"].firstMatch
+        XCTAssertTrue(waitForHittable(owned, timeout: 5))
+        owned.tap()
+        let knight = turnElement(identifier: "uls.physicalProps.devCard.knight", labels: [])
+        let vp = turnElement(identifier: "uls.physicalProps.devCard.victoryPoint", labels: [])
+        attachScreenshot(named: "05 Owned cards after blocked purchase")
+        XCTAssertTrue(knight.isHittable)
+        XCTAssertEqual(knight.value as? String, "1 ready")
+        XCTAssertEqual(vp.label, "2 hidden VP")
+        XCTAssertEqual(vp.value as? String ?? "", "")
+        checkTable()
+    }
+
     func testBuildCostsAwardsReference() throws {
         openCanonicalPostRollActionFixture()
         checkBuildCostsAwards(capture: true, captureCosts: true)
