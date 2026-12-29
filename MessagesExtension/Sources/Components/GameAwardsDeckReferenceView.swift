@@ -65,20 +65,10 @@ struct GameAwardsDeckReferenceView: View {
     }
 
     private var sharedAwardRule: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text("Taking either award")
-                .font(.subheadline.bold())
-                .foregroundStyle(GameTheme.noteHeading)
-                .accessibilityAddTraits(.isHeader)
+        GameTableNote(title: "Taking either award", symbol: "trophy.fill") {
             Text("Build a longer road or play more Knights. The current holder wins ties.")
-                .font(.subheadline)
-                .foregroundStyle(GameTheme.felt)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 9)
-        .background(GameTheme.noteFill, in: RoundedRectangle(cornerRadius: 8))
     }
 
     private func illustratedAward(_ award: Award, detail: String) -> some View {

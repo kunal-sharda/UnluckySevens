@@ -292,7 +292,10 @@ struct GameHelpPanel: View {
                 .font(.body)
                 .accessibilityIdentifier("uls.setupHelp.takeaway")
             if let strategy = topic.strategy {
-                QuickStrategyNote(advice: strategy)
+                GameTableNote(title: "Quick strategy", symbol: "lightbulb.fill") {
+                    Text(strategy)
+                        .accessibilityIdentifier("uls.setupHelp.resourceNote")
+                }
             }
             if topic == .development {
                 ForEach(GameDevCardVisualKind.allCases) { kind in
@@ -380,23 +383,26 @@ struct GameHelpPanel: View {
     }
 }
 
-private struct QuickStrategyNote: View {
-    let advice: String
+struct GameTableNote<Content: View>: View {
+    let title: LocalizedStringKey
+    let symbol: String
+    @ViewBuilder let content: Content
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "lightbulb.fill")
+            Image(systemName: symbol)
                 .font(.title3)
                 .foregroundStyle(Color(red: 0.62, green: 0.36, blue: 0.08))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text("Quick strategy")
+                Text(title)
                     .font(.caption.bold().smallCaps())
                     .tracking(0.8)
                     .foregroundStyle(GameTheme.noteHeading)
-                Text(advice)
+                    .accessibilityAddTraits(.isHeader)
+                content
                     .font(.subheadline)
-                    .accessibilityIdentifier("uls.setupHelp.resourceNote")
+                    .foregroundStyle(GameTheme.felt)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
