@@ -9,7 +9,7 @@ struct GameIncomingTradePanelView: View {
     let onCounter: () -> Void
 
     var body: some View {
-        VStack(spacing: 16) {
+        GameTradeReviewPanel {
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("\(offer.proposerDisplay) offers")
@@ -34,16 +34,25 @@ struct GameIncomingTradePanelView: View {
             GameTradeResponderActionRow(actions: actions, onAccept: onAccept,
                                         onDecline: onDecline, onCounter: onCounter)
         }
-        .foregroundStyle(GamePhysicalTurnPalette.primaryText)
-        .padding(14)
-        .frame(maxWidth: 346)
-        .background(GameTheme.felt.opacity(0.98), in: RoundedRectangle(cornerRadius: 14))
-        .overlay {
-            RoundedRectangle(cornerRadius: 14)
-                .stroke(GamePhysicalTurnPalette.selectedKeyline.opacity(0.74), lineWidth: 1.5)
-        }
-        .shadow(color: .black.opacity(0.30), radius: 8, y: 3)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("uls.preview.incoming.panel")
+    }
+}
+
+/// The interactive review and the public receipt share a frame, not actions.
+struct GameTradeReviewPanel<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(spacing: 16) { content }
+            .foregroundStyle(GamePhysicalTurnPalette.primaryText)
+            .padding(14)
+            .frame(maxWidth: 346)
+            .background(GameTheme.felt.opacity(0.98), in: RoundedRectangle(cornerRadius: 14))
+            .overlay {
+                RoundedRectangle(cornerRadius: 14)
+                    .stroke(GamePhysicalTurnPalette.selectedKeyline.opacity(0.74), lineWidth: 1.5)
+            }
+            .shadow(color: .black.opacity(0.30), radius: 8, y: 3)
     }
 }

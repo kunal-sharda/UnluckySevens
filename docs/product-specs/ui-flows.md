@@ -360,7 +360,7 @@ The publishing inventory includes lobby, setup, turn, victory, resignation, draw
 
 Additional requirements:
 
-- A live shared trade receipt shows proposer, public terms, recipients, and public response status when relevant. Accept/Decline/Counter controls remain in the expanded app.
+- A live shared trade receipt describes what the proposer gives and wants for everyone in the thread. Show recipients and their public responses below the offer. The interactive review describes the exchange from the responding player’s perspective. Accept/Decline/Counter controls remain in the expanded app.
 - Discard art never exposes discarded cards or private hand contents.
 - Resource payouts, bank changes, award changes, private hand changes, local drafts, validation errors, and prompt-only transitions do not publish independent transcript events.
 - Any new independently published lobby/setup/turn outcome must update `TranscriptBubbleCopyBuilder`, its exhaustive tests, and this family assignment in the same change.

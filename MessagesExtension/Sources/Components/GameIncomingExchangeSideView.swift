@@ -4,6 +4,7 @@ struct GameIncomingExchangeSideView: View {
     let title: String
     let chips: [GameHandChip]
     let identifier: String
+    var assetBundle: Bundle = .main
 
     var body: some View {
         VStack(spacing: 10) {
@@ -13,7 +14,7 @@ struct GameIncomingExchangeSideView: View {
                 ForEach(chips) { chip in
                     VStack(spacing: 5) {
                         GameTabletopPortraitCardView(face: .resource(chip.resource),
-                            size: CGSize(width: 46, height: 58), count: chip.count, stackDepth: 1)
+                            size: CGSize(width: 46, height: 58), count: chip.count, assetBundle: assetBundle)
                         Text(chip.shortLabel).font(.caption)
                     }
                 }

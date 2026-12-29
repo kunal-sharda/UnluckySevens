@@ -10,109 +10,60 @@ struct GameTradeReceiptView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
+        let offer = visual.offer
+        GameTradeReviewPanel {
             HStack(spacing: 7) {
-                avatar(visual.offer.proposerDisplay, visual.offer.proposerPlayerID)
-                (Text(visual.offer.proposerDisplay).fontWeight(.semibold) + Text(" offers"))
-                    .font(.callout)
+                avatar(offer.proposerDisplay, offer.proposerPlayerID)
+                Text("\(offer.proposerDisplay)’s offer")
+                    .font(.headline)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                    .foregroundStyle(GamePhysicalTurnPalette.primaryText)
             }
-            .padding(.horizontal, 44)
+            .padding(.horizontal, 32)
+            .frame(maxWidth: .infinity)
 
-            Spacer(minLength: 4)
-            if isDense {
+            // A second card grid row would displace player responses in the fixed canvas.
+            if max(offer.give.count, offer.receive.count) > 2 {
                 VStack(alignment: .leading, spacing: 8) {
-                    denseResourceRow(visual.offer.give, title: "Gives")
-                    denseResourceRow(visual.offer.receive, title: "Wants")
+                    resourceRow("Gives", chips: offer.give)
+                    resourceRow("Wants", chips: offer.receive)
                 }
             } else {
-                HStack(alignment: .center, spacing: isSimple ? 24 : 12) {
-                    resourceGroup(visual.offer.give)
-                    Image(systemName: "arrow.right.arrow.left")
-                        .font(.headline)
-                        .foregroundStyle(GamePhysicalTurnPalette.secondaryText)
-                        .accessibilityHidden(true)
-                    resourceGroup(visual.offer.receive)
-                }
-                .frame(maxWidth: .infinity)
+                GameTradeExchangeView(
+                    give: offer.give, receive: offer.receive,
+                    identifier: "shared.trade", perspective: .proposer, assetBundle: assetBundle
+                )
             }
 
-            Spacer(minLength: 4)
             recipientRoster
         }
-        .padding(.vertical, 17)
-        .padding(.horizontal, 16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+        .frame(width: 326)
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(visual.accessibilityLabel)
     }
 
-    private var isDense: Bool {
-        max(visual.offer.give.count, visual.offer.receive.count) > 3
-            || visual.offer.give.count + visual.offer.receive.count > 5
-    }
-
-    private var isSimple: Bool {
-        visual.offer.give.count == 1 && visual.offer.receive.count == 1
-    }
-
-    private var cardWidth: CGFloat {
-        if isSimple {
-            let largestStack = min(3, max(visual.offer.give.first?.count ?? 1, visual.offer.receive.first?.count ?? 1))
-            return min(72, 128 / (1 + 0.75 * CGFloat(largestStack - 1)))
-        }
-        return 52
-    }
-
-    private func resourceGroup(_ chips: [GameHandChip]) -> some View {
-        HStack(alignment: .top, spacing: 4) {
-            ForEach(Array(chips.enumerated()), id: \.element.id) { index, chip in
-                VStack(spacing: 4) {
-                    TranscriptTradeCardStackView(
-                        chip: chip,
-                        cardWidth: cardWidth,
-                        showsIndividualCards: isSimple,
+    private func resourceRow(_ title: String, chips: [GameHandChip]) -> some View {
+        HStack(spacing: 6) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 48, alignment: .leading)
+            ForEach(chips) { chip in
+                VStack(spacing: 3) {
+                    GameTabletopPortraitCardView(
+                        face: .resource(chip.resource),
+                        size: CGSize(width: 34, height: 43),
+                        count: chip.count,
                         assetBundle: assetBundle
                     )
-                    .rotationEffect(.degrees(isSimple ? 0 : (Double(index) - Double(chips.count - 1) / 2) * 7))
-                    .padding(.vertical, isSimple ? 0 : 5)
-                    resourceQuantity(chip)
+                    Text(chip.shortLabel)
+                        .font(.caption2)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
+                .frame(width: 43)
             }
         }
-    }
-
-    private func resourceQuantity(_ chip: GameHandChip) -> some View {
-        (Text("\(chip.count)").fontWeight(.semibold) + Text(" " + chip.shortLabel))
-            .font(isSimple ? .subheadline : .caption2)
-            .monospacedDigit()
-            .foregroundStyle(GamePhysicalTurnPalette.primaryText)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .frame(width: isSimple ? nil : 52)
-    }
-
-    private func denseResourceRow(_ chips: [GameHandChip], title: String) -> some View {
-        HStack(spacing: 10) {
-            Text(title)
-                .font(.caption2)
-                .foregroundStyle(GamePhysicalTurnPalette.secondaryText)
-                .frame(width: 34, alignment: .leading)
-            HStack(alignment: .top, spacing: 8) {
-                ForEach(chips) { chip in
-                    VStack(spacing: 4) {
-                        GameTabletopPortraitCardView(
-                            face: .resource(chip.resource),
-                            size: CGSize(width: 44, height: 44 * 1.27),
-                            assetBundle: assetBundle
-                        )
-                        resourceQuantity(chip)
-                    }
-                }
-            }
-        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder

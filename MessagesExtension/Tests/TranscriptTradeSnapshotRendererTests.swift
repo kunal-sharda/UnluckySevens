@@ -9,6 +9,15 @@ final class TranscriptTradeSnapshotRendererTests: XCTestCase {
         try capture("Trade — two sheep for one wood", give: [.init(resource: .sheep, count: 2)], receive: [.init(resource: .wood, count: 1)], names: ["Maya"])
     }
 
+    func testTwoResourcesPerSideWithDoubleDigitCounts() throws {
+        try capture(
+            "Trade — two resources per side",
+            give: [.init(resource: .wood, count: 10), .init(resource: .brick, count: 1)],
+            receive: [.init(resource: .wheat, count: 2), .init(resource: .ore, count: 11)],
+            names: ["Maya", "Theo"]
+        )
+    }
+
     func testMultiResourceLargeOffer() throws {
         try capture("Trade — mixed large offer", give: [.init(resource: .sheep, count: 8), .init(resource: .wheat, count: 2), .init(resource: .ore, count: 1)], receive: [.init(resource: .wood, count: 2), .init(resource: .brick, count: 3)], names: ["Maya", "Theo", "Sam"], mixedResponses: true)
     }
@@ -39,6 +48,12 @@ final class TranscriptTradeSnapshotRendererTests: XCTestCase {
         )
         let image = try XCTUnwrap(TranscriptTradeSnapshotRenderer.render(visual: visual, assetBundle: bundle))
         XCTAssertEqual(image.size, TranscriptBubbleImageRenderer.imageSize)
+        let gives = give.map { "\($0.count) \($0.shortLabel)" }.joined(separator: " + ")
+        let wants = receive.map { "\($0.count) \($0.shortLabel)" }.joined(separator: " + ")
+        XCTAssertTrue(visual.accessibilityLabel.hasPrefix("\(proposer) offers \(gives) for \(wants)."))
+        for participant in visual.participantStatuses {
+            XCTAssertTrue(visual.accessibilityLabel.contains("\(participant.displayName): \(participant.detailText)"))
+        }
         let attachment = XCTAttachment(image: image)
         attachment.name = title
         attachment.lifetime = .keepAlways
