@@ -214,6 +214,21 @@ final class GameScreenModelBuilderTests: XCTestCase {
         )
     }
 
+    func testPlanningNotesOnlyAddInformationMissingFromTheHand() {
+        func city(_ blocker: CorePurchaseBlockerV1?) -> GameBuildShelfItem {
+            GameBuildShelfItem(kind: .buildCity, title: "City", systemImage: "", cost: CoreBuildCostsV1.city,
+                               placementInstruction: "", isEnabled: blocker == nil, blocker: blocker)
+        }
+        let short = city(.insufficientResources(ResourceHandV1(ore: 2)))
+        XCTAssertEqual(short.unavailableReason, "Need 2 Ore")
+        XCTAssertNil(short.planningNote)
+        XCTAssertNil(city(nil).planningNote)
+        XCTAssertNil(city(.notYourTurn).planningNote)
+        XCTAssertEqual(city(.notYourTurn).unavailableReason, "Wait for your turn")
+        XCTAssertEqual(city(.noLegalPlacement).planningNote, "No settlement to upgrade")
+        XCTAssertEqual(city(.noPieces).planningNote, "No cities left")
+    }
+
     func testTurnObjectRailKeepsFixedSlotsWhileUnavailableActionsStayAbsent() {
         let dock = GameActionDockModel(
             primaryItems: [

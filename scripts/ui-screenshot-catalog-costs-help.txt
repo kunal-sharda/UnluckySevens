@@ -1,0 +1,8 @@
+testConstructionLimitReference|blocked-construction|host
+testMixedPurchaseAvailabilityAndStandings|long-username-players|host
+testWaitingRulesReturn|waiting-on-alice|host
+testTerminalRulesReturn|game-over|host
+testPreRollRulesReturn|turn-needs-roll|host
+testSevenHelpPreview|pending-discard-nine|host
+testManualSetupHelp|setup-placement|host
+testManualTableHelp|end-turn-action|host

@@ -60,6 +60,7 @@ struct GameTableActionFooterView: View {
                                 .font(.system(size: 25, weight: .regular))
                                 .frame(height: 36)
                             Text("Build Costs").font(.caption.weight(.semibold))
+                                .lineLimit(1).minimumScaleFactor(0.5)
                         }.frame(width: actionWidth, height: 58).contentShape(Rectangle())
                     }
                     .accessibilityIdentifier("uls.buildCosts.open")

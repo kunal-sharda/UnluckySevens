@@ -38,6 +38,8 @@ struct GamePurchaseTutorialView: View {
         .background(GameTheme.felt, in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(GamePhysicalTurnPalette.selectedKeyline.opacity(0.7), lineWidth: 1))
         .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape, onClose)
         .accessibilityIdentifier("uls.purchase.surface")
     }
 

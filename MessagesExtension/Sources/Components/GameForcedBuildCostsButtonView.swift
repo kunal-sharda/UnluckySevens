@@ -10,6 +10,7 @@ struct GameForcedBuildCostsButtonView: View {
                 Image(systemName: "list.bullet.rectangle.portrait")
                     .font(.system(size: isStandalone ? 24 : 20))
                 Text("Build Costs")
+                    .lineLimit(1).minimumScaleFactor(0.45)
                     .font((isStandalone ? Font.subheadline : Font.caption2).weight(.semibold))
             }
             .foregroundStyle(GamePhysicalTurnPalette.primaryText)

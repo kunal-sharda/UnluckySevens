@@ -4,6 +4,8 @@ import ULS_CoreGame
 /// Read-only reference; costs come from Core independently of current build eligibility.
 struct GameBuildCostReferenceView: View {
     let playerColor: Color
+    let pieces: [GameBuildShelfItem]
+    let devReason: String?
     let onClose: () -> Void
 
     var body: some View {
@@ -39,11 +41,13 @@ struct GameBuildCostReferenceView: View {
             ScrollView {
                 VStack(spacing: 4) {
                     ForEach(Self.compactReferenceRows, id: \.kind) { item in
+                        let pieceState = pieces.first { $0.kind == item.kind }
                         HStack(spacing: 10) {
                             GameTabletopPiecePropView(kind: piece(item.kind), color: playerColor, isSelected: false)
                                 .frame(width: 30, height: 28).accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(item.title).font(.subheadline.weight(.semibold))
+                                    .accessibilityValue(pieceState?.unavailableReason ?? "")
                                 Text(item.kind == .buildRoad ? "0 VP" : item.kind == .buildSettlement ? "1 VP" : "2 VP total")
                                     .font(.caption)
                                 if item.kind == .buildCity { Text("Replaces a settlement").font(.caption2) }
@@ -51,6 +55,15 @@ struct GameBuildCostReferenceView: View {
                             Spacer(minLength: 4)
                             GameBuildCostRow(cost: item.cost)
                         }.frame(minHeight: 52)
+                        if let note = pieceState?.planningNote {
+                            Text(note)
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(GameTheme.felt)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.leading, 40)
+                                .padding(.bottom, 4)
+                                .accessibilityHidden(true) // Already spoken with the piece name.
+                        }
                         Divider()
                     }
                     HStack(spacing: 10) {
@@ -58,6 +71,7 @@ struct GameBuildCostReferenceView: View {
                             .frame(width: 30).accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 3) {
                             Text("Dev Card").font(.subheadline.weight(.semibold))
+                                .accessibilityValue(devReason ?? "")
                             Text("Action or hidden VP").font(.caption2)
                         }
                         Spacer(minLength: 4)
@@ -74,6 +88,8 @@ struct GameBuildCostReferenceView: View {
         .foregroundStyle(GameTheme.felt)
         .background(GameTheme.surface, in: RoundedRectangle(cornerRadius: 12))
         .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape, onClose)
         .accessibilityIdentifier("uls.buildCosts.reference")
     }
 

@@ -153,7 +153,7 @@ struct MessagesRootView: View {
                     .allowsHitTesting(utilityRoute == nil)
                     .accessibilityHidden(utilityRoute != nil)
                     .overlay {
-                        if utilityRoute == .settings {
+                        if utilityRoute == .settings || utilityRoute == .inspectionSettings {
                             AppSettingsView(
                                 preferences: appPreferences,
                                 summary: GameSettingsSummary(boardStrategy: viewModel.boardStrategy),
@@ -163,7 +163,9 @@ struct MessagesRootView: View {
                                 canResendUpdate: viewModel.canResendCurrentGameUpdate(),
                                 onResendUpdate: viewModel.resendCurrentGameUpdate,
                                 reliabilityStorageUnavailable: { viewModel.reliabilityStorageUnavailable },
+                                // Game Information replaces the route holding the pre-roll Dev chooser.
                                 onGameInformation: viewModel.rootRoute == .game
+                                    && utilityRoute != .inspectionSettings
                                     && viewModel.gameplayShellProjection.gameScreenModel.endScreen == nil
                                     ? showGameInformation : nil,
                                 showsTutorialPopupPreviewSetting: showsTutorialPopupPreviewSetting
@@ -247,9 +249,9 @@ struct MessagesRootView: View {
         utilityRoute = .settings
     }
 
-    private func showGameplaySettings() {
+    private func showGameplaySettings(inspectingBoard: Bool) {
         onSettingsTap()
-        showSettings()
+        utilityRoute = inspectingBoard ? .inspectionSettings : .settings
     }
 
     private func showGames() {

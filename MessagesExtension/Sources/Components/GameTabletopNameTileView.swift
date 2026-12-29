@@ -10,7 +10,8 @@ struct GameTabletopNameTileView: View {
             .font(.caption.bold())
             .foregroundStyle(GamePhysicalTurnPalette.nameTileInk)
             .lineLimit(1)
-            .minimumScaleFactor(0.82)
+            .minimumScaleFactor(0.4)
+            .padding(.horizontal, 3)
             .frame(width: width, height: 17)
             .background {
                 RoundedRectangle(cornerRadius: 3)

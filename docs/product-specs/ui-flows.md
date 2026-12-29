@@ -123,7 +123,7 @@ Turn rules relevant to presentation:
 
 - The normal pre-roll state keeps the mounted Physical Props table beneath a focused full-host choice layer.
 - If both are legal, the layer shows owned executable Dev Cards and Roll. Otherwise it shows Roll alone.
-- Inspect Board temporarily removes the choice layer without rolling, playing, buying, or publishing anything. Back to Roll restores the same choices and any open Dev chooser. Compact Messages expands for inspection and stays expanded on return.
+- Inspect Board temporarily removes the choice layer without rolling, playing, buying, or publishing anything. The exposed Settings gear lets players read Rules during inspection. During inspection, Settings omits Game Information to preserve the Dev chooser. Back to Roll restores the same choices and any open Dev chooser. Compact Messages expands for inspection and stays expanded on return.
 - Inspect Board and Back to Roll are accessible controls. Inspection removes the pre-roll accessibility hiding from the mounted board and does not commit board targets; game/revision or shell resets clear inspection.
 - Closing the Dev chooser returns without consuming a card.
 - Completing a pre-roll Dev action returns to Roll alone.
@@ -141,12 +141,13 @@ The normal active-player screen has five stable zones:
 
 Behavioral requirements:
 
-- The top area exposes Settings, current turn/roll state, and eligible End Turn. During setup and turn, Settings → Game Information closes Settings and opens the existing Game Information panel without remounting the board. Lobby and finished-game Settings omit that entry. Player tabs continue to open individual details directly. Game Information keeps the roster visible, links to the read-only Player Record, and owns a progressive-disclosure menu for lifecycle actions on the currently bubble-bound game.
+- The top area exposes Settings, current turn/roll state, and eligible End Turn. Settings → Game Information opens the roster without remounting the board. The shortcut is unavailable in the lobby, during pre-roll board inspection and after the game ends. Player tabs continue to open individual details directly. Game Information keeps the roster visible, links to the read-only Player Record, and owns a progressive-disclosure menu for lifecycle actions on the currently bubble-bound game.
 - Bank reveal shows qualitative three-segment supply levels only. Exact public counts remain concealed visually and through accessibility.
 - Public Dev Cards and privately owned Dev Cards remain distinct.
 - The public Dev pile is the sole Buy Dev affordance; Buy Dev does not appear under Build.
 - The persistent hand shows local resource counts and owned Dev Cards. Build temporarily replaces it with available choices, then placement controls; Cancel Build restores the hand without publishing.
 - Build exposes only executable Road, Settlement, and City choices. Build Costs is a separate read-only reference with all canonical costs, VP benefits, awards and original Dev-deck totals, including during discard/robber phases.
+- During ordinary post-roll planning, Build Costs shows a short note when Core identifies stock or placement as the blocker. Each blocked purchase exposes the local Core reason to accessibility, including resource shortages. Manual help returns to its originating info button if that topic is still active. The reference, purchase panel and contextual help support accessibility escape without a game action.
 - Trade is enabled only when a player/maritime route can begin or a live offer can be inspected; the stable action row otherwise keeps it disabled.
 - End appears only when ending is legal and opens Keep Playing / End Turn confirmation.
 - Selecting the current route closes it and clears its local draft or board selection.

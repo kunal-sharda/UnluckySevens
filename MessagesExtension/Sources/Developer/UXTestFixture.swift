@@ -115,6 +115,7 @@ enum UXTestFixtures {
         bottomRosterFourPlayers,
         longUsernamePlayers,
         cityAtSettlementLimit,
+        blockedConstruction,
         waitingOnAlice,
         waitingOnDiscard,
         pendingDiscard(oddHand: false),
@@ -599,6 +600,24 @@ enum UXTestFixtures {
                 largestArmySize: 0,
                 longestRoadOwner: nil,
                 longestRoadLength: 0,
+                turnState: TurnStateV1(step: .afterRoll, lastRoll: DiceRollV1(d1: 3, d2: 5))
+            )
+        )
+    }()
+
+    // Use the stock fixture's nonadjacent sites. No road reaches a free settlement site.
+    private static let blockedConstruction: UXTestFixture = {
+        let nodes = cityAtSettlementLimit.state.settlementsByNode.keys.sorted()
+        return UXTestFixture(
+            id: "blocked-construction", title: "Construction limits",
+            detail: "Synthetic four-city boundary with resources but no settlement site.",
+            defaultActorID: host,
+            state: makeState(
+                rev: 12, phase: .turn, devCardsByPlayer: [:], newDevCardsByPlayer: [:],
+                settlementsByNode: [:],
+                citiesByNode: Dictionary(uniqueKeysWithValues: nodes.prefix(4).map { ($0, host) }),
+                roadsByEdge: [:], knightsPlayedByPlayer: [:],
+                largestArmyOwner: nil, largestArmySize: 0, longestRoadOwner: nil, longestRoadLength: 0,
                 turnState: TurnStateV1(step: .afterRoll, lastRoll: DiceRollV1(d1: 3, d2: 5))
             )
         )

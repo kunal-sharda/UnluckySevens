@@ -68,6 +68,7 @@ struct GamePhysicalTurnTopBarView: View {
             if let onEndTurn {
                 Button(action: onEndTurn) {
                     Text("End turn")
+                        .lineLimit(1).minimumScaleFactor(0.45)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(GamePhysicalTurnPalette.primaryText)
                         .padding(.horizontal, emphasizesEndTurn ? 12 : 0)

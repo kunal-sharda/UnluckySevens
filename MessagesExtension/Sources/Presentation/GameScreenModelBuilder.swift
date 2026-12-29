@@ -262,10 +262,7 @@ enum GameScreenModelBuilder {
                     cost: CoreBuildCostsV1.road,
                     placementInstruction: "Tap a highlighted edge, then tap it again to build.",
                     isEnabled: modeAvailability.canBuildRoad,
-                    unavailableReason: GamePurchaseBlockerCopy.message(
-                        context.selectedState?.purchaseBlocker(for: .road, viewer: context.actingAs),
-                        kind: .road
-                    )
+                    blocker: context.selectedState?.purchaseBlocker(for: .road, viewer: context.actingAs)
                 ),
                 GameBuildShelfItem(
                     kind: .buildSettlement,
@@ -274,10 +271,7 @@ enum GameScreenModelBuilder {
                     cost: CoreBuildCostsV1.settlement,
                     placementInstruction: "Tap a highlighted corner, then tap it again to build.",
                     isEnabled: modeAvailability.canBuildSettlement,
-                    unavailableReason: GamePurchaseBlockerCopy.message(
-                        context.selectedState?.purchaseBlocker(for: .settlement, viewer: context.actingAs),
-                        kind: .settlement
-                    )
+                    blocker: context.selectedState?.purchaseBlocker(for: .settlement, viewer: context.actingAs)
                 ),
                 GameBuildShelfItem(
                     kind: .buildCity,
@@ -286,10 +280,7 @@ enum GameScreenModelBuilder {
                     cost: CoreBuildCostsV1.city,
                     placementInstruction: "Tap one of your highlighted settlements, then tap it again to upgrade.",
                     isEnabled: modeAvailability.canBuildCity,
-                    unavailableReason: GamePurchaseBlockerCopy.message(
-                        context.selectedState?.purchaseBlocker(for: .city, viewer: context.actingAs),
-                        kind: .city
-                    )
+                    blocker: context.selectedState?.purchaseBlocker(for: .city, viewer: context.actingAs)
                 ),
             ].filter { $0.isEnabled || (!actionAvailability.canRoll && actionAvailability.canEndTurn) }
         )

@@ -150,10 +150,14 @@ struct GameHelpButton: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var seen = true
     @State private var glow = false
+    @Environment(\.panelHelp) private var panel
+    @State private var requestedHelp = false
+    @AccessibilityFocusState private var focused: Bool
 
     var body: some View {
         Button {
             seen = true
+            requestedHelp = true
             if let lesson = topic.lesson { preferences?.markRead(lesson) }
             open()
         } label: {
@@ -167,6 +171,12 @@ struct GameHelpButton: View {
         .accessibilityLabel("Rules and tips for " + topic.title)
         .accessibilityValue(seen ? "" : "New tip available")
         .accessibilityIdentifier("uls.setupHelp.info")
+        .accessibilityFocused($focused)
+        .onChange(of: panel?.wrappedValue) { previous, current in
+            guard requestedHelp, previous != nil, current == nil else { return }
+            requestedHelp = false
+            if previous == topic { focused = true }
+        }
         .task(id: preferences == nil ? nil : topic.cueID) {
             seen = true
             glow = false
@@ -246,6 +256,7 @@ struct GameHelpPanel: View {
             .padding(20)
             .accessibilityElement(children: .contain)
             .accessibilityAddTraits(.isModal)
+            .accessibilityAction(.escape, close)
             .accessibilityIdentifier("uls.setupHelp.panel")
         }
     }

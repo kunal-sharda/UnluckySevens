@@ -233,6 +233,14 @@ final class UXTestingFixturesTests: XCTestCase {
         XCTAssertFalse(state.legalRoadBuildingFirstEdges(for: UXTestFixtures.host).isEmpty)
     }
 
+    func testConstructionLimitReferenceUsesCoreBlockers() {
+        let state = UXTestFixtures.fixture(id: "blocked-construction").state
+        XCTAssertNil(state.purchaseBlocker(for: .road, viewer: "host"))
+        XCTAssertEqual(state.purchaseBlocker(for: .settlement, viewer: "host"), .noLegalPlacement)
+        XCTAssertEqual(state.purchaseBlocker(for: .city, viewer: "host"), .noPieces)
+        XCTAssertEqual(state.purchaseBlocker(for: .city, viewer: "alice"), .notYourTurn)
+    }
+
     func testEveryBoardFixtureUsesLegalConnectedPieceGeometry() {
         for fixture in UXTestFixtures.all where fixture.state.board != nil {
             assertLegalPieceGeometry(fixture.state, fixtureID: fixture.id)

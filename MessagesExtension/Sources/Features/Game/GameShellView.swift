@@ -229,7 +229,12 @@ struct GameShellView: View {
     private static let displayCoordinateSpaceName = "uls.gameShell.display"
 
     let viewModel: LobbyDriverViewModel
-    let onSettingsTap: () -> Void
+    private let presentSettings: (_ inspectingBoard: Bool) -> Void
+
+    private func onSettingsTap() {
+        presentSettings(isInspectingPreRollBoard)
+    }
+
     let onGamesTap: () -> Void
     let preferences: AppPreferences
     private let initialModeOnReset: GameMode
@@ -280,7 +285,7 @@ struct GameShellView: View {
 
     init(
         viewModel: LobbyDriverViewModel,
-        onSettingsTap: @escaping () -> Void = {},
+        onSettingsTap: @escaping (_ inspectingBoard: Bool) -> Void,
         onGamesTap: @escaping () -> Void = {},
         preferences: AppPreferences,
         initialMode: GameMode = .idle,
@@ -289,7 +294,7 @@ struct GameShellView: View {
         gameInfoRequest: Int = 0
     ) {
         self.viewModel = viewModel
-        self.onSettingsTap = onSettingsTap
+        self.presentSettings = onSettingsTap
         self.onGamesTap = onGamesTap
         self.preferences = preferences
         initialModeOnReset = initialMode
@@ -541,6 +546,18 @@ struct GameShellView: View {
                     tradePanelHeight: tradePanelHeight
                 )
 
+                let turnBar = GamePhysicalTurnTopBarView(
+                    title: physicalHeaderTitle,
+                    subtitle: headerModel.statusLine.subtitle,
+                    prompt: physicalHeaderPrompt,
+                    onSettingsTap: onSettingsTap,
+                    onEndTurn: showsTopEndTurn ? {
+                        handleActionSelection(.endTurn, currentMode: resolvedMode,
+                            availability: screenModel.modeAvailability, actionDock: screenModel.actionDock)
+                    } : nil,
+                    emphasizesEndTurn: emphasizesTopEndTurn
+                )
+
                 ZStack(alignment: .topLeading) {
                     #if DEBUG
                     Color.clear
@@ -558,7 +575,10 @@ struct GameShellView: View {
                     ZStack(alignment: .bottom) {
                         VStack(alignment: .leading, spacing: tabletopSectionSpacing) {
                             Group {
-                                if let setupPlacementModel, isPhysicalSetup {
+                                if isPhysicalStartTurn && isInspectingPreRollBoard {
+                                    // Reserve the same height while the inspection layer owns the header.
+                                    Color.clear
+                                } else if let setupPlacementModel, isPhysicalSetup {
                                     if let topic = GameHelpTopic(model: setupPlacementModel) {
                                         GameHelpHeader(title: setupPlacementModel.title, topic: topic,
                                             animates: motionPolicy.animatesSpatialMotion, settings: onSettingsTap,
@@ -575,17 +595,6 @@ struct GameShellView: View {
                                         GameEndTopTableauView(model: endScreen)
                                 } else {
                                     Group {
-                                        let turnBar = GamePhysicalTurnTopBarView(
-                                            title: physicalHeaderTitle,
-                                            subtitle: headerModel.statusLine.subtitle,
-                                            prompt: physicalHeaderPrompt,
-                                            onSettingsTap: onSettingsTap,
-                                            onEndTurn: showsTopEndTurn ? {
-                                                handleActionSelection(.endTurn, currentMode: resolvedMode,
-                                                    availability: screenModel.modeAvailability, actionDock: screenModel.actionDock)
-                                            } : nil,
-                                            emphasizesEndTurn: emphasizesTopEndTurn
-                                        )
                                         if !showsBuildReference, !showsDevPurchase,
                                            viewModel.stealPresentation == nil,
                                            let topic = GameHelpTopic(mode: resolvedMode, discard: projection.discardPanelModel) {
@@ -1393,6 +1402,14 @@ struct GameShellView: View {
                             onRoll: beginPhysicalDiceRoll
                         )
                         .frame(width: shellSize.width, height: shellSize.height)
+                        .overlay(alignment: .top) {
+                            if isInspectingPreRollBoard {
+                                turnBar
+                                    .frame(height: physicalLayout.topBarHeight)
+                                    .padding(GameTheme.shellPadding)
+                                    .offset(y: usesCompactTableLayout ? -4 : 0)
+                            }
+                        }
                         .transition(.opacity)
                         .zIndex(4)
                     }
@@ -1414,8 +1431,12 @@ struct GameShellView: View {
                             ZStack(alignment: .bottom) {
                                 Group {
                                     if showsBuildReference {
-                                        GameBuildCostReferenceView(playerColor: physicalPlayerColor,
-                                                                   onClose: closeTableCard)
+                                        GameBuildCostReferenceView(
+                                            playerColor: physicalPlayerColor,
+                                            pieces: screenModel.actionDock.buildShelfItems,
+                                            devReason: viewModel.devPurchaseUnavailableReason(),
+                                            onClose: closeTableCard
+                                        )
                                     } else {
                                         GamePurchaseTutorialView(
                                             canBuy: screenModel.canBuyDevCard,

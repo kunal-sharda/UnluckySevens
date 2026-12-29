@@ -50,6 +50,10 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         for label in ["Road", "Settlement", "City", "Dev Card", "0 VP", "1 VP", "2 VP total"] {
             XCTAssertTrue(reference.staticTexts[label].firstMatch.exists, label)
         }
+        XCTAssertEqual(reference.staticTexts["Settlement"].firstMatch.value as? String, "Need 1 Sheep")
+        XCTAssertEqual(reference.staticTexts["Dev Card"].firstMatch.value as? String, "Need 1 Sheep")
+        // Keyed lookup also matches accessibility values. Only a separate printed label is redundant.
+        XCTAssertEqual(reference.staticTexts.matching(NSPredicate(format: "label == %@", "Need 1 Sheep")).count, 0)
         let last = reference.staticTexts["Dev Card"].firstMatch
         if !last.isHittable || last.frame.maxY > reference.frame.maxY {
             reference.swipeUp()
@@ -105,6 +109,94 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(vp.label, "2 hidden VP")
         XCTAssertEqual(vp.value as? String ?? "", "")
         checkTable()
+    }
+
+    func testConstructionLimitReference() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Construction limits")
+        hideUXLabChromeWithoutChangingFixture()
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let host = turnElement(identifier: "uls.tabletop.boardHost", labels: [])
+        let frame = board.frame
+        let mount = boardMountIdentity(of: host)
+        let before = gameplayActionEvidenceValue()
+        let costs = messages.buttons["uls.buildCosts.open"].firstMatch
+        XCTAssertTrue(waitForHittable(costs, timeout: 4))
+        costs.tap()
+        let reference = messages.scrollViews["uls.buildCosts.scroll"].firstMatch
+        XCTAssertTrue(reference.waitForExistence(timeout: 5))
+        attachScreenshot(named: "Construction limits")
+        for (name, reason) in [("Settlement", "No legal placement"), ("City", "No cities left")] {
+            let row = reference.staticTexts[name].firstMatch
+            XCTAssertTrue(row.isHittable)
+            XCTAssertEqual(row.value as? String, reason)
+        }
+        messages.buttons["uls.purchase.close"].firstMatch.tap()
+        XCTAssertTrue(reference.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(costs.isHittable)
+        assertFrame(of: board, matches: frame, message: "Inspection keeps the same board.")
+        XCTAssertEqual(boardMountIdentity(of: host), mount)
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
+    func testPreRollRulesReturn() throws { verifyRulesReturn("Turn needs roll") }
+    func testWaitingRulesReturn() throws { verifyRulesReturn("Waiting on another player") }
+    func testTerminalRulesReturn() throws { verifyRulesReturn("Game over") }
+
+    private func verifyRulesReturn(_ fixture: String) {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: fixture)
+        hideUXLabChromeWithoutChangingFixture()
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let host = turnElement(identifier: "uls.tabletop.boardHost", labels: [])
+        let frame = board.frame
+        let mount = boardMountIdentity(of: host)
+        let before = gameplayActionEvidenceValue()
+        let settings = messages.buttons[fixture == "Game over" ? "uls.endScreen.settings" : "Settings"].firstMatch
+        let inspect = messages.buttons["uls.preRoll.map.inspect"].firstMatch
+        let resume = messages.buttons["uls.preRoll.map.return"].firstMatch
+        if fixture == "Turn needs roll" {
+            XCTAssertTrue(waitForHittable(inspect, timeout: 5))
+            XCTAssertFalse(settings.isHittable)
+            messages.buttons["uls.startTurn.devCards"].firstMatch.tap()
+            XCTAssertTrue(messages.descendants(matching: .any)["uls.startTurn.devChooser"].firstMatch.waitForExistence(timeout: 5))
+            inspect.tap()
+            XCTAssertTrue(waitForHittable(resume, timeout: 5))
+            XCTAssertFalse(messages.buttons["uls.startTurn.roll"].exists)
+            XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        }
+        XCTAssertTrue(waitForHittable(settings, timeout: 5))
+        settings.tap()
+        let panel = messages.descendants(matching: .any)["uls.settings.surface"].firstMatch
+        XCTAssertTrue(panel.waitForExistence(timeout: 5))
+        let rules = messages.buttons["uls.settings.showRules"].firstMatch
+        for _ in 0..<4 where !rules.isHittable { panel.scrollViews.firstMatch.swipeUp() }
+        XCTAssertTrue(rules.isHittable)
+        XCTAssertEqual(messages.buttons["uls.settings.gameInformation"].exists, fixture == "Waiting on another player")
+        rules.tap()
+        let back = messages.buttons["Back to Settings"].firstMatch
+        XCTAssertTrue(waitForHittable(back, timeout: 5))
+        XCTAssertTrue(messages.buttons["uls.rules.topic.Setup"].firstMatch.exists)
+        back.tap()
+        XCTAssertTrue(waitForHittable(rules, timeout: 5))
+        messages.buttons["Done"].firstMatch.tap()
+        XCTAssertTrue(panel.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(waitForHittable(settings, timeout: 5))
+        assertFrame(of: board, matches: frame, message: "Rules must leave board geometry intact.")
+        XCTAssertEqual(boardMountIdentity(of: host), mount)
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        attachScreenshot(named: "Rules returned to " + fixture)
+        if fixture == "Turn needs roll" {
+            XCTAssertTrue(resume.isHittable)
+            resume.tap()
+            XCTAssertTrue(waitForHittable(inspect, timeout: 5))
+            XCTAssertTrue(messages.descendants(matching: .any)["uls.startTurn.devChooser"].firstMatch.waitForExistence(timeout: 5))
+            XCTAssertTrue(messages.buttons["uls.startTurn.roll"].firstMatch.exists)
+            XCTAssertTrue(messages.buttons["uls.startTurn.devCards"].firstMatch.exists)
+            attachScreenshot(named: "Back to the open Dev chooser")
+            XCTAssertEqual(boardMountIdentity(of: host), mount)
+            XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        }
     }
 
     func testBuildCostsAwardsReference() throws {

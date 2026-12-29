@@ -139,6 +139,8 @@ The runner asks the target simulator for its current content-size category, appl
 
 For mixed purchase availability and four-player score tabs, run `scripts/ui-screenshot-catalog-mixed-purchases.txt` through the same iPhone runner with `UI_SCREENSHOT_CONTENT_SIZE=large` and `accessibility-medium` in separate runs. Inspect the attachments as well as the assertions. The long-name fixture can build a road or city but lacks sheep for a settlement or Dev Card. Use the production pile and owned stack for this check. A design preview cannot establish purchase eligibility.
 
+Run `scripts/ui-screenshot-catalog-costs-help.txt` at Large for the private blocker and reference journeys. Check the synthetic four-city example for both an empty piece supply and an unavailable location. Inspect the text and the accessibility values. Use the mixed-purchases catalog above for the larger-text comparison. In the help journeys, verify the invoking control remains available, the board stays mounted, and selections and action evidence survive dismissal. A simulator hierarchy cannot verify spoken output on a phone.
+
 Before multi-device gameplay testing, run the deterministic single-device action lane:
 
 ```bash
