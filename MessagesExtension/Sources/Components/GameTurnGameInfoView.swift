@@ -58,7 +58,6 @@ struct GameTurnGameInfoView: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("uls.turn.gameInfo")
-        .gameTutorialTarget(.gameInfo)
     }
 
     private var playersPanel: some View {

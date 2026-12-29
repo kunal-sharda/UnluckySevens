@@ -902,8 +902,8 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(board.frame, frame)
     }
 
-    func testRulesAndWalkthroughCopy() throws {
-        openCurrentUtilitySettings()
+    func testLobbySettingsAndRules() throws {
+        openCurrentUtilitySettings(captureLobby: true)
         let settings = messages.descendants(matching: .any)["uls.settings.surface"].firstMatch
         let rules = messages.buttons["uls.settings.showRules"].firstMatch
         for _ in 0..<5 where !rules.isHittable { settings.scrollViews.firstMatch.swipeUp() }
@@ -919,6 +919,15 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         ] {
             let heading = messages.buttons["uls.rules.topic.\(topic)"].firstMatch
             for _ in 0..<4 where !heading.isHittable { surface.swipeUp() }
+            // At larger text sizes the row can be hittable while the list still scrolls.
+            let deadline = Date().addingTimeInterval(5)
+            var previousFrame: CGRect?
+            while Date() < deadline {
+                let frame = heading.frame
+                if frame == previousFrame && heading.isHittable && surface.frame.contains(frame) { break }
+                previousFrame = frame
+                RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+            }
             XCTAssertTrue(heading.isHittable)
             heading.tap()
             let paragraph = messages.staticTexts.matching(NSPredicate(format: "label == %@", expected)).firstMatch
@@ -928,30 +937,17 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             }
             XCTAssertTrue(paragraph.isHittable)
             attachScreenshot(named: "Rules - " + topic)
-            if topic == "Setup" { heading.tap() }
+            if topic == "Setup" {
+                heading.tap()
+                XCTAssertTrue(paragraph.waitForNonExistence(timeout: 4))
+            }
         }
         messages.buttons["Back to Settings"].firstMatch.tap()
         XCTAssertTrue(settings.waitForExistence(timeout: 4))
         messages.buttons["Done"].firstMatch.tap()
         XCTAssertTrue(settings.waitForNonExistence(timeout: 4))
 
-        openLobbyTutorial()
-        dismissTutorialNavigationCoach()
-        func checkCallout(_ text: String, title: String) {
-            assertTutorialProgress(title: title)
-            // The ordered accessibility guide prefixes each label with its callout number.
-            let label = messages.descendants(matching: .any)
-                .matching(NSPredicate(format: "label == %@ OR label == %@", text, "Callout 1. " + text)).firstMatch
-            XCTAssertTrue(label.waitForExistence(timeout: 4))
-            assertElement(label, isContainedIn: messages.frame, message: title)
-            attachScreenshot(named: "Walkthrough - " + title)
-        }
-        checkCallout(order, title: "Place Your First Settlement")
-        let next = messages.buttons["uls.tutorial.next"].firstMatch
-        for _ in 1..<14 { next.tap() }
-        checkCallout("Play one glowing card per turn. New action cards wait a turn. VP cards count right away.", title: "Play a Dev Card")
-        messages.buttons["uls.tutorial.exit"].firstMatch.tap()
-        XCTAssertTrue(messages.buttons["uls.lobby.tutorial"].firstMatch.waitForExistence(timeout: 4))
+        XCTAssertTrue(messages.buttons["uls.lobby.gameSettings"].firstMatch.waitForExistence(timeout: 4))
     }
 
     func testUtilitySettingsIntegration() throws {
@@ -1053,7 +1049,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         messages.buttons["Done"].firstMatch.tap()
     }
 
-    private func openCurrentUtilitySettings() {
+    private func openCurrentUtilitySettings(captureLobby: Bool = false) {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Lobby ready")
         prepareExpandedScreenshot()
@@ -1063,6 +1059,15 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             "Game Settings, Standard rules, Balanced board, 10 points"
         )).firstMatch
         XCTAssertTrue(settings.waitForExistence(timeout: 8))
+        if captureLobby {
+            let start = messages.buttons["uls.lobby.action.Start Game"].firstMatch
+            XCTAssertTrue(start.isHittable && settings.isHittable)
+            XCTAssertGreaterThan(settings.frame.minY, start.frame.maxY)
+            XCTAssertEqual(settings.frame.midX, start.frame.midX, accuracy: 1)
+            assertMinimumTarget(settings, message: "Lobby Settings needs a full touch target.")
+            XCTAssertFalse(messages.buttons["Tutorial"].exists)
+            attachScreenshot(named: "Ready lobby - Settings below Start Game")
+        }
         settings.tap()
         XCTAssertTrue(messages.descendants(matching: .any)["uls.settings.surface"].firstMatch.waitForExistence(timeout: 4))
     }
@@ -1074,15 +1079,12 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         hideUXLabChromeWithoutChangingFixture()
         let title = messages.staticTexts["uls.lobby.inviteTitle"].firstMatch
         let start = messages.buttons["uls.lobby.action.Start Game"].firstMatch
-        let tutorial = messages.buttons["uls.lobby.tutorial"].firstMatch
         let settings = messages.buttons["uls.lobby.gameSettings"].firstMatch
         XCTAssertTrue(start.waitForExistence(timeout: 8))
         XCTAssertEqual(title.frame.midX, start.frame.midX, accuracy: 3)
-        XCTAssertTrue(start.isHittable && tutorial.isHittable && settings.isHittable)
-        XCTAssertGreaterThan(tutorial.frame.minY, start.frame.maxY)
-        XCTAssertEqual(tutorial.frame.midY, settings.frame.midY, accuracy: 1)
-        XCTAssertLessThan(tutorial.frame.maxX, settings.frame.minX)
-        XCTAssertGreaterThanOrEqual(tutorial.frame.height, 44)
+        XCTAssertTrue(start.isHittable && settings.isHittable)
+        XCTAssertGreaterThan(settings.frame.minY, start.frame.maxY)
+        XCTAssertEqual(settings.frame.midX, start.frame.midX, accuracy: 1)
         XCTAssertGreaterThanOrEqual(settings.frame.height, 44)
         attachScreenshot(named: "Integrated Lobby - Ready")
         settings.tap()
@@ -1254,11 +1256,6 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(privacyPolicy.exists)
         XCTAssertTrue(privacyPolicy.label.contains("Privacy Policy"))
         messages.buttons["Done"].firstMatch.tap()
-
-        openLobbyTutorial()
-        dismissTutorialNavigationCoach()
-        assertTutorialProgress(title: "Place Your First Settlement")
-        messages.buttons["uls.tutorial.exit"].firstMatch.tap()
     }
 
     func testCaptureProductionLobbyLifecycle() throws {
@@ -1324,15 +1321,14 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(waitForInviteSlice(timeout: 12))
         let games = messages.buttons["uls.lobby.games"].firstMatch
         assertMinimumTarget(games, message: "The direct lobby Games control must remain tappable.")
-        let tutorial = messages.buttons["uls.lobby.tutorial"].firstMatch
-        assertMinimumTarget(tutorial, message: "Tutorial must be a visible, tappable lobby option.")
+        assertMinimumTarget(messages.buttons["uls.lobby.gameSettings"].firstMatch, message: "Keep Settings tappable.")
         XCTAssertTrue(messages.buttons["uls.lobby.gameSettings"].firstMatch.exists)
         XCTAssertTrue(messages.buttons["uls.lobby.editName"].firstMatch.exists)
         let lobbySurface = messages.descendants(matching: .any)["uls.lobby.tableSurface"].firstMatch
         let sendInvite = messages.buttons["uls.lobby.action.Send Invite"].firstMatch
         assertVisibleLobbyAction(sendInvite, title: "Send Invite")
         XCTAssertLessThanOrEqual(
-            lobbySurface.frame.maxY - messages.buttons["uls.lobby.tutorial"].firstMatch.frame.maxY,
+            lobbySurface.frame.maxY - messages.buttons["uls.lobby.gameSettings"].firstMatch.frame.maxY,
             72,
             "Invite identity and action controls should finish at the bottom of the lobby canvas."
         )
@@ -1345,10 +1341,6 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         )
         messages.buttons["Back"].firstMatch.tap()
 
-        openLobbyTutorial()
-        dismissTutorialNavigationCoach()
-        assertTutorialProgress(title: "Place Your First Settlement")
-        messages.buttons["uls.tutorial.exit"].firstMatch.tap()
         XCTAssertTrue(messages.buttons["uls.lobby.games"].firstMatch.waitForExistence(timeout: 4))
 
         activateUXLabNestedQuickState(
@@ -1361,7 +1353,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let joinGame = messages.buttons["uls.lobby.action.Join Game"].firstMatch
         assertVisibleLobbyAction(joinGame, title: "Join Game")
         XCTAssertLessThanOrEqual(
-            lobbySurface.frame.maxY - messages.buttons["uls.lobby.tutorial"].firstMatch.frame.maxY,
+            lobbySurface.frame.maxY - messages.buttons["uls.lobby.gameSettings"].firstMatch.frame.maxY,
             72,
             "Join identity and action controls should finish at the bottom of the lobby canvas."
         )
@@ -1510,41 +1502,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         assertVisibleLobbyAction(sendInvite, title: "Send Invite")
         attachScreenshot(named: "Lobby Accessibility - Send Invite")
 
-        openLobbyTutorial()
-        dismissTutorialNavigationCoach()
-        assertTutorialProgress(title: "Place Your First Settlement")
-        let accessibleGuide = messages.descendants(matching: .any)[
-            "uls.tutorial.accessibleGuide"
-        ].firstMatch
-        XCTAssertTrue(
-            accessibleGuide.waitForExistence(timeout: 4),
-            "An accessibility content-size category must use the ordered tutorial guide."
-        )
-        XCTAssertFalse(
-            messages.descendants(matching: .any)
-                .matching(identifier: "uls.tutorial.callout")
-                .firstMatch.exists,
-            "Accessibility sizes must replace spatial coach cards with the ordered guide."
-        )
-        XCTAssertTrue(
-            messages.staticTexts[
-                "We shuffle the order for round 1, then reverse it for round 2."
-            ].firstMatch.exists
-        )
-        XCTAssertTrue(
-            messages.staticTexts[
-                "First, place a settlement on a glowing corner."
-            ].firstMatch.exists
-        )
-        assertElement(
-            accessibleGuide,
-            isContainedIn: messages.frame,
-            message: "The accessibility tutorial guide must stay inside the Messages host."
-        )
-        attachScreenshot(named: "Tutorial Accessibility - Ordered Guide")
-
-        messages.buttons["uls.tutorial.exit"].firstMatch.tap()
-        XCTAssertTrue(messages.buttons["uls.lobby.games"].firstMatch.waitForExistence(timeout: 4))
+        assertMinimumTarget(messages.buttons["uls.lobby.gameSettings"].firstMatch, message: "Keep Settings accessible.")
         restoreUXLabChrome()
         loadEndScreenSlice()
         let endScreen = turnElement(identifier: "uls.endScreen", labels: [])
@@ -1563,7 +1521,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         attachScreenshot(named: "End Screen Accessibility - Final Scores")
     }
 
-    func testCaptureSettingsRulesTutorialCheckpoint() throws {
+    func testCaptureSettingsRulesCheckpoint() throws {
         openUnluckySevensExtension()
         openUXLabPanel()
         activateUXLabNestedQuickState(
@@ -1576,7 +1534,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(messages.descendants(matching: .any)["uls.settings.surface"].firstMatch.waitForExistence(timeout: 4))
         XCTAssertTrue(messages.switches["uls.settings.skipAnimations"].firstMatch.exists)
         XCTAssertTrue(messages.buttons["uls.settings.showRules"].firstMatch.exists)
-        attachScreenshot(named: "Settings Rules Tutorial - Settings")
+        attachScreenshot(named: "Settings Rules - Settings")
 
         messages.buttons["uls.settings.showRules"].firstMatch.tap()
         XCTAssertTrue(messages.descendants(matching: .any)["uls.rules.surface"].firstMatch.waitForExistence(timeout: 4))
@@ -1586,250 +1544,12 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         }
         XCTAssertTrue(costs.isHittable)
         costs.tap()
-        attachScreenshot(named: "Settings Rules Tutorial - Rules")
+        attachScreenshot(named: "Settings Rules - Rules")
         messages.buttons["Back to Settings"].firstMatch.tap()
         XCTAssertTrue(messages.descendants(matching: .any)["uls.settings.surface"].firstMatch.waitForExistence(timeout: 4))
         messages.buttons["Done"].firstMatch.tap()
 
-        openLobbyTutorial()
-        dismissTutorialNavigationCoach()
-        assertTutorialProgress(title: "Place Your First Settlement")
-
-        for _ in 0..<7 {
-            messages.buttons["uls.tutorial.next"].firstMatch.tap()
-        }
-        assertTutorialProgress(title: "Trade")
-        attachScreenshot(named: "Settings Rules Tutorial - Player Trade")
-
-        for _ in 0..<8 {
-            messages.buttons["uls.tutorial.next"].firstMatch.tap()
-        }
-        assertTutorialProgress(title: "Strategy")
-        XCTAssertTrue(messages.buttons["uls.tutorial.done"].firstMatch.exists)
-        attachScreenshot(named: "Settings Rules Tutorial - Strategy")
-        messages.buttons["uls.tutorial.done"].firstMatch.tap()
-        XCTAssertTrue(messages.buttons["uls.lobby.games"].firstMatch.waitForExistence(timeout: 4))
-    }
-
-    func testPlaceTutorialTradeCheckpoint() throws {
-        openUnluckySevensExtension()
-
-        openLobbyTutorial()
-
-        dismissTutorialNavigationCoach()
-
-        let next = messages.buttons["uls.tutorial.next"].firstMatch
-        XCTAssertTrue(next.waitForExistence(timeout: 4))
-        for _ in 0..<7 {
-            next.tap()
-        }
-        assertTutorialProgress(title: "Trade")
-    }
-
-    func testCapturePhysicalTradeCorrectionTutorialCheckpoint() throws {
-        openUnluckySevensExtension()
-        let restoreChrome = messages.buttons["uls.uxLab.restoreChrome"].firstMatch
-        if restoreChrome.waitForExistence(timeout: 2) {
-            restoreChrome.tap()
-        }
-        openUXLabPanel()
-        activateUXLabNestedQuickState(
-            title: "Invitation",
-            identifier: "uls.uxLab.cleanShot.lobbyInvite"
-        )
-        XCTAssertTrue(waitForInviteSlice(timeout: 12))
-
-        openLobbyTutorial()
-        dismissTutorialNavigationCoach()
-
-        let next = messages.buttons["uls.tutorial.next"].firstMatch
-        XCTAssertTrue(next.waitForExistence(timeout: 4))
-        for _ in 0..<7 {
-            next.tap()
-        }
-
-        assertTutorialProgress(title: "Trade")
-        assertMinimumTarget(
-            messages.buttons["Exit tutorial"].firstMatch,
-            message: "The trade tutorial close control must preserve a 44-point target."
-        )
-        let tutorialBoard = turnElement(identifier: "uls.tabletop.board", labels: [])
-        let tutorialBoardHost = turnElement(
-            identifier: "uls.tabletop.boardHost",
-            labels: ["Live game board host"]
-        )
-        let tutorialHand = turnElement(identifier: "uls.physicalProps.hand", labels: ["Hand"])
-        XCTAssertTrue(tutorialBoard.waitForExistence(timeout: 4))
-        XCTAssertTrue(tutorialBoardHost.waitForExistence(timeout: 4))
-        XCTAssertTrue(tutorialHand.waitForExistence(timeout: 4))
-        // The production shell applies its island-centering correction from a
-        // global-frame preference on the next presentation update.
-        Thread.sleep(forTimeInterval: 1)
-        let tutorialBoardFrame = tutorialBoard.frame
-        let tutorialBoardHostFrame = tutorialBoardHost.frame
-        let tutorialHandFrame = tutorialHand.frame
-        let safeFrame = messages.windows.firstMatch.frame
-        assertElement(
-            tutorialBoard,
-            isContainedIn: safeFrame,
-            message: "The tutorial must keep the production board inside the device frame."
-        )
-        assertElement(
-            tutorialHand,
-            isContainedIn: safeFrame,
-            message: "The tutorial must keep Hand inside the device frame."
-        )
-        XCTAssertFalse(messages.staticTexts["8 / 17"].exists)
-        XCTAssertFalse(messages.staticTexts["Choose Give"].exists)
-        let tutorialGiveWood = messages.buttons["Add Wood to Give"].firstMatch
-        let tutorialGetBrick = messages.buttons["Add Brick to Get"].firstMatch
-        XCTAssertTrue(tutorialGiveWood.waitForExistence(timeout: 4))
-        XCTAssertTrue(tutorialGetBrick.waitForExistence(timeout: 4))
-        XCTAssertEqual(tutorialGiveWood.value as? String, "2 selected, 5 available")
-        XCTAssertEqual(tutorialGetBrick.value as? String, "1 selected, 19 available")
-        attachScreenshot(named: "Tutorial Trade - Player Give Get")
-
-        next.tap()
-        assertTutorialProgress(title: "Trade")
-        assertFrame(
-            of: tutorialBoard,
-            matches: tutorialBoardFrame,
-            message: "Recipient selection must preserve the tutorial board frame."
-        )
-        assertFrame(
-            of: tutorialHand,
-            matches: tutorialHandFrame,
-            message: "Recipient selection must preserve the tutorial Hand frame."
-        )
-        XCTAssertFalse(messages.staticTexts["9 / 17"].exists)
-        XCTAssertFalse(messages.staticTexts["Choose players"].exists)
-        let tutorialMaya = messages.buttons["Maya"].firstMatch
-        let tutorialTheo = messages.buttons["Theo"].firstMatch
-        let tutorialSendOffer = messages.buttons["Send Offer"].firstMatch
-        XCTAssertTrue(tutorialMaya.waitForExistence(timeout: 4))
-        XCTAssertTrue(tutorialTheo.waitForExistence(timeout: 4))
-        XCTAssertTrue(waitForHittable(tutorialSendOffer, timeout: 4))
-        XCTAssertTrue(tutorialMaya.isSelected)
-        XCTAssertFalse(tutorialTheo.isSelected)
-        attachScreenshot(named: "Tutorial Trade - Recipient Selection")
-
-        next.tap()
-        assertTutorialProgress(title: "Trade")
-        assertFrame(
-            of: tutorialBoard,
-            matches: tutorialBoardFrame,
-            message: "Maritime trade must preserve the tutorial board frame."
-        )
-        assertFrame(
-            of: tutorialHand,
-            matches: tutorialHandFrame,
-            message: "Maritime trade must preserve the tutorial Hand frame."
-        )
-        XCTAssertFalse(messages.staticTexts["10 / 17"].exists)
-        XCTAssertFalse(messages.staticTexts["Ports cut cost"].exists)
-        XCTAssertFalse(messages.staticTexts["Swipe trades"].exists)
-        XCTAssertFalse(messages.staticTexts["Swipe for other legal trades"].exists)
-        let tutorialMaritimeHand = turnElement(
-            identifier: "uls.physicalTrade.maritimeHandSpread",
-            labels: []
-        )
-        let tutorialMaritimePosition = turnElement(
-            identifier: "uls.physicalTrade.maritimePosition",
-            labels: []
-        )
-        XCTAssertTrue(
-            tutorialMaritimeHand.waitForExistence(timeout: 4),
-            "Maritime trade must retain the normal-turn resource hand."
-        )
-        XCTAssertTrue(
-            tutorialMaritimePosition.waitForExistence(timeout: 4),
-            "Multiple maritime exchanges must expose their current position."
-        )
-        let tutorialFirstExchange = messages.descendants(matching: .any).matching(
-            NSPredicate(format: "label BEGINSWITH %@", "Give ")
-        ).firstMatch
-        let tutorialConfirmMaritime = messages.buttons["Confirm Trade"].firstMatch
-        XCTAssertTrue(tutorialFirstExchange.waitForExistence(timeout: 4))
-        XCTAssertTrue(tutorialConfirmMaritime.waitForExistence(timeout: 4))
-        XCTAssertEqual(
-            tutorialFirstExchange.label,
-            "Give 3 Wood for 1 Brick, 3 to 1 trade"
-        )
-        XCTAssertEqual(
-            tutorialConfirmMaritime.value as? String,
-            tutorialFirstExchange.label
-        )
-        assertElement(
-            tutorialMaritimeHand,
-            isContainedIn: safeFrame,
-            message: "The maritime resource hand must stay on screen without clipping."
-        )
-        assertElement(
-            tutorialMaritimePosition,
-            isContainedIn: safeFrame,
-            message: "The maritime exchange position must stay on screen without clipping."
-        )
-        let tutorialMaritimeHandFrame = tutorialMaritimeHand.frame
-        attachScreenshot(named: "Tutorial Trade - Maritime Exchange")
-
-        for _ in 0..<7 {
-            guard next.waitForExistence(timeout: 2) else { break }
-            next.tap()
-        }
-        let done = messages.buttons["uls.tutorial.done"].firstMatch
-        XCTAssertTrue(done.waitForExistence(timeout: 4))
-        done.tap()
-        restoreUXLabChrome()
-        loadTurnGameplaySlice()
-        let productionBoard = turnElement(identifier: "uls.tabletop.board", labels: [])
-        let productionBoardHost = turnElement(
-            identifier: "uls.tabletop.boardHost",
-            labels: ["Live game board host"]
-        )
-        let productionHand = turnElement(identifier: "uls.physicalProps.hand", labels: ["Hand"])
-        let productionHandSpread = turnElement(
-            identifier: "uls.physicalProps.actionSpread",
-            labels: []
-        )
-        XCTAssertTrue(productionBoard.waitForExistence(timeout: 4))
-        XCTAssertTrue(productionBoardHost.waitForExistence(timeout: 4))
-        XCTAssertTrue(productionHand.waitForExistence(timeout: 4))
-        if !productionHandSpread.waitForExistence(timeout: 1), !productionHand.isSelected {
-            productionHand.tap()
-        }
-        XCTAssertTrue(productionHandSpread.waitForExistence(timeout: 4))
-        Thread.sleep(forTimeInterval: 1)
-        XCTAssertFalse(
-            messages.descendants(matching: .any)
-                .matching(identifier: "uls.tutorial.callout")
-                .firstMatch.exists,
-            "Tutorial callouts must be removed before production gameplay resumes."
-        )
-        XCTAssertFalse(
-            messages.descendants(matching: .any)["uls.tutorial.progress"]
-                .firstMatch.exists,
-            "Tutorial progress must be removed before production gameplay resumes."
-        )
-        assertFrame(
-            of: productionBoardHost,
-            matches: tutorialBoardHostFrame,
-            message: "The tutorial SpriteKit board host must use the production frame."
-        )
-        assertFrame(
-            of: productionBoard,
-            matches: tutorialBoardFrame,
-            message: "The tutorial board must use the production Physical Props frame."
-        )
-        assertFrame(
-            of: productionHand,
-            matches: tutorialHandFrame,
-            message: "The tutorial Hand must use the production Physical Props frame."
-        )
-        assertFrame(
-            of: productionHandSpread,
-            matches: tutorialMaritimeHandFrame,
-            message: "The maritime resource hand must use the normal-turn Physical Props frame."
-        )
+        XCTAssertTrue(messages.buttons["uls.lobby.gameSettings"].firstMatch.waitForExistence(timeout: 4))
     }
 
     func testPhysicalTradeCorrectionProductionGeometry() throws {
@@ -2036,185 +1756,6 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         restoreUXLabChrome()
     }
 
-    func testPlaceTutorialFirstTapZonesCheckpoint() throws {
-        openUnluckySevensExtension()
-
-        openLobbyTutorial()
-
-        let startPrompt = messages.staticTexts["Tap anywhere to begin"].firstMatch
-        XCTAssertTrue(startPrompt.waitForExistence(timeout: 4))
-        XCTAssertTrue(messages.staticTexts["Tap left"].firstMatch.exists)
-        XCTAssertTrue(messages.staticTexts["Tap right"].firstMatch.exists)
-        dismissTutorialNavigationCoach()
-        XCTAssertTrue(startPrompt.waitForNonExistence(timeout: 4))
-        XCTAssertFalse(messages.staticTexts["1 / 16"].firstMatch.exists)
-        assertTutorialProgress(title: "Place Your First Settlement")
-    }
-
-    func testCaptureEveryTutorialScreen() throws {
-        openUnluckySevensExtension()
-        waitForUXLabChrome()
-        activateUXLabNestedQuickState(
-            title: "Invitation",
-            identifier: "uls.uxLab.cleanShot.lobbyInvite"
-        )
-
-        openLobbyTutorial()
-
-        let startPrompt = messages.staticTexts["Tap anywhere to begin"].firstMatch
-        XCTAssertTrue(startPrompt.waitForExistence(timeout: 4))
-        attachScreenshot(named: "Tutorial 00 - Navigation")
-        messages.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        XCTAssertTrue(startPrompt.waitForNonExistence(timeout: 4))
-
-        let titles = [
-            "Place Your First Settlement",
-            "Add a Road",
-            "Roll to Begin",
-            "Follow the Roll",
-            "Check Your Hand",
-            "Choose What to Build",
-            "Choose a Glowing Corner",
-            "Make an Offer",
-            "Choose Who Gets It",
-            "Trade with Bank or Port",
-            "Discard on Seven",
-            "Move the Robber",
-            "Choose a Victim",
-            "Play a Dev Card",
-            "Send the Turn",
-            "Strategy",
-        ]
-
-        for (index, title) in titles.enumerated() {
-            let progress = messages.descendants(matching: .any)["uls.tutorial.progress"].firstMatch
-            let expectedTitle = (7...9).contains(index) ? "Trade" : title
-            XCTAssertTrue(
-                progress.waitForExistence(timeout: 4),
-                "Expected visible tutorial progress for step \(index + 1)."
-            )
-            XCTAssertEqual(progress.label, expectedTitle)
-            let callouts = messages.descendants(matching: .any)
-                .matching(identifier: "uls.tutorial.callout")
-            let expectedMinimumCalloutCount = index == titles.count - 1 ? 0 : 1
-            XCTAssertGreaterThanOrEqual(
-                callouts.count,
-                expectedMinimumCalloutCount,
-                "Expected the tutorial model's callout treatment for step \(index + 1)."
-            )
-            for calloutIndex in 0..<callouts.count {
-                XCTAssertLessThanOrEqual(
-                    callouts.element(boundBy: calloutIndex).frame.height,
-                    88,
-                    "Tutorial callouts must stay compact in a narrow Messages host."
-                )
-            }
-            if title == "Follow the Roll", callouts.count == 2 {
-                XCTAssertFalse(
-                    callouts.element(boundBy: 0).frame.intersects(
-                        callouts.element(boundBy: 1).frame
-                    ),
-                    "Follow the Roll callouts must not overlap."
-                )
-            }
-            if title == "Place Your First Settlement" {
-                let setupOrderCallout = messages.staticTexts[
-                    "We shuffle the order for round 1, then reverse it for round 2."
-                ].firstMatch
-                let boardCallout = messages.staticTexts[
-                    "First, place a settlement on a glowing corner."
-                ].firstMatch
-                XCTAssertTrue(setupOrderCallout.exists)
-                XCTAssertTrue(boardCallout.exists)
-                XCTAssertGreaterThanOrEqual(
-                    boardCallout.frame.minY,
-                    setupOrderCallout.frame.maxY,
-                    "The first placement instruction must sit below the setup-order card."
-                )
-            }
-            attachScreenshot(named: String(format: "Tutorial %02d - %@", index + 1, title))
-
-            if index < titles.count - 1 {
-                let next = messages.buttons["uls.tutorial.next"].firstMatch
-                XCTAssertTrue(next.waitForExistence(timeout: 4))
-                next.tap()
-            }
-        }
-    }
-
-    func testCaptureNarrowShortTutorialCorrectionCheckpoint() throws {
-        openUnluckySevensExtension()
-        waitForUXLabChrome()
-        activateUXLabNestedQuickState(
-            title: "Invitation",
-            identifier: "uls.uxLab.cleanShot.lobbyInvite"
-        )
-        openLobbyTutorial()
-        dismissTutorialNavigationCoach()
-
-        assertTutorialProgress(title: "Place Your First Settlement")
-        XCTAssertTrue(
-            messages.staticTexts[
-                "We shuffle the order for round 1, then reverse it for round 2."
-            ].firstMatch.waitForExistence(timeout: 4)
-        )
-        let setupBoard = turnElement(identifier: "uls.tabletop.board", labels: [])
-        let setupPieceRail = turnElement(identifier: "uls.setup.pieceRail", labels: [])
-        XCTAssertTrue(setupBoard.waitForExistence(timeout: 4))
-        XCTAssertTrue(setupPieceRail.waitForExistence(timeout: 4))
-        XCTAssertLessThanOrEqual(
-            setupBoard.frame.maxY,
-            setupPieceRail.frame.minY,
-            "The setup ocean frame must end above the fixed piece rail."
-        )
-        attachScreenshot(named: "Tutorial Correction 01 - Setup")
-
-        let next = messages.buttons["uls.tutorial.next"].firstMatch
-        for _ in 0..<5 {
-            XCTAssertTrue(next.waitForExistence(timeout: 4))
-            next.tap()
-        }
-        assertTutorialProgress(title: "Choose What to Build")
-        XCTAssertTrue(
-            messages.staticTexts[
-                "Each piece shows its cost. A city upgrades one of your settlements."
-            ].firstMatch.waitForExistence(timeout: 4)
-        )
-        let buildBoard = turnElement(identifier: "uls.tabletop.board", labels: [])
-        let turnObjectRail = turnElement(identifier: "uls.turn.objectRail", labels: [])
-        XCTAssertTrue(buildBoard.waitForExistence(timeout: 4))
-        XCTAssertTrue(turnObjectRail.waitForExistence(timeout: 4))
-        XCTAssertLessThanOrEqual(
-            buildBoard.frame.maxY,
-            turnObjectRail.frame.minY,
-            "The turn ocean frame must end above the fixed turn-object rail."
-        )
-        attachScreenshot(named: "Tutorial Correction 02 - Build")
-
-        for _ in 0..<2 {
-            XCTAssertTrue(next.waitForExistence(timeout: 4))
-            next.tap()
-        }
-        assertTutorialProgress(title: "Trade")
-        XCTAssertTrue(
-            messages.staticTexts[
-                "Choose what you’ll offer and what you want back."
-            ].firstMatch.waitForExistence(timeout: 4)
-        )
-        let tradeCallout = messages.descendants(matching: .any)
-            .matching(identifier: "uls.tutorial.callout")
-            .firstMatch
-        let giveHeading = messages.staticTexts["Give"].firstMatch
-        XCTAssertTrue(tradeCallout.waitForExistence(timeout: 4))
-        XCTAssertTrue(giveHeading.waitForExistence(timeout: 4))
-        XCTAssertFalse(
-            tradeCallout.frame.intersects(giveHeading.frame),
-            "Trade tutorial guidance must not cover the Give heading."
-        )
-        attachScreenshot(named: "Tutorial Correction 03 - Trade")
-    }
-
-    // These aliases deliberately do not trigger the runner's design preference chains.
     func testApprovedTableSeven() throws { try testWoodCornerTabsSevenReview() }
     func testApprovedTablePhaseContinuity() throws { try testWoodCornerTabsSharedTablePhaseContinuity() }
     func testApprovedTableBuildReference() throws { try testPersistentHandAvailableBuildPreview() }
@@ -2262,7 +1803,6 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         for title in ["Road", "Settlement", "City"] {
             XCTAssertTrue(reference.staticTexts[title].exists)
         }
-        XCTAssertFalse(messages.buttons["uls.tutorial.build.buildRoad"].exists)
         messages.buttons["uls.purchase.close"].firstMatch.tap()
         XCTAssertTrue(reference.waitForNonExistence(timeout: 5))
         XCTAssertEqual(progress.value as? String, "5 of 5 selected")
@@ -2302,7 +1842,6 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         for title in ["Road", "Settlement", "City"] {
             XCTAssertTrue(reference.staticTexts[title].exists)
         }
-        XCTAssertFalse(messages.buttons["uls.tutorial.build.buildRoad"].exists)
         attachScreenshot(named: "Seven 03 - Build Costs reference")
         messages.buttons["uls.purchase.close"].firstMatch.tap()
         XCTAssertTrue(reference.waitForNonExistence(timeout: 5))
@@ -2431,16 +1970,6 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         attachScreenshot(named: "Robber Physical 02 - Select Adjacent Settlement")
     }
 
-    private func assertTutorialProgress(
-        title: String,
-        file: StaticString = #filePath,
-        line: UInt = #line
-    ) {
-        let progress = messages.descendants(matching: .any)["uls.tutorial.progress"].firstMatch
-        XCTAssertTrue(progress.waitForExistence(timeout: 4), file: file, line: line)
-        XCTAssertEqual(progress.label, title, file: file, line: line)
-    }
-
     func testPlaceSettingsOverlayCheckpoint() throws {
         openUnluckySevensExtension()
 
@@ -2514,23 +2043,6 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         )
     }
 
-    func testAdvanceSettingsOverlayToTradeTutorial() throws {
-        let done = messages.buttons["Done"].firstMatch
-        XCTAssertTrue(done.waitForExistence(timeout: 4))
-        done.tap()
-
-        openLobbyTutorial()
-
-        dismissTutorialNavigationCoach()
-
-        let next = messages.buttons["uls.tutorial.next"].firstMatch
-        XCTAssertTrue(next.waitForExistence(timeout: 4))
-        for _ in 0..<7 {
-            next.tap()
-        }
-        assertTutorialProgress(title: "Trade")
-    }
-
     func testAdvanceSettingsOverlayToCleanIntroOverlay() throws {
         let done = messages.buttons["Done"].firstMatch
         XCTAssertTrue(done.waitForExistence(timeout: 4))
@@ -2548,88 +2060,6 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             messages.descendants(matching: .any)["uls.settings.surface"]
                 .firstMatch.waitForExistence(timeout: 4)
         )
-    }
-
-    func testAdvanceSettingsOverlayToBuildTutorial() throws {
-        let done = messages.buttons["Done"].firstMatch
-        XCTAssertTrue(done.waitForExistence(timeout: 4))
-        done.tap()
-
-        openLobbyTutorial()
-
-        dismissTutorialNavigationCoach()
-
-        for expectedStep in 2...6 {
-            let next = messages.buttons["uls.tutorial.next"].firstMatch
-            XCTAssertTrue(next.waitForExistence(timeout: 4))
-            next.tap()
-            XCTAssertTrue(
-                messages.staticTexts["\(expectedStep) / 16"].firstMatch.waitForExistence(timeout: 4)
-            )
-        }
-    }
-
-    func testAdvanceOpenTutorialToBuildUsingVisibleControls() throws {
-        for expectedStep in 2...6 {
-            let next = messages.buttons["uls.tutorial.next"].firstMatch
-            XCTAssertTrue(next.waitForExistence(timeout: 4))
-            next.tap()
-            XCTAssertTrue(
-                messages.staticTexts["\(expectedStep) / 17"].firstMatch.waitForExistence(timeout: 4)
-            )
-        }
-    }
-
-    func testPlaceTutorialVictoryCheckpoint() throws {
-        openUnluckySevensExtension()
-        waitForUXLabChrome()
-        loadEndScreenSlice()
-
-        let newGame = messages.buttons["uls.endScreen.newGame"].firstMatch
-        XCTAssertTrue(newGame.waitForExistence(timeout: 8))
-        newGame.tap()
-
-        openLobbyTutorial()
-
-        dismissTutorialNavigationCoach()
-
-        let next = messages.buttons["uls.tutorial.next"].firstMatch
-        XCTAssertTrue(next.waitForExistence(timeout: 4))
-        for _ in 0..<15 {
-            next.tap()
-        }
-        assertTutorialProgress(title: "Strategy")
-        attachScreenshot(named: "Tutorial - Strategy Player Aid")
-    }
-
-    func testAdvanceOpenTutorialToTradeCheckpoint() throws {
-        let next = messages.buttons["uls.tutorial.next"].firstMatch
-        XCTAssertTrue(next.waitForExistence(timeout: 4))
-        for _ in 0..<7 {
-            next.tap()
-        }
-        assertTutorialProgress(title: "Trade")
-    }
-
-    func testAdvanceOpenTutorialToVictoryCheckpoint() throws {
-        let next = messages.buttons["uls.tutorial.next"].firstMatch
-        XCTAssertTrue(next.waitForExistence(timeout: 4))
-        for _ in 0..<8 {
-            next.tap()
-        }
-        assertTutorialProgress(title: "Strategy")
-    }
-
-    func testAdvanceOpenTutorialThreeStepsToVictoryCheckpoint() throws {
-        for expectedStep in 9...16 {
-            let next = messages.buttons["uls.tutorial.next"].firstMatch
-            XCTAssertTrue(next.waitForExistence(timeout: 4))
-            next.tap()
-            XCTAssertTrue(
-                messages.staticTexts["\(expectedStep) / 16"].firstMatch.waitForExistence(timeout: 4)
-            )
-        }
-        XCTAssertTrue(messages.buttons["uls.tutorial.done"].firstMatch.exists)
     }
 
     private func restoreUXLabChrome() {
@@ -3811,7 +3241,6 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         for title in ["Road", "Settlement", "City"] {
             XCTAssertTrue(reference.staticTexts[title].exists)
         }
-        XCTAssertFalse(messages.buttons["uls.tutorial.build.buildSettlement"].exists)
         XCTAssertLessThanOrEqual(reference.frame.maxY, wood.frame.minY)
         assertFrame(of: board, matches: boardFrame, message: "Reading costs must preserve the board.")
         XCTAssertEqual(gameplayActionEvidenceValue(), before)
@@ -8288,12 +7717,6 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             tableChoice.tap()
             return
         }
-        let tutorialChoice = messages.buttons[identifier.replacingOccurrences(of: "uls.physicalProps.build.", with: "uls.tutorial.build.")].firstMatch
-        if tutorialChoice.waitForExistence(timeout: 1) {
-            XCTAssertTrue(tutorialChoice.isEnabled)
-            tutorialChoice.tap()
-            return
-        }
         let labelPrefix: String
         switch identifier {
         case "uls.physicalProps.build.buildRoad":
@@ -8567,8 +7990,9 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
                     ],
                     timeout: 1
                 )
-                if appRow.exists {
-                    tapCurrentFrame(of: appRow)
+                // The drawer can still be scrolling when the extension cell first appears.
+                if appRow.exists && appRow.isHittable {
+                    appRow.tap()
                     if waitForUnluckySevensSurface(timeout: 30) {
                         return
                     }
@@ -8985,15 +8409,6 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         handle.tap()
     }
 
-    private func dismissTutorialNavigationCoach() {
-        let startPrompt = messages.staticTexts["Tap anywhere to begin"].firstMatch
-        XCTAssertTrue(startPrompt.waitForExistence(timeout: 4))
-        let coach = messages.buttons["uls.tutorial.navigationCoach"].firstMatch
-        XCTAssertTrue(coach.waitForExistence(timeout: 4))
-        coach.tap()
-        XCTAssertTrue(startPrompt.waitForNonExistence(timeout: 4))
-    }
-
     private func attachScreenshot(named name: String) {
         // Messages embeds the extension through multiple compositing surfaces. A
         // screenshot taken in the first idle turn after a tray transition can
@@ -9398,12 +8813,6 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             tapCurrentFrame(of: games)
         }
         XCTAssertTrue(players.waitForExistence(timeout: 4))
-    }
-
-    private func openLobbyTutorial() {
-        let tutorial = messages.buttons["uls.lobby.tutorial"].firstMatch
-        XCTAssertTrue(tutorial.waitForExistence(timeout: 4))
-        tutorial.tap()
     }
 
     private func assertVisibleLobbyAction(_ element: XCUIElement, title: String) {

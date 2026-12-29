@@ -14,7 +14,7 @@ final class ReliabilityActionIntegrationTests: XCTestCase {
         let state = CoreGameStateV1(gameId: "private-game", rev: 0, prevHash: nil, stateHash: "",
             roster: ["private-host"], currentPlayer: "private-host", phase: .lobby,
             seed: nil, diceRngState: nil, resourcesByPlayer: ["private-host": .zero]).rehashed()
-        let model = LobbyDriverViewModel(userDefaults: defaults, tutorialState: state, reliabilityDiagnostics: diagnostics)
+        let model = LobbyDriverViewModel(userDefaults: defaults, testState: state, reliabilityDiagnostics: diagnostics)
         model.localParticipantForTesting = "private-host"
         XCTAssertFalse(model.sendAcceptTradeResponse())
         model.resendCurrentGameUpdate()

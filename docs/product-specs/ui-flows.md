@@ -48,7 +48,7 @@ These are the most important UI requirements:
 
 | Moment | UI requirement | Result |
 | --- | --- | --- |
-| Before first invite | One obvious Send Invite action, preferred-name field, read-only game settings, and Tutorial | Sends the initial lobby `STATE`, then dismisses to Messages |
+| Before first invite | One obvious Send Invite action, preferred-name field and Settings | Sends the initial lobby `STATE`, then dismisses to Messages |
 | Guest opens invite | Current roster, open seats, name field, and Join | Join publishes immediately; no second manual send step |
 | Joined player reopens | Canonical roster and editable local display name | Rename publishes an updated lobby `STATE` |
 | Host reopens lobby | Canonical roster and Start Game at 3–4 players when no observed join is unresolved | Reconciliation publishes first when needed; Start locks the visible roster and publishes setup |
@@ -62,7 +62,7 @@ Additional requirements:
 - If no custom name exists, deterministic per-game aliases are used.
 - Reopening a real lobby bubble shows the normal roster/start surface even when only the host has joined.
 - New games default to the seeded balanced board strategy that avoids adjacent `6` and `8` tokens.
-- Every lobby state exposes adjacent Settings and Tutorial buttons directly. A compact chart control opens the read-only Player Record without crowding the lobby identity bar.
+- Every lobby state has a centered Settings button below its primary action or waiting message. A compact chart control opens the read-only Player Record without crowding the lobby identity bar.
 - The canonical publication chain is one invite `STATE`, joined/renamed lobby `STATE` updates, any required host-published reconciliation `STATE`, then one host-published start `STATE`.
 - Concurrent sibling joins are retained as validated local evidence until the original inviter publishes one canonical union. Evidence does not appear in the roster or feed Start directly.
 - Existing canonical players retain their seats. Remaining seats through the four-player limit use deterministic descending claim-state-hash priority; an excluded guest sees `Lobby Full` and cannot join that lobby again.
@@ -70,7 +70,7 @@ Additional requirements:
 
 ### Presentation Direction
 
-The lobby uses a centered warm two-line Unlucky Sevens title above the native numberless island and blue ocean. Four matching off-white stations show the actual roster and plus-only open seats; the local name station opens native editing, using the existing draft/save behavior. Invite, Join, Ready and waiting states share this composition. The canonical primary action stays above adjacent Tutorial and Settings controls; Player Record is upper left. Full or waiting states show their actual state rather than an enabled placeholder action. Short available hosts scroll without stretching the square table. The isolated robber ornament makes slow small hops above the top tag and pauses for motion preferences or covered/inactive/disappeared presentation.
+The lobby uses a centered warm two-line Unlucky Sevens title above the native numberless island and blue ocean. Four matching off-white stations show the actual roster and plus-only open seats; the local name station opens native editing, using the existing draft/save behavior. Invite, Join, Ready and waiting states share this composition. Settings sits below the primary action. Player Record is at upper left. Full or waiting states show their actual state rather than an enabled placeholder action. Short available hosts scroll without stretching the square table. The isolated robber ornament makes slow small hops above the top tag and pauses for motion preferences or covered/inactive/disappeared presentation.
 
 ## Initial Setup
 
@@ -285,35 +285,23 @@ Player Trade requirements:
 
 The compact fresh-launch robber entrance replays on each fresh activation, subject to Skip Animations and Reduce Motion. A tap outside the Open Lobby control settles the entrance; Open Lobby immediately consumes the prepared token and opens the lobby even while motion is playing. It never consumes the first button tap solely to skip animation.
 
-## Settings, Rules, and Tutorial
+## Settings, Rules, and Tutorial Tips
 
 ### Settings and Rules
 
 - Settings opens as a centered tabletop overlay over the exact lobby or game surface that invoked it.
 - The overlay is one compact paper utility panel: grouping comes from spacing and dividers rather than nested light cards.
 - Rules uses expandable text topics with visible scroll indicators; the objective remains visible above the topics.
-- Rules has no standalone Strategy destination. Strategy teaching remains in the guided tutorial.
+- Quick strategy notes appear within relevant in-game help topics.
 - Settings contains Skip animations, Tutorial pop-ups with subordinate individual-tip choices, read-only Standard/Balanced/10-point facts, Rules, Help and Privacy Policy. Its paper panel retains the invoking lobby/game beneath a restrained scrim. Help groups Game not updating? and Reliability Report; back navigation stays inside Settings.
 - Rules remains inside the same utility context.
-- Tutorial is a separate lobby destination, not a Settings row.
 - Skip Animations is device-local and never enters canonical state, hashes, or transport.
-
-### Tutorial Navigation
-
-- Tutorial is available from every lobby state.
-- It renders deterministic local-only state through the production game shell.
-- Its first screen is a transient veil explaining tap-left for Back and tap-right for Next.
-- The first tap dismisses the veil without advancing.
-- Afterward, the left and right halves navigate; explicit accessibility actions provide the same behavior.
-- A compact exit control remains available without resizing or covering the board.
-- Exit and the final right-side tap return to the invoking lobby state.
-- Tutorial never publishes or mutates a real game.
 
 ### Contextual Tutorial Pop-ups and Tabletop Discoverability
 
 Approved behavior (2026-10-27): [#55](https://github.com/kunal-sharda/UnluckySevens/issues/55), coordinated with costs in #13 and Dev guidance in #14.
 
-- On the first expanded lobby, undecided local profiles choose **Show tips** or **No thanks**. Either choice persists the master switch and a handled marker; reopening does not repeat the prompt. Compact/transcript/game routes and an open utility do not present or consume it. Until a choice is made, automatic teaching is off. A legacy explicitly stored master true/false is already a decision and skips the prompt. Choice/migration never resets topic selections, learned Dev-card types or unrelated settings; later Settings changes remain authoritative. Manual Rules, Tutorial and required game guidance remain accessible with tips off.
+- On the first expanded lobby, undecided local profiles choose **Show tips** or **No thanks**. Either choice persists the master switch and a handled marker; reopening does not repeat the prompt. Compact/transcript/game routes and an open utility do not present or consume it. Until a choice is made, automatic teaching is off. A legacy explicitly stored master true/false is already a decision and skips the prompt. Choice/migration never resets topic selections, learned Dev-card types or unrelated settings; later Settings changes remain authoritative. Rules, manual ⓘ help and required game guidance remain accessible with tips off.
 - The opt-in’s adjacent info control expands the example joke and gives the mascot glasses for that presentation. During play, ⓘ opens help even with automatic tips off. Find it beside setup and placement prompts, the dice after a roll, discard and robber prompts, the active trade panel, your own score and Starting deck. Tapping Bank switches the dice help to supply. **Done** returns to the same board, selection, quote or draft. An incoming state change dismisses stale help.
 - Build Costs opens a read-only reference independent of Tutorial Tips. Road, Settlement, City and Dev Card rows show canonical costs and VP effects. A city replaces a settlement. Use Build to place pieces and the Dev pile to buy cards.
 - Expanding **Awards & development cards** scrolls to that heading within the reference. Longest Road and Largest Army each show their requirements and 2 VP. A shared rule explains how to take either award and who keeps it on a tie. Starting deck lists original totals by type. Its ⓘ opens action timing and the five effects on request. No award popup interrupts the reference. Closing it preserves the board and current action.
@@ -324,40 +312,11 @@ Approved behavior (2026-10-27): [#55](https://github.com/kunal-sharda/UnluckySev
 - Accepted local Dev purchases teach each type once, privately, when the matching successor state is installed. The first shown card also explains action timing and immediate VP scoring. Later new types show only their effect. Failed sends and remote replay never teach purchases. VP guidance describes passive scoring and automatic winning reveal. No hand, quote, hidden VP count or game ID is stored in lesson history.
 - Additional scenario-specific tutorial pop-ups may use the same mechanism. Define each scenario's trigger, content and dismissal behavior before adding it; no expanded curriculum is committed by this requirement.
 - Each manual topic has one local amber discovery cue. Teaching that topic first consumes the cue. Check Bank and Dev discoverability with an uncoached player separately from simulator verification.
-- This contextual help supplements the separate lobby tutorial and planned Learn & Reference paths; disabling it does not remove access to those learning resources.
+- With pop-ups off, players can still use the instruction heading’s ⓘ button, Settings → Rules and Build Costs.
 
 Road Building keeps both numbered road selections local until **Play**. Undo removes the last choice and can be tapped twice to clear both; Cancel discards the draft without consuming a card. Play stays disabled until both roads are ready. The header owns progress text; the compact Cancel / Undo / Play row has no repeated heading; it shares a shallow darker-felt panel with Knight cancellation. Sending locks the draft; a failed handoff leaves it available for retry. A received canonical update resets stale selections, and confirmation revalidates through Core before one atomic publication. The compact control rail replaces the ordinary lower props during this flow, without refitting or remounting the board.
 
 The available-piece chooser keeps Build Costs separate. The public Dev pile always opens inspection with an explicit Buy Dev Card action. The first local post-roll opportunity introduces both piles even when the player cannot yet afford a card. Dismissing the introduction returns to the table. Each Bank dot represents roughly a third of the original supply. Owned cards remain beside the resource hand. Action types show counts such as `1 ready · 2 new` or `2 held · 2 new` using canonical availability. VP shows only `N hidden VP`.
-
-### Tutorial Lesson Map
-
-| # | Lesson | Real surface taught |
-| --- | --- | --- |
-| 1 | Place Your First Settlement | Setup order and a glowing intersection |
-| 2 | Add a Road | Connected glowing road edge |
-| 3 | Roll to Begin | Start-of-turn roll action |
-| 4 | Follow the Roll | Number tokens, buildings, and robber blocking |
-| 5 | Check Your Hand | Spendable resources and owned Dev Cards |
-| 6 | Pick a Build | Road, settlement, and city costs |
-| 7 | Choose a Glowing Spot | Available build targets |
-| 8 | Make an Offer | Give/Get composer |
-| 9 | Choose Who Gets It | One or more players and Send Offer |
-| 10 | Use Your Best Rate | Best Bank or Port exchange |
-| 11 | Discard on Seven | Exact-count discard composer |
-| 12 | Move the Robber | Legal robber destination |
-| 13 | Choose a Victim | Eligible steal target |
-| 14 | Play a Dev Card | Playable versus held/new cards |
-| 15 | Send the Turn | End confirmation and Messages handoff |
-| 16 | Strategy | One centered three-tip card covering probability dots, purposeful Road/Dev Card investment, and scoring |
-
-The final Strategy lesson dims but does not replace or remount the production board. One centered tabletop card presents three ordered tips:
-
-1. more dots under a number mean a stronger spot for that resource, and covering several resources makes a position more flexible;
-2. Roads open new settlement spots and can earn Longest Road, Knights build toward Largest Army, and Victory Point cards score 1;
-3. Cities and the Longest Road/Largest Army awards score 2 points, while settlements score 1 point each.
-
-The Strategy card replaces the separate strategy and final-scoring lessons. It is one surface with three rows, not three nested cards, and it remains skippable through the normal tutorial navigation.
 
 ## Transcript Bubbles and Publishing
 
@@ -435,7 +394,7 @@ Additional requirements:
 
 - Layout derives from the controller-owned, settled host bounds and safe-area insets, never a hard-coded device model or `UIScreen`.
 - The complete Messages-assigned canvas is used after the host settles. Intermediate compact/expanded, rotation, Split View, and Stage Manager measurements do not recompose the product.
-- Players, Games, Hand, Build, Trade, Dev Cards, forced actions, confirmations, and tutorial guidance are state-static layers: opening them cannot change the host revision, mounted board, or fixed rails.
+- Players, Games, Hand, Build, Trade, Dev Cards, forced actions, confirmations, and contextual help are state-static layers: opening them cannot change the host revision, mounted board, or fixed rails.
 - The board remains live during a genuine host transition and updates its canonical-aspect viewport/camera in place after the settled snapshot commits.
 - Only the narrow top grabber region may hand dragging back to Messages; board and shelf gestures remain local elsewhere.
 - Wide but vertically short hosts use the compact lower-surface layout instead of clipping phone or iPad assumptions.
@@ -456,7 +415,7 @@ Material behavior is currently exercised by:
 - setup placement, board-commit, turn-action, discard, robber, trade, Dev Card, and game-over presentation tests;
 - transcript copy, image-family, session, and recovery tests;
 - board resize/layout tests and installed Messages-host UI journeys;
-- the full seventeen-state tutorial replay: navigation veil plus sixteen lessons.
+- the lobby Settings and Rules route, tip preferences and optional in-game help.
 
 These tests prove current implementation behavior. Remaining beta observations and defects are governed by the [Beta 1.1 milestone](https://github.com/kunal-sharda/UnluckySevens/milestone/1); qualifying cross-cutting work may add a linked ExecPlan.
 

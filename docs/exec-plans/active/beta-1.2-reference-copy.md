@@ -1,7 +1,9 @@
 # Beta 1.2 Rules and walkthrough wording
 
+> Superseded in part by [the standalone walkthrough removal](beta-1.2-retire-walkthrough.md). The lobby now has a single Settings button below the primary action. Rules and contextual tips remain available. Earlier captures and checks below describe the previous build.
+
 ## Purpose and Outcome
-Address the two approved [#26](https://github.com/kunal-sharda/UnluckySevens/issues/26) wording issues from the [verification sprint](beta-1.2-verification-sprint.md). Keep [Rules and Tutorial](../../product-specs/ui-flows.md#settings-rules-and-tutorial) navigation, gameplay, automatic tips and #13 unchanged.
+Address the two approved [#26](https://github.com/kunal-sharda/UnluckySevens/issues/26) wording issues from the [verification sprint](beta-1.2-verification-sprint.md). Keep [Rules and Tutorial](../../product-specs/ui-flows.md#settings-rules-and-tutorial-tips) navigation, gameplay, automatic tips and #13 unchanged.
 
 ## Execution Settings
 - Validation profile: `standard`

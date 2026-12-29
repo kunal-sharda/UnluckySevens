@@ -36,7 +36,9 @@ final class LobbyDriverViewModel: ObservableObject {
     private let gameLedgerStore: TranscriptGameLedgerStore
     private let lobbyDisplayNamePreferenceStore: LobbyDisplayNamePreferenceStore
     private let allowsLocalLedgerStateRecovery = true
-    private let tutorialActorID: String?
+    #if DEBUG
+    private var testActorID: String?
+    #endif
     private var reliabilityDiagnostics: ReliabilityDiagnostics?
 
     private weak var activeConversation: MSConversation?
@@ -88,15 +90,12 @@ final class LobbyDriverViewModel: ObservableObject {
 
     init(
         userDefaults: UserDefaults = .standard,
-        tutorialState: CoreGameStateV1? = nil,
-        tutorialActorID: String? = nil,
         reliabilityDiagnostics: ReliabilityDiagnostics? = nil,
         newGameSeed: @escaping () -> UInt64 = { UInt64.random(in: .min ... .max) }
     ) {
         self.newGameSeed = newGameSeed
         self.userDefaults = userDefaults
         self.reliabilityDiagnostics = reliabilityDiagnostics
-        self.tutorialActorID = tutorialActorID
         #if DEBUG
         uxTestingChromeHiddenForScreenshot = userDefaults.bool(
             forKey: Self.uxTestingChromeHiddenKey
@@ -116,23 +115,31 @@ final class LobbyDriverViewModel: ObservableObject {
         convergenceContextsByGameId = ledgerSnapshot.convergenceContextsByGameId
         refreshRecoveredGames()
 
-        if let tutorialState {
-            selectedState = tutorialState
-            activeSource = .tutorial
-            render(state: tutorialState, source: .local)
-        } else {
-            #if DEBUG
-            if let fixtureID = userDefaults.string(forKey: UXTestFixtures.launchFixtureIDDefaultsKey) {
-                activateCleanUXTestingFixture(
-                    id: fixtureID,
-                    actingAs: userDefaults.string(forKey: UXTestFixtures.launchActorIDDefaultsKey)
-                )
-            }
-            #endif
+        #if DEBUG
+        if let fixtureID = userDefaults.string(forKey: UXTestFixtures.launchFixtureIDDefaultsKey) {
+            activateCleanUXTestingFixture(
+                id: fixtureID,
+                actingAs: userDefaults.string(forKey: UXTestFixtures.launchActorIDDefaultsKey)
+            )
         }
+        #endif
     }
 
     #if DEBUG
+    /// Seed isolated model tests without recording a message or writing an active ledger entry.
+    convenience init(
+        userDefaults: UserDefaults,
+        testState: CoreGameStateV1,
+        testActorID: String? = nil,
+        reliabilityDiagnostics: ReliabilityDiagnostics? = nil
+    ) {
+        self.init(userDefaults: userDefaults, reliabilityDiagnostics: reliabilityDiagnostics)
+        self.testActorID = testActorID
+        selectedState = testState
+        activeSource = .uxTesting
+        render(state: testState, source: .local)
+    }
+
     var uxTestingFixtures: [UXTestFixture] {
         UXTestFixtures.all
     }
@@ -2245,7 +2252,7 @@ final class LobbyDriverViewModel: ObservableObject {
             transcriptActiveSource = .lastSentState
         case .localLedgerState:
             transcriptActiveSource = .localLedgerState
-        case .uxTesting, .tutorial:
+        case .uxTesting:
             transcriptActiveSource = nil
         case nil:
             transcriptActiveSource = nil
@@ -2344,8 +2351,6 @@ final class LobbyDriverViewModel: ObservableObject {
         case .localLedgerState:
             payloadSource = .localCache
         case .uxTesting:
-            payloadSource = .local
-        case .tutorial:
             payloadSource = .local
         }
         render(state: state, source: payloadSource)
@@ -3061,11 +3066,10 @@ final class LobbyDriverViewModel: ObservableObject {
     }
 
     private func localActorIdentifier(for state: CoreGameStateV1?) -> String? {
-        if let tutorialActorID, let state, state.roster.contains(tutorialActorID) {
-            return tutorialActorID
-        }
-
         #if DEBUG
+        if let testActorID, let state, state.roster.contains(testActorID) {
+            return testActorID
+        }
         if uxTestingIsActive, let state, state.roster.contains(uxTestingActorID) {
             return uxTestingActorID
         }
@@ -3142,7 +3146,10 @@ final class LobbyDriverViewModel: ObservableObject {
     }
 
     func reliabilityReportData() -> Data? {
-        guard let gameID = currentGameId(), tutorialActorID == nil else { return nil }
+        #if DEBUG
+        guard testActorID == nil else { return nil }
+        #endif
+        guard let gameID = currentGameId() else { return nil }
         return diagnostics.report(gameID: gameID)
     }
 
@@ -3158,9 +3165,9 @@ final class LobbyDriverViewModel: ObservableObject {
         sessionPresent: Bool? = nil,
         action: ReliabilityDiagnosticBuffer.Action? = nil
     ) {
-        guard tutorialActorID == nil, let state else { return }
+        guard let state else { return }
         #if DEBUG
-        guard !uxTestingIsActive else { return }
+        guard testActorID == nil, !uxTestingIsActive else { return }
         #endif
         diagnostics.record(
             state: state, actor: localParticipantIdentifier(),
@@ -3557,7 +3564,6 @@ final class LobbyDriverViewModel: ObservableObject {
         case lastSentState
         case localLedgerState
         case uxTesting
-        case tutorial
 
         var label: String {
             switch self {
@@ -3573,8 +3579,6 @@ final class LobbyDriverViewModel: ObservableObject {
                 return "localLedgerState"
             case .uxTesting:
                 return "uxTesting"
-            case .tutorial:
-                return "tutorial"
             }
         }
     }

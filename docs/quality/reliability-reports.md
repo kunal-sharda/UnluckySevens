@@ -10,7 +10,7 @@ Owner issue: [#44](https://github.com/kunal-sharda/UnluckySevens/issues/44). [QA
 4. Open **Settings → Reliability Report** in that game. Review the exact JSON. Choose **Export This Report** to save it with the system file picker, then share the saved file through an explicitly chosen channel. Nothing is uploaded by the app. Canceling leaves gameplay unchanged.
 5. Keep reports and screenshots under ignored output. Compare the reports once all participants have exported. Retain screenshots for visual role, controls and transcript replacement; report equality alone cannot prove those observations.
 
-The report view freezes its bytes when opened; reopen it after a new checkpoint. **Clear Local Reports** removes all local diagnostic games after confirmation, not canonical state or previously exported files. Storage failures and unsuccessful deletion are stated explicitly. No open game produces an unavailable report. DEBUG fixtures/tutorials do not collect real-device events; empty reports cannot satisfy the comparator.
+The report view freezes its bytes when opened; reopen it after a new checkpoint. **Clear Local Reports** removes all local diagnostic games after confirmation, not canonical state or previously exported files. Storage failures and unsuccessful deletion are stated explicitly. No open game produces an unavailable report. DEBUG fixtures do not collect real-device events; empty reports cannot satisfy the comparator.
 
 ## Candidate preparation
 

@@ -4,7 +4,7 @@ import XCTest
 
 @MainActor
 final class LobbyDriverViewModelDebugLaunchTests: XCTestCase {
-    func testDebugLaunchDefaultsActivateCleanFixtureWithoutTutorialState() {
+    func testDebugLaunchDefaultsActivateCleanFixture() {
         let suiteName = "LobbyDriverViewModelDebugLaunchTests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
         defaults.removePersistentDomain(forName: suiteName)

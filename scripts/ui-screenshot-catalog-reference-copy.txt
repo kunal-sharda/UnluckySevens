@@ -1,1 +1,1 @@
-testRulesAndWalkthroughCopy|lobby-ready|host
+testLobbySettingsAndRules|lobby-ready|host

@@ -234,10 +234,6 @@ struct GameShellView: View {
     let preferences: AppPreferences
     private let initialModeOnReset: GameMode
     private let initialRouteOnReset: GameShellRoute
-    private let minimumActionSurfaceHeight: CGFloat?
-    private let tutorialTradeTarget: GameTutorialTarget?
-    private let allowsContextualHelp: Bool
-    private let tutorialHeaderTitle: String?
 
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -289,10 +285,6 @@ struct GameShellView: View {
         preferences: AppPreferences,
         initialMode: GameMode = .idle,
         initialRoute: GameShellRoute = .none,
-        minimumActionSurfaceHeight: CGFloat? = nil,
-        tutorialTradeTarget: GameTutorialTarget? = nil,
-        tutorialHeaderTitle: String? = nil,
-        allowsContextualHelp: Bool = true,
         isUtilityPresented: Bool = false,
         gameInfoRequest: Int = 0
     ) {
@@ -302,10 +294,6 @@ struct GameShellView: View {
         self.preferences = preferences
         initialModeOnReset = initialMode
         initialRouteOnReset = initialRoute
-        self.minimumActionSurfaceHeight = minimumActionSurfaceHeight
-        self.tutorialTradeTarget = tutorialTradeTarget
-        self.tutorialHeaderTitle = tutorialHeaderTitle
-        self.allowsContextualHelp = allowsContextualHelp
         self.gameInfoRequest = gameInfoRequest
         self.isUtilityPresented = isUtilityPresented
         let initialProjection = viewModel.gameplayShellProjection
@@ -454,10 +442,7 @@ struct GameShellView: View {
                     for: lowerRailWidth,
                     route: activeTradeRoute
                 )
-                let actionSurfaceHeight = max(
-                    physicalLayout.actionSpreadHeight,
-                    minimumActionSurfaceHeight ?? 0
-                )
+                let actionSurfaceHeight = physicalLayout.actionSpreadHeight
                 let isChoosingDevResources = shellRoute == .devCards
                     && (resolvedMode == .devCardMonopoly || resolvedMode == .devCardYearOfPlenty)
                 let isTradePanelPresented = projection.tradePanelModel != nil
@@ -574,7 +559,7 @@ struct GameShellView: View {
                         VStack(alignment: .leading, spacing: tabletopSectionSpacing) {
                             Group {
                                 if let setupPlacementModel, isPhysicalSetup {
-                                    if allowsContextualHelp, let topic = GameHelpTopic(model: setupPlacementModel) {
+                                    if let topic = GameHelpTopic(model: setupPlacementModel) {
                                         GameHelpHeader(title: setupPlacementModel.title, topic: topic,
                                             animates: motionPolicy.animatesSpatialMotion, settings: onSettingsTap,
                                             open: { helpTopic = topic })
@@ -589,50 +574,41 @@ struct GameShellView: View {
                                               let endScreen = screenModel.endScreen {
                                         GameEndTopTableauView(model: endScreen)
                                 } else {
-                                        if let tutorialHeaderTitle {
-                                            GamePhysicalTurnPromptView(text: tutorialHeaderTitle)
-                                                .frame(maxWidth: .infinity, minHeight: 44)
-                                                .accessibilityElement(children: .ignore)
-                                                .accessibilityLabel(tutorialHeaderTitle)
-                                                .accessibilityValue("Tutorial")
-                                                .accessibilityIdentifier("uls.tutorial.progress")
+                                    Group {
+                                        let turnBar = GamePhysicalTurnTopBarView(
+                                            title: physicalHeaderTitle,
+                                            subtitle: headerModel.statusLine.subtitle,
+                                            prompt: physicalHeaderPrompt,
+                                            onSettingsTap: onSettingsTap,
+                                            onEndTurn: showsTopEndTurn ? {
+                                                handleActionSelection(.endTurn, currentMode: resolvedMode,
+                                                    availability: screenModel.modeAvailability, actionDock: screenModel.actionDock)
+                                            } : nil,
+                                            emphasizesEndTurn: emphasizesTopEndTurn
+                                        )
+                                        if !showsBuildReference, !showsDevPurchase,
+                                           viewModel.stealPresentation == nil,
+                                           let topic = GameHelpTopic(mode: resolvedMode, discard: projection.discardPanelModel) {
+                                            GameHelpHeader(title: physicalHeaderPrompt?.text ?? physicalHeaderTitle,
+                                                isSetup: false, topic: topic, animates: motionPolicy.animatesSpatialMotion,
+                                                settings: onSettingsTap, open: { helpTopic = topic })
+                                                .id(topic)
                                         } else {
-                                            Group {
-                                                let turnBar = GamePhysicalTurnTopBarView(
-                                                    title: physicalHeaderTitle,
-                                                    subtitle: headerModel.statusLine.subtitle,
-                                                    prompt: physicalHeaderPrompt,
-                                                    onSettingsTap: onSettingsTap,
-                                                    onEndTurn: showsTopEndTurn ? {
-                                                        handleActionSelection(.endTurn, currentMode: resolvedMode,
-                                                            availability: screenModel.modeAvailability, actionDock: screenModel.actionDock)
-                                                    } : nil,
-                                                    emphasizesEndTurn: emphasizesTopEndTurn
-                                                )
-                                                if allowsContextualHelp, !showsBuildReference, !showsDevPurchase,
-                                                   viewModel.stealPresentation == nil,
-                                                   let topic = GameHelpTopic(mode: resolvedMode, discard: projection.discardPanelModel) {
-                                                    GameHelpHeader(title: physicalHeaderPrompt?.text ?? physicalHeaderTitle,
-                                                        isSetup: false, topic: topic, animates: motionPolicy.animatesSpatialMotion,
-                                                        settings: onSettingsTap, open: { helpTopic = topic })
-                                                        .id(topic)
-                                                } else {
-                                                    turnBar.overlay {
-                                                        if allowsContextualHelp, !showsDevPurchase, !showsBuildReference,
-                                                           emphasizesTopEndTurn, physicalHeaderPrompt == nil,
-                                                           physicalHeaderTitle == "Your turn", resolvedMode == .idle, shellRoute == .none {
-                                                            let topic: GameHelpTopic = physicalBankCountsRevealed ? .bank : .production
-                                                            GameHelpButton(topic: topic, animates: motionPolicy.animatesSpatialMotion) {
-                                                                helpTopic = topic
-                                                            }
-                                                            .id(topic)
-                                                            .buttonStyle(.plain)
-                                                            .offset(x: 56)
-                                                        }
+                                            turnBar.overlay {
+                                                if !showsDevPurchase, !showsBuildReference,
+                                                   emphasizesTopEndTurn, physicalHeaderPrompt == nil,
+                                                   physicalHeaderTitle == "Your turn", resolvedMode == .idle, shellRoute == .none {
+                                                    let topic: GameHelpTopic = physicalBankCountsRevealed ? .bank : .production
+                                                    GameHelpButton(topic: topic, animates: motionPolicy.animatesSpatialMotion) {
+                                                        helpTopic = topic
                                                     }
+                                                    .id(topic)
+                                                    .buttonStyle(.plain)
+                                                    .offset(x: 56)
                                                 }
                                             }
                                         }
+                                    }
                                 }
                             }
                             .frame(
@@ -660,7 +636,7 @@ struct GameShellView: View {
                                             developmentDeckCount: screenModel.devDeckCount,
                                             onBank: {
                                                 physicalBankCountsRevealed.toggle()
-                                                if allowsContextualHelp { preferences.markRead(.devPurchase) }
+                                                preferences.markRead(.devPurchase)
                                             },
                                             onDevelopment: handlePublicDevDeckPurchase)
                                             .opacity(isChoosingDevResources ? 0 : 1)
@@ -710,7 +686,6 @@ struct GameShellView: View {
                                 width: boardViewportLayout.size.width,
                                 height: boardViewportLayout.size.height + cornerOceanExtension
                             )
-                            .gameTutorialTarget(.board)
                             .accessibilityHidden(isPhysicalStartTurn && !isInspectingPreRollBoard && designPreviewID != "preview-map-inspection")
                             .clipShape(RoundedRectangle(cornerRadius: GameTheme.largeRadius + 8))
                             .overlay(alignment: .bottom) {
@@ -972,7 +947,6 @@ struct GameShellView: View {
                                     previewsTableSelection: usesSharedTableLayout,
                                     onOpenBuildCosts: openBuildReference
                                 )
-                                .gameTutorialTarget(.discardSurface)
                                 .scaleEffect(physicalLayout.contentScale)
                                 .frame(height: physicalDiscardSurfaceHeight)
                                 .frame(maxWidth: lowerRailWidth)
@@ -1153,7 +1127,6 @@ struct GameShellView: View {
                                 )
                                     }
                                 }
-                                .gameTutorialTarget(.gameInfo)
                                 .frame(maxWidth: 346)
                                 .padding(.horizontal, 20)
                             }
@@ -1173,7 +1146,6 @@ struct GameShellView: View {
                                 onCancel: handleEndTurnConfirmationCancel,
                                 onConfirm: handleEndTurnConfirmationConfirm
                             )
-                            .gameTutorialTarget(.endTurnConfirmation)
                             .frame(height: actionSurfaceHeight)
                             .frame(maxWidth: lowerRailWidth)
                             .padding(.horizontal, GameTheme.shellPadding)
@@ -1276,7 +1248,6 @@ struct GameShellView: View {
                                 bankChips: bankTrayModel.chips,
                                 handChips: screenModel.handTray.chips,
                                 recipientSummaries: screenModel.opponents,
-                                tutorialScrollTarget: tutorialTradeTarget,
                                 showsRecipients: $showsPhysicalTradeRecipients,
                                 recipientScrimTopInset: recipientScrimTopInset,
                                 composerTopInset: recipientScrimTopInset + physicalLayout.publicRailHeight + tabletopSectionSpacing,
@@ -1587,13 +1558,13 @@ struct GameShellView: View {
         }
         let helpIsOpen = helpTopic != nil || purchasedDevKind != nil
         let nextLesson = automaticTopic(mode: resolvedMode)
-        let canCue = allowsContextualHelp && !helpIsOpen && !isUtilityPresented
+        let canCue = !helpIsOpen && !isUtilityPresented
             && viewModel.stealPresentation == nil && physicalDiceRollResult == nil
             && !isSendingGameUpdate && !showsDevPurchase && pendingDrawToken == nil
             && nextLesson == nil
         return shell
         .environment(\.helpPreferences, canCue ? preferences : nil)
-        .environment(\.panelHelp, allowsContextualHelp ? $helpTopic : nil)
+        .environment(\.panelHelp, $helpTopic)
         .disabled(helpIsOpen)
         .accessibilityHidden(helpIsOpen)
         .overlay {
@@ -1620,7 +1591,7 @@ struct GameShellView: View {
             // Only teach after that exact local successor reaches this shell.
             defer { pendingDrawToken = nil }
             guard pendingDrawToken == viewModel.devPurchaseTutorialToken,
-                  viewModel.devPurchaseTutorialHash == newHash, allowsContextualHelp,
+                  viewModel.devPurchaseTutorialHash == newHash,
                   !isUtilityPresented, !isGameOver, viewModel.stealPresentation == nil,
                   let kind = viewModel.devPurchaseTutorialKind,
                   let first = preferences.claimNewDevCardTeaching(kind: kind) else { return }
@@ -1651,7 +1622,7 @@ struct GameShellView: View {
         .onReceive(viewModel.$isSendingGameUpdate.removeDuplicates()) { isSendingGameUpdate = $0 }
         .onReceive(viewModel.$devPurchaseTutorialToken.dropFirst()) { token in
             showsDevPurchase = false
-            if allowsContextualHelp { pendingDrawToken = token }
+            pendingDrawToken = token
         }
         .onReceive(viewModel.$gameplayShellProjection.removeDuplicates()) { projection in
             if shellProjection.gameId != projection.gameId || shellProjection.stateHash != projection.stateHash {
@@ -2103,7 +2074,7 @@ struct GameShellView: View {
     }
 
     private func lessonCandidate(mode: GameMode) -> GameHelpTopic? {
-        guard allowsContextualHelp, preferences.tutorialPopupsEnabled,
+        guard preferences.tutorialPopupsEnabled,
               !isUtilityPresented, !designPreviewID.hasPrefix("preview-"),
               viewModel.stealPresentation == nil, physicalDiceRollResult == nil,
               !isSendingGameUpdate, !showsBuildReference, !showsDevPurchase,

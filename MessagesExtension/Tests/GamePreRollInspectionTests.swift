@@ -25,8 +25,8 @@ final class GamePreRollInspectionTests: XCTestCase {
         let suite = "PreRollInspectionTests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let model = LobbyDriverViewModel(userDefaults: defaults, tutorialState: fixture.state,
-                                        tutorialActorID: actor)
+        let model = LobbyDriverViewModel(userDefaults: defaults, testState: fixture.state,
+                                        testActorID: actor)
         XCTAssertEqual(model.isNormalPreRollActiveTurn, isActive)
         let actions = model.gameplayShellProjection.gameScreenModel.actionDock.primaryItems
         XCTAssertEqual(actions.contains { $0.kind == .roll && $0.isEnabled }, canRoll)

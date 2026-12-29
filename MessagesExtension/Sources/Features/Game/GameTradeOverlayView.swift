@@ -7,7 +7,6 @@ struct GameTradeOverlayView: View {
     let bankChips: [GameBankChip]
     let handChips: [GameHandChip]
     let recipientSummaries: [GameOpponentSummary]
-    let tutorialScrollTarget: GameTutorialTarget?
     @Binding var showsRecipients: Bool
     let recipientScrimTopInset: CGFloat
     var composerTopInset: CGFloat = 0
@@ -36,7 +35,6 @@ struct GameTradeOverlayView: View {
             bankChips: bankChips,
             handChips: handChips,
             recipientSummaries: recipientSummaries,
-            tutorialTarget: tutorialScrollTarget,
             showsRecipients: $showsRecipients,
             recipientScrimTopInset: recipientScrimTopInset,
             composerTopInset: composerTopInset,

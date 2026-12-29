@@ -125,13 +125,6 @@ High-coverage catalog routes must load their baseline fixture through a direct c
 
 Stable-host layout checkpoints use `scripts/ui-screenshot-catalog-stable-host.txt` with the same cold lifecycle. `testCaptureNarrowShortResponsiveCheckpoint` attaches the live host diagnostic string; the runner copies it into `run-manifest.txt`. Evidence is invalid if that manifest lacks actual bounds, safe-area insets, usable size, profile, presentation style, settled revision, or matching built/installed hashes. Use the shared tabletop layout assertion for containment, ordering, canonical board aspect/centering, 12-point total bottom clearance, minimum targets, overlay clearance, stable revision, and mounted-board identity.
 
-For a bounded tutorial-only correction, preserve that same cold lifecycle while selecting the focused catalog:
-
-```bash
-UI_SCREENSHOT_CATALOG="$PWD/scripts/ui-screenshot-catalog-tutorial.txt" \
-  bash ./scripts/run-ui-screenshot-catalog.sh iphone
-```
-
 Use `ipad` for the paired tablet lane. The manifest records the selected catalog alongside the device, reset sequence, and built/installed hashes.
 
 For a representative installed-host Dynamic Type check, select the accessibility catalog and an accessibility category explicitly:
@@ -142,7 +135,7 @@ UI_SCREENSHOT_CONTENT_SIZE=accessibility-medium \
   "$PWD/scripts/ui-screenshot-catalog-accessibility-size.txt"
 ```
 
-The runner asks the target simulator for its current content-size category, applies the requested category only after the clean boot, records both values in the manifest, and restores the original category on exit. The route must prove the fixed lobby composition remains operable, tutorial guidance switches to the complete ordered guide, and a representative terminal surface and primary target remain contained. Do not infer Dynamic Type coverage from default-size screenshots.
+The runner asks the target simulator for its current content-size category, applies the requested category only after the clean boot, records both values in the manifest, and restores the original category on exit. The route must prove the fixed lobby composition remains operable, and a representative terminal surface and primary target remain contained. Do not infer Dynamic Type coverage from default-size screenshots.
 
 For mixed purchase availability and four-player score tabs, run `scripts/ui-screenshot-catalog-mixed-purchases.txt` through the same iPhone runner with `UI_SCREENSHOT_CONTENT_SIZE=large` and `accessibility-medium` in separate runs. Inspect the attachments as well as the assertions. The long-name fixture can build a road or city but lacks sheep for a settlement or Dev Card. Use the production pile and owned stack for this check. A design preview cannot establish purchase eligibility.
 
@@ -178,7 +171,7 @@ make test-full
 
 `make test-quick FEATURE=beta-repairs` runs the focused victory/legacy-claim/resend catalog. It includes terminal Settings access and verifies that resending preserves the canonical snapshot. It is local fixture proof, not delivery proof; the active plan owns the current retry budget.
 
-`test-quick` defaults to the three-route `smoke` slice and accepts `trade`, `build`, `robber`, `dev-cards`, `guardrails`, `recovery`, `match`, `tutorial`, `trade-previews`, `host`, `roll`, or `gameplay`. `trade-previews` is the bounded visual lane for the tutorial Give/Get, tutorial recipients, engine-derived Bank/Port quote, integrated pending strip, incoming offer variants, and outgoing pending offer. Every feature still uses the canonical cold lifecycle, isolated XCTest processes, matching build/install hashes, and retained evidence. `test-full` is the complete single-iPhone lane: all production-control gameplay actions, guardrails, recovery, complete-match bookends, and the full visual catalog. It intentionally does not claim iPad, physical-device, multiplayer, signing, archive, or TestFlight proof; those remain release-gate work.
+`test-quick` defaults to the three-route `smoke` slice and accepts `trade`, `build`, `robber`, `dev-cards`, `guardrails`, `recovery`, `match`, `trade-previews`, `host`, `roll`, or `gameplay`. `trade-previews` is the bounded visual lane for the integrated pending strip, incoming offer variants, and outgoing pending offer. Every feature still uses the canonical cold lifecycle, isolated XCTest processes, matching build/install hashes, and retained evidence. `test-full` is the complete single-iPhone lane: all production-control gameplay actions, guardrails, recovery, complete-match bookends, and the full visual catalog. It intentionally does not claim iPad, physical-device, multiplayer, signing, archive, or TestFlight proof; those remain release-gate work.
 
 Each selection still inherits the cold lifecycle, isolated-process rule, and diagnostic-first initial-plus-ten retry ceiling. For attempt 2 or later, set `UI_SCREENSHOT_ATTEMPT_NUMBER`, `UI_SCREENSHOT_RETRY_DIAGNOSIS`, and `UI_SCREENSHOT_RETRY_CORRECTION`; the runner rejects undocumented or out-of-budget reruns. If an XCTest navigation surface such as Player Record is not observable, inspect the retained failure bundle and fix its state transition before rerunning; do not use repeated taps or a prior passing catalog as fresh proof.
 
@@ -274,7 +267,7 @@ The subsequent `scripts/ui-screenshot-catalog-supply-rack.txt` keeps a shallow c
 
 The integrated Settings/Rules/Help flow uses `scripts/ui-screenshot-catalog-utility-integration.txt` for ordinary ready-lobby navigation and live-game overlay preservation. The runner leaves lobby and utility preview flags absent. It checks the tutorial preference round trip, individual tips, Rules expansion without standalone Strategy, Help/report/back navigation, and revised resend copy/availability without sending/exporting/clearing. `scripts/ui-screenshot-catalog-utility-accessibility.txt` with `UI_SCREENSHOT_CONTENT_SIZE=accessibility-medium` checks scroll reachability and captures Settings, Rules and recovery. These scoped simulator checks do not establish physical multiplayer or distribution acceptance.
 
-For changes shared by Rules and the walkthrough, run `scripts/ui-screenshot-catalog-reference-copy.txt` with the iPhone runner at `large` and `accessibility-medium`. Inspect Setup and Development cards in Rules and steps 1 and 14 in the tutorial. Check the rendered text as well as accessibility labels, since a clipped callout can still expose its full label.
+Use `scripts/ui-screenshot-catalog-reference-copy.txt` at `large` and `accessibility-medium` to check the ready lobby, the Settings target below Start Game, both Setup and Development cards in Rules, and the return to the lobby. Inspect the visible paragraphs as well as the accessibility labels.
 
 Durable lessons and detailed runbooks continue in the linked guides above; keep this file as the short validation index.
 

@@ -10,7 +10,7 @@ final class StatePublicationHandoffTests: XCTestCase {
         let base = snapshot()
         let next = try XCTUnwrap(LobbyMembershipResolver.joinedLobbyState(state: base, localParticipant: "B"))
         let defaults = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
-        let model = LobbyDriverViewModel(userDefaults: defaults, tutorialState: base, tutorialActorID: "A")
+        let model = LobbyDriverViewModel(userDefaults: defaults, testState: base, testActorID: "A")
         let ledger = TranscriptGameLedgerStore(userDefaults: defaults)
         var completion: ((Result<Void, Error>) -> Void)?
         model.stateHandoffForTesting = { completion = $0 }
@@ -44,7 +44,7 @@ final class StatePublicationHandoffTests: XCTestCase {
         let sent = try XCTUnwrap(LobbyMembershipResolver.joinedLobbyState(state: base, localParticipant: "B"))
         let received = try XCTUnwrap(LobbyMembershipResolver.renamedLobbyState(state: sent, localParticipant: "B", displayName: "Blake"))
         let defaults = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
-        let model = LobbyDriverViewModel(userDefaults: defaults, tutorialState: base, tutorialActorID: "A")
+        let model = LobbyDriverViewModel(userDefaults: defaults, testState: base, testActorID: "A")
         TranscriptGameLedgerStore(userDefaults: defaults).record(
             state: base, payload: try CompactStateTransport.encode(base), localActor: "A")
         var completion: ((Result<Void, Error>) -> Void)?

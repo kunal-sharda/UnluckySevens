@@ -78,8 +78,8 @@ final class GameRoadBuildingProductionTests: XCTestCase {
     private func makeModel() throws -> (CoreGameStateV1, String, LobbyDriverViewModel, UserDefaults) {
         let fixture = try XCTUnwrap(UXTestFixtures.all.first { $0.id == "preview-road-building" })
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "RoadBuildingTests.\(UUID().uuidString)"))
-        let model = LobbyDriverViewModel(userDefaults: defaults, tutorialState: fixture.state,
-                                        tutorialActorID: fixture.defaultActorID)
+        let model = LobbyDriverViewModel(userDefaults: defaults, testState: fixture.state,
+                                        testActorID: fixture.defaultActorID)
         return (fixture.state, fixture.defaultActorID, model, defaults)
     }
 }

@@ -1,5 +1,7 @@
 # Approved lobby integration and next critique group
 
+> Superseded in part by [the standalone walkthrough removal](beta-1.2-retire-walkthrough.md). The lobby now has a single Settings button below the primary action. Rules and contextual tips remain available. Earlier captures and checks below describe the previous build.
+
 ## Purpose and Outcome
 Wire the user-approved lobby into ordinary app entry with real roster, invite/join/name/start actions, paired Tutorial/Settings, warm centered title, blue ocean and slow small robber hops. Keep Open Lobby immediate and replay fresh entrance motion with tap-to-settle. Then capture setup and first turn for the next grouped critique. User still finds the title insufficiently distinctive; a separate wordmark exploration remains discussion, not an unapproved replacement.
 

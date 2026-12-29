@@ -12,7 +12,6 @@ struct GamePhysicalTradeSurfaceView: View {
     let bankChips: [GameBankChip]
     let handChips: [GameHandChip]
     let recipientSummaries: [GameOpponentSummary]
-    let tutorialTarget: GameTutorialTarget?
     @Binding var showsRecipients: Bool
     let recipientScrimTopInset: CGFloat
     var composerTopInset: CGFloat = 0
@@ -65,9 +64,7 @@ struct GamePhysicalTradeSurfaceView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .task(id: tutorialTarget) {
-            showsRecipients = tutorialTarget == .tradeRecipients
-        }
+        .task { showsRecipients = false }
         .task(id: panelModel.maritimeOptions.map(\.id).joined(separator: "|")) {
             if let selectedMaritimeOptionID,
                panelModel.maritimeOptions.contains(where: { $0.id == selectedMaritimeOptionID }) {
@@ -157,7 +154,6 @@ struct GamePhysicalTradeSurfaceView: View {
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                         .buttonStyle(.plain)
-                        .gameTutorialTarget(.tradeClose)
                         .accessibilityIdentifier("uls.physicalTrade.close")
                 }
             }
@@ -167,7 +163,6 @@ struct GamePhysicalTradeSurfaceView: View {
                 identifier: "give",
                 chips: handChips,
                 selectedHand: draft.give,
-                target: .tradeGive,
                 onAdd: onAddGiveResource,
                 onRemove: onRemoveGiveResource
             )
@@ -180,7 +175,6 @@ struct GamePhysicalTradeSurfaceView: View {
                 identifier: "get",
                 chips: bankChips.map { GameHandChip(resource: $0.resource, count: $0.count) },
                 selectedHand: draft.receive,
-                target: .tradeWant,
                 concealsStock: true,
                 onAdd: onAddWantResource,
                 onRemove: onRemoveWantResource
@@ -231,7 +225,6 @@ struct GamePhysicalTradeSurfaceView: View {
         identifier: String,
         chips: [GameHandChip],
         selectedHand: ResourceHandV1,
-        target: GameTutorialTarget,
         concealsStock: Bool = false,
         onAdd: @escaping (ResourceV1) -> Void,
         onRemove: @escaping (ResourceV1) -> Void
@@ -283,7 +276,6 @@ struct GamePhysicalTradeSurfaceView: View {
             .frame(width: 274)
         }
         .frame(width: 274)
-        .gameTutorialTarget(target)
         .accessibilityElement(children: .contain)
     }
 
@@ -396,7 +388,6 @@ struct GamePhysicalTradeSurfaceView: View {
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                         .buttonStyle(.plain)
-                        .gameTutorialTarget(.tradeClose)
                         .accessibilityIdentifier("uls.physicalTrade.recipientClose")
                 }
             }
@@ -475,7 +466,6 @@ struct GamePhysicalTradeSurfaceView: View {
                 .stroke(GamePhysicalTurnPalette.selectedKeyline, lineWidth: 2)
         }
         .shadow(color: .black.opacity(0.42), radius: 8, y: 3)
-        .gameTutorialTarget(.tradeRecipients)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("uls.physicalTrade.recipientOverlay")
     }
@@ -583,7 +573,6 @@ struct GamePhysicalTradeSurfaceView: View {
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                         .buttonStyle(.plain)
-                        .gameTutorialTarget(.tradeClose)
                         .accessibilityIdentifier("uls.physicalTrade.maritimeClose")
                 }
             }
@@ -655,7 +644,6 @@ struct GamePhysicalTradeSurfaceView: View {
                 .stroke(GamePhysicalTurnPalette.selectedKeyline.opacity(0.74), lineWidth: 1.5)
         }
         .shadow(color: .black.opacity(0.30), radius: 8, y: 3)
-        .gameTutorialTarget(.maritimeOptions)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("uls.physicalTrade.maritimePanel")
         .padding(.horizontal, 12)

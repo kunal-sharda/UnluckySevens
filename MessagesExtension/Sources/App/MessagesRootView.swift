@@ -107,7 +107,6 @@ struct MessagesRootView: View {
                                 preferences: appPreferences,
                                 canOfferTutorialOptIn: hostLayout.presentationStyle == .expanded && utilityRoute == nil,
                                 onSettingsTap: showSettings,
-                                onTutorialTap: showTutorial,
                                 onGamesTap: showGames,
                                 pausesMotion: appPreferences.skipsAnimations || utilityRoute != nil
                             )
@@ -174,16 +173,6 @@ struct MessagesRootView: View {
                         }
                     }
                     .overlay {
-                        if utilityRoute == .tutorial {
-                            GameTutorialView(
-                                preferences: appPreferences,
-                                onDismiss: dismissUtility
-                            )
-                            .transition(.opacity)
-                            .zIndex(30)
-                        }
-                    }
-                    .overlay {
                         if utilityRoute == .playerRecord {
                             PlayerRecordView(
                                 viewModel: viewModel,
@@ -195,11 +184,9 @@ struct MessagesRootView: View {
                     }
                     #if DEBUG
                     .overlay(alignment: .topTrailing) {
-                        if utilityRoute != .tutorial {
-                            UXTestingControlsView(viewModel: viewModel)
-                                .padding(.top, 48)
-                                .zIndex(100)
-                        }
+                        UXTestingControlsView(viewModel: viewModel)
+                            .padding(.top, 48)
+                            .zIndex(100)
                     }
                     .overlay(alignment: .topLeading) {
                         Color.clear
@@ -263,10 +250,6 @@ struct MessagesRootView: View {
     private func showGameplaySettings() {
         onSettingsTap()
         showSettings()
-    }
-
-    private func showTutorial() {
-        utilityRoute = .tutorial
     }
 
     private func showGames() {

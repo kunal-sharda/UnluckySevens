@@ -12,7 +12,6 @@ struct LobbyTabletopView: View {
     let pausesMotion: Bool
     var hidesRobber = false
     let settings: () -> Void
-    let tutorial: () -> Void
     let games: () -> Void
     let invite: () -> Void
     let join: () -> Void
@@ -92,13 +91,10 @@ struct LobbyTabletopView: View {
                             }
                         }
 
-                        HStack(spacing: 12) {
-                            secondaryAction("Tutorial", symbol: "book.closed", action: tutorial)
-                                .accessibilityIdentifier("uls.lobby.tutorial")
-                            secondaryAction("Settings", symbol: "gearshape", action: settings)
-                                .accessibilityLabel("Game Settings, \(settingsSummary.rules) rules, \(settingsSummary.board) board, \(settingsSummary.victory)")
-                                .accessibilityIdentifier("uls.lobby.gameSettings")
-                        }
+                        settingsButton
+                            .frame(width: 120)
+                            .accessibilityLabel("Game Settings, \(settingsSummary.rules) rules, \(settingsSummary.board) board, \(settingsSummary.victory)")
+                            .accessibilityIdentifier("uls.lobby.gameSettings")
                         if let warning = model.warningText {
                             Text(warning).font(GameTheme.metaFont).fixedSize(horizontal: false, vertical: true)
                         }
@@ -219,9 +215,9 @@ struct LobbyTabletopView: View {
             .background(seatFace, in: RoundedRectangle(cornerRadius: 7))
     }
 
-    private func secondaryAction(_ label: String, symbol: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Label(label, systemImage: symbol)
+    private var settingsButton: some View {
+        Button(action: settings) {
+            Label("Settings", systemImage: "gearshape")
                 .font(GameTheme.metaFont.weight(.semibold))
                 .frame(maxWidth: .infinity)
                 .frame(height: 44)

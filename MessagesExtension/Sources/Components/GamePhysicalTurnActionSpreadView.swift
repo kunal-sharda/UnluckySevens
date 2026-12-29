@@ -83,7 +83,6 @@ struct GamePhysicalTurnActionSpreadView: View {
                 : "Resource hand with owned Dev Cards."
         )
         .accessibilityIdentifier("uls.physicalProps.handSpread")
-        .gameTutorialTarget(.handSpread)
     }
 
     private var ownedDevStack: some View {
@@ -160,7 +159,6 @@ struct GamePhysicalTurnActionSpreadView: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("uls.physicalProps.devChooser")
         .accessibilityLabel("Owned Dev Cards")
-        .gameTutorialTarget(.devChooser)
     }
 
     private var accessibilityValue: String {
@@ -223,7 +221,6 @@ struct GamePhysicalTurnActionSpreadView: View {
                 .accessibilityIdentifier("uls.physicalProps.build.\(item.kind.rawValue)")
                 .accessibilityLabel(buildAccessibilityLabel(item))
                 .accessibilityHint(item.isEnabled ? "Shows placement targets for \(item.title)" : item.unavailableReason ?? "Unavailable now")
-                .gameTutorialTarget(tutorialTarget(for: item.kind))
             }
             #if DEBUG
             if usesPortraitReference {
@@ -326,15 +323,5 @@ struct GamePhysicalTurnActionSpreadView: View {
             .map { "\($0.shortLabel) \(item.cost.count(for: $0))" }
             .joined(separator: ", ")
         return "\(item.title), costs \(cost)"
-    }
-
-    private func tutorialTarget(
-        for kind: GameBuildShelfItem.Kind
-    ) -> GameTutorialTarget {
-        switch kind {
-        case .buildRoad: .buildRoad
-        case .buildSettlement: .buildSettlement
-        case .buildCity: .buildCity
-        }
     }
 }

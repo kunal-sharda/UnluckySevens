@@ -29,8 +29,7 @@ Quick UI features:
   guardrails  Cancellation, decline, and waiting-player protections
   recovery    Relaunch, archive/restore, resignation, and recovered games
   match       Setup and production-wired victory bookends
-  tutorial    Every tutorial screen
-  trade-previews  Tutorial, pending-strip, incoming, and outgoing Trade visuals
+  trade-previews  Pending-strip, incoming, and outgoing Trade visuals
   host        Stable Messages-host layout checkpoints
   roll        Roll Dice affordance visual
   gameplay    Every production-control gameplay action
@@ -52,7 +51,6 @@ case "$MODE" in
       guardrails) run_gameplay_catalog "ui-gameplay-guardrail-catalog-iphone.txt" ;;
       recovery) run_gameplay_catalog "ui-gameplay-recovery-catalog-iphone.txt" ;;
       match) run_gameplay_catalog "ui-gameplay-complete-match-catalog-iphone.txt" ;;
-      tutorial) run_visual_catalog "ui-screenshot-catalog-tutorial.txt" ;;
       trade-previews) run_visual_catalog "ui-screenshot-catalog-trade-previews.txt" ;;
       host) run_visual_catalog "ui-screenshot-catalog-stable-host.txt" ;;
       roll) run_visual_catalog "ui-screenshot-catalog-roll.txt" ;;

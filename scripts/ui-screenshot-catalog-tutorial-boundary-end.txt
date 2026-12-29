@@ -1,3 +1,0 @@
-# Focused owner-review proof for tutorial isolation and final-score separation.
-testCapturePhysicalTradeCorrectionTutorialCheckpoint
-testOpenMessagesExtensionAndCaptureEndScreenCandidate

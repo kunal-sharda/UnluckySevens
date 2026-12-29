@@ -58,7 +58,7 @@ final class LobbyReconciliationHandoffTests: XCTestCase {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
         let ledger = TranscriptGameLedgerStore(userDefaults: defaults)
         for state in [root, a, b] { ledger.record(state: state, payload: "", localActor: "host") }
-        let model = LobbyDriverViewModel(userDefaults: defaults, tutorialState: a)
+        let model = LobbyDriverViewModel(userDefaults: defaults, testState: a)
         model.localParticipantForTesting = "host"
         // Bind the session through the same validated receipt path as a real selected bubble.
         let envelope = EnvelopeV1(kind: .state, body: .state(payload: try CompactStateTransport.encode(a)))

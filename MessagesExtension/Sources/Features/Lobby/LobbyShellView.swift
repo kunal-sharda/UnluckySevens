@@ -3,7 +3,6 @@ import SwiftUI
 struct LobbyShellView: View {
     @ObservedObject var viewModel: LobbyDriverViewModel
     let onSettingsTap: () -> Void
-    let onTutorialTap: () -> Void
     let onGamesTap: () -> Void
     let preferences: AppPreferences
     let canOfferTutorialOptIn: Bool
@@ -18,7 +17,6 @@ struct LobbyShellView: View {
         preferences: AppPreferences,
         canOfferTutorialOptIn: Bool,
         onSettingsTap: @escaping () -> Void = {},
-        onTutorialTap: @escaping () -> Void = {},
         onGamesTap: @escaping () -> Void = {},
         pausesMotion: Bool = false
     ) {
@@ -26,7 +24,6 @@ struct LobbyShellView: View {
         self.preferences = preferences
         self.canOfferTutorialOptIn = canOfferTutorialOptIn
         self.onSettingsTap = onSettingsTap
-        self.onTutorialTap = onTutorialTap
         self.onGamesTap = onGamesTap
         self.pausesMotion = pausesMotion
     }
@@ -65,7 +62,6 @@ struct LobbyShellView: View {
             pausesMotion: pausesMotion,
             hidesRobber: showsTipsOptIn,
             settings: onSettingsTap,
-            tutorial: onTutorialTap,
             games: onGamesTap,
             invite: viewModel.inviteNewGame,
             join: viewModel.publishLobbyJoinState,
@@ -73,10 +69,7 @@ struct LobbyShellView: View {
             start: viewModel.startGame
         )
         .id(lobbyCardIdentity(model))
-        // The cocktail-table scene is a fixed visual composition rather than a
-        // document. Cap its typography before accessibility sizes distort the
-        // props and controls; Tutorial provides its separate ordered large-text
-        // guide and remains outside this subtree.
+        // Keep the tabletop props fixed. Settings and Rules inherit the system text size.
         .dynamicTypeSize(.large)
     }
 

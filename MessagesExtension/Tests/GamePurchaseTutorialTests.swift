@@ -26,7 +26,7 @@ final class GamePurchaseTutorialTests: XCTestCase {
         let context = try XCTUnwrap(GameDevPurchaseTeachingContext.make(state: state, actor: "A"))
         XCTAssertNil(GameDevPurchaseTeachingContext.make(state: state, actor: "B"))
         XCTAssertNil(GameDevPurchaseTeachingContext.make(state: nil, actor: "A"))
-        let model = LobbyDriverViewModel(userDefaults: defaults, tutorialState: state, tutorialActorID: "A")
+        let model = LobbyDriverViewModel(userDefaults: defaults, testState: state, testActorID: "A")
         model.stateHandoffForTesting = { $0(.success(())) }
         XCTAssertTrue(model.handleDevCardAction(.buyDevCard))
         XCTAssertEqual(model.gameplayShellProjection.devPurchaseTeachingContext, context)
@@ -61,7 +61,7 @@ final class GamePurchaseTutorialTests: XCTestCase {
         for (card, kind) in cardKinds {
             let state = makeState(deck: [card])
             XCTAssertEqual(try CompactStateTransport.decode(CompactStateTransport.encode(state)), state, "Purchase fixture must survive the real publication transport")
-            let model = LobbyDriverViewModel(userDefaults: defaults, tutorialState: state, tutorialActorID: "A")
+            let model = LobbyDriverViewModel(userDefaults: defaults, testState: state, testActorID: "A")
             let before = try XCTUnwrap(model.makeDevCardPanelModel(mode: .playDevCard, draft: nil))
             var handoffs = 0
             var completion: ((Result<Void, Error>) -> Void)?
@@ -107,7 +107,7 @@ final class GamePurchaseTutorialTests: XCTestCase {
 
     func testFailedPurchaseDoesNotProduceTimingDeltaAndExplicitRetryCanSucceed() throws {
         let state = makeState(deck: [.knight])
-        let model = LobbyDriverViewModel(userDefaults: defaults, tutorialState: state, tutorialActorID: "A")
+        let model = LobbyDriverViewModel(userDefaults: defaults, testState: state, testActorID: "A")
         let before = model.makeDevCardPanelModel(mode: .playDevCard, draft: nil)
         var callbacks: [(Result<Void, Error>) -> Void] = []
         model.stateHandoffForTesting = { callbacks.append($0) }
@@ -134,7 +134,7 @@ final class GamePurchaseTutorialTests: XCTestCase {
 
     func testSecondAcceptedPurchaseProducesAnotherOccurrenceOfTheSameKind() throws {
         let state = makeState(deck: [.knight, .knight])
-        let model = LobbyDriverViewModel(userDefaults: defaults, tutorialState: state, tutorialActorID: "A")
+        let model = LobbyDriverViewModel(userDefaults: defaults, testState: state, testActorID: "A")
         var completion: ((Result<Void, Error>) -> Void)?
         model.stateHandoffForTesting = { completion = $0 }
         for occurrence in 1...2 {
@@ -177,7 +177,7 @@ final class GamePurchaseTutorialTests: XCTestCase {
         ]
         for (step, viewer, hand, deck, reason) in cases {
             let state = makeState(deck: deck, hand: hand, step: step)
-            let model = LobbyDriverViewModel(userDefaults: defaults, tutorialState: state, tutorialActorID: viewer)
+            let model = LobbyDriverViewModel(userDefaults: defaults, testState: state, testActorID: viewer)
             model.stateHandoffForTesting = { _ in XCTFail("Reading the cost cannot publish") }
             let context = "step=\(step), viewer=\(viewer), reason=\(reason ?? "none")"
             XCTAssertEqual(model.devPurchaseUnavailableReason(), reason, context)

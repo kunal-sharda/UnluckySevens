@@ -131,7 +131,6 @@ enum UXTestFixtures {
         gameOver,
         UXTestFixture(id: "game-over-draw", title: "Agreed draw", detail: "All active players agreed to end.", defaultActorID: host, state: makeTerminalReviewState(draw: true)),
         UXTestFixture(id: "game-over-host-end", title: "Host ended", detail: "Host ended without a winner.", defaultActorID: host, state: makeTerminalReviewState(draw: false)),
-        tutorialVictory,
     ]
 
     static let defaultFixtureID = turnAfterRoll.id
@@ -155,7 +154,6 @@ enum UXTestFixtures {
     static let robberMoveActionID = "robber-move-action"
     static let robberVictimActionID = "robber-victim-action"
     static let victoryActionID = "victory-action"
-    static let tutorialVictoryID = "tutorial-victory"
 
     private static let registry = UXTestingFixtureRegistry(all) { $0.id }
 
@@ -868,22 +866,6 @@ enum UXTestFixtures {
                 actions: [.rollDice, .buildCity, .endTurn]
             ),
             turnState: nil
-        )
-    )
-
-    private static let tutorialVictory = UXTestFixture(
-        id: tutorialVictoryID,
-        title: "Tutorial victory table",
-        detail: "A live table whose game information shows ten points and both awards.",
-        defaultActorID: host,
-        state: makeTurnFixture(
-            rev: 17,
-            currentPlayer: host,
-            revealedVictoryPointsByPlayer: [host: 5],
-            turnState: TurnStateV1(
-                step: .afterRoll,
-                lastRoll: DiceRollV1(d1: 5, d2: 3)
-            )
         )
     )
 

@@ -180,7 +180,7 @@ final class GameStealPresentationTests: XCTestCase {
     private func makeModel(knight: Bool = false) throws -> (LobbyDriverViewModel, CoreGameStateV1, String, TurnIntentV1) {
         let state = UXTestFixtures.fixture(id: knight ? "turn-after-roll" : "robber-victim-action").state
         let defaults = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
-        let model = LobbyDriverViewModel(userDefaults: defaults, tutorialState: state, tutorialActorID: "host")
+        let model = LobbyDriverViewModel(userDefaults: defaults, testState: state, testActorID: "host")
         if knight {
             for tile in state.legalKnightMoveTilesForDevCard(for: "host") {
                 if let victim = state.legalKnightVictims(for: tile, actor: "host").first {

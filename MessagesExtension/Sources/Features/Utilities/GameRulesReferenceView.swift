@@ -8,13 +8,13 @@ struct GameRulesReferenceView: View {
         ScrollView(.vertical, showsIndicators: true) {
             VStack(alignment: .leading, spacing: 0) {
                 rule("Objective", text: "Be the first player to reach 10 victory points on your turn.")
-                rule("Setup", text: GameReferenceCopy.setup + " The tiles next to your second settlement give you your starting resources.")
+                rule("Setup", text: "We shuffle the order for round 1, then reverse it for round 2. Each round, place a settlement and a connected road. The tiles next to your second settlement give you your starting resources.")
                 rule("Turn sequence", text: "Play an eligible development card, roll, trade and build in any order, then end your turn.")
                 rule("Production", text: "Settlements gain one resource and cities gain two when an adjacent number rolls. The robber blocks its tile.")
                 topic("Build costs") { buildCosts }
                 rule("Trading", text: "Trade with players or the bank. Ports improve 4:1 trades to 3:1 or a matching 2:1.")
                 rule("Seven and the robber", text: "Hands above seven discard half, rounded down. Move the robber, then steal from an eligible opponent.")
-                rule("Development cards", text: GameReferenceCopy.developmentCards)
+                rule("Development cards", text: "You can play one action card per turn, before or after you roll. If you just bought it, wait until your next turn. VP cards count right away and stay hidden until you win.")
                 rule("Awards and winning", text: "Settlements score 1 VP and cities score 2. Longest Road and Largest Army add 2 VP each. First to 10 wins.")
             }
             .padding(20)
