@@ -13,6 +13,8 @@ enum GameTheme {
     static let felt = Color(red: 0.13, green: 0.20, blue: 0.16)
     static let feltRaised = Color(red: 0.17, green: 0.25, blue: 0.20)
     static let surface = Color(red: 0.96, green: 0.91, blue: 0.79)
+    static let noteFill = Color.orange.opacity(0.12)
+    static let noteHeading = Color(red: 0.42, green: 0.25, blue: 0.07)
     static let surfaceRaised = Color(red: 0.88, green: 0.79, blue: 0.62)
     static let outline = Color(red: 0.28, green: 0.20, blue: 0.13)
     static let accent = Color(red: 0.92, green: 0.63, blue: 0.18)

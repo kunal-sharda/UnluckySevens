@@ -38,9 +38,9 @@ struct GameDevelopmentHelp: View {
             if firstDraw {
                 Divider()
                 VStack(alignment: .leading, spacing: 12) {
-                    rule("calendar", "New action cards are ready next turn. You can play one per turn, before or after you roll.")
+                    rule("calendar", GameHelpTopic.development.text)
                     if kind != .victoryPoint {
-                        rule("star.fill", "VP cards count right away.")
+                        rule("star.fill", "VP cards count immediately.")
                     }
                 }
                 .accessibilityElement(children: .combine)

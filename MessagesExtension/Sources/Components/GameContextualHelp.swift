@@ -90,7 +90,7 @@ enum GameHelpTopic: Hashable {
     var text: String {
         switch self {
         case .development:
-            "New action cards are ready next turn. You can play one per turn, before or after you roll."
+            "New action cards are ready next turn. You can play one per turn at any point you’re free to act."
         case .settlement:
             "More dots mean better odds."
         case .road:
@@ -393,7 +393,7 @@ private struct QuickStrategyNote: View {
                 Text("Quick strategy")
                     .font(.caption.bold().smallCaps())
                     .tracking(0.8)
-                    .foregroundStyle(Color(red: 0.42, green: 0.25, blue: 0.07))
+                    .foregroundStyle(GameTheme.noteHeading)
                 Text(advice)
                     .font(.subheadline)
                     .accessibilityIdentifier("uls.setupHelp.resourceNote")
@@ -401,7 +401,7 @@ private struct QuickStrategyNote: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
+        .background(GameTheme.noteFill, in: RoundedRectangle(cornerRadius: 10))
     }
 }
 

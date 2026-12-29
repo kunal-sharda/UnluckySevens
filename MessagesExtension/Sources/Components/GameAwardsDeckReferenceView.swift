@@ -68,17 +68,17 @@ struct GameAwardsDeckReferenceView: View {
         VStack(alignment: .leading, spacing: 3) {
             Text("Taking either award")
                 .font(.subheadline.bold())
-                .foregroundStyle(GameTheme.accent)
+                .foregroundStyle(GameTheme.noteHeading)
                 .accessibilityAddTraits(.isHeader)
             Text("Build a longer road or play more Knights. The current holder wins ties.")
                 .font(.subheadline)
-                .foregroundStyle(GameTheme.surface)
+                .foregroundStyle(GameTheme.felt)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
-        .background(GameTheme.felt, in: RoundedRectangle(cornerRadius: 8))
+        .background(GameTheme.noteFill, in: RoundedRectangle(cornerRadius: 8))
     }
 
     private func illustratedAward(_ award: Award, detail: String) -> some View {
