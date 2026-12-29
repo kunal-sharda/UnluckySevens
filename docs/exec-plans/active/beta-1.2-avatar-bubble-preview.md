@@ -15,6 +15,7 @@ Compare the [current integration](beta-1.2-continuation-preview.md) with three i
 | AB-001 | mechanical | user and #17 | Real player avatars and public copy in disposable preview only | Review driver, installed hash and diff | report:driver-inspected | pass | No production changes |
 | AB-002 | observable | user | Show readable text and avatars inside native bubbles | Inspect three Messages composer captures | report:three-drafts | pass | No remote delivery claim |
 | AB-003 | judgment | owner | Select an artwork direction | Owner review | report:pending | pending | Approval gate |
+| AB-004 | observable | owner | Compare two compact handoffs with the same event and avatar | Inspect both Messages drafts, spacing, type, host controls and height | report:round-two-drafts | pass | Round two only |
 <!-- verification-contract:end -->
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
@@ -31,3 +32,11 @@ The handoff passed. The first trade route failed at the preview trigger lookup b
 ### Round one results
 The handoff capture passed on build c83cf921. The focused follow-up passed for the trade and agreed draw on 889db7dc. Both installed hashes matched their built extensions. Inspected the three composer screenshots and the isolated driver. The handoff has a cream avatar beside the action and receipt on felt. The trade roster keeps status symbols and the sender clears the app badge. The final board sits above a single draw title and three named avatar/score entries. Native caption and subcaption were nil in these drafts. History and accessibility values remained populated. These fixtures use short names at a fixed image size. Long names, Dynamic Type, received transcript behavior and VoiceOver need production proof after approval.
 The temporary simulator was removed and Simulator verified closed. Doc freshness and diff checks passed. Production owner docs remain unchanged while the visual decision is pending. No fresh reviews or completion gate at this checkpoint.
+
+### Round two scope and locked proof
+Owner rejected the large artwork, split surfaces and heavy typography. Retain the standard checkpointed posture. Compare two compact landscape options using the same turn-needs-roll handoff and current avatar. Use SF Medium and Regular on one continuous surface, without gold secondary lettering. Limit this round to two unsent composer drafts via the same simulator-only catalog workflow. Verify matching extension hashes, public metadata, relative height, legibility, simulator cleanup and doc freshness. Initial run plus at most two diagnosed harness corrections. Pause for owner judgment, with no integration, fresh review or completion gate.
+
+Round two attempt 1 stopped on the A draft trigger dismissal wait. Runner and hierarchy found the A and B controls but the final still remained on the launch overlay, so no draft was judged. For the focused retry, use the full label as the tap target, wait for host settling and allow more time for the simulator handoff. Keep both renders on the same public game state.
+
+### Round two results
+Both compact handoff routes passed on the focused retry with matching built and installed hash c329adae. Inspected the native drafts. A uses a 360×194 ocean with board left and centered avatar above two lines. B uses 360×162 with inline avatar, left-aligned type and smaller board right. Both keep the public history and accessibility label while omitting the native caption strip. Both fit the sample lines with clear host controls. The small initials and board numbers merit inspection before shipping. No claims about other names, text sizes or recipient rendering. Simulator removed and Simulator app verified closed. The owner decision remains open. Only the plan changed.
