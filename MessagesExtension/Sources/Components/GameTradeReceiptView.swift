@@ -12,7 +12,11 @@ struct GameTradeReceiptView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             (Text(visual.offer.proposerDisplay).fontWeight(.semibold) + Text(" offers"))
-                .font(.caption)
+                .font(.subheadline)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                // Keep the sender clear of the Messages badge and draft close control.
+                .padding(.horizontal, 44)
                 .foregroundStyle(GamePhysicalTurnPalette.primaryText)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -38,7 +42,7 @@ struct GameTradeReceiptView: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(accessibilityLabel)
+        .accessibilityLabel(visual.accessibilityLabel)
     }
 
     private var isDense: Bool {
@@ -156,18 +160,5 @@ struct GameTradeReceiptView: View {
         case .declined: "xmark"
         case .countered: "arrow.triangle.2.circlepath"
         }
-    }
-
-    private func resourceDescription(_ chips: [GameHandChip]) -> String {
-        chips.map { "\($0.count) \($0.shortLabel)" }.joined(separator: " + ")
-    }
-
-    private var accessibilityLabel: String {
-        let give = resourceDescription(visual.offer.give)
-        let receive = resourceDescription(visual.offer.receive)
-        let responses = visual.participantStatuses.map {
-            "\($0.displayName): \($0.detailText)"
-        }.joined(separator: ". ")
-        return "\(visual.offer.proposerDisplay) offers \(give) for \(receive). \(visual.recipientScopeLabel). \(responses)"
     }
 }

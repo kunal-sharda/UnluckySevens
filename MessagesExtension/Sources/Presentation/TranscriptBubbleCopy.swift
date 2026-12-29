@@ -4,6 +4,21 @@ struct TranscriptBubbleCopy: Equatable {
     let caption: String
     let summary: String
     let visual: TranscriptBubbleVisual
+    let subcaption: String?
+    let accessibilityLabel: String
+
+    init(caption: String, summary: String, visual: TranscriptBubbleVisual, spokenCaption: String? = nil) {
+        self.caption = caption
+        self.summary = summary
+        self.visual = visual
+        subcaption = spokenCaption == nil ? nil : String(summary.dropLast(summary.hasSuffix(".") ? 1 : 0))
+        let label = "\(spokenCaption ?? caption). \(summary)"
+        switch visual {
+        case .trade(let trade): accessibilityLabel = "\(label) \(trade.accessibilityLabel)"
+        case .gameOver(let result): accessibilityLabel = "\(label) \(result.scoreLine)"
+        default: accessibilityLabel = label
+        }
+    }
 }
 
 enum TranscriptBubbleVisual: Equatable {
@@ -73,13 +88,8 @@ enum TranscriptBubbleCopyBuilder {
         )
     }
 
-    static func startGame(from _: CoreGameStateV1, to: CoreGameStateV1) -> TranscriptBubbleCopy {
-        boardTitled(
-            "Game Started",
-            summary: "\(to.roster.count) players are entering setup.",
-            state: to,
-            showsNumberTokens: false
-        )
+    static func startGame(from _: CoreGameStateV1, to state: CoreGameStateV1) -> TranscriptBubbleCopy {
+        update(state, receipt: "Game started with \(state.roster.count) players.")
     }
 
     static func setupIntent(
@@ -87,39 +97,13 @@ enum TranscriptBubbleCopyBuilder {
         resultingState state: CoreGameStateV1,
         actor: String
     ) -> TranscriptBubbleCopy {
-        let actorName = displayName(for: actor, in: state)
-        if state.phase == .turn {
-            return boardTitled(
-                "Setup Complete",
-                summary: "Opening turn: \(displayName(for: state.currentPlayer, in: state)).",
-                state: state,
-                showsNumberTokens: true
-            )
+        let name = displayName(for: actor, in: state)
+        let receipt = switch intent {
+        case .placeSetupSettlement: "\(name) placed a settlement."
+        case .placeSetupRoad: "\(name) placed a road."
+        case .placeSetupPair: "\(name) placed a settlement and road."
         }
-
-        switch intent {
-        case .placeSetupSettlement:
-            return boardTitled(
-                "Settlement Placed",
-                summary: "\(actorName) placed a setup settlement.",
-                state: state,
-                showsNumberTokens: false
-            )
-        case .placeSetupRoad:
-            return boardTitled(
-                "Road Placed",
-                summary: "\(actorName) placed a setup road.",
-                state: state,
-                showsNumberTokens: false
-            )
-        case .placeSetupPair:
-            return boardTitled(
-                "Setup Placed",
-                summary: "\(actorName) finished a setup placement.",
-                state: state,
-                showsNumberTokens: false
-            )
-        }
+        return update(state, receipt: state.phase == .turn ? "\(name) finished setup." : receipt)
     }
 
     static func turnIntent(
@@ -127,148 +111,48 @@ enum TranscriptBubbleCopyBuilder {
         actor: String,
         resultingState state: CoreGameStateV1
     ) -> TranscriptBubbleCopy {
-        if state.phase == .gameOver {
-            let winner = winnerNames(in: state)
-            return titled(
-                "\(winner) Wins",
-                summary: "Game over at \(state.winningVictoryPoints) points.",
-                visual: gameOverVisual(for: state, winnerTitle: "\(winner) won")
-            )
-        }
-
-        let actorName = displayName(for: actor, in: state)
+        let name = displayName(for: actor, in: state)
+        let receipt: String
         switch intent {
         case .rollDice:
-            let rollTotal = state.turnState?.lastRoll.map { $0.d1 + $0.d2 }
-            let title = rollTotal.map { "Rolled \($0)" } ?? "Dice Rolled"
-            let summary: String
-            if rollTotal == 7 {
-                summary = "Players discard, then the robber moves."
+            if let roll = state.turnState?.lastRoll {
+                receipt = "\(name) rolled \(roll.d1) + \(roll.d2) = \(roll.d1 + roll.d2)."
             } else {
-                summary = "\(actorName) rolled and play continues."
+                receipt = "\(name) rolled the dice."
             }
-            return boardTitled(
-                title,
-                summary: summary,
-                state: state
-            )
-        case .submitDiscard:
-            if let nextPending = nextPendingDiscarder(in: state) {
-                return boardTitled(
-                    "Discard Submitted",
-                    summary: "Waiting on \(nextPending) to discard.",
-                    state: state
-                )
-            }
-            return boardTitled(
-                "Discard Submitted",
-                summary: "All required discards are in. Robber movement is next.",
-                state: state
-            )
-        case .moveRobber:
-            if state.turnState?.step == .needsRobberSteal {
-                return boardTitled(
-                    "Robber Moved",
-                    summary: "\(actorName) must choose a player to steal from.",
-                    state: state
-                )
-            }
-            return boardTitled(
-                "Robber Moved",
-                summary: "\(actorName) moved the robber.",
-                state: state
-            )
+        case .submitDiscard: receipt = "\(name) discarded."
+        case .moveRobber: receipt = "\(name) moved the robber."
         case let .selectStealVictim(victim):
-            return boardTitled(
-                "Card Stolen",
-                summary: "\(actorName) stole from \(displayName(for: victim, in: state)).",
-                state: state
-            )
-        case .buildRoad:
-            return boardTitled("Road Built", summary: "\(actorName) built a road.", state: state)
-        case .buildSettlement:
-            return boardTitled(
-                "Settlement Built",
-                summary: "\(actorName) built a settlement.",
-                state: state
-            )
-        case .buildCity:
-            return boardTitled("City Built", summary: "\(actorName) built a city.", state: state)
-        case let .proposeTrade(_, _, recipients):
-            return titled(
-                "Trade Offered",
-                summary: "\(actorName) offered a trade\(tradeRecipientSummary(for: recipients, in: state)).",
-                visual: liveTradeVisual(for: state)
-            )
+            receipt = "\(name) stole from \(displayName(for: victim, in: state))."
+        case .buildRoad: receipt = "\(name) built a road."
+        case .buildSettlement: receipt = "\(name) built a settlement."
+        case .buildCity: receipt = "\(name) built a city."
+        case .proposeTrade:
+            return update(state, receipt: "\(name) offered a trade.", kind: .trade)
         case .acceptTrade:
-            return boardTitled("Trade Accepted", summary: "\(actorName) accepted the trade.", state: state)
+            return update(state, receipt: "\(name) accepted the trade.", kind: .trade)
         case .declineTrade:
-            return titled(
-                "Trade Declined",
-                summary: "\(actorName) declined the trade.",
-                visual: state.activeTradeOffer == nil
-                    ? boardVisual(for: state, showsNumberTokens: true)
-                    : liveTradeVisual(for: state)
-            )
+            return update(state, receipt: "\(name) declined the trade.", kind: .trade)
         case .counterTrade:
-            return titled(
-                "Counteroffer Sent",
-                summary: "\(actorName) proposed a counteroffer.",
-                visual: liveTradeVisual(for: state)
-            )
-        case .maritimeTrade:
-            return boardTitled(
-                "Bank or Port Trade",
-                summary: "\(actorName) completed a Bank or Port trade.",
-                state: state
-            )
-        case .buyDevCard:
-            return boardTitled("Dev Card Bought", summary: "\(actorName) bought a development card.", state: state)
-        case .playKnight, .playMonopoly, .playYearOfPlenty, .playRoadBuilding, .revealVictoryPoint:
-            return boardTitled(
-                devCardTitle(for: intent),
-                summary: devCardSummary(for: intent, actorName: actorName),
-                state: state
-            )
-        case .endTurn:
-            return boardTitled(
-                "Turn Ended",
-                summary: "Next turn: \(displayName(for: state.currentPlayer, in: state)).",
-                state: state
-            )
+            return update(state, receipt: "\(name) made a counteroffer.", kind: .trade)
+        case .maritimeTrade: receipt = "\(name) traded with the bank or a port."
+        case .buyDevCard: receipt = "\(name) bought a Dev Card."
+        case .playKnight: receipt = "\(name) played a Knight."
+        case .playMonopoly: receipt = "\(name) played Monopoly."
+        case .playYearOfPlenty: receipt = "\(name) played Year of Plenty."
+        case .playRoadBuilding: receipt = "\(name) played Road Building."
+        case .revealVictoryPoint: receipt = "\(name) revealed a victory point."
+        case .endTurn: receipt = "\(name) ended the turn."
         }
+        return update(state, receipt: receipt)
     }
 
-    static func resignation(
-        resultingState state: CoreGameStateV1,
-        actor: String
-    ) -> TranscriptBubbleCopy {
-        if state.phase == .gameOver, state.gameResult?.reason == .victory {
-            return turnIntent(.revealVictoryPoint, actor: actor, resultingState: state)
-        }
-        let actorName = displayName(for: actor, in: state)
-        return boardTitled(
-            "\(actorName) Resigned",
-            summary: "\(actorName) left the game. \(displayName(for: state.currentPlayer, in: state)) has the turn.",
-            state: state,
-            showsNumberTokens: state.phase == .turn
-        )
+    static func resignation(resultingState state: CoreGameStateV1, actor: String) -> TranscriptBubbleCopy {
+        update(state, receipt: "\(displayName(for: actor, in: state)) resigned.")
     }
 
-    static func drawProposed(
-        resultingState state: CoreGameStateV1,
-        actor: String
-    ) -> TranscriptBubbleCopy {
-        if state.phase == .gameOver, state.gameResult?.reason == .victory {
-            return turnIntent(.revealVictoryPoint, actor: actor, resultingState: state)
-        }
-        let actorName = displayName(for: actor, in: state)
-        return boardTitled(
-            "Draw Proposed",
-            summary: "\(actorName) proposed a draw. Every active player must agree.",
-            state: state,
-            showsNumberTokens: state.phase == .turn
-        )
+    static func drawProposed(resultingState state: CoreGameStateV1, actor: String) -> TranscriptBubbleCopy {
+        update(state, receipt: "\(displayName(for: actor, in: state)) proposed a draw.", kind: .draw)
     }
 
     static func drawVote(
@@ -276,47 +160,79 @@ enum TranscriptBubbleCopyBuilder {
         actor: String,
         approved: Bool
     ) -> TranscriptBubbleCopy {
-        if state.phase == .gameOver, state.gameResult?.reason == .victory {
-            return turnIntent(.revealVictoryPoint, actor: actor, resultingState: state)
-        }
-        let actorName = displayName(for: actor, in: state)
-        if state.phase == .gameOver {
-            return titled(
-                "Draw Agreed",
-                summary: "All active players agreed to a draw.",
-                visual: gameOverVisual(for: state, winnerTitle: "Draw")
-            )
-        }
-        if approved {
-            let approvals = state.drawVote?.approvals.count ?? 0
-            return boardTitled(
-                "Draw Vote",
-                summary: "\(actorName) agreed · \(approvals) of \(state.activePlayers.count) approvals.",
-                state: state,
-                showsNumberTokens: state.phase == .turn
-            )
-        }
-        return boardTitled(
-            "Draw Declined",
-            summary: "\(actorName) declined the draw. Play continues.",
-            state: state,
-            showsNumberTokens: state.phase == .turn
-        )
+        let name = displayName(for: actor, in: state)
+        return update(state, receipt: approved ? "\(name) voted for a draw." : "\(name) declined the draw.",
+                      kind: .draw)
     }
 
-    static func hostEnded(
-        resultingState state: CoreGameStateV1,
-        actor: String
+    static func hostEnded(resultingState state: CoreGameStateV1, actor: String) -> TranscriptBubbleCopy {
+        update(state, receipt: "\(displayName(for: actor, in: state)) ended the game as host.")
+    }
+
+    static func resend(_ state: CoreGameStateV1) -> TranscriptBubbleCopy {
+        update(state, receipt: "Game update resent.")
+    }
+
+    private static func update(
+        _ state: CoreGameStateV1, receipt: String, kind: PublicUpdateKindV1 = .gameplay
     ) -> TranscriptBubbleCopy {
-        if state.phase == .gameOver, state.gameResult?.reason == .victory {
-            return turnIntent(.revealVictoryPoint, actor: actor, resultingState: state)
+        if state.phase == .gameOver {
+            switch state.gameResult?.reason {
+            case .draw:
+                return titled("Draw Agreed", summary: "All active players agreed to a draw.",
+                              visual: gameOverVisual(for: state, winnerTitle: "Draw"))
+            case .hostEnded:
+                let host = displayName(for: state.gameResult?.endedByPlayer, in: state)
+                return titled("Game Ended", summary: "\(host) ended the game as host. No winner was declared.",
+                              visual: gameOverVisual(for: state, winnerTitle: "Game ended"))
+            case .victory, nil:
+                let winners = winnerNames(in: state)
+                let verb = (state.gameResult?.winnerPlayers.count ?? 1) > 1 ? "Win" : "Wins"
+                return titled("\(winners) \(verb)", summary: "\(winners) won with \(state.winningVictoryPoints) points.",
+                              visual: gameOverVisual(for: state, winnerTitle: "\(winners) won"))
+            }
         }
-        let actorName = displayName(for: actor, in: state)
-        return titled(
-            "Game Ended",
-            summary: "\(actorName) ended the game as host. No winner was declared.",
-            visual: gameOverVisual(for: state, winnerTitle: "Game ended")
-        )
+
+        let next = state.publicContinuation(for: kind)
+        let visual = kind == .trade && state.activeTradeOffer != nil
+            ? liveTradeVisual(for: state)
+            : boardVisual(for: state, showsNumberTokens: state.phase == .turn)
+        let headline = next.map { continuation($0, in: state, compact: true) } ?? "Game update"
+        let spoken = next.map { continuation($0, in: state, compact: false) } ?? headline
+        return TranscriptBubbleCopy(caption: headline, summary: receipt, visual: visual,
+                                    spokenCaption: spoken)
+    }
+
+    private static func continuation(
+        _ action: PublicContinuationV1, in state: CoreGameStateV1, compact: Bool
+    ) -> String {
+        func player(_ id: String, _ verb: String) -> String {
+            let name = displayName(for: id, in: state)
+            let limit = max(8, 27 - verb.count)
+            let visible = compact && name.count > limit ? String(name.prefix(limit - 1)) + "…" : name
+            return "\(visible) \(verb)"
+        }
+        func group(_ ids: [String], single: String, plural: String, fallback: String) -> String {
+            if ids.count == 1 { return player(ids[0], single) }
+            let names = ids.map { displayName(for: $0, in: state) }
+            let list = compact ? names.joined(separator: " & ") : englishList(names)
+            let text = "\(list) \(plural)"
+            return compact && text.count > 28 ? "\(ids.count) \(fallback)" : text
+        }
+        switch action {
+        case let .settlement(id): return player(id, "places a settlement")
+        case let .road(id): return player(id, "places a road")
+        case let .roll(id): return player(id, "rolls next")
+        case let .discard(id): return player(id, "must discard")
+        case let .moveRobber(id): return player(id, "moves the robber")
+        case let .chooseVictim(id): return player(id, "chooses whom to rob")
+        case let .continueTurn(id): return player(id, "continues")
+        case let .reviewCounter(id): return player(id, "reviews the offer")
+        case let .tradeReplies(ids):
+            return group(ids, single: "replies to the trade", plural: "reply to trade", fallback: "trade replies pending")
+        case let .drawVotes(ids):
+            return group(ids, single: "votes on a draw", plural: "vote on a draw", fallback: "draw votes pending")
+        }
     }
 
     private static func titled(
@@ -328,19 +244,6 @@ enum TranscriptBubbleCopyBuilder {
             caption: "Unlucky Sevens: \(title)",
             summary: summary,
             visual: visual
-        )
-    }
-
-    private static func boardTitled(
-        _ title: String,
-        summary: String,
-        state: CoreGameStateV1,
-        showsNumberTokens: Bool = true
-    ) -> TranscriptBubbleCopy {
-        titled(
-            title,
-            summary: summary,
-            visual: boardVisual(for: state, showsNumberTokens: showsNumberTokens)
         )
     }
 
@@ -420,73 +323,6 @@ enum TranscriptBubbleCopyBuilder {
             displayName(for: $0, in: state)
         } ?? state.winnerPlayer.map { [displayName(for: $0, in: state)] } ?? []
         return englishList(names)
-    }
-
-    private static func nextPendingDiscarder(in state: CoreGameStateV1) -> String? {
-        guard let turnState = state.turnState, turnState.step == .pendingDiscards else {
-            return nil
-        }
-
-        for player in state.roster {
-            guard turnState.discardRequirementsByPlayer[player, default: 0] > 0 else {
-                continue
-            }
-            guard turnState.submittedDiscardsByPlayer[player] == nil else {
-                continue
-            }
-            return displayName(for: player, in: state)
-        }
-
-        return nil
-    }
-
-    private static func tradeRecipientSummary(
-        for recipients: [String],
-        in state: CoreGameStateV1
-    ) -> String {
-        guard !recipients.isEmpty else {
-            return "."
-        }
-
-        let displayNames = recipients.map { displayName(for: $0, in: state) }
-        return " to \(englishList(displayNames))."
-    }
-
-    private static func devCardTitle(for intent: TurnIntentV1) -> String {
-        switch intent {
-        case .playKnight:
-            return "Knight Played"
-        case .playMonopoly:
-            return "Monopoly Played"
-        case .playYearOfPlenty:
-            return "Year of Plenty"
-        case .playRoadBuilding:
-            return "Road Building"
-        case .revealVictoryPoint:
-            return "Victory Point Revealed"
-        default:
-            return "Dev Card Played"
-        }
-    }
-
-    private static func devCardSummary(
-        for intent: TurnIntentV1,
-        actorName: String
-    ) -> String {
-        switch intent {
-        case .playKnight:
-            return "\(actorName) played a Knight."
-        case .playMonopoly:
-            return "\(actorName) played Monopoly."
-        case .playYearOfPlenty:
-            return "\(actorName) took two resources from the bank."
-        case .playRoadBuilding:
-            return "\(actorName) placed two roads."
-        case .revealVictoryPoint:
-            return "\(actorName) revealed a victory point."
-        default:
-            return "\(actorName) played a development card."
-        }
     }
 
     private static func englishList(_ values: [String]) -> String {

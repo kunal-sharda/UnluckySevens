@@ -38,7 +38,7 @@ These are the most important UI requirements:
 5. **One interaction owner at a time.** An overlay or forced flow owns its controls and cannot depend on obscured controls underneath it.
 6. **Publishing is deliberate and authoritative.** Local drafts are not canonical state. A confirmed action publishes one validated state transition through the current game session.
 7. **Unavailable actions do not masquerade as available.** They are absent or inert, hitless, and accessibility-hidden without moving stable neighboring controls.
-8. **Messages remains the host.** After publication, the transcript bubble communicates the result; richer inspection and actions live in the expanded extension.
+8. **Messages remains the host.** After publication, the transcript bubble identifies the next action and the result; richer inspection and actions live in the expanded extension.
 9. **Accessibility is behavioral.** Interactive targets are at least 44 by 44 points, icon controls have stable labels, important state is not color-only, and authored motion honors Reduce Motion and the local Skip Animations preference.
 10. **Host resizing preserves continuity.** Normal Messages resizing keeps the canonical Physical Props shell live and interactive. The board may manage its own rendered continuity, but the shell must never replace the current header, rails, or action surface with a parallel snapshot composition.
 
@@ -324,24 +324,26 @@ The available-piece chooser keeps Build Costs separate. The public Dev pile alwa
 
 - `MSMessage.url` remains the canonical payload. Caption, summary, and image are presentation metadata and fail soft.
 - Updates for one game reuse the same per-game `MSSession`, allowing Messages to collapse earlier rich state.
-- Caption and summary preserve readable event history even when prior images collapse.
-- If image rendering fails, the same caption and summary still publish.
+- For live setup and turn updates, the caption names the next public actor and action. The subcaption describes the completed event. Earlier messages in the same session collapse to that event in the past tense. The public accessibility label retains full names and includes the receipt.
+- Roll receipts include both dice and their total when available. On seven, identify the first outstanding discarder or go directly to robber movement. After ordinary actions, name the player who continues without recommending a move.
+- Trade and draw updates identify outstanding respondents, using a count for a long group. A counter awaiting the proposer returns attention to that player. Open offers and votes do not take over the caption of an unrelated move. Terminal updates show the result without a next action.
+- If image rendering fails, the same public text still publishes.
 - Preview art is non-interactive and never carries response controls or private information.
 
 Player-facing language has three jobs:
 
 - **Amber instruction** — forward-looking action in the expanded app.
-- **Transcript outcome** — past-tense receipt in Messages.
+- **Transcript copy** — the current continuation above a past-tense receipt in Messages.
 - **Preview image** — compact public view of canonical state.
 
 ### Event-to-Preview Families
 
-The upper amber column points to the canonical map above; `—` means that state uses another instruction surface.
+The upper amber column points to the canonical map above. A dash indicates another instruction surface. Outcome names identify events, not literal live captions.
 
 | Game condition | Upper amber instruction | Transcript outcomes | Preview |
 | --- | --- | --- | --- |
 | Lobby invitation or roster change | — | `Lobby Invite`, `<player> Joined`, `Name Updated` | Production player table |
-| Initial setup | — | `Game Started`, `Settlement Placed`, `Road Placed`, `Setup Placed`, `Setup Complete` | Numberless production board |
+| Initial setup | — | `Game Started`, `Settlement Placed`, `Road Placed`, `Setup Placed`, `Setup Complete` | Numberless production board until setup ends, then numbered board |
 | Roll and turn handoff | — | `Rolled <total>`, fail-soft `Dice Rolled`, `Turn Ended` | Numbered production board |
 | Seven and robber | — | `Discard Submitted`, `Robber Moved`, `Card Stolen` | Numbered board with committed robber state |
 | Construction | `Choose a Piece` and placement variants | `Road Built`, `Settlement Built`, `City Built` | Numbered board with committed piece |
@@ -353,7 +355,7 @@ The upper amber column points to the canonical map above; `—` means that state
 | Draw proposal and vote | Current-game actions in Game Information | `Draw Proposed`, `Draw Vote`, `Draw Declined`, `Draw Agreed` | Continuing board, or final board after unanimous agreement |
 | Host end | `End this game?` with draw-first soft guard | `Game Ended` | Final board plus neutral score summary |
 
-The publishing inventory includes lobby, setup, turn, victory, resignation, draw, and host-end outcomes. `Dice Rolled` is a fail-soft title, not a separate event.
+The publishing inventory includes lobby, setup, turn, victory, resignation, draw, and host-end outcomes. When dice values are unavailable, the receipt says who rolled without inventing a result.
 
 Additional requirements:
 

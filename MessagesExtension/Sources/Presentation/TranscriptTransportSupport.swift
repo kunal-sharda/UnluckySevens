@@ -90,6 +90,8 @@ enum TranscriptTransportSupport {
         encodedEnvelope: String,
         caption: String,
         summaryLabel: String,
+        subcaption: String? = nil,
+        accessibilityLabel: String? = nil,
         image: UIImage? = nil,
         session: MSSession,
         sessionPolicy: TranscriptSessionPolicy
@@ -110,10 +112,12 @@ enum TranscriptTransportSupport {
 
         let layout = MSMessageTemplateLayout()
         layout.caption = caption
+        layout.subcaption = subcaption
         layout.image = image
         message.layout = layout
 
         message.summaryText = summaryLabel
+        message.accessibilityLabel = accessibilityLabel ?? "\(caption). \(summaryLabel)"
 
         return TranscriptBuiltMessage(
             message: message,

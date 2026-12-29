@@ -2746,8 +2746,7 @@ final class LobbyDriverViewModel: ObservableObject {
             // Republish the exact snapshot in its bound session. Never apply another turn intent.
             try sendStateUpdate(
                 EnvelopeV1(kind: .state, body: .state(payload: payload)),
-                bubbleCopy: TranscriptBubbleCopy(caption: "Unlucky Sevens: Game Update",
-                                                summary: "Open to resume the latest shared game.", visual: .none),
+                bubbleCopy: TranscriptBubbleCopyBuilder.resend(state),
                 state: state, successStatus: "Resent game update", diagnosticAction: .recovery
             )
         } catch { setLastError("Resend failed: \(error.localizedDescription)") }
@@ -2879,6 +2878,8 @@ final class LobbyDriverViewModel: ObservableObject {
                     encodedEnvelope: encoded.0,
                     caption: bubbleCopy.caption,
                     summaryLabel: bubbleCopy.summary,
+                    subcaption: bubbleCopy.subcaption,
+                    accessibilityLabel: bubbleCopy.accessibilityLabel,
                     image: encoded.1,
                     session: publicationSession,
                     sessionPolicy: sessionPolicy

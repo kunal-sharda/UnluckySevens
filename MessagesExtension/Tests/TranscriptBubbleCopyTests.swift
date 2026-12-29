@@ -76,14 +76,14 @@ final class TranscriptBubbleCopyTests: XCTestCase {
         XCTAssertFalse(visual.showsNumberTokens)
     }
 
-    func testTurnEndUsesNextPlayerSummary() {
-        let state = makeTurnState(currentPlayer: "B", customNames: ["B": "Kunal"])
+    func testTurnEndSeparatesNextPlayerFromHistory() {
+        let state = makeTurnState(currentPlayer: "B", customNames: ["A": "Avery", "B": "Kunal"])
         let intent = TurnIntentV1.endTurn
 
         let copy = TranscriptBubbleCopyBuilder.turnIntent(intent, actor: "A", resultingState: state)
 
-        XCTAssertEqual(copy.caption, "Unlucky Sevens: Turn Ended")
-        XCTAssertEqual(copy.summary, "Next turn: Kunal.")
+        XCTAssertEqual(copy.caption, "Kunal rolls next")
+        XCTAssertEqual(copy.summary, "Avery ended the turn.")
         XCTAssertEqual(boardVisual(from: copy)?.showsNumberTokens, true)
     }
 
@@ -139,8 +139,8 @@ final class TranscriptBubbleCopyTests: XCTestCase {
             actor: "A"
         )
 
-        XCTAssertEqual(copy.caption, "Unlucky Sevens: Avery Resigned")
-        XCTAssertEqual(copy.summary, "Avery left the game. Blake has the turn.")
+        XCTAssertEqual(copy.caption, "Blake rolls next")
+        XCTAssertEqual(copy.summary, "Avery resigned.")
         guard case .board = copy.visual else {
             return XCTFail("Expected the continuing board visual.")
         }
@@ -163,10 +163,10 @@ final class TranscriptBubbleCopyTests: XCTestCase {
             actor: "A"
         )
 
-        XCTAssertEqual(proposalCopy.caption, "Unlucky Sevens: Draw Proposed")
+        XCTAssertEqual(proposalCopy.caption, "Blake votes on a draw")
         XCTAssertEqual(
             proposalCopy.summary,
-            "Avery proposed a draw. Every active player must agree."
+            "Avery proposed a draw."
         )
 
         let rejected = try apply(
@@ -180,8 +180,8 @@ final class TranscriptBubbleCopyTests: XCTestCase {
             approved: false
         )
 
-        XCTAssertEqual(rejectionCopy.caption, "Unlucky Sevens: Draw Declined")
-        XCTAssertEqual(rejectionCopy.summary, "Blake declined the draw. Play continues.")
+        XCTAssertEqual(rejectionCopy.caption, "Avery rolls next")
+        XCTAssertEqual(rejectionCopy.summary, "Blake declined the draw.")
         XCTAssertEqual(rejected.phase, .turn)
         XCTAssertNil(rejected.drawVote)
     }
@@ -244,13 +244,17 @@ final class TranscriptBubbleCopyTests: XCTestCase {
         guard case let .trade(visual) = copy.visual else {
             return XCTFail("Expected the shared live-trade receipt.")
         }
+        XCTAssertEqual(copy.caption, "Maya & Theo reply to trade")
+        XCTAssertEqual(copy.summary, "Avery offered a trade.")
         XCTAssertEqual(visual.offer.proposerDisplay, "Avery")
         XCTAssertEqual(visual.recipientScopeLabel, "To everyone")
         XCTAssertEqual(visual.playerOrder, state.roster, "Trade pieces must use the board roster, not recipient positions")
     }
 
     func testPartialTradeDeclineKeepsSharedReceipt() {
-        let state = makeTradeState(recipients: ["B", "C"])
+        let state = makeTradeState(recipients: ["B", "C"], responses: [
+            TradeResponseV1(respondingPlayer: "B", offerHash: "offer", kind: .decline, respondedAtRev: 5)
+        ])
 
         let copy = TranscriptBubbleCopyBuilder.turnIntent(
             .declineTrade(decliningPlayer: "B", offerHash: "offer"),
@@ -258,6 +262,8 @@ final class TranscriptBubbleCopyTests: XCTestCase {
             resultingState: state
         )
 
+        XCTAssertEqual(copy.caption, "Theo replies to the trade")
+        XCTAssertEqual(copy.summary, "Maya declined the trade.")
         guard case .trade = copy.visual else {
             return XCTFail("Expected the live receipt while another recipient can respond.")
         }
@@ -279,6 +285,135 @@ final class TranscriptBubbleCopyTests: XCTestCase {
 
         XCTAssertNotNil(boardVisual(from: accepted))
         XCTAssertNotNil(boardVisual(from: finalDecline))
+    }
+
+    func testSetupFollowsActualSnakeOrderThroughOpeningRoll() throws {
+        var state = makeSetupState()
+        let first = TranscriptBubbleCopyBuilder.startGame(from: state, to: state)
+        XCTAssertEqual(first.caption, "Avery places a settlement")
+        XCTAssertEqual(first.summary, "Game started with 2 players.")
+        for (index, expected) in ["Blake", "Blake", "Avery", "Avery"].enumerated() {
+            let actor = state.currentPlayer
+            let node = try XCTUnwrap(state.legalSetupSettlementNodes(for: actor).first)
+            let settlement = SetupIntentV1.placeSetupSettlement(node: node)
+            let interim = try apply(intent: settlement, to: state, actor: actor)
+            let roadPrompt = TranscriptBubbleCopyBuilder.setupIntent(settlement, resultingState: interim, actor: actor)
+            let name = try XCTUnwrap(state.playerDisplayNamesByPlayer[actor])
+            XCTAssertEqual(roadPrompt.caption, "\(name) places a road")
+            XCTAssertEqual(roadPrompt.summary, "\(name) placed a settlement.")
+            let edge = try XCTUnwrap(interim.legalSetupRoadEdges(for: actor).first)
+            let road = SetupIntentV1.placeSetupRoad(edge: edge)
+            state = try apply(intent: road, to: interim, actor: actor)
+            let next = TranscriptBubbleCopyBuilder.setupIntent(road, resultingState: state, actor: actor)
+            let pair = TranscriptBubbleCopyBuilder.setupIntent(
+                .placeSetupPair(settlementNode: node, roadEdge: edge), resultingState: state, actor: actor
+            )
+            XCTAssertEqual(next.caption, index == 3 ? "Avery rolls next" : "\(expected) places a settlement")
+            XCTAssertEqual(pair.caption, next.caption)
+            XCTAssertEqual(next.summary, index == 3 ? "Avery finished setup." : "\(name) placed a road.")
+            XCTAssertEqual(pair.summary, index == 3 ? "Avery finished setup." : "\(name) placed a settlement and road.")
+            XCTAssertEqual(boardVisual(from: pair)?.showsNumberTokens, index == 3)
+        }
+    }
+
+    func testSevenUsesOrderedDiscardsThenRobberThenVictimWithoutPrivateCards() {
+        let seven = DiceRollV1(d1: 4, d2: 3)
+        func copy(_ intent: TurnIntentV1, _ step: TurnStepV1, submitted: [String: ResourceHandV1] = [:],
+                  actor: String = "B") -> TranscriptBubbleCopy {
+            let state = makeTurnState(currentPlayer: "B", customNames: ["A": "Avery", "B": "Blake"],
+                turnState: TurnStateV1(step: step, lastRoll: seven, discardRequirementsByPlayer: ["B": 4, "A": 4],
+                                       submittedDiscardsByPlayer: submitted))
+            return TranscriptBubbleCopyBuilder.turnIntent(intent, actor: actor, resultingState: state)
+        }
+        let roll = copy(.rollDice, .pendingDiscards)
+        XCTAssertEqual(roll.caption, "Avery must discard")
+        XCTAssertEqual(roll.subcaption, "Blake rolled 4 + 3 = 7")
+        let hand = ResourceHandV1(ore: 4)
+        let first = copy(.submitDiscard(player: "A", discarded: hand), .pendingDiscards,
+                         submitted: ["A": hand], actor: "A")
+        XCTAssertEqual(first.caption, "Blake must discard")
+        XCTAssertEqual(first.accessibilityLabel, "Blake must discard. Avery discarded.")
+        XCTAssertEqual(first.summary, "Avery discarded.")
+        let last = copy(.submitDiscard(player: "B", discarded: hand), .needsRobberMove)
+        XCTAssertEqual(last.caption, "Blake moves the robber")
+        XCTAssertEqual(copy(.rollDice, .needsRobberMove).caption, last.caption)
+        let moved = copy(.moveRobber(tileID: 2), .needsRobberSteal)
+        XCTAssertEqual(moved.caption, "Blake chooses whom to rob")
+        XCTAssertEqual(moved.summary, "Blake moved the robber.")
+        let steal = copy(.selectStealVictim(victimPlayer: "A"), .afterRoll)
+        XCTAssertEqual(steal.accessibilityLabel, "Blake continues. Blake stole from Avery.")
+        XCTAssertEqual(copy(.selectStealVictim(victimPlayer: "A"), .needsRoll).caption, "Blake rolls next")
+    }
+
+    func testOptionalActionsHaveHistoricalReceiptsWithoutPrescribingAMove() {
+        let state = makeTurnState(currentPlayer: "A", customNames: ["A": "Avery"],
+                                  turnState: TurnStateV1(step: .afterRoll, lastRoll: DiceRollV1(d1: 5, d2: 3)))
+        let cases: [(TurnIntentV1, String)] = [
+            (.rollDice, "rolled 5 + 3 = 8"),
+            (.buildRoad(edgeID: 3), "built a road"),
+            (.buildSettlement(nodeID: 4), "built a settlement"),
+            (.buildCity(nodeID: 4), "built a city"),
+            (.maritimeTrade(give: .zero, receive: .zero), "traded with the bank or a port"),
+            (.buyDevCard, "bought a Dev Card"),
+            (.playKnight(tileID: 2, victimPlayer: nil), "played a Knight"),
+            (.playMonopoly(resource: .ore), "played Monopoly"),
+            (.playRoadBuilding(firstEdgeID: 1, secondEdgeID: 2), "played Road Building"),
+            (.playYearOfPlenty(first: .ore, second: .wood), "played Year of Plenty"),
+            (.revealVictoryPoint, "revealed a victory point")
+        ]
+        for (intent, receipt) in cases {
+            let copy = TranscriptBubbleCopyBuilder.turnIntent(intent, actor: "A", resultingState: state)
+            XCTAssertEqual(copy.caption, "Avery continues")
+            XCTAssertEqual(copy.subcaption, "Avery \(receipt)")
+            XCTAssertEqual(copy.summary, "Avery \(receipt).")
+            XCTAssertEqual(copy.accessibilityLabel, "Avery continues. Avery \(receipt).")
+        }
+        let resend = TranscriptBubbleCopyBuilder.resend(state)
+        XCTAssertEqual(resend.caption, "Avery continues")
+        XCTAssertEqual(resend.summary, "Game update resent.")
+        let missing = makeTurnState(currentPlayer: "A", customNames: ["A": "Avery"])
+        XCTAssertEqual(TranscriptBubbleCopyBuilder.turnIntent(.rollDice, actor: "A", resultingState: missing).summary,
+                       "Avery rolled the dice.")
+    }
+
+    func testUnrelatedEventsKeepBoardWhileTradeIsOpen() {
+        let state = makeTradeState(recipients: ["B", "C"])
+        let build = TranscriptBubbleCopyBuilder.turnIntent(.buildRoad(edgeID: 0), actor: "A", resultingState: state)
+        let rejected = TranscriptBubbleCopyBuilder.drawVote(resultingState: state, actor: "B", approved: false)
+        for copy in [build, rejected] {
+            XCTAssertEqual(copy.caption, "Avery continues")
+            XCTAssertNotNil(boardVisual(from: copy))
+        }
+    }
+
+    func testCounterReturnsToProposerOnceAllResponsesAreIn() {
+        let state = makeTradeState(recipients: ["B"], responses: [
+            TradeResponseV1(respondingPlayer: "B", offerHash: "offer", kind: .counter, respondedAtRev: 5)
+        ])
+        let copy = TranscriptBubbleCopyBuilder.turnIntent(
+            .counterTrade(counteringPlayer: "B", offerHash: "offer", give: .zero, receive: .zero),
+            actor: "B", resultingState: state)
+        XCTAssertEqual(copy.caption, "Avery reviews the offer")
+        XCTAssertEqual(copy.summary, "Maya made a counteroffer.")
+        XCTAssertTrue(copy.accessibilityLabel.contains("Maya: Countered"))
+    }
+
+    func testDrawVotesNameOutstandingPlayersAndLeaveRegularMovesAlone() throws {
+        let long = "AlexandriaTheMagnificent"
+        let base = makeTurnState(currentPlayer: "A", customNames: ["A": long, "B": "Ben", "C": "Maya", "D": "Theo"],
+                                 roster: ["A", "B", "C", "D"])
+        let vote = try apply(intent: .proposeDraw(anchoredTo: base), to: base, actor: "A")
+        let proposal = TranscriptBubbleCopyBuilder.drawProposed(resultingState: vote, actor: "A")
+        XCTAssertEqual(proposal.caption, "3 draw votes pending")
+        XCTAssertTrue(proposal.accessibilityLabel.contains("Ben, Maya, and Theo vote on a draw"))
+        let approved = try apply(intent: .voteDraw(approve: true, anchoredTo: vote), to: vote, actor: "B")
+        let copy = TranscriptBubbleCopyBuilder.drawVote(resultingState: approved, actor: "B", approved: true)
+        XCTAssertEqual(copy.caption, "Maya & Theo vote on a draw")
+        XCTAssertEqual(copy.summary, "Ben voted for a draw.")
+        let ordinary = TranscriptBubbleCopyBuilder.turnIntent(.endTurn, actor: "B", resultingState: approved)
+        XCTAssertTrue(ordinary.caption.hasSuffix("rolls next"))
+        XCTAssertLessThanOrEqual(ordinary.caption.count, 28)
+        XCTAssertEqual(ordinary.accessibilityLabel, "\(long) rolls next. Ben ended the turn.")
     }
 
     private func makeLobbyState(
@@ -305,12 +440,12 @@ final class TranscriptBubbleCopyTests: XCTestCase {
     private func makeTurnState(
         currentPlayer: String,
         customNames: [String: String],
+        roster: [String] = ["A", "B"],
         phase: PhaseV1 = .turn,
         winnerPlayer: String? = nil,
         winningVictoryPoints: Int = 0,
         turnState: TurnStateV1? = TurnStateV1(step: .needsRoll, lastRoll: nil)
     ) -> CoreGameStateV1 {
-        let roster = ["A", "B"]
         return CoreGameStateV1(
             gameId: "bubble-copy-turn",
             rev: 4,
@@ -344,7 +479,7 @@ final class TranscriptBubbleCopyTests: XCTestCase {
             stateHash: "",
             roster: roster,
             currentPlayer: "A",
-            playerDisplayNamesByPlayer: [:],
+            playerDisplayNamesByPlayer: ["A": "Avery", "B": "Blake"],
             phase: .setup,
             seed: 1,
             diceRngState: 2,
@@ -359,7 +494,7 @@ final class TranscriptBubbleCopyTests: XCTestCase {
         ).rehashed()
     }
 
-    private func makeTradeState(recipients: [String]) -> CoreGameStateV1 {
+    private func makeTradeState(recipients: [String], responses: [TradeResponseV1] = []) -> CoreGameStateV1 {
         let roster = ["A", "B", "C"]
         let base = CoreGameStateV1(
             gameId: "bubble-copy-trade",
@@ -386,6 +521,7 @@ final class TranscriptBubbleCopyTests: XCTestCase {
                 recipients: recipients,
                 createdRev: 4
             ),
+            tradeResponses: responses,
             boardRules: BoardRulesV1(strategy: .randomV1),
             board: StandardBoardGeneratorV1.generate(
                 boardSeed: SeedDeriver(masterSeed: 1).seed(for: .board),
