@@ -383,7 +383,7 @@ enum GameScreenModelBuilder {
         }
     }
 
-    private static func playerTint(for player: String, roster: [String]) -> GamePlayerTint {
+    static func playerTint(for player: String, roster: [String]) -> GamePlayerTint {
         let color = GameBoardPalette.playerColor(owner: player, playerOrder: roster)
         var red: CGFloat = 0
         var green: CGFloat = 0

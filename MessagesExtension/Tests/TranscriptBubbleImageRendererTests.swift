@@ -68,7 +68,7 @@ final class TranscriptBubbleImageRendererTests: XCTestCase {
         guard case let .gameOver(visual) = copy.visual else {
             return XCTFail("Expected a game-over visual.")
         }
-        XCTAssertEqual(visual.winnerTitle, "Avery won")
+        XCTAssertEqual(visual.winnerIDs, ["A"])
         attach(image, name: "Transcript - Game over board with number tokens")
     }
 
@@ -140,7 +140,9 @@ final class TranscriptBubbleImageRendererTests: XCTestCase {
         guard case let .gameOver(victoryVisual) = victoryCopy.visual else {
             return XCTFail("Expected final-result artwork.")
         }
-        XCTAssertEqual(victoryVisual.winnerTitle, "Alexandria Morgan won")
+        XCTAssertEqual(victoryVisual.winnerIDs, ["A"])
+        XCTAssertLessThanOrEqual(victoryCopy.caption.count, 28)
+        XCTAssertTrue(victoryCopy.accessibilityLabel.contains("Alexandria Morgan"))
         XCTAssertEqual(victoryVisual.scores.map(\.id), victory.roster)
         XCTAssertEqual(victoryVisual.scores.map(\.displayName), [
             "Alexandria Morgan", "Christopher James", "Samantha Williams", "Theodore Anderson",
@@ -155,8 +157,8 @@ final class TranscriptBubbleImageRendererTests: XCTestCase {
         guard case let .gameOver(drawVisual) = drawCopy.visual else {
             return XCTFail("Expected draw artwork.")
         }
-        XCTAssertEqual(drawVisual.winnerTitle, "Draw")
-        XCTAssertEqual(drawCopy.caption, "Unlucky Sevens: Draw Agreed")
+        XCTAssertTrue(drawVisual.winnerIDs.isEmpty)
+        XCTAssertEqual(drawCopy.caption, "It’s a draw!")
         XCTAssertEqual(drawVisual.scores.map(\.id), draw.roster)
         XCTAssertEqual(drawVisual.scores.map(\.points), [7, 1, 0, 0])
         attach(try render(copy: drawCopy), name: "Shared result 3 - Production draw")
@@ -188,20 +190,7 @@ final class TranscriptBubbleImageRendererTests: XCTestCase {
                 assetBundle: Bundle(for: TranscriptBubbleImageRendererTests.self)
             )
         )
-        switch copy.visual {
-        case .trade:
-            XCTAssertEqual(image.size.width, TranscriptBubbleImageRenderer.imageSize.width, accuracy: 0.5)
-            XCTAssertGreaterThan(image.size.height, 150)
-            XCTAssertLessThan(image.size.height, 360)
-            XCTAssertGreaterThan(image.pngData()?.count ?? 0, 1_000)
-        case .gameOver:
-            XCTAssertEqual(image.size.width, TranscriptBubbleImageRenderer.imageSize.width, accuracy: 0.5)
-            XCTAssertGreaterThan(image.size.height, 240)
-            XCTAssertLessThan(image.size.height, 360)
-            XCTAssertGreaterThan(image.pngData()?.count ?? 0, 1_000)
-        default:
-            assertBubbleImage(image)
-        }
+        assertBubbleImage(image)
         return image
     }
 
@@ -213,6 +202,7 @@ final class TranscriptBubbleImageRendererTests: XCTestCase {
     }
 
     private func assertBubbleImage(_ image: UIImage) {
+        XCTAssertEqual(TranscriptBubbleImageRenderer.imageSize, CGSize(width: 360, height: 260))
         XCTAssertEqual(
             image.size.width,
             TranscriptBubbleImageRenderer.imageSize.width,

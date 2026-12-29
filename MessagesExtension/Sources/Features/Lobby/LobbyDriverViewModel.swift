@@ -2878,7 +2878,6 @@ final class LobbyDriverViewModel: ObservableObject {
                     encodedEnvelope: encoded.0,
                     caption: bubbleCopy.caption,
                     summaryLabel: bubbleCopy.summary,
-                    subcaption: bubbleCopy.subcaption,
                     accessibilityLabel: bubbleCopy.accessibilityLabel,
                     image: encoded.1,
                     session: publicationSession,

@@ -13,9 +13,7 @@ enum TranscriptTradeSnapshotRenderer {
                 assetBundle: assetBundle
             )
         )
-        renderer.proposedSize = ProposedViewSize(
-            width: TranscriptBubbleImageRenderer.imageSize.width, height: nil
-        )
+        renderer.proposedSize = ProposedViewSize(TranscriptBubbleImageRenderer.imageSize)
         renderer.scale = 3
         return renderer.uiImage
     }

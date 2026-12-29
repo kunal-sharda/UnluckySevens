@@ -17,9 +17,7 @@ enum TranscriptGameOverSnapshotRenderer {
                 boardImage: boardImage
             )
         )
-        renderer.proposedSize = ProposedViewSize(
-            width: TranscriptBubbleImageRenderer.imageSize.width, height: nil
-        )
+        renderer.proposedSize = ProposedViewSize(TranscriptBubbleImageRenderer.imageSize)
         renderer.scale = 3
         return renderer.uiImage
     }

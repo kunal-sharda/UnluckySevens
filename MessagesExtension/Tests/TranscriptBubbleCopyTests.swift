@@ -17,6 +17,15 @@ final class TranscriptBubbleCopyTests: XCTestCase {
         XCTAssertEqual(model.participants.last?.displayName, "Kunal")
     }
 
+    func testLongJoinKeepsFullNameForAccessibility() {
+        let name = "AlexandriaTheMagnificent"
+        let state = makeLobbyState(roster: ["host", "guest"], customNames: ["guest": name])
+        let copy = TranscriptBubbleCopyBuilder.lobbyJoin(to: state, joiningPlayer: "guest")
+        XCTAssertLessThanOrEqual(copy.caption.count, 28)
+        XCTAssertTrue(copy.caption.hasSuffix(" Joined"))
+        XCTAssertTrue(copy.accessibilityLabel.contains(name))
+    }
+
     func testLobbyReconciliationNamesAllAdmittedPlayers() {
         let state = makeLobbyState(
             roster: ["host", "alice", "ben"],
@@ -83,7 +92,6 @@ final class TranscriptBubbleCopyTests: XCTestCase {
         let copy = TranscriptBubbleCopyBuilder.turnIntent(intent, actor: "A", resultingState: state)
 
         XCTAssertEqual(copy.caption, "Kunal’s turn to roll")
-        XCTAssertNil(copy.subcaption)
         XCTAssertEqual(copy.accessibilityLabel, "Kunal rolls next. Avery ended the turn.")
         XCTAssertEqual(copy.summary, "Avery ended the turn.")
         XCTAssertEqual(boardVisual(from: copy)?.showsNumberTokens, true)
@@ -101,11 +109,11 @@ final class TranscriptBubbleCopyTests: XCTestCase {
 
         let copy = TranscriptBubbleCopyBuilder.turnIntent(.endTurn, actor: "A", resultingState: state)
 
-        XCTAssertEqual(copy.caption, "Unlucky Sevens: Avery Wins")
+        XCTAssertEqual(copy.caption, "Avery wins with 10 points!")
         guard case let .gameOver(visual) = copy.visual else {
             return XCTFail("Expected the final board and score visual.")
         }
-        XCTAssertEqual(visual.winnerTitle, "Avery won")
+        XCTAssertEqual(visual.winnerIDs, ["A"])
         XCTAssertTrue(visual.scoreLine.contains("Avery"))
     }
 
@@ -120,7 +128,7 @@ final class TranscriptBubbleCopyTests: XCTestCase {
             TranscriptBubbleCopyBuilder.hostEnded(resultingState: state, actor: "A"),
         ]
         for copy in copies {
-            XCTAssertEqual(copy.caption, "Unlucky Sevens: Avery Wins")
+            XCTAssertEqual(copy.caption, "Avery wins with 10 points!")
             guard case .gameOver = copy.visual else { return XCTFail("Expected victory visual") }
         }
     }
@@ -143,7 +151,6 @@ final class TranscriptBubbleCopyTests: XCTestCase {
 
         XCTAssertEqual(copy.caption, "Blake rolls next")
         XCTAssertEqual(copy.summary, "Avery resigned.")
-        XCTAssertEqual(copy.subcaption, "Avery resigned")
         guard case .board = copy.visual else {
             return XCTFail("Expected the continuing board visual.")
         }
@@ -166,7 +173,7 @@ final class TranscriptBubbleCopyTests: XCTestCase {
             actor: "A"
         )
 
-        XCTAssertEqual(proposalCopy.caption, "Blake votes on a draw")
+        XCTAssertEqual(proposalCopy.caption, "Draw pending · Blake")
         XCTAssertEqual(
             proposalCopy.summary,
             "Avery proposed a draw."
@@ -210,7 +217,7 @@ final class TranscriptBubbleCopyTests: XCTestCase {
             approved: true
         )
 
-        XCTAssertEqual(drawCopy.caption, "Unlucky Sevens: Draw Agreed")
+        XCTAssertEqual(drawCopy.caption, "It’s a draw!")
         XCTAssertEqual(drawCopy.summary, "All active players agreed to a draw.")
 
         let ended = try apply(
@@ -247,7 +254,7 @@ final class TranscriptBubbleCopyTests: XCTestCase {
         guard case let .trade(visual) = copy.visual else {
             return XCTFail("Expected the shared live-trade receipt.")
         }
-        XCTAssertEqual(copy.caption, "Maya & Theo reply to trade")
+        XCTAssertEqual(copy.caption, "Waiting on Maya & Theo")
         XCTAssertEqual(copy.summary, "Avery offered a trade.")
         XCTAssertEqual(visual.offer.proposerDisplay, "Avery")
         XCTAssertEqual(visual.recipientScopeLabel, "To everyone")
@@ -265,7 +272,7 @@ final class TranscriptBubbleCopyTests: XCTestCase {
             resultingState: state
         )
 
-        XCTAssertEqual(copy.caption, "Theo replies to the trade")
+        XCTAssertEqual(copy.caption, "Waiting on Theo")
         XCTAssertEqual(copy.summary, "Maya declined the trade.")
         guard case .trade = copy.visual else {
             return XCTFail("Expected the live receipt while another recipient can respond.")
@@ -330,7 +337,7 @@ final class TranscriptBubbleCopyTests: XCTestCase {
         }
         let roll = copy(.rollDice, .pendingDiscards)
         XCTAssertEqual(roll.caption, "Avery must discard")
-        XCTAssertEqual(roll.subcaption, "Blake rolled 4 + 3 = 7")
+        XCTAssertEqual(roll.summary, "Blake rolled 4 + 3 = 7.")
         let hand = ResourceHandV1(ore: 4)
         let first = copy(.submitDiscard(player: "A", discarded: hand), .pendingDiscards,
                          submitted: ["A": hand], actor: "A")
@@ -367,7 +374,6 @@ final class TranscriptBubbleCopyTests: XCTestCase {
         for (intent, receipt) in cases {
             let copy = TranscriptBubbleCopyBuilder.turnIntent(intent, actor: "A", resultingState: state)
             XCTAssertEqual(copy.caption, "Avery continues")
-            XCTAssertEqual(copy.subcaption, "Avery \(receipt)")
             XCTAssertEqual(copy.summary, "Avery \(receipt).")
             XCTAssertEqual(copy.accessibilityLabel, "Avery continues. Avery \(receipt).")
         }
@@ -408,10 +414,10 @@ final class TranscriptBubbleCopyTests: XCTestCase {
         let vote = try apply(intent: .proposeDraw(anchoredTo: base), to: base, actor: "A")
         let proposal = TranscriptBubbleCopyBuilder.drawProposed(resultingState: vote, actor: "A")
         XCTAssertEqual(proposal.caption, "3 draw votes pending")
-        XCTAssertTrue(proposal.accessibilityLabel.contains("Ben, Maya, and Theo vote on a draw"))
+        XCTAssertTrue(proposal.accessibilityLabel.contains("Draw vote pending from Ben, Maya, and Theo"))
         let approved = try apply(intent: .voteDraw(approve: true, anchoredTo: vote), to: vote, actor: "B")
         let copy = TranscriptBubbleCopyBuilder.drawVote(resultingState: approved, actor: "B", approved: true)
-        XCTAssertEqual(copy.caption, "Maya & Theo vote on a draw")
+        XCTAssertEqual(copy.caption, "Draw pending · Maya & Theo")
         XCTAssertEqual(copy.summary, "Ben voted for a draw.")
         let ordinary = TranscriptBubbleCopyBuilder.turnIntent(.endTurn, actor: "B", resultingState: approved)
         XCTAssertTrue(ordinary.caption.hasSuffix("…’s turn to roll"))

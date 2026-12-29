@@ -325,9 +325,9 @@ The available-piece chooser keeps Build Costs separate. The public Dev pile alwa
 
 - `MSMessage.url` remains the canonical payload. Caption, summary, and image are presentation metadata and fail soft.
 - Updates for one game reuse the same per-game `MSSession`, allowing Messages to collapse earlier rich state.
-- For live setup and turn updates, the caption names the next public actor and action. The subcaption describes the completed event except when ending a turn hands the dice to the next player. That handoff shows only “{Name}’s turn to roll” below the full board. Earlier messages in the same session collapse to that event in the past tense. The public accessibility label retains full names and includes the receipt.
+- Every illustrated update uses one native caption and the common canvas described in [DESIGN](../../DESIGN.md). Live setup and turn captions identify the next public actor and action. A normal handoff shows “{Name}’s turn to roll”. Earlier messages in the same session collapse to the past-tense event. The public accessibility label retains full names and the receipt.
 - Roll receipts include both dice and their total when available. On seven, identify the first outstanding discarder or go directly to robber movement. After ordinary actions, name the player who continues without recommending a move.
-- Trade and draw updates identify outstanding respondents, using a count for a long group. A counter awaiting the proposer returns attention to that player. Open offers and votes do not take over the caption of an unrelated move. Terminal updates show the result without a next action.
+- Trade and draw updates identify outstanding respondents, using a count for a long group. “Waiting on” names remaining trade respondents. The draw caption names players whose votes are pending. A counter awaiting the proposer returns attention to that player. Open offers and votes do not take over the caption of an unrelated move. Terminal updates show the result without a next action. Victory names the winner and points, while an agreed draw and a host-ended game each carry a neutral result caption.
 - If image rendering fails, the same public text still publishes.
 - Preview art is non-interactive and never carries response controls or private information.
 

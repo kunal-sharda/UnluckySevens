@@ -4,16 +4,16 @@ struct TranscriptBubbleCopy: Equatable {
     let caption: String
     let summary: String
     let visual: TranscriptBubbleVisual
-    let subcaption: String?
     let accessibilityLabel: String
 
     init(caption: String, summary: String, visual: TranscriptBubbleVisual,
-         spokenCaption: String? = nil, subcaption: String? = nil) {
+         spokenCaption: String? = nil) {
         self.caption = caption
         self.summary = summary
         self.visual = visual
-        self.subcaption = subcaption
-        let label = "\(spokenCaption ?? caption). \(summary)"
+        let headline = spokenCaption ?? caption
+        let separator = headline.hasSuffix("!") ? " " : ". "
+        let label = headline + separator + summary
         switch visual {
         case .trade(let trade): accessibilityLabel = "\(label) \(trade.accessibilityLabel)"
         case .gameOver(let result): accessibilityLabel = "\(label) \(result.scoreLine)"
@@ -36,6 +36,8 @@ struct TranscriptBoardVisual: Equatable {
 }
 
 enum TranscriptBubbleCopyBuilder {
+    private static let captionLimit = 28
+
     static func invite(for state: CoreGameStateV1) -> TranscriptBubbleCopy {
         titled(
             "Game Invite",
@@ -48,10 +50,12 @@ enum TranscriptBubbleCopyBuilder {
         let joiningName = displayName(for: joiningPlayer, in: state)
         let count = state.roster.count
         let playerCountCopy = count == 1 ? "1 player at the table." : "\(count) players at the table."
-        return titled(
-            "\(joiningName) Joined",
+        let title = "Unlucky Sevens: \(joiningName) Joined"
+        let caption = title.count > captionLimit ? compactName(joiningName, alongside: " Joined") + " Joined" : title
+        return TranscriptBubbleCopy(
+            caption: caption,
             summary: playerCountCopy,
-            visual: lobbyVisual(for: state)
+            visual: lobbyVisual(for: state), spokenCaption: title
         )
     }
 
@@ -179,19 +183,27 @@ enum TranscriptBubbleCopyBuilder {
         endedTurn: Bool = false
     ) -> TranscriptBubbleCopy {
         if state.phase == .gameOver {
+            let visual = gameOverVisual(for: state)
             switch state.gameResult?.reason {
             case .draw:
-                return titled("Draw Agreed", summary: "All active players agreed to a draw.",
-                              visual: gameOverVisual(for: state, winnerTitle: "Draw"))
+                return TranscriptBubbleCopy(
+                    caption: "It’s a draw!", summary: "All active players agreed to a draw.", visual: visual
+                )
             case .hostEnded:
                 let host = displayName(for: state.gameResult?.endedByPlayer, in: state)
                 return titled("Game Ended", summary: "\(host) ended the game as host. No winner was declared.",
-                              visual: gameOverVisual(for: state, winnerTitle: "Game ended"))
+                              visual: visual)
             case .victory, nil:
                 let winners = winnerNames(in: state)
-                let verb = (state.gameResult?.winnerPlayers.count ?? 1) > 1 ? "Win" : "Wins"
-                return titled("\(winners) \(verb)", summary: "\(winners) won with \(state.winningVictoryPoints) points.",
-                              visual: gameOverVisual(for: state, winnerTitle: "\(winners) won"))
+                let count = state.gameResult?.winnerPlayers.count ?? 1
+                let suffix = " \(count > 1 ? "win" : "wins") with \(state.winningVictoryPoints) points!"
+                let caption = count > 1 && winners.count + suffix.count > captionLimit
+                    ? "\(count) winners · \(state.winningVictoryPoints) points"
+                    : compactName(winners, alongside: suffix) + suffix
+                return TranscriptBubbleCopy(
+                    caption: caption, summary: "\(winners) won with \(state.winningVictoryPoints) points.",
+                    visual: visual, spokenCaption: winners + suffix
+                )
             }
         }
 
@@ -203,17 +215,16 @@ enum TranscriptBubbleCopyBuilder {
         let spoken = next.map { continuation($0, in: state, compact: false) } ?? headline
         if endedTurn, case let .roll(id) = next {
             let suffix = "’s turn to roll"
-            let name = compactName(displayName(for: id, in: state), suffix: suffix)
+            let name = compactName(displayName(for: id, in: state), alongside: suffix)
             return TranscriptBubbleCopy(caption: name + suffix, summary: receipt, visual: visual,
                                         spokenCaption: spoken)
         }
-        let subcaption = receipt.hasSuffix(".") ? String(receipt.dropLast()) : receipt
         return TranscriptBubbleCopy(caption: headline, summary: receipt, visual: visual,
-                                    spokenCaption: spoken, subcaption: subcaption)
+                                    spokenCaption: spoken)
     }
 
-    private static func compactName(_ name: String, suffix: String) -> String {
-        let limit = max(8, 28 - suffix.count)
+    private static func compactName(_ name: String, alongside text: String) -> String {
+        let limit = max(1, captionLimit - text.count)
         return name.count > limit ? String(name.prefix(limit - 1)) + "…" : name
     }
 
@@ -222,15 +233,17 @@ enum TranscriptBubbleCopyBuilder {
     ) -> String {
         func player(_ id: String, _ verb: String) -> String {
             let name = displayName(for: id, in: state)
-            let visible = compact ? compactName(name, suffix: " " + verb) : name
+            let visible = compact ? compactName(name, alongside: " " + verb) : name
             return "\(visible) \(verb)"
         }
-        func group(_ ids: [String], single: String, plural: String, fallback: String) -> String {
-            if ids.count == 1 { return player(ids[0], single) }
+        func pending(_ ids: [String], prefix: String, fallback: String) -> String {
             let names = ids.map { displayName(for: $0, in: state) }
-            let list = compact ? names.joined(separator: " & ") : englishList(names)
-            let text = "\(list) \(plural)"
-            return compact && text.count > 28 ? "\(ids.count) \(fallback)" : text
+            if !compact { return prefix + englishList(names) }
+            if names.count == 1 {
+                return prefix + compactName(names[0], alongside: prefix)
+            }
+            let text = prefix + names.joined(separator: " & ")
+            return text.count > captionLimit ? "\(ids.count) \(fallback)" : text
         }
         switch action {
         case let .settlement(id): return player(id, "places a settlement")
@@ -242,9 +255,10 @@ enum TranscriptBubbleCopyBuilder {
         case let .continueTurn(id): return player(id, "continues")
         case let .reviewCounter(id): return player(id, "reviews the offer")
         case let .tradeReplies(ids):
-            return group(ids, single: "replies to the trade", plural: "reply to trade", fallback: "trade replies pending")
+            return pending(ids, prefix: "Waiting on ", fallback: "trade replies pending")
         case let .drawVotes(ids):
-            return group(ids, single: "votes on a draw", plural: "vote on a draw", fallback: "draw votes pending")
+            return pending(ids, prefix: compact ? "Draw pending · " : "Draw vote pending from ",
+                           fallback: "draw votes pending")
         }
     }
 
@@ -287,10 +301,7 @@ enum TranscriptBubbleCopyBuilder {
         )
     }
 
-    private static func gameOverVisual(
-        for state: CoreGameStateV1,
-        winnerTitle: String
-    ) -> TranscriptBubbleVisual {
+    private static func gameOverVisual(for state: CoreGameStateV1) -> TranscriptBubbleVisual {
         guard let renderModel = GameBoardRenderModelBuilder.build(state: state) else {
             return .none
         }
@@ -305,8 +316,8 @@ enum TranscriptBubbleCopyBuilder {
         return .gameOver(
             TranscriptGameOverVisual(
                 renderModel: renderModel,
-                winnerTitle: winnerTitle,
-                scores: scores
+                scores: scores,
+                winnerIDs: state.gameResult?.winnerPlayers ?? state.winnerPlayer.map { [$0] } ?? []
             )
         )
     }

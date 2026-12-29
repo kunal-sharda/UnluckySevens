@@ -1,3 +1,4 @@
+import SwiftUI
 import UIKit
 
 @MainActor
@@ -53,5 +54,21 @@ enum TranscriptBubbleImageRenderer {
             structures: visual.renderModel.structures,
             roads: visual.renderModel.roads
         )
+    }
+}
+
+// Only the raster label is compacted. Public receipts retain the full name.
+struct TranscriptPlayerName: View {
+    let name: String
+    let names: [String]
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            Text(name).fixedSize()
+            Text(GameInfoPlayerSummary.compactName(name, among: names))
+                .minimumScaleFactor(0.8)
+        }
+        .lineLimit(1)
+        .font(.subheadline.weight(.medium))
     }
 }
