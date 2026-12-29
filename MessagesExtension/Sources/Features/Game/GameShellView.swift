@@ -22,6 +22,7 @@ struct GameShellView: View {
     #if DEBUG
     @AppStorage("uls.debug.buildSupplyVariant") private var buildSupplyVariant = 0
     @AppStorage("uls.preview.tutorialPopupsEnabled") private var previewTutorialPopupsEnabled = true
+    @State private var devStudyDismissed = false
     @State private var devTimingPreviewDismissed = false
     @State private var roadPreviewDraft = GameRoadBuildingPreviewDraft()
     @State private var roadPreviewAcknowledgment: String?
@@ -546,17 +547,33 @@ struct GameShellView: View {
                     tradePanelHeight: tradePanelHeight
                 )
 
+                #if DEBUG
+                let showsDevStudy = !devStudyDismissed && designPreviewID.hasPrefix("preview-inspection-")
+                #else
+                let showsDevStudy = false
+                #endif
                 let turnBar = GamePhysicalTurnTopBarView(
-                    title: physicalHeaderTitle,
+                    title: showsDevStudy ? "Dev Cards" : physicalHeaderTitle,
                     subtitle: headerModel.statusLine.subtitle,
                     prompt: physicalHeaderPrompt,
                     onSettingsTap: onSettingsTap,
-                    onEndTurn: showsTopEndTurn ? {
+                    onEndTurn: showsTopEndTurn && !showsDevStudy ? {
                         handleActionSelection(.endTurn, currentMode: resolvedMode,
                             availability: screenModel.modeAvailability, actionDock: screenModel.actionDock)
                     } : nil,
-                    emphasizesEndTurn: emphasizesTopEndTurn
+                    emphasizesEndTurn: emphasizesTopEndTurn && !showsDevStudy
                 )
+                #if DEBUG
+                .overlay(alignment: .trailing) {
+                    if showsDevStudy && !designPreviewID.hasSuffix("-purchase") {
+                        Button("Done") { devStudyDismissed = true }
+                            .buttonStyle(GameDevCardActionButtonStyle())
+                            .frame(width: 82)
+                            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                            .accessibilityIdentifier("uls.devStudy.close")
+                    }
+                }
+                #endif
 
                 ZStack(alignment: .topLeading) {
                     #if DEBUG
@@ -604,7 +621,7 @@ struct GameShellView: View {
                                                 .id(topic)
                                         } else {
                                             turnBar.overlay {
-                                                if !showsDevPurchase, !showsBuildReference,
+                                                if !showsDevStudy, !showsDevPurchase, !showsBuildReference,
                                                    emphasizesTopEndTurn, physicalHeaderPrompt == nil,
                                                    physicalHeaderTitle == "Your turn", resolvedMode == .idle, shellRoute == .none {
                                                     let topic: GameHelpTopic = physicalBankCountsRevealed ? .bank : .production
@@ -786,7 +803,17 @@ struct GameShellView: View {
                         .contentShape(Rectangle())
                         .accessibilityHidden(isChoosingDevResources)
 
-                        if !isGameOver, !isPhysicalStartTurn, !isActionablePhysicalDiscard,
+                        #if DEBUG
+                        if showsDevStudy, let panel = viewModel.makeDevCardPanelModel(mode: .playDevCard, draft: nil) {
+                            GameDevInspectionPreview(isPurchase: designPreviewID.hasSuffix("-purchase"),
+                                reason: viewModel.devPurchaseUnavailableReason(), panel: panel,
+                                close: { devStudyDismissed = true })
+                                .padding(.horizontal, 12)
+                                .padding(.bottom, physicalLayout.bottomRailPadding + 4)
+                                .zIndex(2)
+                        }
+                        #endif
+                        if !showsDevStudy, !isGameOver, !isPhysicalStartTurn, !isActionablePhysicalDiscard,
                            !(usesSharedTableLayout && hasForcedTableAction),
                            resolvedMode != .devCardRoadBuildingFirst, resolvedMode != .devCardRoadBuildingSecond,
                            resolvedMode != .devCardKnightMove, resolvedMode != .devCardKnightVictim {
@@ -937,7 +964,7 @@ struct GameShellView: View {
                             .zIndex(0.75)
                         }
 
-                        if !isGameOver,
+                        if !showsDevStudy, !isGameOver,
                            !isPhysicalStartTurn,
                            !isPhysicalSetup,
                            (notPrimaryPlayerContext?.isWaitingForDiscard != true || usesSharedTableLayout) {

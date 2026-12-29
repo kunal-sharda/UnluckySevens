@@ -10,6 +10,32 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         expectedTurnActionWellFrame = nil
     }
 
+    func testDevStudyReady() { captureDevStudy("Owned ready") }
+    func testDevStudyPurchase() { captureDevStudy("Owned purchase") }
+    func testDevStudySpent() { captureDevStudy("Owned spent") }
+
+    private func captureDevStudy(_ title: String) {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: title)
+        hideUXLabChromeWithoutChangingFixture()
+        let close = messages.buttons["uls.devStudy.close"].firstMatch
+        XCTAssertTrue(waitForHittable(close, timeout: 6))
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let host = turnElement(identifier: "uls.tabletop.boardHost", labels: [])
+        let frame = board.frame
+        let mount = boardMountIdentity(of: host)
+        let before = gameplayActionEvidenceValue()
+        attachScreenshot(named: title)
+        let footer = turnElement(identifier: "uls.devStudy.footer", labels: [])
+        XCTAssertGreaterThanOrEqual(footer.frame.minY, frame.maxY - 1)
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 4))
+        XCTAssertTrue(messages.buttons["uls.physicalProps.ownedDevCards"].firstMatch.waitForExistence(timeout: 5))
+        assertFrame(of: board, matches: frame, message: "The preview must preserve the live ocean.")
+        XCTAssertEqual(boardMountIdentity(of: host), mount)
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
     func testStandingsIdentityAndScoreFit() throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Standings stress")
