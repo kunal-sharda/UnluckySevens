@@ -3,7 +3,8 @@
 ## Execution Settings
 - Validation profile: `standard`
 - Delivery posture: `checkpointed`
-- Rationale: Owner wants to judge the player avatar treatment and moving both text lines inside the image. This reopens artwork direction only. Pause for visual approval before production changes, fresh reviews or completion gate.
+- Rationale: Owner approved caption A after exploring artwork and type. Keep the original map and use the selected one-line handoff.
+- Approval gate: passed for caption A.
 
 ## Locked proof
 Compare the [current integration](beta-1.2-continuation-preview.md) with three isolated simulator drafts using the same UX Lab fixtures for turn handoff, trade offer and agreed draw. Use the actual avatar and board, trade and result surfaces. Hide native caption fields only in these preview drafts. Keep public summary and accessibility text, with no actual sends, no new wire fields and no changes to the playable board. Check legibility, badge clearance and avatar identity. Canonical screenshot catalog, installed hash, attachment inspection, doc freshness and diff check. Initial plus two diagnosed retries, at most two design rounds. A local draft does not prove delivered behavior or text scaling.
@@ -14,14 +15,16 @@ Compare the [current integration](beta-1.2-continuation-preview.md) with three i
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AB-001 | mechanical | user and #17 | Real player avatars and public copy in disposable preview only | Review driver, installed hash and diff | report:driver-inspected | pass | No production changes |
 | AB-002 | observable | user | Show readable text and avatars inside native bubbles | Inspect three Messages composer captures | report:three-drafts | pass | No remote delivery claim |
-| AB-003 | judgment | owner | Select an artwork direction | Owner review | report:pending | pending | Approval gate |
+| AB-003 | judgment | owner | Select an artwork direction | Owner review | report:caption-A | pass | Owner selected A |
 | AB-004 | observable | owner | Compare two compact handoffs with the same event and avatar | Inspect both Messages drafts, spacing, type, host controls and height | report:round-two-drafts | pass | Round two only |
+| AB-005 | mechanical | owner and #17 | End-turn roll handoff alone drops visible receipt, retains full accessibility and history | Copy, renderer and transport tests and diff | report:focused-35 | pass | No renderer change |
+| AB-006 | observable | owner | Full board and native single caption match A | Inspect production composer and installed hash | report:composer-5cd4f837 | pass | Unsent fixture |
 <!-- verification-contract:end -->
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
 | --- | --- | --- | --- |
-| constraint-auditor | yes | pending | report:pending |
-| product-ux | yes | pending | report:pending |
+| constraint-auditor | yes | pass | report:caption-audit |
+| product-ux | yes | pass | report:caption-ux |
 <!-- fresh-review:end -->
 
 ## Living record
@@ -50,3 +53,10 @@ The board checkpoint passed the catalog on the initial run (f5c3f5d9 built and i
 Owner rejected the close-up. Keep the original full updating map. Standard, checkpointed. Lock two unsent Messages drafts with the same turn-needs-roll fixture and untouched board renderer. Compare a single action line with a two-line handoff using native type. Inspect screenshot catalog hashes, attachments, full map parity, text fit and history metadata. No sends or integration. Initial run plus two diagnosed retries maximum, cleanup, diff check and doc freshness. Pause for owner judgment before reviews or completion gate.
 
 Both catalog routes passed first try with matching installed and built hash 33b675df. Reviewed attachments, stills and driver. The full board matches the original fixture in both. A uses “Kunal’s turn to roll” with no second line and saves about 18 points. B uses “Theo passed the dice” over “Kunal rolls next”. Both fit. Only the native caption fields differ, preserving summary and accessibility metadata. Simulator and worktree removed, Simulator closed. No recipient proof. Awaiting owner selection.
+
+### Approved integration
+Approval gate passed. Owner selected A. Standard checkpointed production scope is only an end-turn update with a roll continuation. Keep the full board, historical receipt and spoken metadata. Other events retain existing copy. Lock focused TranscriptBubbleCopyTests, TranscriptTransportSupportTests and TranscriptBubbleImageRendererTests, one production composer draft using a simulator-only driver in isolation, matching hashes and comparison with A. Initial plus two diagnosed retries. Fresh product UX and constraint reviews, selected completion gate, diff and doc freshness, simulator cleanup. Update DESIGN and ui-flows. No protocol, behavior routing or device delivery claims.
+
+Production checks passed on the initial run. 20 copy, 7 renderer and 8 transport tests passed. Catalog build and installation matched at 5cd4f837. Inspected the still and attachment against A. The production copy and template show “Kunal’s turn to roll” with no second line below the original board. Previous action remains in history and the full spoken label. Temporary simulator and worktree removed, Simulator closed. Fresh product UX review passed the paired drafts, tests, scope and owner docs. Fresh constraint audit passed AB-001 through AB-006 after checking the comparison drafts, manifests, production driver, tests and scoped diff. Neither review found blockers. Recipient rendering, actual VoiceOver playback and Dynamic Type remain outside this local proof.
+
+The selected standard verification contract passed. The global harness audit still fails on unrelated plan metadata and four pre-existing iPad workbench files, stopping before the gate build. Kept those files untouched. Scoped build, tests, composer, diff and doc freshness checks passed. DESIGN and ui-flows updated, no architecture, protocol, QA or historical changes.

@@ -7,11 +7,12 @@ struct TranscriptBubbleCopy: Equatable {
     let subcaption: String?
     let accessibilityLabel: String
 
-    init(caption: String, summary: String, visual: TranscriptBubbleVisual, spokenCaption: String? = nil) {
+    init(caption: String, summary: String, visual: TranscriptBubbleVisual,
+         spokenCaption: String? = nil, subcaption: String? = nil) {
         self.caption = caption
         self.summary = summary
         self.visual = visual
-        subcaption = spokenCaption == nil ? nil : String(summary.dropLast(summary.hasSuffix(".") ? 1 : 0))
+        self.subcaption = subcaption
         let label = "\(spokenCaption ?? caption). \(summary)"
         switch visual {
         case .trade(let trade): accessibilityLabel = "\(label) \(trade.accessibilityLabel)"
@@ -142,7 +143,7 @@ enum TranscriptBubbleCopyBuilder {
         case .playYearOfPlenty: receipt = "\(name) played Year of Plenty."
         case .playRoadBuilding: receipt = "\(name) played Road Building."
         case .revealVictoryPoint: receipt = "\(name) revealed a victory point."
-        case .endTurn: receipt = "\(name) ended the turn."
+        case .endTurn: return update(state, receipt: "\(name) ended the turn.", endedTurn: true)
         }
         return update(state, receipt: receipt)
     }
@@ -174,7 +175,8 @@ enum TranscriptBubbleCopyBuilder {
     }
 
     private static func update(
-        _ state: CoreGameStateV1, receipt: String, kind: PublicUpdateKindV1 = .gameplay
+        _ state: CoreGameStateV1, receipt: String, kind: PublicUpdateKindV1 = .gameplay,
+        endedTurn: Bool = false
     ) -> TranscriptBubbleCopy {
         if state.phase == .gameOver {
             switch state.gameResult?.reason {
@@ -199,8 +201,20 @@ enum TranscriptBubbleCopyBuilder {
             : boardVisual(for: state, showsNumberTokens: state.phase == .turn)
         let headline = next.map { continuation($0, in: state, compact: true) } ?? "Game update"
         let spoken = next.map { continuation($0, in: state, compact: false) } ?? headline
+        if endedTurn, case let .roll(id) = next {
+            let suffix = "’s turn to roll"
+            let name = compactName(displayName(for: id, in: state), suffix: suffix)
+            return TranscriptBubbleCopy(caption: name + suffix, summary: receipt, visual: visual,
+                                        spokenCaption: spoken)
+        }
+        let subcaption = receipt.hasSuffix(".") ? String(receipt.dropLast()) : receipt
         return TranscriptBubbleCopy(caption: headline, summary: receipt, visual: visual,
-                                    spokenCaption: spoken)
+                                    spokenCaption: spoken, subcaption: subcaption)
+    }
+
+    private static func compactName(_ name: String, suffix: String) -> String {
+        let limit = max(8, 28 - suffix.count)
+        return name.count > limit ? String(name.prefix(limit - 1)) + "…" : name
     }
 
     private static func continuation(
@@ -208,8 +222,7 @@ enum TranscriptBubbleCopyBuilder {
     ) -> String {
         func player(_ id: String, _ verb: String) -> String {
             let name = displayName(for: id, in: state)
-            let limit = max(8, 27 - verb.count)
-            let visible = compact && name.count > limit ? String(name.prefix(limit - 1)) + "…" : name
+            let visible = compact ? compactName(name, suffix: " " + verb) : name
             return "\(visible) \(verb)"
         }
         func group(_ ids: [String], single: String, plural: String, fallback: String) -> String {

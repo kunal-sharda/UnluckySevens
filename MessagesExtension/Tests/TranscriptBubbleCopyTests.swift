@@ -82,7 +82,9 @@ final class TranscriptBubbleCopyTests: XCTestCase {
 
         let copy = TranscriptBubbleCopyBuilder.turnIntent(intent, actor: "A", resultingState: state)
 
-        XCTAssertEqual(copy.caption, "Kunal rolls next")
+        XCTAssertEqual(copy.caption, "Kunal’s turn to roll")
+        XCTAssertNil(copy.subcaption)
+        XCTAssertEqual(copy.accessibilityLabel, "Kunal rolls next. Avery ended the turn.")
         XCTAssertEqual(copy.summary, "Avery ended the turn.")
         XCTAssertEqual(boardVisual(from: copy)?.showsNumberTokens, true)
     }
@@ -141,6 +143,7 @@ final class TranscriptBubbleCopyTests: XCTestCase {
 
         XCTAssertEqual(copy.caption, "Blake rolls next")
         XCTAssertEqual(copy.summary, "Avery resigned.")
+        XCTAssertEqual(copy.subcaption, "Avery resigned")
         guard case .board = copy.visual else {
             return XCTFail("Expected the continuing board visual.")
         }
@@ -411,7 +414,7 @@ final class TranscriptBubbleCopyTests: XCTestCase {
         XCTAssertEqual(copy.caption, "Maya & Theo vote on a draw")
         XCTAssertEqual(copy.summary, "Ben voted for a draw.")
         let ordinary = TranscriptBubbleCopyBuilder.turnIntent(.endTurn, actor: "B", resultingState: approved)
-        XCTAssertTrue(ordinary.caption.hasSuffix("rolls next"))
+        XCTAssertTrue(ordinary.caption.hasSuffix("…’s turn to roll"))
         XCTAssertLessThanOrEqual(ordinary.caption.count, 28)
         XCTAssertEqual(ordinary.accessibilityLabel, "\(long) rolls next. Ben ended the turn.")
     }
