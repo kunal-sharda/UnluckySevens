@@ -573,7 +573,7 @@ private struct HiddenResourceExample: View {
             .fill(GamePhysicalTurnPalette.nameTileFill)
             .overlay {
                 RoundedRectangle(cornerRadius: 3)
-                    .strokeBorder(GamePhysicalTurnPalette.nameTileInk.opacity(0.6), lineWidth: 1)
+                    .strokeBorder(GamePhysicalTurnPalette.detailInk.opacity(0.6), lineWidth: 1)
                     .padding(2)
                 RobberIdentityMark().padding(7)
             }

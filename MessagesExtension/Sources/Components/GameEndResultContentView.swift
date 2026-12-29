@@ -24,7 +24,7 @@ struct GameEndResultContentView: View {
             }
 
             Rectangle()
-                .fill(GamePhysicalTurnPalette.nameTileInk.opacity(0.24))
+                .fill(GamePhysicalTurnPalette.detailInk.opacity(0.24))
                 .frame(height: 1)
                 .accessibilityHidden(true)
 
@@ -41,7 +41,7 @@ struct GameEndResultContentView: View {
                 Button("Settings", systemImage: "gearshape", action: onSettings)
                     .labelStyle(.iconOnly)
                     .font(.headline)
-                    .foregroundStyle(GamePhysicalTurnPalette.nameTileInk)
+                    .foregroundStyle(GamePhysicalTurnPalette.detailInk)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
                     .buttonStyle(.plain)

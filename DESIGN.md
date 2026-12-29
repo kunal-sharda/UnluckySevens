@@ -16,6 +16,7 @@ Three or four people return to a Catan table inside an iMessage thread in short,
 
 ## Typography
 
+- Table labels, player names, light scores and light card counts share `GamePhysicalTurnPalette.primaryText` (#F1EDE3). Keep the warmer paper color for the lobby title and help surfaces. Decorative strokes and card symbols retain their own inks.
 - All player-facing typography uses the OS-provided **SF Pro** family through SwiftUI semantic system styles or `UIFont.systemFont`. The app never embeds or addresses downloaded SF Pro files by name.
 - `GameTheme` owns the shared display, title, heading, body, metadata, and label hierarchy. Weight and size may change to communicate hierarchy; the type family does not.
 - New York/system serif, SF Pro Rounded, SF Mono, Georgia, and custom bundled fonts are not part of ordinary interface typography. The geometry-bound board number token is one exception: it uses the OS-provided New York bold face with dice-probability pips beneath the numeral to read as a printed tabletop component rather than application chrome.

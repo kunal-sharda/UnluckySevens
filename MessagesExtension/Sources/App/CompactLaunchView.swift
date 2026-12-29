@@ -14,11 +14,14 @@ struct CompactLaunchView: View {
                 Spacer(minLength: 12)
 
                 ZStack(alignment: .top) {
-                    Button(
-                        "Open Lobby",
-                        systemImage: "person.3.fill",
-                        action: openLobby
-                    )
+                    Button(action: openLobby) {
+                        Label {
+                            Text("Open Lobby")
+                        } icon: {
+                            Image(systemName: "person.3.fill")
+                                .foregroundStyle(GamePhysicalTurnPalette.detailInk)
+                        }
+                    }
                     .buttonStyle(CompactLaunchButtonStyle())
                     .accessibilityHint("Opens a fresh invitation lobby")
                     .accessibilityIdentifier("uls.compactLaunch.openLobby")

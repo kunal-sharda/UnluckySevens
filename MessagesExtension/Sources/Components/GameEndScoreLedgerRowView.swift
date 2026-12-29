@@ -12,7 +12,7 @@ struct GameEndScoreLedgerRowView: View {
                     .overlay {
                         Circle()
                             .stroke(
-                                GamePhysicalTurnPalette.nameTileInk.opacity(0.56),
+                                GamePhysicalTurnPalette.detailInk.opacity(0.56),
                                 lineWidth: 1
                             )
                     }

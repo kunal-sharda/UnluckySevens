@@ -104,7 +104,7 @@ struct GameStealCardView: View {
                     .fill(GamePhysicalTurnPalette.nameTileFill)
                     .overlay {
                         RoundedRectangle(cornerRadius: 8)
-                            .stroke(GamePhysicalTurnPalette.nameTileInk.opacity(0.48), lineWidth: 1)
+                            .stroke(GamePhysicalTurnPalette.detailInk.opacity(0.48), lineWidth: 1)
                             .padding(5)
                     }
                     .overlay { RobberIdentityMark().frame(width: 24, height: 38).opacity(0.85) }
