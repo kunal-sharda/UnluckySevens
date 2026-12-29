@@ -8,6 +8,30 @@ final class GameTutorialStepTests: XCTestCase {
         XCTAssertTrue(GameTutorialStep.all.allSatisfy { $0.callouts.count <= 3 })
     }
 
+    func testWalkthroughExplainsSetupOrderAndImmediateVP() throws {
+        let setup = try XCTUnwrap(GameTutorialStep.all.first { $0.id == .setupSettlement })
+        let order = try XCTUnwrap(setup.callouts.first { $0.target == .setupOrder })
+        XCTAssertTrue(order.text.contains("shuffle the order for round 1"))
+        XCTAssertTrue(order.text.contains("reverse it for round 2"))
+        XCTAssertTrue(setup.guidance.contains(order.text))
+        XCTAssertTrue(setup.guidance.contains("settlement and a connected road"))
+
+        let dev = try XCTUnwrap(GameTutorialStep.all.first { $0.id == .developmentCards })
+        let chooser = try XCTUnwrap(dev.callouts.first { $0.target == .devChooser })
+        for text in [dev.guidance, chooser.text] {
+            XCTAssertTrue(text.contains("per turn"))
+            XCTAssertTrue(text.contains("wait"))
+            XCTAssertTrue(text.contains("VP cards count right away"))
+        }
+        XCTAssertTrue(dev.guidance.contains("stay hidden until you win"))
+
+        XCTAssertTrue(setup.orderedGuideIntroduction.contains("connected road"))
+        XCTAssertFalse(setup.orderedGuideIntroduction.contains(order.text))
+        XCTAssertTrue(dev.orderedGuideIntroduction.contains("before or after you roll"))
+        XCTAssertTrue(dev.orderedGuideIntroduction.contains("stay hidden until you win"))
+        XCTAssertFalse(dev.orderedGuideIntroduction.contains("wait"))
+    }
+
     func testFinalStepCombinesStrategyAndScoring() {
         let final = GameTutorialStep.all.last
 

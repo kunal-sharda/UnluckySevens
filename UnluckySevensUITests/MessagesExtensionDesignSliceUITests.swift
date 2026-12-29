@@ -792,7 +792,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             let setup = messages.buttons["uls.rules.topic.Setup"].firstMatch
             XCTAssertTrue(setup.waitForExistence(timeout: 4))
             setup.tap()
-            XCTAssertTrue(messages.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", "Place a settlement and connected road twice.")).firstMatch.exists)
+            XCTAssertTrue(messages.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "We shuffle the order for round 1, then reverse it for round 2.")).firstMatch.exists)
             attachScreenshot(named: "Tips off - Rules remain available")
             messages.buttons["Back to Settings"].firstMatch.tap()
             messages.buttons["uls.settings.help"].firstMatch.tap()
@@ -902,6 +902,58 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(board.frame, frame)
     }
 
+    func testRulesAndWalkthroughCopy() throws {
+        openCurrentUtilitySettings()
+        let settings = messages.descendants(matching: .any)["uls.settings.surface"].firstMatch
+        let rules = messages.buttons["uls.settings.showRules"].firstMatch
+        for _ in 0..<5 where !rules.isHittable { settings.scrollViews.firstMatch.swipeUp() }
+        XCTAssertTrue(rules.isHittable)
+        rules.tap()
+
+        let order = "We shuffle the order for round 1, then reverse it for round 2."
+        let surface = messages.descendants(matching: .any)["uls.rules.surface"].firstMatch
+        XCTAssertTrue(surface.waitForExistence(timeout: 4))
+        for (topic, expected) in [
+            ("Setup", order + " Each round, place a settlement and a connected road. The tiles next to your second settlement give you your starting resources."),
+            ("Development cards", "You can play one action card per turn, before or after you roll. If you just bought it, wait until your next turn. VP cards count right away and stay hidden until you win.")
+        ] {
+            let heading = messages.buttons["uls.rules.topic.\(topic)"].firstMatch
+            for _ in 0..<4 where !heading.isHittable { surface.swipeUp() }
+            XCTAssertTrue(heading.isHittable)
+            heading.tap()
+            let paragraph = messages.staticTexts.matching(NSPredicate(format: "label == %@", expected)).firstMatch
+            XCTAssertTrue(paragraph.waitForExistence(timeout: 4))
+            if !paragraph.isHittable || paragraph.frame.maxY > surface.frame.maxY {
+                surface.swipeUp()
+            }
+            XCTAssertTrue(paragraph.isHittable)
+            attachScreenshot(named: "Rules - " + topic)
+            if topic == "Setup" { heading.tap() }
+        }
+        messages.buttons["Back to Settings"].firstMatch.tap()
+        XCTAssertTrue(settings.waitForExistence(timeout: 4))
+        messages.buttons["Done"].firstMatch.tap()
+        XCTAssertTrue(settings.waitForNonExistence(timeout: 4))
+
+        openLobbyTutorial()
+        dismissTutorialNavigationCoach()
+        func checkCallout(_ text: String, title: String) {
+            assertTutorialProgress(title: title)
+            // The ordered accessibility guide prefixes each label with its callout number.
+            let label = messages.descendants(matching: .any)
+                .matching(NSPredicate(format: "label == %@ OR label == %@", text, "Callout 1. " + text)).firstMatch
+            XCTAssertTrue(label.waitForExistence(timeout: 4))
+            assertElement(label, isContainedIn: messages.frame, message: title)
+            attachScreenshot(named: "Walkthrough - " + title)
+        }
+        checkCallout(order, title: "Place Your First Settlement")
+        let next = messages.buttons["uls.tutorial.next"].firstMatch
+        for _ in 1..<14 { next.tap() }
+        checkCallout("Play one glowing card per turn. New action cards wait a turn. VP cards count right away.", title: "Play a Dev Card")
+        messages.buttons["uls.tutorial.exit"].firstMatch.tap()
+        XCTAssertTrue(messages.buttons["uls.lobby.tutorial"].firstMatch.waitForExistence(timeout: 4))
+    }
+
     func testUtilitySettingsIntegration() throws {
         openCurrentUtilitySettings()
         XCTAssertFalse(messages.buttons["uls.settings.gameInformation"].firstMatch.exists)
@@ -929,7 +981,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let setup = messages.buttons["uls.rules.topic.Setup"].firstMatch
         XCTAssertTrue(setup.waitForExistence(timeout: 4))
         setup.tap()
-        XCTAssertTrue(messages.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", "Place a settlement and connected road twice.")).firstMatch.exists)
+        XCTAssertTrue(messages.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "We shuffle the order for round 1, then reverse it for round 2.")).firstMatch.exists)
         setup.tap()
         XCTAssertFalse(messages.buttons["uls.rules.showStrategy"].firstMatch.exists)
         attachScreenshot(named: "Rules - Integrated")
@@ -1476,7 +1528,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         )
         XCTAssertTrue(
             messages.staticTexts[
-                "Everyone places a settlement and road twice. Round two goes in reverse order."
+                "We shuffle the order for round 1, then reverse it for round 2."
             ].firstMatch.exists
         )
         XCTAssertTrue(
@@ -2067,7 +2119,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             }
             if title == "Place Your First Settlement" {
                 let setupOrderCallout = messages.staticTexts[
-                    "Everyone places a settlement and road twice. Round two goes in reverse order."
+                    "We shuffle the order for round 1, then reverse it for round 2."
                 ].firstMatch
                 let boardCallout = messages.staticTexts[
                     "First, place a settlement on a glowing corner."
@@ -2103,7 +2155,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         assertTutorialProgress(title: "Place Your First Settlement")
         XCTAssertTrue(
             messages.staticTexts[
-                "Everyone places a settlement and road twice. Round two goes in reverse order."
+                "We shuffle the order for round 1, then reverse it for round 2."
             ].firstMatch.waitForExistence(timeout: 4)
         )
         let setupBoard = turnElement(identifier: "uls.tabletop.board", labels: [])

@@ -274,6 +274,8 @@ The subsequent `scripts/ui-screenshot-catalog-supply-rack.txt` keeps a shallow c
 
 The integrated Settings/Rules/Help flow uses `scripts/ui-screenshot-catalog-utility-integration.txt` for ordinary ready-lobby navigation and live-game overlay preservation. The runner leaves lobby and utility preview flags absent. It checks the tutorial preference round trip, individual tips, Rules expansion without standalone Strategy, Help/report/back navigation, and revised resend copy/availability without sending/exporting/clearing. `scripts/ui-screenshot-catalog-utility-accessibility.txt` with `UI_SCREENSHOT_CONTENT_SIZE=accessibility-medium` checks scroll reachability and captures Settings, Rules and recovery. These scoped simulator checks do not establish physical multiplayer or distribution acceptance.
 
+For changes shared by Rules and the walkthrough, run `scripts/ui-screenshot-catalog-reference-copy.txt` with the iPhone runner at `large` and `accessibility-medium`. Inspect Setup and Development cards in Rules and steps 1 and 14 in the tutorial. Check the rendered text as well as accessibility labels, since a clipped callout can still expose its full label.
+
 Durable lessons and detailed runbooks continue in the linked guides above; keep this file as the short validation index.
 
 ## Reliability diagnostic model tests

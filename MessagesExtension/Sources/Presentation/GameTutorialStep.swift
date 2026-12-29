@@ -1,5 +1,16 @@
 import SwiftUI
 
+/// Keep the Rules sheet and standalone walkthrough in sync.
+enum GameReferenceCopy {
+  static let setupOrder = "We shuffle the order for round 1, then reverse it for round 2."
+  static let setupPlacement = "Each round, place a settlement and a connected road."
+  static let setup = setupOrder + " " + setupPlacement
+  static let developmentCards =
+    "You can play one action card per turn, before or after you roll. "
+    + "If you just bought it, wait until your next turn. "
+    + "VP cards count right away and stay hidden until you win."
+}
+
 struct GameTutorialCallout: Identifiable, Equatable {
   enum Placement: Hashable {
     case above
@@ -57,18 +68,28 @@ struct GameTutorialStep: Identifiable, Equatable {
   let previewAccessibilityLabel: String
   let callouts: [GameTutorialCallout]
 
+  // The ordered guide shows this introduction and the numbered callouts together.
+  // Keep the full guidance for the standalone progress hint.
+  var orderedGuideIntroduction: String {
+    switch id {
+    case .setupSettlement: GameReferenceCopy.setupPlacement
+    case .developmentCards:
+      "You can play before or after you roll. Your VP cards stay hidden until you win."
+    default: guidance
+    }
+  }
+
   static let all: [GameTutorialStep] = [
     .init(
       id: .setupSettlement,
       title: "Place Your First Settlement",
-      guidance:
-        "Each player places one settlement with a connected road. After everyone places once, the order reverses for the second settlement and road.",
+      guidance: GameReferenceCopy.setup,
       previewAccessibilityLabel:
         "Setup board showing the placement order and glowing settlement locations.",
       callouts: [
         .init(
           number: 1, target: .setupOrder, placement: .below,
-          text: "Everyone places a settlement and road twice. Round two goes in reverse order."
+          text: GameReferenceCopy.setupOrder
         ),
         .init(
           number: 2, target: .board, targetPoint: UnitPoint(x: 0.28, y: 0.47), placement: .trailing,
@@ -244,13 +265,12 @@ struct GameTutorialStep: Identifiable, Equatable {
     .init(
       id: .developmentCards,
       title: "Play a Dev Card",
-      guidance:
-        "You may play one non-Victory Point Dev Card per turn. A card bought this turn cannot be played until your next turn.",
+      guidance: GameReferenceCopy.developmentCards,
       previewAccessibilityLabel: "Dev Card chooser showing which owned cards can be played now.",
       callouts: [
         .init(
           number: 1, target: .devChooser, placement: .above,
-          text: "Playable cards glow. Play one per turn. Bought cards wait until next turn."
+          text: "Play one glowing card per turn. New action cards wait a turn. VP cards count right away."
         )
       ]
     ),

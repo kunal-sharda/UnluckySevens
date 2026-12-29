@@ -88,7 +88,7 @@ struct GameTutorialPreviewView: View {
                 Text(step.title)
                     .font(GameTheme.headingFont)
                     .accessibilityAddTraits(.isHeader)
-                Text(step.guidance)
+                Text(step.orderedGuideIntroduction)
                     .font(GameTheme.metaFont)
             }
             .foregroundStyle(GameTheme.surface)
