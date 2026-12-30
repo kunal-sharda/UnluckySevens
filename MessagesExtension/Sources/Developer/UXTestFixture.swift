@@ -89,6 +89,7 @@ enum UXTestFixtures {
 
     static let all: [UXTestFixture] = [
         lobbyInvite,
+        editionInvite,
         lobbyReady,
         setupPlacement,
         setupRoadPlacement,
@@ -355,6 +356,14 @@ enum UXTestFixtures {
         repeating: DevCardV1.knight,
         count: 8
     ) + [.roadBuilding, .yearOfPlenty, .monopoly, .victoryPoint]
+
+    private static let editionInvite = UXTestFixture(
+        id: "lobby-5896", title: "5896 invite",
+        detail: "Review the locked desert rule as a guest before joining.",
+        defaultActorID: alice,
+        state: makeCleanLobbyState(roster: [host], revision: 0, edition: .edition5896),
+        extraActorIDs: [alice, ben]
+    )
 
     private static let lobbyInvite = UXTestFixture(
         id: "lobby-invite",
@@ -1052,13 +1061,14 @@ enum UXTestFixtures {
         )
     }
 
-    private static func makeCleanLobbyState(roster: [String], revision: Int) -> CoreGameStateV1 {
-        CoreGameStateV1(gameId: "ux-single-device-game", rev: revision,
+    private static func makeCleanLobbyState(roster: [String], revision: Int, edition: HouseEditionV1? = nil) -> CoreGameStateV1 {
+        CoreGameStateV1(gameId: edition == nil ? "ux-single-device-game" : "ux-5896", rev: revision,
             prevHash: revision > 0 ? "ux-prev-\(revision - 1)" : nil, stateHash: "",
             roster: roster, currentPlayer: roster[0],
             playerDisplayNamesByPlayer: displayNames.filter { roster.contains($0.key) },
             phase: .lobby, seed: nil, diceRngState: nil,
-            resourcesByPlayer: Dictionary(uniqueKeysWithValues: roster.map { ($0, .zero) }))
+            resourcesByPlayer: Dictionary(uniqueKeysWithValues: roster.map { ($0, .zero) }),
+            boardRules: edition.map { BoardRulesV1(strategy: .noRedAdjacentV1, edition: $0) })
             .rehashed()
     }
 

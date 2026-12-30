@@ -60,7 +60,7 @@ struct AppSettingsView: View {
                         )
                         .tint(GameTheme.accent)
                     case .rules:
-                        GameRulesReferenceView()
+                        GameRulesReferenceView(is5896: summary.is5896)
                     case .help:
                         UtilityHelpView(
                             page: .help,

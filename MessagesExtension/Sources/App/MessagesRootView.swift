@@ -152,13 +152,28 @@ struct MessagesRootView: View {
                     #endif
                         }
                     }
+                    .overlay(alignment: .top) {
+                        if let notice = viewModel.desertNotice {
+                            Text(notice)
+                                .font(GameTheme.metaFont.bold())
+                                .foregroundStyle(UtilityStyle.ink)
+                                .padding(12)
+                                .background(UtilityStyle.paper, in: RoundedRectangle(cornerRadius: 12))
+                                .padding()
+                                .allowsHitTesting(false)
+                                .task(id: notice) {
+                                    do { try await Task.sleep(for: .seconds(3)) } catch { return }
+                                    viewModel.desertNotice = nil
+                                }
+                        }
+                    }
                     .allowsHitTesting(utilityRoute == nil)
                     .accessibilityHidden(utilityRoute != nil)
                     .overlay {
                         if utilityRoute == .settings || utilityRoute == .inspectionSettings {
                             AppSettingsView(
                                 preferences: appPreferences,
-                                summary: GameSettingsSummary(boardStrategy: viewModel.boardStrategy),
+                                summary: viewModel.gameSettings,
                                 onDismiss: dismissUtility,
                                 loadReliabilityReport: viewModel.reliabilityReportData,
                                 clearReliabilityReports: viewModel.clearReliabilityReports,

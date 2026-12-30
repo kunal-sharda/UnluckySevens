@@ -3,6 +3,14 @@ import ULS_CoreGame
 @testable import MessagesExtensionSupport
 
 final class TranscriptBubbleCopyTests: XCTestCase {
+    func testEditionInviteExplainsCapBeforeJoining() {
+        let state = makeLobbyState(roster: ["host"], customNames: [:], edition: .edition5896)
+        let copy = TranscriptBubbleCopyBuilder.invite(for: state)
+        XCTAssertEqual(copy.caption, "5896 Edition Invite")
+        XCTAssertTrue(copy.summary.contains("one matching card"))
+        XCTAssertFalse(TranscriptBubbleCopyBuilder.invite(for: makeLobbyState(roster: ["host"], customNames: [:])).caption.contains("5896"))
+    }
+
     func testLobbyJoinUsesProductCaptionAndSummary() {
         let state = makeLobbyState(roster: ["host", "guest"], customNames: ["guest": "Kunal"])
 
@@ -436,7 +444,8 @@ final class TranscriptBubbleCopyTests: XCTestCase {
 
     private func makeLobbyState(
         roster: [String],
-        customNames: [String: String]
+        customNames: [String: String],
+        edition: HouseEditionV1? = nil
     ) -> CoreGameStateV1 {
         CoreGameStateV1(
             gameId: "bubble-copy-lobby",
@@ -450,7 +459,7 @@ final class TranscriptBubbleCopyTests: XCTestCase {
             seed: nil,
             diceRngState: nil,
             resourcesByPlayer: Dictionary(uniqueKeysWithValues: roster.map { ($0, .zero) }),
-            boardRules: nil,
+            boardRules: edition.map { BoardRulesV1(edition: $0) },
             board: nil
         ).rehashed()
     }

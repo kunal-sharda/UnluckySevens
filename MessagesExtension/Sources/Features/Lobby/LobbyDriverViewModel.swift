@@ -13,6 +13,16 @@ final class LobbyDriverViewModel: ObservableObject {
     @Published var lastError: String = "-"
     @Published var activeContextSource: String = "-"
     @Published var staleContextWarning: String = "-"
+    @Published var draft5896 = false
+    @Published var desertNotice: String?
+
+    var gameSettings: GameSettingsSummary {
+        GameSettingsSummary(
+            boardStrategy: selectedState?.boardRules?.strategy ?? boardStrategy,
+            is5896: selectedState == nil ? draft5896 : selectedState?.boardRules?.edition == .edition5896
+        )
+    }
+
     @Published var boardStrategy: BoardGenStrategyV1
     @Published private(set) var gameShellResetToken: Int = 0
     @Published private(set) var stealPresentation: GameStealPresentation?
@@ -999,6 +1009,8 @@ final class LobbyDriverViewModel: ObservableObject {
     func clearActiveContext() {
         clearStealPresentation()
         pendingLobbyReceipts.removeAll()
+        draft5896 = false
+        desertNotice = nil
         selectedState = nil
         activeSource = nil
         activeContextSource = "-"
@@ -1094,7 +1106,7 @@ final class LobbyDriverViewModel: ObservableObject {
             seed: nil,
             diceRngState: nil,
             resourcesByPlayer: [actor: .zero],
-            boardRules: nil,
+            boardRules: draft5896 ? BoardRulesV1(strategy: boardStrategy, edition: .edition5896) : nil,
             board: nil
         ).rehashed()
 
@@ -1330,7 +1342,7 @@ final class LobbyDriverViewModel: ObservableObject {
         let robberSeed = seedDeriver.seed(for: .robber)
         let boardSeed = seedDeriver.seed(for: .board)
         let devDeck = makeDeterministicDevDeck(masterSeed: masterSeed)
-        let rules = BoardRulesV1(strategy: boardStrategy)
+        let rules = fromState.boardRules ?? BoardRulesV1(strategy: boardStrategy)
         let board = StandardBoardGeneratorV1.generate(boardSeed: boardSeed, rules: rules)
         let setupState = initializeSetupState(roster: finalRoster, masterSeed: masterSeed)
         guard let setupPlayer = setupState.order.first else {
@@ -1970,13 +1982,15 @@ final class LobbyDriverViewModel: ObservableObject {
         guard stealPresentation == nil else { return true }
         guard !isSendingGameUpdate, let state = selectedState, draft.matches(state),
               localActorIdentifier(for: state) == draft.actor,
-              let hand = state.visibleResourceHands(for: draft.actor).first(where: { $0.player == victim }),
-              hand.totalCount > 0 else { return false }
+              let hand = state.visibleResourceHands(for: draft.actor).first(where: { $0.player == victim }) else { return false }
+        let bonus = state.desertBonus(for: draft.intent)
+        let cardCount = hand.totalCount + (bonus?.recipients.contains(victim) == true ? 1 : 0)
+        guard cardCount > 0 else { return false }
         pendingStealDraft = draft
         acceptedStealHash = nil
         stealPresentation = GameStealPresentation(
             id: UUID(), victimName: PlayerPseudonymResolver.displayName(for: victim, in: state),
-            cardCount: min(hand.totalCount, 5), phase: .choosing
+            cardCount: min(cardCount, 5), phase: .choosing
         )
         return true
     }
@@ -1995,7 +2009,13 @@ final class LobbyDriverViewModel: ObservableObject {
             clearStealPresentation()
             return
         }
-        let before = state.resourcesByPlayer[draft.actor] ?? .zero
+        let hand = state.resourcesByPlayer[draft.actor] ?? .zero
+        let before: ResourceHandV1
+        if let bonus = state.desertBonus(for: draft.intent), bonus.recipients.contains(draft.actor) {
+            before = hand.addingOne(for: bonus.resource)
+        } else {
+            before = hand
+        }
         stealPresentation?.phase = .sending
         do {
             try applyAndPublishTurnIntent(draft, successStatus: successStatus(for: draft.intent), onFailure: { [weak self] in
@@ -2158,7 +2178,8 @@ final class LobbyDriverViewModel: ObservableObject {
         }
 
         let state = try decodePayload(CoreGameStateV1.self, from: payload)
-        try validateCanonicalSnapshot(state)
+        let knownState = latestKnownStatesByGameId[state.gameId] ?? gameLedgerStore.latestState(for: state.gameId)
+        try validateCanonicalSnapshot(state, knownState: knownState)
         if state.phase == .lobby {
             // Setup is a causal close barrier, even after its old lobby evidence is pruned.
             if let known = gameLedgerStore.latestState(for: state.gameId), known.phase != .lobby { return }
@@ -2284,6 +2305,14 @@ final class LobbyDriverViewModel: ObservableObject {
             in: latestKnownStatesByGameId,
             convergenceContextsByGameId: &convergenceContextsByGameId
         )
+        if let previous = selectedState, previous.stateHash != state.stateHash {
+            if previous.gameId == state.gameId, previous.stateHash == state.prevHash,
+               let tile = state.board?.robberTile, let bonus = previous.desertBonus(landingOn: tile) {
+                desertNotice = bonus.publicDescription
+            } else {
+                desertNotice = nil
+            }
+        }
         selectedState = state
         activeSource = source
         gameLedgerStore.markActiveGame(state.gameId)
@@ -3314,7 +3343,8 @@ final class LobbyDriverViewModel: ObservableObject {
             bubbleCopy: TranscriptBubbleCopyBuilder.turnIntent(
                 draft.intent,
                 actor: draft.actor,
-                resultingState: toState
+                resultingState: toState,
+                bonus: fromState.desertBonus(for: draft.intent)
             ),
             state: toState,
             successStatus: successStatus, diagnosticAction: ReliabilityDiagnosticBuffer.Action.turn(draft.intent),

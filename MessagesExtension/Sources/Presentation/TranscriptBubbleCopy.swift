@@ -44,7 +44,11 @@ enum TranscriptBubbleCopyBuilder {
     private static let captionLimit = 28
 
     static func invite(for state: CoreGameStateV1) -> TranscriptBubbleCopy {
-        titled(
+        if state.boardRules?.edition == .edition5896 {
+            return TranscriptBubbleCopy(caption: "5896 Edition Invite", summary: GameSettingsSummary.houseRule,
+                                        visual: lobbyVisual(for: state))
+        }
+        return titled(
             "Game Invite",
             summary: "Open this bubble to join the game.",
             visual: lobbyVisual(for: state)
@@ -119,7 +123,8 @@ enum TranscriptBubbleCopyBuilder {
     static func turnIntent(
         _ intent: TurnIntentV1,
         actor: String,
-        resultingState state: CoreGameStateV1
+        resultingState state: CoreGameStateV1,
+        bonus: DesertBonusV1? = nil
     ) -> TranscriptBubbleCopy {
         let name = displayName(for: actor, in: state)
         let receipt: String
@@ -154,7 +159,7 @@ enum TranscriptBubbleCopyBuilder {
         case .revealVictoryPoint: receipt = "\(name) revealed a victory point."
         case .endTurn: return update(state, receipt: "\(name) ended the turn.", endedTurn: true)
         }
-        return update(state, receipt: receipt)
+        return update(state, receipt: receipt + (bonus.map { " " + $0.publicDescription } ?? ""))
     }
 
     static func resignation(resultingState state: CoreGameStateV1, actor: String) -> TranscriptBubbleCopy {

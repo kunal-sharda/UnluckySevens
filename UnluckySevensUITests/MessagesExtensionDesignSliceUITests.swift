@@ -1418,6 +1418,37 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(turnElement(identifier: "uls.setup.pieceRail", labels: []).waitForExistence(timeout: 8))
     }
 
+    func testEdition5896Invite() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "5896 invite")
+        prepareExpandedScreenshot()
+        hideUXLabChromeWithoutChangingFixture()
+        let toggle = messages.switches["uls.lobby.edition5896"].firstMatch
+        let rule = messages.staticTexts["uls.lobby.desertRule"].firstMatch
+        XCTAssertTrue(rule.waitForExistence(timeout: 5))
+        XCTAssertFalse(toggle.exists)
+        let join = messages.buttons["uls.lobby.action.Join Game"].firstMatch
+        XCTAssertTrue(join.isHittable)
+        attachScreenshot(named: "5896 Edition - Guest")
+        join.tap()
+        _ = waitForGameplayActionEvidence(containing: "status=Joined lobby", timeout: 8)
+        XCTAssertTrue(rule.exists)
+        restoreUXLabChrome()
+        activateUXLabNestedQuickState(title: "Invitation", identifier: "uls.uxLab.cleanShot.lobbyInvite")
+        XCTAssertTrue(toggle.waitForExistence(timeout: 8))
+        XCTAssertEqual(toggle.value as? String, "0")
+        toggle.tap()
+        XCTAssertTrue(rule.waitForExistence(timeout: 5))
+        let invite = messages.buttons["uls.lobby.action.Send Invite"].firstMatch
+        XCTAssertTrue(invite.isHittable)
+        attachScreenshot(named: "5896 Edition - New game")
+        // DEBUG fixture publication only.
+        invite.tap()
+        XCTAssertTrue(invite.waitForNonExistence(timeout: 8))
+        // Successful host publication dismisses the extension.
+        XCTAssertFalse(toggle.exists)
+    }
+
     func testLobbyIntegratedJoinAndInvite() throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Lobby invite")

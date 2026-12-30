@@ -54,13 +54,14 @@ struct LobbyShellView: View {
     private func cocktailTable(model: LobbyScreenModel) -> some View {
         LobbyTabletopView(
             model: model,
-            settingsSummary: GameSettingsSummary(boardStrategy: viewModel.boardStrategy),
+            settingsSummary: viewModel.gameSettings,
             boardStrategy: viewModel.boardStrategy,
             isSendingInvite: viewModel.isSendingInvite,
             displayNameDraft: $viewModel.lobbyDisplayNameDraft,
             canSaveDisplayName: viewModel.canPublishLobbyDisplayName,
             pausesMotion: pausesMotion,
             hidesRobber: showsTipsOptIn,
+            editionChoice: model.showsInviteEntryHero ? $viewModel.draft5896 : nil,
             settings: onSettingsTap,
             games: onGamesTap,
             invite: viewModel.inviteNewGame,

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct GameRulesReferenceView: View {
+    var is5896 = false
     @State private var expandedTopics: Set<String> = []
     @Environment(\.dismiss) private var dismiss
 
@@ -8,6 +9,9 @@ struct GameRulesReferenceView: View {
         ScrollView(.vertical, showsIndicators: true) {
             VStack(alignment: .leading, spacing: 0) {
                 rule("Objective", text: "Be the first player to reach 10 victory points on your turn.")
+                if is5896 {
+                    rule("5896 Edition", text: GameSettingsSummary.houseRule + " Sevens and Knights both count. The bank pays before the steal. If there aren’t enough cards for everyone, nobody gets a bonus. Landing on the desert pays nothing.")
+                }
                 rule("Setup", text: "We shuffle the order for round 1, then reverse it for round 2. Each round, place a settlement and a connected road. The tiles next to your second settlement give you your starting resources.")
                 rule("Turn sequence", text: "Play an eligible development card, roll, trade and build in any order, then end your turn.")
                 rule("Production", text: "Settlements gain one resource and cities gain two when an adjacent number rolls. The robber blocks its tile.")

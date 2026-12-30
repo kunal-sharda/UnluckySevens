@@ -11,6 +11,7 @@ struct LobbyTabletopView: View {
     let canSaveDisplayName: Bool
     let pausesMotion: Bool
     var hidesRobber = false
+    var editionChoice: Binding<Bool>? = nil
     let settings: () -> Void
     let games: () -> Void
     let invite: () -> Void
@@ -41,6 +42,10 @@ struct LobbyTabletopView: View {
         return nil
     }
 
+    private var editionHeight: CGFloat {
+        (editionChoice == nil ? 0 : 56) + (settingsSummary.is5896 ? 108 : 0)
+    }
+
     var body: some View {
         GeometryReader { geometry in
             ScrollView(.vertical, showsIndicators: true) {
@@ -58,10 +63,26 @@ struct LobbyTabletopView: View {
 
                     Color.clear.frame(height: 32)
                     table
-                        .frame(height: min(420, max(260, geometry.size.height - 308)))
+                        .frame(height: min(420, max(260, geometry.size.height - 308 - editionHeight)))
                     Spacer(minLength: 16)
 
                     VStack(spacing: 12) {
+                        if let editionChoice {
+                            Toggle("5896 Edition", isOn: editionChoice)
+                                .font(GameTheme.bodyFont)
+                                .frame(minHeight: 44)
+                                .disabled(isSendingInvite)
+                                .accessibilityIdentifier("uls.lobby.edition5896")
+                        } else if settingsSummary.is5896 {
+                            Text(settingsSummary.rules).font(GameTheme.headingFont)
+                        }
+                        if settingsSummary.is5896 {
+                            Text(GameSettingsSummary.houseRule)
+                                .font(GameTheme.metaFont)
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("uls.lobby.desertRule")
+                        }
                         if let action = primaryAction {
                             Button(action: action.perform) {
                                 HStack(spacing: 8) {

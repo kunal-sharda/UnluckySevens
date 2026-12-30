@@ -9,7 +9,7 @@ Give friends the option to play their apartment rule in a new match. [Issue #45]
 - Validation profile: `standard`
 - Delivery posture: `checkpointed`
 - Rationale: Timing changes the economy and steal eligibility. Agree on the rule before changing canonical game state.
-- Approval gate: pending user rules decision.
+- Approval gate: passed by user for immediate capped payout.
 
 ## Context and Boundaries
 
@@ -17,7 +17,7 @@ Keep Standard as the default and preserve existing matches. The host selects 589
 
 ## Approval Gate
 
-Round one of two. User reviews this example and the edge cases before production, fresh review or the final gate.
+Round one resolved the timing and quantity. The example below records the proposal reviewed. See the production lock for implementation defaults.
 
 Maya has a city and a settlement touching the desert. Sam has one desert settlement. Jo has none. Sam moves the robber to ore. Under the proposed immediate rule Maya and Sam each take one ore from the bank and Jo gets none. Rolling that hex later pays no desert bonus. Under the alternative, neither gets anything on movement and both take one ore each time that number rolls while the robber stays there.
 
@@ -34,18 +34,19 @@ Proposed immediate ordering: finish any discards, move on a seven or Knight, pay
 <!-- verification-contract:start -->
 | ID | Class | Source | Acceptance | Verification | Evidence | Status | Rationale |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| ED-001 | judgment | User and #45 | Trigger, cap, recipients and ordering agreed | User review of worked example | pending | pending | Rules gate |
-| ED-002 | mechanical | #45 | Each resource, desert, cities, multiple owners, shortages, seven and Knight conserve cards | Core reducer and transition tests | pending | pending | After approval |
-| ED-003 | mechanical | #45 | Immutable opt-in, legacy standard, unsupported clients and duplicate replay safe | Codec and session reconciliation tests | pending | pending | After approval |
-| ED-004 | observable | #45 | Participants see edition and accurate public feedback | Messages simulator catalog and multiplayer replay | pending | pending | After approval |
+| ED-001 | judgment | User and #45 | Trigger and cap confirmed, recipients and ordering documented as defaults | User review of worked example | report:owner-confirmed-immediate-single-card | pass | Rules gate |
+| ED-002 | mechanical | #45 | Each resource, desert, cities, multiple owners, shortages, seven and Knight conserve cards | Core reducer and transition tests | report:four-Edition5896Tests | pass | Immediate payout then theft |
+| ED-003 | mechanical | #45 | Immutable opt-in, legacy standard, unsupported clients and duplicate replay safe | Codec and session reconciliation tests | report:transport-nine-and-known-state-guard | pass | Two board strategies and skipped revisions |
+| ED-004 | observable | #45 | Participants see edition and accurate public feedback | Messages simulator catalog and multiplayer replay | report:catalog-4fe57ef7-and-27-extension-tests | pass | DEBUG publication only |
 <!-- verification-contract:end -->
 
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
 | --- | --- | --- | --- |
-| constraint-auditor | yes | pending | After approval |
-| behavioral | yes | pending | After approval |
-| product-ux | yes | pending | After approval |
+| constraint-auditor | yes | pass | report:ED-001-through-004-source-logs-and-screenshots |
+| architecture | yes | pass | report:review-of-legacy-decoder-core-replay-and-receipt |
+| behavioral | yes | pass | report:known-state-guard-recheck |
+| product-ux | yes | pass | report:guest-host-attachments-and-public-copy |
 <!-- fresh-review:end -->
 
 ## Living Record
@@ -57,3 +58,19 @@ Proposed immediate ordering: finish any discards, move on a seven or Knight, pay
 Checkpoint proof limited to issue readback, comparison with the reducer and settings, worked example, scoped whitespace and doc freshness. No runtime change or simulator work before rules approval.
 
 Scoped whitespace and make doc-freshness passed. Knight resolves theft inside the same action, while seven uses a separate victim selection. Both paths need the agreed ordering.
+
+## Production lock
+
+2026-12-30. Owner confirmed immediate destination resource, one per player regardless of cities or multiple settlements. Adopt proposed ordering and edge cases above as implementation defaults. Keep standard/checkpointed. Use the existing lobby controls and settings styling. Add optional BoardRules edition to canonical state, reserved compact strategy codes for fail-closed older readers, and preserve standard bytes. Include post-bonus Knight victim counts and steal reveal baseline.
+
+Proof: swift test for ULS_CoreGame including Edition5896Tests and evals, ULS_Transport including compact fixture and three-player replay, GameSettingsSummaryTests and TranscriptBubbleCopyTests on iPhone 17, Messages catalog testEdition5896Invite using lobby-invite and clean invitation DEBUG publication. Inspect attachment and installed hash. Initial plus two diagnosed harness retries. Fresh behavioral, product-ux and constraint reviews, diff check, doc freshness and selected completion gate. No live sends or public release. Keep unrelated local work intact.
+
+Behavioral review found an ED-003 gap for received states without an immediate parent. Added known-edition comparison at canonical receipt before ledger writes and a regression in Edition5896Tests. Recheck with fresh behavioral and architecture review. Public feedback uses the Core preview for connected revisions and the original message summary for a detached receipt.
+
+Four focused Core tests passed, including a city as the sole qualifying structure and a nine-revision gap. Nine transport tests passed including the legacy compact fixture, reserved codes, three-player hands after repeated decoding and rejection of a duplicate transition. Architecture review passed after checking the old decoder and the new boundary. Behavioral re-review passed after the receipt guard. Full match evals and simulator work in progress.
+
+Catalog attempt one was an assertion error at line 1439. The host attachment showed the enabled edition and rule, and the failure hierarchy, still, log and xcresult showed normal Messages dismissal after the DEBUG invite. Replace the post-dismissal rule check with a 5896 guest fixture before and after joining. Keep the clean host toggle and verify normal dismissal. Use target-only reset for the retry. Initial Core run passed 188 including match evals. Core and transport commit 44b6a54 pushed to beta-1.2.
+
+Final clean Core run passed 189 tests including all scripted match evals. Four focused edition tests also passed with the strengthened city and revision fixtures. Both board strategies passed the transport replay. The second Messages catalog passed on an isolated iPhone 17 with installed and built hash 4fe57ef7. Checked host and guest attachments, driver, manifest and final dismissal still. The switch defaults off, the rule fits above Send Invite and Join Game, and the guest retains the edition after joining. All 27 settings and transcript tests passed. Fresh UX review passed on the two attachments and public copy. No live delivery tested. Removed the temporary device, restored the initially booted unrelated device after the first catalog reset and verified Simulator was closed.
+
+Fresh constraint audit passed ED-001 through ED-004 against the implementation, legacy decoder, logs and screenshots. Doc freshness and scoped whitespace passed. The main checkout passed the selected contract but its harness audit stopped on four unrelated iPad files under docs/design/workbench. Leave local design work intact and run the same gate on the committed tree in isolation. Owner changes cover architecture, decisions, product context, MVP scope, UI flows and QA. No new visual language, setup instructions or historical corrections.

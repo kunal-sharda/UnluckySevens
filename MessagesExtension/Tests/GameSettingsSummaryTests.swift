@@ -11,6 +11,13 @@ final class GameSettingsSummaryTests: XCTestCase {
         XCTAssertEqual(summary.victory, "10 points")
     }
 
+    func testEditionIsIndependentOfBoardAndVictory() {
+        let summary = GameSettingsSummary(boardStrategy: .randomV1, is5896: true)
+        XCTAssertEqual(summary.rules, "5896 Edition")
+        XCTAssertEqual(summary.board, "Classic random")
+        XCTAssertEqual(summary.victory, "10 points")
+    }
+
     func testLegacyRandomBoardIsDescribedHonestly() {
         XCTAssertEqual(
             GameSettingsSummary(boardStrategy: .randomV1).board,
