@@ -74,7 +74,14 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             let endTurn = messages.buttons["uls.turnObject.endTurn"].firstMatch
             XCTAssertTrue(endTurn.isHittable)
             XCTAssertGreaterThan(endTurn.frame.midX, status.frame.midX)
-            XCTAssertGreaterThan(close.frame.minY, turnElement(identifier: "uls.devStudy.knight", labels: []).frame.maxY - 1)
+            let ready = title == "Owned ready"
+            for kind in ["knight", "monopoly"] {
+                let tile = turnElement(identifier: "uls.devStudy." + kind, labels: [])
+                XCTAssertGreaterThan(close.frame.minY, tile.frame.maxY - 1)
+                XCTAssertEqual(tile.value as? String, ready ? "2 owned, 1 ready · 1 new" : "1 owned, 1 held")
+            }
+            let points = turnElement(identifier: "uls.devStudy.victoryPoint", labels: [])
+            XCTAssertEqual(points.value as? String, ready ? "2 hidden victory points" : "1 hidden victory point")
         }
         attachScreenshot(named: title)
         let footer = turnElement(identifier: "uls.devStudy.footer", labels: [])

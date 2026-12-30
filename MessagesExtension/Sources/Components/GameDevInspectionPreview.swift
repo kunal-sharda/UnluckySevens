@@ -39,7 +39,7 @@ struct GameDevInspectionPreview: View {
                     }
                 }
             } else {
-                VStack(spacing: 2) {
+                VStack(spacing: 8) {
                     HStack(alignment: .top, spacing: 4) {
                         ForEach(panel.cards) { card in
                             tile(card)
@@ -74,37 +74,39 @@ struct GameDevInspectionPreview: View {
 
     private func tile(_ card: GameDevCardTileModel) -> some View {
         let vp = card.kind == .victoryPoint
-        return VStack(spacing: 1) {
+        let name = vp ? "Hidden VP" : card.kind.title
+        let points = card.count == 1 ? "1 hidden victory point" : "\(card.count) hidden victory points"
+        return VStack(spacing: 7) {
             GameTabletopPortraitCardView(face: .ownedDevelopment(card.kind),
-                size: CGSize(width: 31, height: 36), stackDepth: min(card.count, 2))
+                size: CGSize(width: 42, height: 52), count: card.count, stackDepth: min(card.count, 2))
                 .overlay {
                     if !vp && card.isEnabled {
                         RoundedRectangle(cornerRadius: 6)
                             .stroke(GamePhysicalTurnPalette.selectedKeyline, lineWidth: 1.5)
                     }
                 }
-            Text(vp ? "\(card.count) hidden VP" : card.kind.title)
-                .font(.caption.weight(.semibold)).lineLimit(2)
-                .minimumScaleFactor(0.82).frame(height: 30)
-            if !vp {
-                VStack(spacing: 0) {
-                    if card.readyCount > 0 { Text("\(card.readyCount) ready") }
-                    if card.heldCount > 0 { Text("\(card.heldCount) held") }
-                    if card.newCount > 0 {
+                .overlay(alignment: .topTrailing) {
+                    if !vp && card.newCount > 0 {
                         Text("\(card.newCount) new")
-                            .foregroundStyle(GamePhysicalTurnPalette.secondaryText)
+                            .font(.caption2.bold())
+                            .lineLimit(1)
+                            .fixedSize()
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1)
+                            .background(GamePhysicalTurnPalette.devCardEdge, in: Capsule())
+                            .offset(x: 9, y: -5)
                     }
                 }
-                .monospacedDigit()
-                .font(.caption2)
-                .lineLimit(1)
-                .frame(height: 28, alignment: .top)
-            }
+            Text(name)
+                .font(.caption.weight(.semibold)).lineLimit(2)
+                .minimumScaleFactor(0.82).frame(height: 30, alignment: .top)
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(name)
+        .accessibilityValue(vp ? points : "\(card.count) owned, \(card.compactStatus)")
         .accessibilityIdentifier("uls.devStudy." + card.kind.rawValue)
     }
 }
