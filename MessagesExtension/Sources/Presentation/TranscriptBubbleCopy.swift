@@ -16,7 +16,12 @@ struct TranscriptBubbleCopy: Equatable {
         let label = headline + separator + summary
         switch visual {
         case .trade(let trade): accessibilityLabel = "\(label) \(trade.accessibilityLabel)"
-        case .gameOver(let result): accessibilityLabel = "\(label) \(result.scoreLine)"
+        case .board(let board):
+            accessibilityLabel = [label, board.renderModel.ownershipDescription]
+                .filter { !$0.isEmpty }.joined(separator: " ")
+        case .gameOver(let result):
+            accessibilityLabel = [label, result.scoreLine, result.renderModel.ownershipDescription]
+                .filter { !$0.isEmpty }.joined(separator: " ")
         default: accessibilityLabel = label
         }
     }
@@ -339,7 +344,7 @@ enum TranscriptBubbleCopyBuilder {
     }
 
     private static func displayName(for playerID: String?, in state: CoreGameStateV1) -> String {
-        PlayerPseudonymResolver.displayName(for: playerID, in: state)
+        PlayerPseudonymResolver.tableName(for: playerID, in: state)
     }
 
     private static func winnerNames(in state: CoreGameStateV1) -> String {

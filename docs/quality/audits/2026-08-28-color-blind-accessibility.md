@@ -1,5 +1,7 @@
 # 2026-08-28 Color-Blind Accessibility Audit
 
+**Superseded 2026-12-30.** The owner chose local opt-in symbols and clean shared artwork with public accessibility descriptions. See [UI flows](../../product-specs/ui-flows.md), [QA](../qa.md) and [Beta 1.2 field verification](https://github.com/kunal-sharda/UnluckySevens/issues/63). The inventory below records the original baseline.
+
 **Scope:** GitHub issue #22. Static audit of production gameplay, transcript, lobby, and Player Record surfaces on 2026-08-28. This is implementation input, not a statement of accessibility compliance. It intentionally excludes concurrent session and trade-correctness work.
 
 ## Result

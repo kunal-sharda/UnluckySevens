@@ -162,7 +162,7 @@ enum GameEndScreenModelBuilder {
             return "Your \(noun) secured the victory."
         }
 
-        let winnerName = PlayerPseudonymResolver.displayName(for: winner, in: state)
+        let winnerName = PlayerPseudonymResolver.tableName(for: winner, in: state)
         return "\(winnerName)'s \(noun) secured the victory."
     }
 
@@ -220,7 +220,7 @@ enum GameEndScreenModelBuilder {
             guard let host = result.endedByPlayer else {
                 return "Game ended by host"
             }
-            return "Ended by \(PlayerPseudonymResolver.displayName(for: host, in: state))"
+            return "Ended by \(PlayerPseudonymResolver.tableName(for: host, in: state))"
         }
     }
 }

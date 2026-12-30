@@ -1783,7 +1783,14 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
     }
 
     func testCaptureProductionLobbyAccessibilityLayout() throws {
-        openUnluckySevensExtension()
+        openUnluckySevensExtension(automaticallyOpensCompactLaunch: false)
+        let launch = messages.buttons["uls.compactLaunch.openLobby"].firstMatch
+        if launch.waitForExistence(timeout: 2) {
+            XCTAssertTrue(waitForCompactLaunchPhase("landed", timeout: 5))
+            XCTAssertTrue(waitForHittable(launch, timeout: 5))
+            launch.tap()
+            XCTAssertTrue(launch.waitForNonExistence(timeout: 8))
+        }
         hideUXLabChromeWithoutChangingFixture()
 
         XCTAssertTrue(waitForInviteSlice(timeout: 12))
@@ -2763,6 +2770,23 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         close.tap()
         XCTAssertTrue(close.waitForNonExistence(timeout: 5))
         XCTAssertEqual(gameplayActionEvidenceValue(), initial)
+    }
+
+    func testDifferentiateOwnershipTargets() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Target contrast")
+        hideUXLabChromeWithoutChangingFixture()
+        let before = gameplayActionEvidenceValue()
+        let host = turnElement(identifier: "uls.tabletop.boardHost", labels: [])
+        XCTAssertTrue(host.label.contains("2 · Alex"))
+        XCTAssertTrue(host.label.contains("3 · Alex"))
+        XCTAssertTrue(host.label.contains("road"))
+        chooseBuildAction(identifier: "uls.physicalProps.build.buildRoad")
+        let target = try XCTUnwrap(boardTargetCoordinate(kind: "edge", timeout: 5))
+        attachScreenshot(named: "Legal roads without color")
+        tapBoardTarget(target)
+        attachScreenshot(named: "Selected road without color")
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
     }
 
     func testOwnershipCuePreview() throws {

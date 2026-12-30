@@ -912,6 +912,65 @@ final class GameBoardScene: SKScene {
             }
         }
 
+        if overlayModel.differentiatesTargets {
+            // Paired outlines remain visible against both light and dark terrain.
+            func outline(_ path: CGPath, at point: CGPoint, width: CGFloat) {
+                for (color, extra) in [(SKColor.black, CGFloat(2)), (.white, 0)] {
+                    let line = SKShapeNode(path: path)
+                    line.position = point
+                    line.strokeColor = color
+                    line.lineWidth = width + extra
+                    line.lineCap = .round
+                    line.lineJoin = .round
+                    line.name = "target.outline"
+                    node.addChild(line)
+                }
+            }
+            for id in overlayModel.legalTileIDs {
+                outline(hexagonPath(radius: layout.tileRadius),
+                        at: scenePoint(for: layout.tileCenter(for: id)), width: 1.5)
+            }
+            for id in overlayModel.legalNodeIDs {
+                let r: CGFloat = denseNodeHighlights ? 4 : layout.structureRadius + 2
+                outline(CGPath(ellipseIn: CGRect(x: -r, y: -r, width: 2*r, height: 2*r), transform: nil),
+                        at: scenePoint(for: layout.nodePoint(for: id)), width: 1.5)
+            }
+            for id in overlayModel.legalEdgeIDs where !overlayModel.pendingEdgeIDs.contains(id) {
+                let line = layout.edgeLine(for: id, topology: topology)
+                let path = CGMutablePath()
+                path.move(to: scenePoint(for: line.start))
+                path.addLine(to: scenePoint(for: line.end))
+                outline(path, at: .zero, width: 2)
+            }
+            if let selected = overlayModel.selectedTarget {
+                let anchor: CGPoint
+                switch selected {
+                case .node(let id): anchor = layout.nodePoint(for: id)
+                case .tile(let id):
+                    let center = layout.tileCenter(for: id)
+                    anchor = CGPoint(x: center.x, y: center.y - layout.tileRadius * 0.7)
+                case .edge(let id):
+                    let line = layout.edgeLine(for: id, topology: topology)
+                    anchor = CGPoint(x: (line.start.x + line.end.x)/2, y: (line.start.y + line.end.y)/2)
+                }
+                let badge = SKShapeNode(circleOfRadius: 9)
+                badge.name = "target.selected"
+                badge.zPosition = 3
+                badge.position = scenePoint(for: anchor)
+                badge.fillColor = .black
+                badge.strokeColor = .white
+                badge.lineWidth = 1.5
+                let tick = CGMutablePath()
+                tick.move(to: CGPoint(x: -4, y: 0))
+                tick.addLine(to: CGPoint(x: -1, y: -3))
+                tick.addLine(to: CGPoint(x: 4, y: 4))
+                let check = SKShapeNode(path: tick)
+                check.lineWidth = 2
+                check.strokeColor = .white
+                badge.addChild(check)
+                node.addChild(badge)
+            }
+        }
         return node
     }
 

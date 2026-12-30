@@ -102,7 +102,7 @@ enum GameSetupPlacementModelBuilder {
             piece: piece(for: setup.step),
             isLocalPlayerActive: actingAs == activeID,
             activePlayerDisplayName: playersByID[activeID]?.displayName
-                ?? PlayerPseudonymResolver.displayName(for: activeID, in: state),
+                ?? PlayerPseudonymResolver.tableName(for: activeID, in: state),
             placementNumber: setup.turnIndex + 1,
             placementCount: setup.order.count,
             pairNumber: min((setup.turnIndex / rosterCount) + 1, 2),
@@ -111,7 +111,7 @@ enum GameSetupPlacementModelBuilder {
                 return GameSetupPlacementModel.OrderEntry(
                     id: index,
                     displayName: player?.displayName
-                        ?? PlayerPseudonymResolver.displayName(for: playerID, in: state),
+                        ?? PlayerPseudonymResolver.tableName(for: playerID, in: state),
                     playerTint: player?.playerTint ?? GamePlayerTint(red: 0.58, green: 0.54, blue: 0.46),
                     isCurrent: index == setup.turnIndex,
                     isComplete: index < setup.turnIndex

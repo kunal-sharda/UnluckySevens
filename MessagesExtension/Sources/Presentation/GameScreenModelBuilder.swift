@@ -44,7 +44,7 @@ enum GameScreenModelBuilder {
         let state = context.selectedState
         let currentPlayer = state?.currentPlayer
         let currentPlayerDisplay = currentPlayer.map {
-            PlayerPseudonymResolver.displayName(for: $0, in: state)
+            PlayerPseudonymResolver.tableName(for: $0, in: state)
         } ?? "player"
         let winnerDisplay = state?.gameResult.map {
             joinedPlayerNames($0.winnerPlayers, in: state)
@@ -108,7 +108,7 @@ enum GameScreenModelBuilder {
 
             return GameOpponentSummary(
                 id: player,
-                displayName: PlayerPseudonymResolver.displayName(for: player, in: state),
+                displayName: PlayerPseudonymResolver.tableName(for: player, in: state),
                 playerTint: playerTint(for: player, roster: state.roster),
                 victoryPoints: victoryPoints[player] ?? 0,
                 handCount: handCounts[player] ?? 0,
@@ -176,7 +176,7 @@ enum GameScreenModelBuilder {
             if state.largestArmyOwner == player { awards.append("Largest Army") }
             return GameInfoPlayerSummary(
                 id: player,
-                displayName: PlayerPseudonymResolver.displayName(for: player, in: state),
+                displayName: PlayerPseudonymResolver.tableName(for: player, in: state),
                 playerTint: playerTint(for: player, roster: state.roster),
                 victoryPoints: victoryPoints(for: player, in: state),
                 resourceCardCount: resourceCounts[player] ?? 0,
@@ -288,7 +288,7 @@ enum GameScreenModelBuilder {
 
     private static func finalScoreSummary(for state: CoreGameStateV1) -> String {
         let scoreLine = state.roster
-            .map { "\(PlayerPseudonymResolver.displayName(for: $0, in: state)) \(victoryPoints(for: $0, in: state))" }
+            .map { "\(PlayerPseudonymResolver.tableName(for: $0, in: state)) \(victoryPoints(for: $0, in: state))" }
             .joined(separator: " | ")
         return "Final score: \(scoreLine)"
     }
@@ -298,7 +298,7 @@ enum GameScreenModelBuilder {
         in state: CoreGameStateV1?
     ) -> String {
         let names = players.map {
-            PlayerPseudonymResolver.displayName(for: $0, in: state)
+            PlayerPseudonymResolver.tableName(for: $0, in: state)
         }
         switch names.count {
         case 0:
@@ -337,7 +337,7 @@ enum GameScreenModelBuilder {
             return nil
         }
 
-        return "Last turn: \(PlayerPseudonymResolver.displayName(for: recap.actor, in: state)) \(parts.joined(separator: ", "))"
+        return "Last turn: \(PlayerPseudonymResolver.tableName(for: recap.actor, in: state)) \(parts.joined(separator: ", "))"
     }
 
     private static func actionLabel(_ action: AuditActionV1) -> String {

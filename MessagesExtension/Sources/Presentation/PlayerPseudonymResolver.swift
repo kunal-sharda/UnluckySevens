@@ -40,6 +40,17 @@ enum PlayerPseudonymResolver {
         )
     }
 
+    /// Distinguish duplicate public names without changing saved names or exposing IDs.
+    static func tableName(for playerID: String?, in state: CoreGameStateV1?) -> String {
+        let name = displayName(for: playerID, in: state)
+        guard let state, let playerID, let seat = state.roster.firstIndex(of: playerID) else { return name }
+        let peers = state.roster.filter { $0 != playerID }.map { displayName(for: $0, in: state) }
+        guard peers.contains(name) else { return name }
+        var result = name
+        repeat { result = "\(seat + 1) · " + result } while peers.contains(result)
+        return result
+    }
+
     static func displayNames(
         for gameID: String?,
         roster: [String],

@@ -231,6 +231,23 @@ final class GameBoardSceneTests: XCTestCase {
         XCTAssertEqual(road.boundingBox.height, 0, accuracy: 0.001)
     }
 
+    func testDifferentiatedTargetsUsePairedOutlinesAndSeparateSelection() throws {
+        let size = CGSize(width: 320, height: 240)
+        let scene = GameBoardScene(size: size)
+        let model = makeRenderModel()
+        for selected: GameBoardTarget? in [nil, .node(1), .tile(1), .edge(3)] {
+            let overlay = GameBoardOverlayModel(legalTileIDs: [1], legalNodeIDs: [1], legalEdgeIDs: [3],
+                                                anchorNodeID: nil, selectedTarget: selected)
+            for enabled in [false, true] {
+                scene.update(renderModel: model, referenceSize: size, viewportSize: size,
+                             overlayModel: overlay.differentiatingTargets(enabled))
+                let layer = try XCTUnwrap(overlayContentNode(in: scene)?.children.first)
+                XCTAssertEqual(layer.children.filter { $0.name == "target.outline" }.count, enabled ? 6 : 0)
+                XCTAssertEqual(layer.children.contains { $0.name == "target.selected" }, enabled && selected != nil)
+            }
+        }
+    }
+
     func testOverlayUpdatesDoNotRebuildBaseSceneTree() throws {
         let renderModel = makeRenderModel()
         let scene = GameBoardScene(size: CGSize(width: 320, height: 240))

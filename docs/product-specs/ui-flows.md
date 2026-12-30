@@ -296,6 +296,7 @@ The compact fresh-launch robber entrance replays on each fresh activation, subje
 - Quick strategy notes appear within relevant in-game help topics.
 - Settings contains Skip animations, Color Blind Mode, Tutorial pop-ups with subordinate individual-tip choices, read-only Standard/Balanced/10-point facts, Rules, Help and Privacy Policy. Its paper panel retains the invoking lobby/game beneath a restrained scrim. Help groups Game not updating? and Reliability Report; back navigation stays inside Settings.
 - Color Blind Mode starts off. Settings remembers the choice on this device across games and launches. Turning it on adds matching symbols to player tabs and their roads, settlements and cities on the live board. Turning it off restores the original presentation. Neither action changes the game or shared Messages images.
+- Color Blind Mode and iOS Differentiate Without Color each enable outlined legal targets and a checked selection. The iOS setting alone leaves owner symbols off. Matching player names use seat numbers during play. The live board describes public piece counts by player, including symbol names when enabled. Shared board and final messages include public ownership counts in the accessible description, independent of the sender’s settings.
 - Rules remains inside the same utility context.
 - Skip Animations is device-local and never enters canonical state, hashes, or transport.
 

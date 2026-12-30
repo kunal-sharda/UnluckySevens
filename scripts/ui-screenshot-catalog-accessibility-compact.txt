@@ -1,0 +1,2 @@
+testStandingsIdentityAndScoreFit|standings-stress|host
+testCaptureProductionLobbyAccessibilityLayout

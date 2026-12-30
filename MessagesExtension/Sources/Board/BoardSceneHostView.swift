@@ -89,11 +89,9 @@ struct BoardSceneHostView: UIViewRepresentable {
     func makeUIView(context: Context) -> SKView {
         let view = SKView(frame: .zero)
 #if DEBUG
-        view.isAccessibilityElement = true
         view.accessibilityIdentifier = bottomOcclusionHeight > 0
             ? "uls.tabletop.boardHost.occluded"
             : "uls.tabletop.boardHost"
-        view.accessibilityLabel = "Live game board host"
         view.accessibilityValue = boardHostDiagnosticValue(
             mountIdentity: context.coordinator.mountIdentity
         )
@@ -159,6 +157,9 @@ struct BoardSceneHostView: UIViewRepresentable {
     }
 
     private func configure(_ view: SKView) {
+        view.isAccessibilityElement = bottomOcclusionHeight <= 0
+        let description = renderModel.ownershipDescription
+        view.accessibilityLabel = description.isEmpty ? "Board. No pieces placed." : description
         view.allowsTransparency = false
         view.isOpaque = true
         view.clipsToBounds = true
@@ -341,8 +342,8 @@ struct BoardSceneHostView: UIViewRepresentable {
                 height: resolvedHeight
             )
             view.bringSubviewToFront(panelOcclusionView)
-#if DEBUG
             view.isAccessibilityElement = resolvedHeight <= 0
+#if DEBUG
             view.accessibilityElements = resolvedHeight > 0 ? [panelOcclusionView] : nil
 #endif
         }

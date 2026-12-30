@@ -238,6 +238,15 @@ final class TranscriptBubbleCopyTests: XCTestCase {
         XCTAssertTrue(ended.gameResult?.winnerPlayers.isEmpty == true)
     }
 
+    func testTradeNamesDistinguishSameNameRecipients() {
+        let state = makeTradeState(recipients: ["B", "C"], thirdName: "Maya")
+        let copy = TranscriptBubbleCopyBuilder.turnIntent(
+            .proposeTrade(give: ResourceHandV1(wheat: 2), receive: ResourceHandV1(ore: 1),
+                          recipients: ["B", "C"]), actor: "A", resultingState: state)
+        XCTAssertTrue(copy.accessibilityLabel.contains("2 · Maya:"), copy.accessibilityLabel)
+        XCTAssertTrue(copy.accessibilityLabel.contains("3 · Maya:"), copy.accessibilityLabel)
+    }
+
     func testLiveTradeToAllPlayersUsesSharedReceipt() {
         let state = makeTradeState(recipients: ["B", "C"])
 
@@ -446,6 +455,18 @@ final class TranscriptBubbleCopyTests: XCTestCase {
         ).rehashed()
     }
 
+    func testPublicBoardDescriptionDistinguishesDuplicateOwnersInTurnAndFinal() {
+        for final in [false, true] {
+            let state = makeTurnState(currentPlayer: "B", customNames: ["A": "葵", "B": "葵"],
+                                      phase: final ? .gameOver : .turn, winnerPlayer: final ? "A" : nil,
+                                      winningVictoryPoints: final ? 10 : 0, withPieces: true)
+            let copy = TranscriptBubbleCopyBuilder.turnIntent(.endTurn, actor: "A", resultingState: state)
+            XCTAssertTrue(copy.accessibilityLabel.contains("1 · 葵: 2 roads, 1 settlement."), copy.accessibilityLabel)
+            XCTAssertTrue(copy.accessibilityLabel.contains("2 · 葵: 1 city."), copy.accessibilityLabel)
+            XCTAssertFalse(copy.summary.contains("Board."))
+        }
+    }
+
     private func makeTurnState(
         currentPlayer: String,
         customNames: [String: String],
@@ -453,6 +474,7 @@ final class TranscriptBubbleCopyTests: XCTestCase {
         phase: PhaseV1 = .turn,
         winnerPlayer: String? = nil,
         winningVictoryPoints: Int = 0,
+        withPieces: Bool = false,
         turnState: TurnStateV1? = TurnStateV1(step: .needsRoll, lastRoll: nil)
     ) -> CoreGameStateV1 {
         return CoreGameStateV1(
@@ -470,6 +492,9 @@ final class TranscriptBubbleCopyTests: XCTestCase {
             resourcesByPlayer: Dictionary(uniqueKeysWithValues: roster.map { ($0, .zero) }),
             winnerPlayer: winnerPlayer,
             winningVictoryPoints: winningVictoryPoints,
+            settlementsByNode: withPieces ? [1: "A"] : [:],
+            citiesByNode: withPieces ? [9: "B"] : [:],
+            roadsByEdge: withPieces ? [2: "A", 3: "A"] : [:],
             boardRules: BoardRulesV1(strategy: .randomV1),
             board: StandardBoardGeneratorV1.generate(
                 boardSeed: SeedDeriver(masterSeed: 1).seed(for: .board),
@@ -503,7 +528,7 @@ final class TranscriptBubbleCopyTests: XCTestCase {
         ).rehashed()
     }
 
-    private func makeTradeState(recipients: [String], responses: [TradeResponseV1] = []) -> CoreGameStateV1 {
+    private func makeTradeState(recipients: [String], responses: [TradeResponseV1] = [], thirdName: String = "Theo") -> CoreGameStateV1 {
         let roster = ["A", "B", "C"]
         let base = CoreGameStateV1(
             gameId: "bubble-copy-trade",
@@ -515,7 +540,7 @@ final class TranscriptBubbleCopyTests: XCTestCase {
             playerDisplayNamesByPlayer: [
                 "A": "Avery",
                 "B": "Maya",
-                "C": "Theo",
+                "C": thirdName,
             ],
             phase: .turn,
             seed: 1,

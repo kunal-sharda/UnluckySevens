@@ -3,6 +3,14 @@ import SwiftUI
 import ULS_CoreGame
 
 struct GameShellView: View {
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
+    private var differentiateTargets: Bool {
+        #if DEBUG
+        if designPreviewID == "target-contrast" { return true }
+        #endif
+        return differentiateWithoutColor || preferences.colorBlindMode
+    }
+
     @State private var purchasedDevShowsGeneralGuidance = false
     @State private var selectedPlayerID: String?
     @State private var playerDetailsReturnToRoster = false
@@ -678,7 +686,7 @@ struct GameShellView: View {
                             BoardContainerView(
                                 model: boardModel,
                                 renderModel: screenModel.boardRenderModel?.withOwnerMarks(preferences.colorBlindMode),
-                                overlayModel: overlayModel,
+                                overlayModel: overlayModel.differentiatingTargets(differentiateTargets),
                                 interactionMode: boardInteractionMode,
                                 selectionText: visibleBoardSelectionText,
                                 hintBottomInset: boardHintBottomInset,

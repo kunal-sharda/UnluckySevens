@@ -8,6 +8,14 @@ struct GameBoardOverlayModel: Equatable {
     let selectedTarget: GameBoardTarget?
     var pendingEdgeIDs: [EdgeID] = []
 
+    var differentiatesTargets = false
+
+    func differentiatingTargets(_ enabled: Bool) -> Self {
+        var copy = self
+        copy.differentiatesTargets = enabled
+        return copy
+    }
+
     static let empty = GameBoardOverlayModel(
         legalTileIDs: [],
         legalNodeIDs: [],

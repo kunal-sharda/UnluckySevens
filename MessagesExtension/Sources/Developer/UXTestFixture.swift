@@ -125,6 +125,8 @@ enum UXTestFixtures {
         buildBowlAffordable,
         bottomRosterFourPlayers,
         ownershipPreview,
+        UXTestFixture(id: "target-contrast", title: "Target contrast", detail: "Non-color target cues",
+                      defaultActorID: host, state: ownershipPreview.state),
         longUsernamePlayers,
         standingsStress,
         cityAtSettlementLimit,
