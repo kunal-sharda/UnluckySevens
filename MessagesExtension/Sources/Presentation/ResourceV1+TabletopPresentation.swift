@@ -23,21 +23,6 @@ extension ResourceV1 {
         "mini_\(tabletopStampAssetName)"
     }
 
-    var tabletopIconSize: CGSize {
-        switch self {
-        case .wood, .wheat:
-            return CGSize(width: 20, height: 22)
-        case .brick:
-            return CGSize(width: 22, height: 21)
-        case .sheep:
-            return CGSize(width: 23, height: 21)
-        case .ore:
-            return CGSize(width: 22, height: 21)
-        case .desert:
-            return CGSize(width: 22, height: 22)
-        }
-    }
-
     var tabletopCardFill: Color {
         switch self {
         case .wood:
@@ -74,9 +59,5 @@ extension ResourceV1 {
 
     var tabletopEdge: Color {
         tabletopInk
-    }
-
-    var tabletopCountInk: Color {
-        GameTheme.ink
     }
 }

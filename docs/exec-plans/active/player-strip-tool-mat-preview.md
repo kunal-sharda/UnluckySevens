@@ -1,11 +1,14 @@
 # Player strip and collapsible tool mat preview
 
+> The [beta cleanup](beta-dead-code-audit.md) retired the unused mat view after the original rail was removed. Earlier captures document the prototype. The remaining playerToolMat flag controls layout only.
+
 ## Purpose and Outcome
 Owner requested the combined direction discussed in chat: player awareness and End turn at the top, the existing playable ocean unchanged, and a flat bottom tool mat that can tuck away while Hand or Build uses the recovered area. Continue the visual checkpoint from [grouped supply](grouped-build-supply-preview.md), not production integration.
 
 ## Execution Settings
-- Validation profile: `standard` (UI behavior/layout).
-- Delivery posture: `checkpointed` (owner judges the native composition).
+- Validation profile: `standard`
+- Delivery posture: `checkpointed`
+- Rationale: The owner judges layout and behavior through a native preview before integration.
 - Default-off DEBUG flag, canonical post-roll fixture, one iPhone route and three captures: tools stored, Hand open/mat tucked, Build open/mat tucked.
 - Exact proof: same board frame across states; native public player names/colors/current-player indicator; players route opens/closes; End relocated and opens existing confirmation/cancel without publication; at least 44pt targets for tools, mat handle, put-away, player strip and End; mat manual show/hide, Hand/Build open/put-away, original props restored; expanded action well receives recovered rail height. Source review proves canonical data/callbacks, board budgeting, flat styling and DEBUG opt-in. Trade keeps its existing chooser/return route and expanded mat in this first composition; no nested Trade redesign.
 - Initial attempt plus one diagnosed correction only. No extra screenshots beyond three per round, no broader device/phase/motion acceptance, no turn commit, no productionization or fresh final review before owner approval.
@@ -33,7 +36,7 @@ Owner selection of this combined composition is pending. Stop at the native comp
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
 | --- | --- | --- | --- |
-| constraint-auditor | no | not-applicable | Deferred until owner-approved integration |
+| constraint-auditor | yes | pending | Deferred until owner-approved integration |
 | product-ux | no | not-applicable | Owner is visual authority |
 <!-- fresh-review:end -->
 

@@ -592,10 +592,6 @@ public extension CoreGameStateV1 {
             roadCount <= 13
     }
 
-    private func resourceOrder(_ resource: ResourceV1) -> Int {
-        Self.tradeableResources.firstIndex(of: resource) ?? .max
-    }
-
     private func canAfford(hand: ResourceHandV1, cost: ResourceHandV1) -> Bool {
         hand.wood >= cost.wood &&
             hand.brick >= cost.brick &&

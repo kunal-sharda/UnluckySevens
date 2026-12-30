@@ -6,10 +6,6 @@ struct GameActionAvailability: Equatable {
     let canPlayDevCards: Bool
     let canEndTurn: Bool
 
-    var canUseDevCards: Bool {
-        canBuyDevCard || canPlayDevCards
-    }
-
     static let none = GameActionAvailability(
         canRoll: false,
         canBuild: false,

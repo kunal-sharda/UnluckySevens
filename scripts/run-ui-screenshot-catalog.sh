@@ -230,31 +230,14 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
   if [[ "${UI_SCREENSHOT_HOST_LAYOUT_PROBE:-0}" == "1" ]]; then
     /usr/libexec/PlistBuddy -c 'Add :uls.debug.hostLayoutProbe bool true' "$PREFERENCES_PATH"
   fi
-  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.devCardsPolishPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.referenceCopyPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.lobbyTabletopPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.utilityPaperPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-  if [[ "$TEST_NAME" == testTableReferenceCopyPreview ]]; then
-    /usr/libexec/PlistBuddy -c 'Add :uls.debug.referenceCopyPreview bool true' "$PREFERENCES_PATH"
-  fi
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.setupBuildChooser' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.groupedBuildSupply' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.buildBowl' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.playerActionRow' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.floatingRoster' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.playerSeats' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.sixPlayerRoster' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.cornerPlayerTabs' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.cornerSeatCount' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.cornerScoreBadge' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.cornerAvatarsOnly' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   # Approved-layout review uses the ordinary user preference, never design flags.
   if [[ "$TEST_NAME" == testApprovedTable* ]]; then
     /usr/libexec/PlistBuddy -c 'Delete :uls.tutorialPopupsEnabled' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
     /usr/libexec/PlistBuddy -c 'Add :uls.tutorialPopupsEnabled bool false' "$PREFERENCES_PATH"
   fi
   if [[ "$TEST_NAME" == testWoodCornerTabs* ]]; then
-    /usr/libexec/PlistBuddy -c 'Add :uls.debug.cornerPlayerTabs bool true' "$PREFERENCES_PATH"
     case "$TEST_NAME" in
       testWoodCornerTabsThreePlayers) CORNER_SEAT_COUNT=3 ;;
       testWoodCornerTabsFivePlayers) CORNER_SEAT_COUNT=5 ;;
@@ -263,21 +246,7 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
     esac
     /usr/libexec/PlistBuddy -c "Add :uls.debug.cornerSeatCount integer $CORNER_SEAT_COUNT" "$PREFERENCES_PATH"
   fi
-  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.playerDetails' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-  if [[ "$TEST_NAME" == testWoodCornerTabs* || "$TEST_NAME" == testCollapsibleOpponentRosterPreview || "$TEST_NAME" == testCompactPersonalScorePreview || "$TEST_NAME" == testPlayerDetailsPreview || "$TEST_NAME" == testFiveOpponentDetailsPreview ]]; then
-    /usr/libexec/PlistBuddy -c 'Add :uls.debug.playerDetails bool true' "$PREFERENCES_PATH"
-  fi
-  if [[ "$TEST_NAME" == testPlayerSeatsPreview || "$TEST_NAME" == testBottomRosterFourPlayersPreview || "$TEST_NAME" == testSixPlayerRosterCompactPreview || "$TEST_NAME" == testWoodCornerTabs* || "$TEST_NAME" == testCollapsibleOpponentRosterPreview || "$TEST_NAME" == testCompactPersonalScorePreview || "$TEST_NAME" == testPlayerDetailsPreview || "$TEST_NAME" == testFiveOpponentDetailsPreview ]]; then
-    /usr/libexec/PlistBuddy -c 'Add :uls.debug.playerSeats bool true' "$PREFERENCES_PATH"
-  fi
-  if [[ "$TEST_NAME" == testFloatingRosterPreview || "$TEST_NAME" == testPlayerSeatsPreview || "$TEST_NAME" == testBottomRosterFourPlayersPreview || "$TEST_NAME" == testSixPlayerRosterCompactPreview || "$TEST_NAME" == testWoodCornerTabs* || "$TEST_NAME" == testCollapsibleOpponentRosterPreview || "$TEST_NAME" == testCompactPersonalScorePreview || "$TEST_NAME" == testPlayerDetailsPreview || "$TEST_NAME" == testFiveOpponentDetailsPreview ]]; then
-    /usr/libexec/PlistBuddy -c 'Add :uls.debug.floatingRoster bool true' "$PREFERENCES_PATH"
-  fi
-  if [[ "$TEST_NAME" == testPlayerActionRowReferencePreview || "$TEST_NAME" == testFloatingRosterPreview || "$TEST_NAME" == testPlayerSeatsPreview || "$TEST_NAME" == testBottomRosterFourPlayersPreview || "$TEST_NAME" == testSixPlayerRosterCompactPreview || "$TEST_NAME" == testWoodCornerTabs* || "$TEST_NAME" == testCollapsibleOpponentRosterPreview || "$TEST_NAME" == testCompactPersonalScorePreview || "$TEST_NAME" == testPlayerDetailsPreview || "$TEST_NAME" == testFiveOpponentDetailsPreview ]]; then
-    /usr/libexec/PlistBuddy -c 'Add :uls.debug.playerActionRow bool true' "$PREFERENCES_PATH"
-  fi
   if [[ "$TEST_NAME" == testPersistentHandAvailableBuildPreview || "$TEST_NAME" == testPlayerActionRowReferencePreview || "$TEST_NAME" == testFloatingRosterPreview || "$TEST_NAME" == testPlayerSeatsPreview || "$TEST_NAME" == testBottomRosterFourPlayersPreview || "$TEST_NAME" == testSixPlayerRosterCompactPreview || "$TEST_NAME" == testWoodCornerTabs* || "$TEST_NAME" == testCollapsibleOpponentRosterPreview || "$TEST_NAME" == testCompactPersonalScorePreview || "$TEST_NAME" == testPlayerDetailsPreview || "$TEST_NAME" == testFiveOpponentDetailsPreview ]]; then
-    /usr/libexec/PlistBuddy -c 'Add :uls.debug.buildBowl bool true' "$PREFERENCES_PATH"
     /usr/libexec/PlistBuddy -c 'Delete :uls.tutorialPopupsEnabled' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
     /usr/libexec/PlistBuddy -c 'Add :uls.tutorialPopupsEnabled bool false' "$PREFERENCES_PATH"
   fi
@@ -287,9 +256,7 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
     /usr/libexec/PlistBuddy -c 'Delete :uls.tutorialPopupsEnabled' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
     /usr/libexec/PlistBuddy -c 'Add :uls.tutorialPopupsEnabled bool false' "$PREFERENCES_PATH"
   fi
-  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.sharedPropTray' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   if [[ "$TEST_NAME" == testSharedPropTrayPreview ]]; then
-    /usr/libexec/PlistBuddy -c 'Add :uls.debug.sharedPropTray bool true' "$PREFERENCES_PATH"
     /usr/libexec/PlistBuddy -c 'Delete :uls.tutorialPopupsEnabled' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
     /usr/libexec/PlistBuddy -c 'Add :uls.tutorialPopupsEnabled bool false' "$PREFERENCES_PATH"
   fi
@@ -301,14 +268,9 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
     /usr/libexec/PlistBuddy -c 'Delete :uls.tutorialPopupsEnabled' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
     /usr/libexec/PlistBuddy -c 'Add :uls.tutorialPopupsEnabled bool false' "$PREFERENCES_PATH"
   fi
-  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.buildSupplyVariant' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-  if [[ "$TEST_NAME" == testGroupedBuildSupplyPreview || "$TEST_NAME" == testBuildSupplyVariants* || "$TEST_NAME" == testBuildSupplyRackPreview ]]; then
-    /usr/libexec/PlistBuddy -c 'Add :uls.debug.groupedBuildSupply bool true' "$PREFERENCES_PATH"
+  if [[ "$TEST_NAME" == testGroupedBuildSupplyPreview || "$TEST_NAME" == testBuildSupplyRackPreview ]]; then
     /usr/libexec/PlistBuddy -c 'Delete :uls.tutorialPopupsEnabled' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
     /usr/libexec/PlistBuddy -c 'Add :uls.tutorialPopupsEnabled bool false' "$PREFERENCES_PATH"
-  fi
-  if [[ "$TEST_NAME" == testBuildSupplyRackPreview ]]; then
-    /usr/libexec/PlistBuddy -c 'Add :uls.debug.buildSupplyVariant integer 4' "$PREFERENCES_PATH"
   fi
   if [[ "$TEST_NAME" == testSetupBuildChooserPreview ]]; then
     /usr/libexec/PlistBuddy -c 'Add :uls.debug.setupBuildChooser bool true' "$PREFERENCES_PATH"

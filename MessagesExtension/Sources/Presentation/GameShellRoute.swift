@@ -47,21 +47,6 @@ enum GameShellRoute: Equatable {
     case endTurnConfirmation
     case gameInfo
 
-    var selectedDockKind: GameActionDockItem.Kind? {
-        switch self {
-        case .build:
-            return .build
-        case .devCards:
-            return .devCards
-        case .trade:
-            return .trade
-        case .endTurnConfirmation:
-            return .endTurn
-        case .none, .gameInfo:
-            return nil
-        }
-    }
-
     var tradeOverlayRoute: GameTradeOverlayRoute? {
         guard case let .trade(route) = self else {
             return nil

@@ -68,10 +68,6 @@ enum GameBoardTileArt {
         radius
     }
 
-    static func frameHexRadius(forTopologyRadius radius: CGFloat) -> CGFloat {
-        radius
-    }
-
     private static func stampScale(for resource: ResourceV1) -> CGFloat {
         switch resource {
         case .wood, .brick, .wheat:

@@ -43,29 +43,6 @@ enum GamePieceGeometry {
         return path
     }
 
-    static func structureCapPath(
-        kind: StructureKind,
-        radius: CGFloat
-    ) -> CGPath {
-        let adjustedRadius = max(radius, 8) * structureScale(for: kind)
-        let path = CGMutablePath()
-
-        switch kind {
-        case .settlement:
-            path.move(to: CGPoint(x: -adjustedRadius * 0.52, y: adjustedRadius * 0.04))
-            path.addLine(to: CGPoint(x: 0, y: adjustedRadius * 0.54))
-            path.addLine(to: CGPoint(x: adjustedRadius * 0.52, y: adjustedRadius * 0.04))
-            path.closeSubpath()
-        case .city:
-            path.move(to: CGPoint(x: -adjustedRadius * 0.78, y: adjustedRadius * 0.31))
-            path.addLine(to: CGPoint(x: -adjustedRadius * 0.45, y: adjustedRadius * 0.54))
-            path.addLine(to: CGPoint(x: -adjustedRadius * 0.12, y: adjustedRadius * 0.31))
-            path.closeSubpath()
-        }
-
-        return path
-    }
-
     static func structureScale(for kind: StructureKind) -> CGFloat {
         switch kind {
         case .settlement: return 1

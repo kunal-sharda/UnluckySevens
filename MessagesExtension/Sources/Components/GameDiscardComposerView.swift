@@ -2,7 +2,6 @@ import SwiftUI
 import ULS_CoreGame
 
 struct GameDiscardComposerView: View {
-    static let minimumSurfaceHeight: CGFloat = 132
 
     let panel: GameDiscardPanelModel?
     let fallbackMessage: String

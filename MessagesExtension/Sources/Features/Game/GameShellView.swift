@@ -28,7 +28,6 @@ struct GameShellView: View {
     @State private var automaticHelp = false
 
     #if DEBUG
-    @AppStorage("uls.debug.buildSupplyVariant") private var buildSupplyVariant = 0
     @AppStorage("uls.preview.tutorialPopupsEnabled") private var previewTutorialPopupsEnabled = true
     @State private var devTimingPreviewDismissed = false
     @State private var roadPreviewDraft = GameRoadBuildingPreviewDraft()
@@ -191,31 +190,6 @@ struct GameShellView: View {
     private var usesPieceChooserPreview: Bool {
         #if DEBUG
         viewModel.uxTestingIsActive && UserDefaults.standard.bool(forKey: "uls.debug.setupBuildChooser")
-        #else
-        false
-        #endif
-    }
-
-    private var usesGroupedBuildSupplyPreview: Bool {
-        #if DEBUG
-        viewModel.uxTestingIsActive && UserDefaults.standard.bool(forKey: "uls.debug.groupedBuildSupply")
-        #else
-        false
-        #endif
-    }
-
-    private var activeBuildSupplyVariant: Int {
-        #if DEBUG
-        usesGroupedBuildSupplyPreview ? buildSupplyVariant : 0
-        #else
-        0
-        #endif
-    }
-
-    private var usesSharedPropTrayPreview: Bool {
-        #if DEBUG
-        viewModel.uxTestingIsActive && viewModel.isNormalPostRollActiveTurn
-            && UserDefaults.standard.bool(forKey: "uls.debug.sharedPropTray")
         #else
         false
         #endif
@@ -1841,60 +1815,6 @@ struct GameShellView: View {
         )
     }
 
-    private func tabletopCommandTitle(
-        mode: GameMode,
-        statusLine: GameShellStatusLine,
-        overlayModel: GameBoardOverlayModel
-    ) -> String {
-        switch mode {
-        case .setup:
-            if !overlayModel.legalNodeIDs.isEmpty {
-                return "Place settlement"
-            }
-            if !overlayModel.legalEdgeIDs.isEmpty {
-                return "Place road"
-            }
-            return "Finish setup"
-        case .buildRoad, .devCardRoadBuildingFirst, .devCardRoadBuildingSecond:
-            return "Place road"
-        case .buildSettlement:
-            return "Place settlement"
-        case .buildCity:
-            return "Upgrade city"
-        case .robberMove, .devCardKnightMove:
-            return "Move robber"
-        case .robberVictim, .devCardKnightVictim:
-            return "Choose player"
-        case .discard:
-            return "Discard cards"
-        case .trade:
-            return "Trade cards"
-        case .playDevCard,
-             .devCardMonopoly,
-             .devCardYearOfPlenty:
-            return "Choose a Dev Card"
-        case .idle:
-            return statusLine.title
-        }
-    }
-
-    private func tabletopProgressIndex(
-        mode: GameMode,
-        overlayModel: GameBoardOverlayModel
-    ) -> Int? {
-        guard mode == .setup else {
-            return nil
-        }
-
-        if !overlayModel.legalNodeIDs.isEmpty {
-            return 0
-        }
-        if !overlayModel.legalEdgeIDs.isEmpty {
-            return 1
-        }
-        return 2
-    }
-
     private func resolvedBoardHintText(
         mode: GameMode,
         overlayModel: GameBoardOverlayModel
@@ -2600,21 +2520,6 @@ struct GameShellView: View {
         clearBoardSelection()
     }
 
-    private func handleCancelBoardCommit(
-        isNormalPostRollTurn: Bool,
-        mode: GameMode
-    ) {
-        clearBoardSelection()
-        guard isNormalPostRollTurn, mode.buildShelfKind != nil else {
-            return
-        }
-
-        currentMode = .idle
-        shellRoute = .build
-        devCardDraft = nil
-        isHandOpen = false
-    }
-
     private func synchronizeHandTrayVisibility(for mode: GameMode) {
         guard mode.prefersCollapsedHandTray else {
             return
@@ -2986,11 +2891,5 @@ private extension GameMode {
         default:
             return false
         }
-    }
-}
-
-private extension ResourceHandV1 {
-    var isZero: Bool {
-        wood == 0 && brick == 0 && sheep == 0 && wheat == 0 && ore == 0
     }
 }

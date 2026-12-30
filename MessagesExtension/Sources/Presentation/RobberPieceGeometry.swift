@@ -122,38 +122,3 @@ enum RobberPieceGeometry {
         return path
     }()
 }
-
-enum RobberPieceDrawing {
-    static func draw(center: CGPoint, height: CGFloat, in context: CGContext) {
-        let paths = RobberPieceGeometry.paths(center: center, height: height)
-
-        context.saveGState()
-        context.setFillColor(RobberPieceGeometry.pieceColor.cgColor)
-        [paths.base, paths.body, paths.head].forEach {
-            context.addPath($0)
-            context.fillPath()
-        }
-
-        context.setFillColor(RobberPieceGeometry.maskColor.cgColor)
-        context.addPath(paths.mask)
-        context.fillPath()
-
-        context.setStrokeColor(RobberPieceGeometry.maskContourColor.cgColor)
-        context.setLineWidth(max(height * 0.006, 0.8))
-        context.setLineCap(.round)
-        context.addPath(paths.maskContour)
-        context.strokePath()
-
-        context.setFillColor(RobberPieceGeometry.pieceColor.cgColor)
-        context.addPath(paths.eyes)
-        context.fillPath()
-
-        context.setStrokeColor(RobberPieceGeometry.sevenColor.cgColor)
-        context.setLineWidth(paths.sevenLineWidth)
-        context.setLineCap(.square)
-        context.setLineJoin(.miter)
-        context.addPath(paths.seven)
-        context.strokePath()
-        context.restoreGState()
-    }
-}

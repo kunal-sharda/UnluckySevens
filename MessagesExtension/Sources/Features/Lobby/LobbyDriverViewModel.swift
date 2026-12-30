@@ -484,18 +484,6 @@ final class LobbyDriverViewModel: ObservableObject {
         MessagesRootRoute.resolve(phase: selectedState?.phase)
     }
 
-    var hasRecoveredGames: Bool {
-        !recoveredGames.isEmpty
-    }
-
-    var activeRecoveredGames: [ActiveGameRecoverySummary] {
-        recoveredGames.filter { !$0.isFinished }
-    }
-
-    var finishedRecoveredGames: [ActiveGameRecoverySummary] {
-        recoveredGames.filter(\.isFinished)
-    }
-
     var playerRecordModel: PlayerRecordModel {
         #if DEBUG
         let participantIDs = uxTestingIsActive
@@ -748,10 +736,6 @@ final class LobbyDriverViewModel: ObservableObject {
             || state.canInitiateMaritimeTrade(for: actor)
     }
 
-    var hasActiveContext: Bool {
-        selectedState != nil
-    }
-
     var isNormalPostRollActiveTurn: Bool {
         guard
             let state = selectedState,
@@ -976,30 +960,6 @@ final class LobbyDriverViewModel: ObservableObject {
 
     var shouldMaintainSelectionWatch: Bool {
         activeConversation?.selectedMessage != nil || currentGameId() != nil
-    }
-
-    func disabledReason(requiresCurrentPlayer: Bool, isEnabled: Bool) -> String {
-        if isEnabled {
-            return ""
-        }
-        guard let state = selectedState else {
-            return "No Active Context — tap a STATE bubble."
-        }
-        guard let actor = localActorIdentifier() else {
-            return "This device has not joined the selected game."
-        }
-        if requiresCurrentPlayer, actor != state.currentPlayer {
-            return "Only current player can do this."
-        }
-        if state.phase == .gameOver {
-            return "Game is over."
-        }
-        return "Not legal in current phase/step."
-    }
-
-    func setBoardStrategy(_ strategy: BoardGenStrategyV1) {
-        boardStrategy = strategy
-        userDefaults.set(strategy.rawValue, forKey: boardStrategyKey)
     }
 
     @discardableResult
@@ -3172,11 +3132,6 @@ final class LobbyDriverViewModel: ObservableObject {
 
     private func currentGameId() -> String? {
         selectedState?.gameId
-    }
-
-    private func rememberObservedJoiner(_ joiner: String, for gameId: String) {
-        gameLedgerStore.recordJoin(actor: joiner, gameId: gameId)
-        refreshRecoveredGames()
     }
 
     @discardableResult

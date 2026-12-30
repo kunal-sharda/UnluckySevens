@@ -31,7 +31,7 @@ User is the visual authority. Stop after presenting the comparison. No productio
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
 | --- | --- | --- | --- |
-| constraint-auditor | no | not-applicable | Deferred until owner-approved integration |
+| constraint-auditor | yes | pending | Deferred until owner-approved integration |
 | product-ux | no | not-applicable | User owns this visual checkpoint |
 <!-- fresh-review:end -->
 

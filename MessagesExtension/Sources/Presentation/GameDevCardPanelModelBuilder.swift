@@ -502,10 +502,6 @@ enum GameDevCardPanelModelBuilder {
         .filter { $0.count > 0 }
     }
 
-    private static func victoryPointCount(in counts: [GameDevCardCount]) -> Int {
-        counts.first(where: { $0.title == "Victory Point" })?.count ?? 0
-    }
-
     private static func count(for title: String, in counts: [GameDevCardCount]) -> Int {
         counts.first(where: { $0.title == title })?.count ?? 0
     }

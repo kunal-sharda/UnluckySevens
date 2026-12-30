@@ -14,10 +14,6 @@ struct BoardContainerView: View {
     let onInteractionChanged: ((Bool) -> Void)?
     let onTargetTap: ((GameBoardTarget, Int) -> Void)?
 
-    private var shouldShowBoardHeader: Bool {
-        renderModel != nil || !model.subtitle.isEmpty
-    }
-
     private var boardHintText: String? {
         guard renderModel != nil else {
             return nil
@@ -162,39 +158,6 @@ struct BoardContainerView: View {
         default:
             return true
         }
-    }
-
-    private var boardHeader: some View {
-        HStack(spacing: 8) {
-            Label("Board", systemImage: "hexagon")
-                .font(GameTheme.headingFont)
-                .foregroundStyle(GameTheme.ink)
-
-            if interactionMode != .idle && model.title != "Board" {
-                Text(model.title)
-                    .font(GameTheme.metaFont.weight(.semibold))
-                    .foregroundStyle(GameTheme.accent)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(GameTheme.surface.opacity(0.88))
-                    .clipShape(Capsule())
-            } else if renderModel == nil, !model.subtitle.isEmpty {
-                Text(model.subtitle)
-                    .font(GameTheme.metaFont)
-                    .foregroundStyle(GameTheme.mutedInk)
-                    .lineLimit(2)
-            }
-
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, renderModel == nil ? 10 : 8)
-        .background(GameTheme.surface.opacity(renderModel == nil ? 0.70 : 0.82))
-        .overlay(
-            RoundedRectangle(cornerRadius: GameTheme.mediumRadius)
-                .stroke(GameTheme.outline.opacity(0.10), lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: GameTheme.mediumRadius))
     }
 
     private var placeholderCopy: some View {

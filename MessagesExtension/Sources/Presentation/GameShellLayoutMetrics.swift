@@ -86,7 +86,6 @@ struct GamePhysicalTurnLayout: Equatable {
     static let publicObjectGap: CGFloat = 28
     static let publicLabelGap: CGFloat = 8
     static let publicBankCardGap: CGFloat = 2
-    static let endOutcomeColumnMaxWidth: CGFloat = 150
     static let accessibilityEndTopBarHeight: CGFloat = 88
 
     // The authored port ring sits just above the SpriteKit host's geometric
@@ -158,7 +157,6 @@ struct GameShellLayoutMetrics: Equatable {
     static let padWidthThreshold: CGFloat = 700
     static let minimumUtilityShelfContentHeight: CGFloat = 68
     static let minimumBoardHeightForUtilityShelf: CGFloat = 280
-    static let minimumUtilityShelfScrollHeight: CGFloat = 150
     static let phoneNormalTurnActionWellHeight: CGFloat = 184
     static let padNormalTurnActionWellHeight: CGFloat = 220
 
