@@ -1,1 +1,2 @@
 testOwnershipCuePreview|ownership-preview|host
+testUtilitySettingsIntegration|lobby-ready|host

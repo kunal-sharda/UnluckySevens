@@ -7,6 +7,7 @@ final class AppPreferences {
     static let tutorialOptInHandledKey = "uls.tutorialOptInHandled"
     static let tutorialPopupsKey = "uls.tutorialPopupsEnabled"
     static let disabledTutorialTipsKey = "uls.disabledTutorialTips"
+    static let colorBlindModeKey = "uls.colorBlindMode"
     static let skipAnimationsKey = "uls.skipAnimations"
     static let learnedDevCardKindsKey = "uls.learnedDevCardKinds"
     static let devCardGeneralIntroSeenKey = "uls.devCardGeneralIntroSeen"
@@ -62,6 +63,10 @@ final class AppPreferences {
     }
 
     private let userDefaults: UserDefaults
+
+    var colorBlindMode: Bool {
+        didSet { userDefaults.set(colorBlindMode, forKey: Self.colorBlindModeKey) }
+    }
 
     var skipsAnimations: Bool {
         didSet {
@@ -136,6 +141,7 @@ final class AppPreferences {
         if handled {
             userDefaults.set(true, forKey: Self.tutorialOptInHandledKey)
         }
+        colorBlindMode = userDefaults.bool(forKey: Self.colorBlindModeKey)
         skipsAnimations = userDefaults.bool(forKey: Self.skipAnimationsKey)
     }
 }

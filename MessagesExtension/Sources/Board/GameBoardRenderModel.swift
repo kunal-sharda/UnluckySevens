@@ -37,4 +37,12 @@ struct GameBoardRenderModel: Equatable {
     let ports: [GameBoardPortRenderModel]
     let structures: [GameBoardStructureRenderModel]
     let roads: [GameBoardRoadRenderModel]
+    private(set) var showsOwnerMarks = false
+
+    /// Apply local preferences only at the live table, never to shared snapshots.
+    func withOwnerMarks(_ enabled: Bool) -> Self {
+        var model = self
+        model.showsOwnerMarks = enabled
+        return model
+    }
 }

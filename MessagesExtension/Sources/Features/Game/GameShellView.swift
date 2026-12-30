@@ -677,7 +677,7 @@ struct GameShellView: View {
 
                             BoardContainerView(
                                 model: boardModel,
-                                renderModel: screenModel.boardRenderModel,
+                                renderModel: screenModel.boardRenderModel?.withOwnerMarks(preferences.colorBlindMode),
                                 overlayModel: overlayModel,
                                 interactionMode: boardInteractionMode,
                                 selectionText: visibleBoardSelectionText,
@@ -710,7 +710,8 @@ struct GameShellView: View {
                             .clipShape(RoundedRectangle(cornerRadius: GameTheme.largeRadius + 8))
                             .overlay(alignment: .bottom) {
                                 GameCornerPlayerTabsView(players: screenModel.gameInfo.players,
-                                    hiddenPoints: localHiddenPoints, fixtureSeatCount: cornerFixtureSeatCount, onSelect: { openPlayerDetails($0) })
+                                    hiddenPoints: localHiddenPoints, showsOwnerMarks: preferences.colorBlindMode,
+                                    fixtureSeatCount: cornerFixtureSeatCount, onSelect: { openPlayerDetails($0) })
                             }
                             .overlay {
                                 if usesAvailableBuildChooser, shellRoute == .build, resolvedMode == .idle {

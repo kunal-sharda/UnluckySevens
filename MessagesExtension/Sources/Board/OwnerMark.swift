@@ -1,4 +1,3 @@
-#if DEBUG
 import SwiftUI
 
 /// Match by public roster position even when names coincide or the local tab moves.
@@ -37,4 +36,3 @@ struct OwnerMark: Shape {
         }
     }
 }
-#endif

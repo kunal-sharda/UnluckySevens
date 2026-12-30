@@ -6,6 +6,29 @@ import XCTest
 @testable import MessagesExtensionSupport
 
 final class GameBoardSceneTests: XCTestCase {
+    @MainActor
+    func testOwnerMarksInvalidateOnlyLocalPiecePresentation() {
+        let size = CGSize(width: 390, height: 390)
+        let scene = GameBoardScene(size: size)
+        let base = makeRenderModel()
+        func marks(_ model: GameBoardRenderModel) -> [String] {
+            scene.updateBase(renderModel: model, referenceSize: size, viewportSize: size)
+            var names: [String] = []
+            scene.enumerateChildNodes(withName: "//ownerMark.*") { node, _ in
+                if let name = node.name { names.append(name) }
+            }
+            return names.sorted()
+        }
+        XCTAssertFalse(base.showsOwnerMarks)
+        XCTAssertTrue(marks(base).isEmpty)
+        let enabled = base.withOwnerMarks(true)
+        let expected = ["ownerMark.circle", "ownerMark.circle", "ownerMark.triangle"]
+        XCTAssertEqual(marks(enabled), expected)
+        XCTAssertEqual(marks(enabled), expected)
+        XCTAssertTrue(marks(base).isEmpty)
+        XCTAssertNil(OwnerMark(owner: "missing", order: base.playerOrder))
+    }
+
     func testFlatWaterIsProductionOceanDefault() {
         XCTAssertEqual(GameBoardOceanStyle.productionDefault, .flat)
     }

@@ -2770,12 +2770,31 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         assertLaunchFixtureLoaded(title: "Ownership cues")
         hideUXLabChromeWithoutChangingFixture()
         let initial = gameplayActionEvidenceValue()
-        for id in ["host", "alice", "ben", "jules"] {
-            let seat = turnElement(identifier: "uls.preview.cornerSeat." + id, labels: [])
-            XCTAssertTrue(waitForHittable(seat, timeout: 5))
+        let host = turnElement(identifier: "uls.tabletop.boardHost", labels: [])
+        let mount = boardMountIdentity(of: host)
+        func verifyMarks(_ enabled: Bool) {
+            for (id, symbol) in zip(["host", "alice", "ben", "jules"], ["circle", "triangle", "square", "cross"]) {
+                let seat = turnElement(identifier: "uls.preview.cornerSeat." + id, labels: [])
+                XCTAssertTrue(waitForHittable(seat, timeout: 5))
+                XCTAssertEqual((seat.value as? String)?.contains(symbol + " pieces"), enabled)
+            }
+            XCTAssertEqual(boardMountIdentity(of: host), mount)
+            XCTAssertEqual(gameplayActionEvidenceValue(), initial)
         }
-        attachScreenshot(named: "Ownership cues - Four seats")
-        XCTAssertEqual(gameplayActionEvidenceValue(), initial)
+        verifyMarks(false)
+        for enabled in [true, false] {
+            messages.buttons["Settings"].firstMatch.tap()
+            let mode = messages.switches["uls.settings.colorBlindMode"].firstMatch
+            XCTAssertTrue(waitForHittable(mode, timeout: 5))
+            XCTAssertEqual(mode.value as? String, enabled ? "0" : "1")
+            mode.tap()
+            XCTAssertEqual(mode.value as? String, enabled ? "1" : "0")
+            if enabled { attachScreenshot(named: "Color Blind Mode in Settings") }
+            messages.buttons["Done"].firstMatch.tap()
+            XCTAssertTrue(mode.waitForNonExistence(timeout: 5))
+            verifyMarks(enabled)
+            attachScreenshot(named: enabled ? "Symbols enabled" : "Symbols disabled")
+        }
     }
 
     func testPlayerDetailsProductionRoster() throws {

@@ -21,6 +21,16 @@ final class AppPreferencesTests: XCTestCase {
         super.tearDown()
     }
 
+    func testColorBlindModeIsOffByDefaultAndPersistsBothChoices() {
+        let prefs = AppPreferences(userDefaults: userDefaults)
+        XCTAssertFalse(prefs.colorBlindMode)
+        prefs.colorBlindMode = true
+        let reopened = AppPreferences(userDefaults: userDefaults)
+        XCTAssertTrue(reopened.colorBlindMode)
+        reopened.colorBlindMode = false
+        XCTAssertFalse(AppPreferences(userDefaults: userDefaults).colorBlindMode)
+    }
+
     func testContextualLessonsAreOncePerLearnerAndReadHelpSuppressesAutomaticTeaching() {
         let prefs = AppPreferences(userDefaults: userDefaults)
         let topics: [GameTutorialTip] = [.firstSettlement, .secondSettlement, .discard, .moveRobber, .devPurchase]

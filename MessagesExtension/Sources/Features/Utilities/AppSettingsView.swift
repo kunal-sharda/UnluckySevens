@@ -88,7 +88,7 @@ struct AppSettingsView: View {
     private var sheetHeight: CGFloat {
         if dynamicTypeSize.isAccessibilitySize { return 620 }
         return switch path.last {
-        case nil: onGameInformation == nil ? 544 : 592
+        case nil: onGameInformation == nil ? 594 : 642
         case .help: 232
         case .gameUpdateHelp: canResendUpdate ? 196 : 236
         case .rules, .tutorialTips, .reliability: 620
@@ -99,6 +99,12 @@ struct AppSettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 skipAnimationsRow
+                Toggle("Color Blind Mode", isOn: $preferences.colorBlindMode)
+                    .font(GameTheme.bodyFont)
+                    .foregroundStyle(foreground)
+                    .frame(minHeight: 50)
+                    .accessibilityHint("Adds matching symbols to players and their roads, settlements and cities on this device.")
+                    .accessibilityIdentifier("uls.settings.colorBlindMode")
                 Toggle("Tutorial pop-ups", isOn: $preferences.tutorialPopupsEnabled)
                     .font(GameTheme.bodyFont)
                     .foregroundStyle(foreground)

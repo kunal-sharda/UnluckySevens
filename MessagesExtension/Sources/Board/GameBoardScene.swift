@@ -144,7 +144,8 @@ final class GameBoardScene: SKScene {
             referenceSize: referenceSize,
             topology: renderModel.topology,
             roads: renderModel.roads,
-            playerOrder: renderModel.playerOrder
+            playerOrder: renderModel.playerOrder,
+            showsOwnerMarks: renderModel.showsOwnerMarks
         )
         if cachedRoadKey != roadKey {
             cachedRoadKey = roadKey
@@ -155,7 +156,8 @@ final class GameBoardScene: SKScene {
                         road: road,
                         layout: layout,
                         topology: renderModel.topology,
-                        playerOrder: renderModel.playerOrder
+                        playerOrder: renderModel.playerOrder,
+                        showsOwnerMarks: renderModel.showsOwnerMarks
                     )
                 )
             }
@@ -168,7 +170,8 @@ final class GameBoardScene: SKScene {
         let structureKey = StructureLayerKey(
             referenceSize: referenceSize,
             structures: renderModel.structures,
-            playerOrder: renderModel.playerOrder
+            playerOrder: renderModel.playerOrder,
+            showsOwnerMarks: renderModel.showsOwnerMarks
         )
         if cachedStructureKey != structureKey {
             cachedStructureKey = structureKey
@@ -178,7 +181,8 @@ final class GameBoardScene: SKScene {
                     makeStructureNode(
                         structure: structure,
                         layout: layout,
-                        playerOrder: renderModel.playerOrder
+                        playerOrder: renderModel.playerOrder,
+                        showsOwnerMarks: renderModel.showsOwnerMarks
                     )
                 )
             }
@@ -669,7 +673,8 @@ final class GameBoardScene: SKScene {
         road: GameBoardRoadRenderModel,
         layout: GameBoardLayout,
         topology: BoardGraphV1,
-        playerOrder: [String]
+        playerOrder: [String],
+        showsOwnerMarks: Bool
     ) -> SKNode {
         let edgeLine = layout.edgeLine(for: road.edgeID, topology: topology)
         let path = CGMutablePath()
@@ -679,11 +684,11 @@ final class GameBoardScene: SKScene {
                                   playerOrder: playerOrder, cap: .round)
         node.name = "road.\(road.edgeID)"
         node.zPosition = 50
-        #if DEBUG
-        let middle = CGPoint(x: (edgeLine.start.x + edgeLine.end.x) / 2,
-                             y: (edgeLine.start.y + edgeLine.end.y) / 2)
-        addOwnerMark(to: node, at: scenePoint(for: middle), owner: road.owner, order: playerOrder)
-        #endif
+        if showsOwnerMarks {
+            let middle = CGPoint(x: (edgeLine.start.x + edgeLine.end.x) / 2,
+                                 y: (edgeLine.start.y + edgeLine.end.y) / 2)
+            addOwnerMark(to: node, at: scenePoint(for: middle), owner: road.owner, order: playerOrder)
+        }
         return node
     }
 
@@ -753,7 +758,8 @@ final class GameBoardScene: SKScene {
     private func makeStructureNode(
         structure: GameBoardStructureRenderModel,
         layout: GameBoardLayout,
-        playerOrder: [String]
+        playerOrder: [String],
+        showsOwnerMarks: Bool
     ) -> SKNode {
         let node = SKNode()
         node.position = scenePoint(for: layout.nodePoint(for: structure.nodeID))
@@ -771,16 +777,16 @@ final class GameBoardScene: SKScene {
         fill.lineWidth = 2.2
         node.addChild(fill)
 
-        #if DEBUG
-        addOwnerMark(to: node, at: .zero, owner: structure.owner, order: playerOrder)
-        #endif
+        if showsOwnerMarks {
+            addOwnerMark(to: node, at: .zero, owner: structure.owner, order: playerOrder)
+        }
         return node
     }
 
-    #if DEBUG
     private func addOwnerMark(to node: SKNode, at point: CGPoint, owner: String, order: [String]) {
-        guard UXTestFixtures.showsOwnershipPreview, let mark = OwnerMark(owner: owner, order: order) else { return }
+        guard let mark = OwnerMark(owner: owner, order: order) else { return }
         let glyph = SKShapeNode(path: mark.path(in: CGRect(x: -4, y: -4, width: 8, height: 8)).cgPath)
+        glyph.name = "ownerMark." + mark.name
         glyph.position = point
         glyph.yScale = -1
         glyph.zPosition = 2
@@ -790,7 +796,6 @@ final class GameBoardScene: SKScene {
         glyph.lineJoin = .round
         node.addChild(glyph)
     }
-    #endif
 
     private func makeOverlayNode(
         overlayModel: GameBoardOverlayModel,
@@ -1162,12 +1167,14 @@ final class GameBoardScene: SKScene {
         let topology: BoardGraphV1
         let roads: [GameBoardRoadRenderModel]
         let playerOrder: [String]
+        let showsOwnerMarks: Bool
     }
 
     private struct StructureLayerKey: Equatable {
         let referenceSize: CGSize
         let structures: [GameBoardStructureRenderModel]
         let playerOrder: [String]
+        let showsOwnerMarks: Bool
     }
 
     private struct OverlayLayerKey: Equatable {

@@ -1,5 +1,4 @@
 #if DEBUG
-import Foundation
 import ULS_CoreGame
 
 /// Game-agnostic metadata for a DEBUG UX fixture.
@@ -529,10 +528,6 @@ enum UXTestFixtures {
             turnState: TurnStateV1(step: .afterRoll, lastRoll: DiceRollV1(d1: 3, d2: 5))
         )
     )
-
-    static var showsOwnershipPreview: Bool {
-        UserDefaults.standard.string(forKey: launchFixtureIDDefaultsKey) == "ownership-preview"
-    }
 
     private static let ownershipPreview: UXTestFixture = {
         let owners = [host, alice, ben, "jules"]
