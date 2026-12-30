@@ -10,6 +10,8 @@ struct AppSettingsView: View {
     }
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var rowsHeight: CGFloat = 0
+    @State private var titleHeight: CGFloat = 52
     @State private var path: [Destination] = []
     @Bindable var preferences: AppPreferences
     let summary: GameSettingsSummary
@@ -21,6 +23,8 @@ struct AppSettingsView: View {
     var reliabilityStorageUnavailable: () -> Bool = { false }
     var onGameInformation: (() -> Void)? = nil
     var showsTutorialPopupPreviewSetting = false
+    var panelCenterOffset: CGSize = .zero
+    private let rowInset: CGFloat = 20
     #if DEBUG
     @AppStorage("uls.preview.tutorialPopupsEnabled") private var previewTutorialPopupsEnabled = true
     #endif
@@ -37,6 +41,7 @@ struct AppSettingsView: View {
             NavigationStack(path: $path) {
                 VStack(spacing: 0) {
                     titleBar
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { titleHeight = $0 }
 
                     settingsContent
                 }
@@ -80,6 +85,9 @@ struct AppSettingsView: View {
             .clipShape(RoundedRectangle(cornerRadius: GameTheme.mediumRadius))
             .shadow(color: .black.opacity(0.28), radius: 10, y: 6)
             .padding(16)
+            // Move only the panel. Keep the dimming layer and the table stationary.
+            .offset(x: min(16, max(-16, panelCenterOffset.width)),
+                    y: min(16, max(-16, panelCenterOffset.height)))
         }
         .tint(UtilityStyle.accent)
         .accessibilityIdentifier("uls.settings.surface")
@@ -88,7 +96,7 @@ struct AppSettingsView: View {
     private var sheetHeight: CGFloat {
         if dynamicTypeSize.isAccessibilitySize { return 620 }
         return switch path.last {
-        case nil: onGameInformation == nil ? 594 : 642
+        case nil: rowsHeight > 0 ? ceil(titleHeight + rowsHeight) : 642
         case .help: 232
         case .gameUpdateHelp: canResendUpdate ? 196 : 236
         case .rules, .tutorialTips, .reliability: 620
@@ -155,8 +163,9 @@ struct AppSettingsView: View {
                 .accessibilityIdentifier("uls.settings.help")
                 privacyPolicyRow
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 16)
+            .padding(.horizontal, rowInset)
+            .padding(.bottom, 6)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowsHeight = $0 }
         }
         .buttonStyle(.plain)
     }
@@ -207,9 +216,9 @@ struct AppSettingsView: View {
             Button("Done", action: onDismiss)
                 .font(GameTheme.bodyFont.bold())
                 .foregroundStyle(UtilityStyle.accent)
-                .frame(minWidth: 44, minHeight: 44)
+                .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, rowInset)
         .frame(minHeight: 52)
         .background(UtilityStyle.paper)
     }

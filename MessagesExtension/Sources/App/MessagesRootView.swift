@@ -38,12 +38,12 @@ struct MessagesRootView: View {
         // Keep the host-facing layout flexible. A fixed-size root is otherwise
         // centered when Messages temporarily proposes less space during transitions.
         GeometryReader { geometry in
-            rootContent
+            rootContent(rootInsets: geometry.safeAreaInsets)
                 .frame(width: geometry.size.width, height: geometry.size.height, alignment: .topLeading)
         }
     }
 
-    private var rootContent: some View {
+    private func rootContent(rootInsets: EdgeInsets) -> some View {
         ZStack(alignment: .topLeading) {
             if let hostLayout = hostLayoutStore.snapshot {
                 #if DEBUG
@@ -168,7 +168,14 @@ struct MessagesRootView: View {
                                     && utilityRoute != .inspectionSettings
                                     && viewModel.gameplayShellProjection.gameScreenModel.endScreen == nil
                                     ? showGameInformation : nil,
-                                showsTutorialPopupPreviewSetting: showsTutorialPopupPreviewSetting
+                                showsTutorialPopupPreviewSetting: showsTutorialPopupPreviewSetting,
+                                // The canvas starts inside both the hosting view and the game insets.
+                                panelCenterOffset: CGSize(
+                                    width: hostLayout.boundsSize.width / 2 - rootInsets.leading
+                                        - hostLayout.safeAreaInsets.leading - hostLayout.usableSize.width / 2,
+                                    height: hostLayout.boundsSize.height / 2 - rootInsets.top
+                                        - hostLayout.safeAreaInsets.top - hostLayout.usableSize.height / 2
+                                )
                             )
                             .transition(.opacity)
                             .zIndex(20)
