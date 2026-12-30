@@ -8,6 +8,11 @@ struct GameBoardOverlayModel: Equatable {
     let selectedTarget: GameBoardTarget?
     var pendingEdgeIDs: [EdgeID] = []
 
+    #if DEBUG
+    // Read-only replay emphasis, never a selectable target.
+    var replayHighlights: [GameBoardTarget] = []
+    #endif
+
     var differentiatesTargets = false
 
     func differentiatingTargets(_ enabled: Bool) -> Self {

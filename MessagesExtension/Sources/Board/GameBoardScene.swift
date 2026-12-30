@@ -804,6 +804,30 @@ final class GameBoardScene: SKScene {
     ) -> SKNode {
         let node = SKNode()
         node.zPosition = 90
+        #if DEBUG
+        for highlight in overlayModel.replayHighlights {
+            let point: CGPoint
+            switch highlight {
+            case .tile(let id): point = layout.tileCenter(for: id)
+            case .node(let id): point = layout.nodePoint(for: id)
+            case .edge(let id): point = layout.edgeMidpoint(for: id, topology: topology)
+            }
+            let ring = SKNode()
+            ring.position = scenePoint(for: point)
+            for (color, width) in [(UIColor.black.withAlphaComponent(0.65), CGFloat(5)),
+                                   (UIColor(GameTheme.accent), CGFloat(3))] {
+                let stroke = SKShapeNode(circleOfRadius: layout.tileRadius * 0.61)
+                stroke.strokeColor = color
+                stroke.lineWidth = width
+                ring.addChild(stroke)
+            }
+            ring.setScale(1.6)
+            let settle = SKAction.scale(to: 1, duration: 0.32)
+            settle.timingMode = .easeOut
+            ring.run(settle)
+            node.addChild(ring)
+        }
+        #endif
         let denseNodeHighlights = overlayModel.legalNodeIDs.count > 10
 
         if let anchorNodeID = overlayModel.anchorNodeID {

@@ -5,6 +5,7 @@ import ULS_CoreGame
 struct CatchUpRound {
     struct Turn {
         let name: String
+        let tint: GamePlayerTint
         let color: Color
         let dice: DiceRollV1
         let gains: [ResourceV1]
@@ -17,6 +18,7 @@ struct CatchUpRound {
              _ piece: GameTabletopPiecePropView.Kind, _ action: String) {
             let actor = before.currentPlayer
             name = PlayerPseudonymResolver.tableName(for: actor, in: before)
+            tint = GameScreenModelBuilder.playerTint(for: actor, roster: before.roster)
             color = Color(uiColor: GameBoardPalette.playerColor(owner: actor, playerOrder: before.roster))
             self.piece = piece
             self.action = action
@@ -45,6 +47,22 @@ struct CatchUpRound {
         self.final = final
     }
 
+    func overlay(at step: Int) -> GameBoardOverlayModel {
+        let turn = turns[step / 2]
+        guard let rolled = turn.rolledBoard, let built = turn.builtBoard else { return .empty }
+        var overlay = GameBoardOverlayModel.empty
+        if step.isMultiple(of: 2) {
+            overlay.replayHighlights = rolled.tiles
+                .filter { !$0.hasRobber && $0.number == turn.dice.d1 + turn.dice.d2 }
+                .map { .tile($0.tileID) }
+        } else {
+            let roads = built.roads.filter { !rolled.roads.contains($0) }
+            let buildings = built.structures.filter { !rolled.structures.contains($0) }
+            overlay.replayHighlights = roads.map { .edge($0.edgeID) } + buildings.map { .node($0.nodeID) }
+        }
+        return overlay
+    }
+
     func board(at step: Int) -> GameBoardRenderModel? {
         let turn = turns[step / 2]
         return step.isMultiple(of: 2) ? turn.rolledBoard : turn.builtBoard
@@ -54,11 +72,11 @@ struct CatchUpRound {
 struct GameCatchUpPreview: View {
     let mode: String
     let motion: GameMotionPolicy
-    let expandedLayoutRevision: Int?
+    let hasReplaySpace: Bool
     @Binding var step: Int
     @Binding var dismissed: Bool
     private let round = UXTestFixtures.catchUp
-    private let ink = GamePhysicalTurnPalette.cardCountInk
+    private let gold = GamePhysicalTurnPalette.selectedKeyline
     private let paper = GamePhysicalTurnPalette.primaryText
     private var full: Bool { mode == "catch-up-summary" }
     private var missing: Bool { mode == "catch-up-missing" }
@@ -72,8 +90,10 @@ struct GameCatchUpPreview: View {
                 Button { dismissed = false } label: {
                     Label(full ? "Last turn" : "Your gains", systemImage: "rectangle.stack.fill")
                         .font(.subheadline.bold()).padding(.horizontal, 18).frame(height: 44)
-                        .background(paper, in: Capsule())
+
                 }
+                .buttonStyle(GameTabletopActionButtonStyle(emphasis: .secondary, solidBackground: true))
+                .frame(width: 164)
                 .accessibilityIdentifier("catch.lookup")
                 .padding(.top, 16)
                 .frame(maxHeight: .infinity, alignment: .top)
@@ -83,7 +103,7 @@ struct GameCatchUpPreview: View {
                 summary
             }
         }
-        .foregroundStyle(ink)
+        .foregroundStyle(paper)
         .buttonStyle(.plain)
     }
 
@@ -94,66 +114,58 @@ struct GameCatchUpPreview: View {
 
     private func dice(_ turn: CatchUpRound.Turn) -> some View {
         HStack(spacing: 4) {
-            GamePhysicalDieView(value: turn.dice.d1, size: 29).rotationEffect(.degrees(-9))
-            GamePhysicalDieView(value: turn.dice.d2, size: 29).rotationEffect(.degrees(7))
+            GamePhysicalDieView(value: turn.dice.d1, size: 35).rotationEffect(.degrees(-9))
+            GamePhysicalDieView(value: turn.dice.d2, size: 35).rotationEffect(.degrees(7))
         }
     }
 
     private func piece(_ turn: CatchUpRound.Turn) -> some View {
         GameTabletopPiecePropView(kind: turn.piece, color: turn.color, isSelected: false)
-            .frame(width: 62, height: 42)
+            .frame(width: 76, height: 52)
     }
 
     private var replay: some View {
         let turn = round.turns[step / 2]
         let roll = step.isMultiple(of: 2)
-        return VStack(spacing: 8) {
-            HStack {
-                Text("Since your last turn").font(.headline)
-                Spacer()
+        return VStack(spacing: 4) {
+            HStack(spacing: 10) {
+                GamePlayerAvatarView(turn.name, tint: turn.tint, size: 34)
+                Text(turn.name).font(.title3.bold())
+                Text(roll ? "rolled \(turn.dice.d1 + turn.dice.d2)" : turn.action)
+                    .font(.body)
+                Spacer(minLength: 0)
                 Button(action: finish) {
                     Label("Skip", systemImage: "forward.end.fill")
                         .font(.subheadline.bold()).frame(minHeight: 44).contentShape(Rectangle())
                 }
-                    .accessibilityIdentifier("catch.skip")
+                .accessibilityIdentifier("catch.skip")
             }
-            HStack(spacing: 5) {
-                ForEach(0..<(round.turns.count * 2), id: \.self) { index in
-                    Capsule().fill(index <= step ? GamePhysicalTurnPalette.selectedKeyline : paper.opacity(0.3))
-                        .frame(height: 4)
-                }
-            }
-            HStack(spacing: 16) {
-                if roll { dice(turn) } else { piece(turn) }
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(turn.name).font(.headline)
-                    Text(roll ? "Rolled \(turn.dice.d1 + turn.dice.d2)" : turn.action)
-                        .font(.subheadline)
-                }
-                Spacer()
+            HStack(spacing: 14) {
                 if roll {
-                    Text("You").font(.caption.bold())
-                    HStack(spacing: -6) {
-                        ForEach(turn.gains.indices, id: \.self) { i in
-                            GameTabletopPortraitCardView(face: .resource(turn.gains[i]), size: CGSize(width: 30, height: 41))
-                        }
-                    }
+                    dice(turn)
+                    Image(systemName: "arrow.right").foregroundStyle(gold)
+                    fan(turn.gains, width: 36)
+                    Text("for you").font(.subheadline.weight(.medium))
+                } else {
+                    piece(turn)
                 }
             }
+            .frame(height: 62)
             .id(step)
-            .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity), removal: .opacity))
-            .frame(height: 60)
+            .transition(.asymmetric(insertion: .scale(scale: 0.75).combined(with: .opacity), removal: .opacity))
+            HStack(spacing: 6) {
+                ForEach(0..<(round.turns.count * 2), id: \.self) { index in
+                    Capsule().fill(index <= step ? gold : paper.opacity(0.25)).frame(height: 3)
+                }
+            }
         }
         .foregroundStyle(paper)
-        .padding(.horizontal, 18).padding(.bottom, 12)
-        .background(GameTheme.felt, in: RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(paper.opacity(0.35)))
-        .shadow(radius: 8, y: 5)
-        .padding(14)
+        .padding(.horizontal, 24).padding(.bottom, 14)
+        .background(GameTheme.felt)
         .frame(maxHeight: .infinity, alignment: .bottom)
-        .task(id: expandedLayoutRevision) {
+        .task(id: hasReplaySpace) {
             // The first event must remain readable after the host finishes expanding.
-            guard expandedLayoutRevision != nil else { return }
+            guard hasReplaySpace else { return }
             do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
             while !dismissed && step < round.turns.count * 2 {
                 if mode == "catch-up-skip" && step == 1 { return }
@@ -166,49 +178,76 @@ struct GameCatchUpPreview: View {
         }
     }
 
+    private func fan(_ cards: [ResourceV1], width: CGFloat) -> some View {
+        HStack(spacing: -width * 0.56) {
+            ForEach(cards.indices, id: \.self) { index in
+                let offset = Double(index) - Double(cards.count - 1) / 2
+                GameTabletopPortraitCardView(face: .resource(cards[index]),
+                    size: CGSize(width: width, height: width * 1.34))
+                    .rotationEffect(.degrees(offset * 13), anchor: .bottom)
+            }
+        }
+        .padding(.horizontal, width * 0.18)
+        .accessibilityHidden(true)
+    }
+
     private var summary: some View {
         let turn = round.turns.last!
         return ZStack {
-            Color.black.opacity(0.32).ignoresSafeArea()
-            VStack(spacing: 16) {
+            GamePhysicalTurnPalette.focusVeil.ignoresSafeArea()
+            VStack(spacing: 24) {
                 if full {
-                    Text("\(turn.name)’s turn").font(.title2.bold())
-                    HStack(spacing: 20) {
-                        VStack { dice(turn).frame(height: 44); Text("Rolled \(turn.dice.d1 + turn.dice.d2)") }
-                        VStack { piece(turn).frame(height: 44); Text("Built a city") }
+                    HStack(spacing: 10) {
+                        GamePlayerAvatarView(turn.name, tint: turn.tint, size: 38)
+                        Text("\(turn.name)’s turn").font(.title.bold())
                     }
-                    .font(.subheadline.weight(.medium))
+                    HStack(spacing: 20) {
+                        VStack(spacing: 8) {
+                            dice(turn).frame(height: 54)
+                            Text("Rolled \(turn.dice.d1 + turn.dice.d2)")
+                        }
+                        VStack(spacing: 8) {
+                            piece(turn).frame(height: 54)
+                            Text("Built a city")
+                        }
+                    }
+                    .font(.headline)
                     .accessibilityIdentifier("catch.history")
-                    Divider()
+                    Capsule().fill(gold).frame(width: 52, height: 3)
                 }
-                VStack(spacing: 3) {
-                    Text(missing ? "History unavailable" : "You collected").font(full ? .headline : .title2.bold())
-                    Text("Since your last turn").font(.subheadline).foregroundStyle(ink.opacity(0.7))
+                VStack(spacing: 5) {
+                    Text(missing ? "History unavailable" : "You collected")
+                        .font(full ? .title2.bold() : .largeTitle.bold())
+                    if !missing {
+                        Text("Since your last turn").font(.subheadline).foregroundStyle(paper.opacity(0.8))
+                    }
                 }
                 if missing {
                     Text("Part of this round is missing. We can’t confirm what you collected.")
                         .multilineTextAlignment(.center).font(.body)
                         .accessibilityIdentifier("catch.missing")
                 } else {
-                    HStack(spacing: 22) {
+                    HStack(spacing: 26) {
                         ForEach(ResourceV1.allCases.filter { round.gains.contains($0) }, id: \.self) { resource in
-                            let count = round.gains.filter { $0 == resource }.count
-                            VStack(spacing: 8) {
-                                GameTabletopPortraitCardView(face: .resource(resource),
-                                    size: CGSize(width: 51, height: 68), stackDepth: count)
-                                Text("\(count) \(resource.rawValue.capitalized)").font(.subheadline.bold())
+                            let cards = round.gains.filter { $0 == resource }
+                            VStack(spacing: 14) {
+                                fan(cards, width: full ? 65 : 78)
+                                Text("\(cards.count) \(resource.rawValue.capitalized)").font(.headline)
                             }
                         }
-                    }.accessibilityElement(children: .combine).accessibilityIdentifier("catch.gains")
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("catch.gains")
                 }
                 Button(action: finish) {
-                    Text("Back to the table").font(.headline).frame(maxWidth: .infinity, minHeight: 46)
-                        .foregroundStyle(paper).background(GameTheme.felt, in: RoundedRectangle(cornerRadius: 10))
-                }.accessibilityIdentifier("catch.close")
+                    Label("Back to the table", systemImage: "chevron.down").font(.headline)
+                }
+                .buttonStyle(GameTabletopActionButtonStyle(emphasis: .primary, solidBackground: true))
+                .frame(width: 216)
+                .accessibilityIdentifier("catch.close")
             }
-            .padding(22).frame(maxWidth: 328)
-            .background(paper, in: RoundedRectangle(cornerRadius: 18))
-            .shadow(color: .black.opacity(0.3), radius: 14, y: 7)
+            .frame(maxWidth: 332)
+            .padding(.horizontal, 16)
         }
     }
 }

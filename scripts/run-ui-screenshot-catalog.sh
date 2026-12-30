@@ -55,6 +55,10 @@ case "$PROFILE" in
 esac
 
 CATALOG="${CATALOG_ARGUMENT:-${UI_SCREENSHOT_CATALOG:-$CATALOG}}"
+# The catch-up visual checkpoint compares both treatments at the same baseline.
+if [[ "${CATALOG##*/}" == ui-screenshot-catalog-catch-up.txt ]]; then
+  CONTENT_SIZE="${CONTENT_SIZE:-large}"
+fi
 if [[ ! -f "$CATALOG" ]]; then
   echo "Screenshot catalog not found: $CATALOG" >&2
   exit 66
