@@ -52,7 +52,7 @@ What we learned:
 
 Current repo answer:
 
-- Main transport builds `https://ksharda.me/unluckysevens/msg?payload=<encodedEnvelope>` (`MessagesExtension/Sources/Presentation/TranscriptTransportSupport.swift`). The public host is owned by the developer; transport decoding remains query-based so pre-TestFlight development bubbles using the former host still decode.
+- Main transport builds `https://ksharda.me/unluckysevens/msg?payload=<encodedEnvelope>` (`MessagesExtension/Sources/Presentation/TranscriptTransportSupport.swift`). The decoder checks the HTTPS scheme, current host and path before reading the payload. A bubble on the former host cannot open a game.
 - A temporary standalone diagnostic probe was also switched to `https://unluckysevens.app/probe?...` for the same reason during validation; the key durable rule is the contract, not the existence of the probe.
 - Custom schemes are banned anywhere we assign to `MSMessage.url`. If a future surface needs a custom scheme for deep linking, that belongs on `UIApplication.open(_:)` or `UISceneDelegate.scene(_:openURLContexts:)` — not on `MSMessage.url`.
 
@@ -98,7 +98,7 @@ Current repo answer:
 - Canonical payload prefers `message.url` now that the scheme is correct.
 - Fresh sends are URL-only again after the `https` scheme fix.
 - Compact envelope framing plus `compactStateV2` keep the worst-case canonical STATE stress path under the URL budget in tests.
-- The app treats pre-TestFlight dev-era summary-mirrored bubbles as intentionally unsupported after the phase-13 cleanup. The compatibility boundary starts with TestFlight builds, not older development transcripts.
+- Follow the [current compatibility decision](../decisions.md) when testing older bubbles. For the Beta 1.2 reset, all players must update and start a new game. Never recover a payload from `summaryText`.
 
 ### 1c. Lobby host should reopen the latest lobby bubble after the first invite send
 
