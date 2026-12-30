@@ -2765,6 +2765,19 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(gameplayActionEvidenceValue(), initial)
     }
 
+    func testOwnershipCuePreview() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Ownership cues")
+        hideUXLabChromeWithoutChangingFixture()
+        let initial = gameplayActionEvidenceValue()
+        for id in ["host", "alice", "ben", "jules"] {
+            let seat = turnElement(identifier: "uls.preview.cornerSeat." + id, labels: [])
+            XCTAssertTrue(waitForHittable(seat, timeout: 5))
+        }
+        attachScreenshot(named: "Ownership cues - Four seats")
+        XCTAssertEqual(gameplayActionEvidenceValue(), initial)
+    }
+
     func testPlayerDetailsProductionRoster() throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Four-player table")

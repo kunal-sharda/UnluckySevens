@@ -69,6 +69,12 @@ struct GameCornerPlayerTabsView: View {
             topTrailingRadius: top ? (trailing ? GameTheme.largeRadius + 8 : 0) : (trailing ? 0 : 18))
         return Button { onSelect(player) } label: {
             HStack(spacing: 4) {
+                #if DEBUG
+                if let mark = previewMark(player) {
+                    mark.fill(.black).overlay(mark.stroke(.white, lineWidth: 1.25))
+                        .frame(width: 13, height: 13)
+                }
+                #endif
                 GamePlayerAvatarView(player: player, size: crowded ? 16 : 18)
                     .padding(.leading, leading ? 4 : 0)
                 let name = player.isLocalPlayer ? "You" : player.displayName
@@ -99,9 +105,20 @@ struct GameCornerPlayerTabsView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(player.isLocalPlayer ? "You" : player.displayName)
         .accessibilityValue("\(points) VP" + (player.isCurrentPlayer ? ", current turn" : ""))
+        #if DEBUG
+        .accessibilityHint(previewMark(player).map { "Piece marker: " + $0.name + ". Opens player details" } ?? "Opens player details")
+        #else
         .accessibilityHint("Opens player details")
+        #endif
         .accessibilityIdentifier("uls.preview.cornerSeat.\(player.id)")
     }
+
+    #if DEBUG
+    private func previewMark(_ player: GameInfoPlayerSummary) -> OwnerMark? {
+        guard UXTestFixtures.showsOwnershipPreview else { return nil }
+        return OwnerMark(owner: player.id, order: players.map(\.id))
+    }
+    #endif
 
     private func scoreCircle(_ points: Int) -> some View {
         Text("\(points)")

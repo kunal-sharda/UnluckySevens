@@ -1,4 +1,5 @@
 #if DEBUG
+import Foundation
 import ULS_CoreGame
 
 /// Game-agnostic metadata for a DEBUG UX fixture.
@@ -124,6 +125,7 @@ enum UXTestFixtures {
         endTurnAction,
         buildBowlAffordable,
         bottomRosterFourPlayers,
+        ownershipPreview,
         longUsernamePlayers,
         standingsStress,
         cityAtSettlementLimit,
@@ -527,6 +529,53 @@ enum UXTestFixtures {
             turnState: TurnStateV1(step: .afterRoll, lastRoll: DiceRollV1(d1: 3, d2: 5))
         )
     )
+
+    static var showsOwnershipPreview: Bool {
+        UserDefaults.standard.string(forKey: launchFixtureIDDefaultsKey) == "ownership-preview"
+    }
+
+    private static let ownershipPreview: UXTestFixture = {
+        let owners = [host, alice, ben, "jules"]
+        let graph = StandardBoardTopologyV1.standard()
+        var roads = defaultRoads
+        var settlements = defaultSettlements
+        // Synthetic layout only. Place two approaches at a shared empty junction.
+        let occupied = Set(settlements.keys).union(defaultCities.keys)
+        func vacant(_ node: NodeID) -> Bool {
+            !occupied.contains(node) && !graph.edges.contains { edge in
+                (edge.a == node && occupied.contains(edge.b)) || (edge.b == node && occupied.contains(edge.a))
+            }
+        }
+        for tile in graph.tiles.reversed() {
+            let nodes = tile.nodes
+            guard nodes.count == 6, vacant(nodes[0]), vacant(nodes[2]),
+                  !occupied.contains(nodes[1]) else { continue }
+            let indices = graph.edges.indices.filter { index in
+                let edge = graph.edges[index]
+                return (edge.a == nodes[1] && (edge.b == nodes[0] || edge.b == nodes[2]))
+                    || (edge.b == nodes[1] && (edge.a == nodes[0] || edge.a == nodes[2]))
+            }
+            guard indices.count == 2, indices.allSatisfy({ roads[$0] == nil }) else { continue }
+            for index in indices {
+                let edge = graph.edges[index]
+                let outer = edge.a == nodes[1] ? edge.b : edge.a
+                let owner = outer == nodes[0] ? "jules" : alice
+                roads[index] = owner
+                settlements[outer] = owner
+            }
+            break
+        }
+        precondition(Set(roads.values) == Set(owners))
+        return UXTestFixture(
+            id: "ownership-preview", title: "Ownership cues", detail: "Compare adjacent pieces without hue.",
+            defaultActorID: host,
+            state: makeState(
+                rev: 9, names: [host: "Kunal", alice: "Alex", ben: "Alex", "jules": "Jules"],
+                roster: owners, phase: .turn, settlementsByNode: settlements, roadsByEdge: roads,
+                turnState: TurnStateV1(step: .afterRoll, lastRoll: DiceRollV1(d1: 3, d2: 5))
+            )
+        )
+    }()
 
     private static let bottomRosterFourPlayers = UXTestFixture(
         id: "bottom-roster-four-players",

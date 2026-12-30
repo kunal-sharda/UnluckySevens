@@ -679,6 +679,11 @@ final class GameBoardScene: SKScene {
                                   playerOrder: playerOrder, cap: .round)
         node.name = "road.\(road.edgeID)"
         node.zPosition = 50
+        #if DEBUG
+        let middle = CGPoint(x: (edgeLine.start.x + edgeLine.end.x) / 2,
+                             y: (edgeLine.start.y + edgeLine.end.y) / 2)
+        addOwnerMark(to: node, at: scenePoint(for: middle), owner: road.owner, order: playerOrder)
+        #endif
         return node
     }
 
@@ -766,8 +771,26 @@ final class GameBoardScene: SKScene {
         fill.lineWidth = 2.2
         node.addChild(fill)
 
+        #if DEBUG
+        addOwnerMark(to: node, at: .zero, owner: structure.owner, order: playerOrder)
+        #endif
         return node
     }
+
+    #if DEBUG
+    private func addOwnerMark(to node: SKNode, at point: CGPoint, owner: String, order: [String]) {
+        guard UXTestFixtures.showsOwnershipPreview, let mark = OwnerMark(owner: owner, order: order) else { return }
+        let glyph = SKShapeNode(path: mark.path(in: CGRect(x: -4, y: -4, width: 8, height: 8)).cgPath)
+        glyph.position = point
+        glyph.yScale = -1
+        glyph.zPosition = 2
+        glyph.fillColor = .black
+        glyph.strokeColor = .white
+        glyph.lineWidth = 1.25
+        glyph.lineJoin = .round
+        node.addChild(glyph)
+    }
+    #endif
 
     private func makeOverlayNode(
         overlayModel: GameBoardOverlayModel,
