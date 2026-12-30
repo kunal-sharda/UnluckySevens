@@ -1067,8 +1067,8 @@ final class LobbyDriverViewModel: ObservableObject {
         // Preserve only explicitly configured fixtures; ordinary drawer entry still resets.
         if uxTestingIsActive,
            let fixtureID = userDefaults.string(forKey: UXTestFixtures.launchFixtureIDDefaultsKey) {
-            // This fixture proves that Inspect Board itself expands a compact host.
-            if fixtureID != UXTestFixtures.turnNeedsRollOnlyID {
+            // Only explicit compact journeys should suppress normal expansion.
+            if fixtureID != UXTestFixtures.turnNeedsRollOnlyID || !userDefaults.bool(forKey: "uls.debug.compactLaunchFixture") {
                 onRequestExpanded?()
             }
             return

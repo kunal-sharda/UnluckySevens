@@ -5787,16 +5787,24 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         attachScreenshot(named: "Legacy Winning Game - Declared Victory")
     }
 
+    func testExpandedRollPlayback() throws {
+        verifyRollPlayback(compact: false)
+    }
+
     func testCompactRollPlayback() throws {
+        verifyRollPlayback(compact: true)
+    }
+
+    private func verifyRollPlayback(compact: Bool) {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Turn needs roll only")
         hideUXLabChromeWithoutChangingFixture()
         let roll = turnElement(identifier: "uls.startTurn.roll", labels: ["Roll dice"])
         XCTAssertTrue(waitForHittable(roll, timeout: 8))
         let canvas = messages.descendants(matching: .any)["uls.host.usableCanvas"].firstMatch
-        XCTAssertTrue(String(describing: canvas.value).contains("style=compact"))
+        XCTAssertTrue(String(describing: canvas.value).contains(compact ? "style=compact" : "style=expanded"))
         XCTAssertEqual(evidenceField("rev", in: gameplayActionEvidenceValue()), "8")
-        attachScreenshot(named: "Compact before roll")
+        attachScreenshot(named: compact ? "Compact before roll" : "Expanded before roll")
         roll.tap()
         let bowl = messages.buttons["uls.startTurn.diceRoll"].firstMatch
         XCTAssertTrue(bowl.waitForExistence(timeout: 8))

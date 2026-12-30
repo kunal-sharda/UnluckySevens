@@ -2,6 +2,27 @@ import SceneKit
 import UIKit
 
 final class GameDiceBowlSceneController: NSObject {
+    static let dieSide: CGFloat = 1.18
+
+    // The orthographic camera preserves world X. Keep even the rotating corners
+    // on opposite sides of center, independent of the staggered bounce timings.
+    struct RollPath {
+        let start, firstImpact, secondImpact, rest: SCNVector3
+
+        static let left = RollPath(
+            start: SCNVector3(-2.08, 3.55, 0.82),
+            firstImpact: SCNVector3(-1.22, 1.13, -0.75),
+            secondImpact: SCNVector3(-1.98, 1.08, 0.63),
+            rest: SCNVector3(-1.22, 0.88, 0.15)
+        )
+        static let right = RollPath(
+            start: SCNVector3(2.05, 3.78, -0.72),
+            firstImpact: SCNVector3(1.26, 1.14, 0.67),
+            secondImpact: SCNVector3(1.84, 1.08, -0.58),
+            rest: SCNVector3(1.24, 0.88, -0.12)
+        )
+    }
+
     private let scene = SCNScene()
     private let firstDie = SCNNode()
     private let secondDie = SCNNode()
@@ -165,7 +186,7 @@ final class GameDiceBowlSceneController: NSObject {
     }
 
     private func configureDie(_ node: SCNNode) {
-        let box = SCNBox(width: 1.18, height: 1.18, length: 1.18, chamferRadius: 0.15)
+        let box = SCNBox(width: Self.dieSide, height: Self.dieSide, length: Self.dieSide, chamferRadius: 0.15)
         box.chamferSegmentCount = 4
         box.materials = Self.faceValues(top: 1).map(faceMaterial)
         node.geometry = box
@@ -173,9 +194,9 @@ final class GameDiceBowlSceneController: NSObject {
     }
 
     private func resetDiceForRoll() {
-        firstDie.position = SCNVector3(-2.35, 3.55, 0.82)
+        firstDie.position = RollPath.left.start
         firstDie.eulerAngles = SCNVector3(0.74, -0.52, 1.08)
-        secondDie.position = SCNVector3(2.35, 3.78, -0.72)
+        secondDie.position = RollPath.right.start
         secondDie.eulerAngles = SCNVector3(-0.62, 0.91, -0.84)
         applyStandardFaces(to: firstDie)
         applyStandardFaces(to: secondDie)
@@ -188,10 +209,7 @@ final class GameDiceBowlSceneController: NSObject {
         firstDie.runAction(
             rollAction(
                 delay: 0,
-                start: SCNVector3(-2.35, 3.55, 0.82),
-                firstImpact: SCNVector3(0.42, 0.78, -0.72),
-                secondImpact: SCNVector3(-0.54, 0.76, 0.58),
-                finalPosition: SCNVector3(-1.05, 0.88, 0.15),
+                path: .left,
                 finalAngles: SCNVector3(0.03, -0.20, -0.05),
                 firstArcHeight: 1.18,
                 secondArcHeight: 0.56,
@@ -203,10 +221,7 @@ final class GameDiceBowlSceneController: NSObject {
         secondDie.runAction(
             rollAction(
                 delay: 0.06,
-                start: SCNVector3(2.35, 3.78, -0.72),
-                firstImpact: SCNVector3(-0.34, 0.80, 0.72),
-                secondImpact: SCNVector3(0.66, 0.78, -0.58),
-                finalPosition: SCNVector3(1.05, 0.88, -0.12),
+                path: .right,
                 finalAngles: SCNVector3(-0.04, 0.24, 0.07),
                 firstArcHeight: 1.34,
                 secondArcHeight: 0.68,
@@ -224,10 +239,7 @@ final class GameDiceBowlSceneController: NSObject {
 
     private func rollAction(
         delay: TimeInterval,
-        start: SCNVector3,
-        firstImpact: SCNVector3,
-        secondImpact: SCNVector3,
-        finalPosition: SCNVector3,
+        path: RollPath,
         finalAngles: SCNVector3,
         firstArcHeight: Float,
         secondArcHeight: Float,
@@ -237,28 +249,28 @@ final class GameDiceBowlSceneController: NSObject {
         .sequence([
             .wait(duration: delay),
             trajectory(
-                from: start,
-                to: firstImpact,
+                from: path.start,
+                to: path.firstImpact,
                 arcHeight: 0,
                 duration: durations.fall,
                 spin: spins[0]
             ),
             trajectory(
-                from: firstImpact,
-                to: secondImpact,
+                from: path.firstImpact,
+                to: path.secondImpact,
                 arcHeight: firstArcHeight,
                 duration: durations.firstArc,
                 spin: spins[1]
             ),
             trajectory(
-                from: secondImpact,
-                to: finalPosition,
+                from: path.secondImpact,
+                to: path.rest,
                 arcHeight: secondArcHeight,
                 duration: durations.secondArc,
                 spin: spins[2]
             ),
             settleMovement(
-                to: finalPosition,
+                to: path.rest,
                 angles: finalAngles,
                 duration: durations.settle
             ),
@@ -275,9 +287,10 @@ final class GameDiceBowlSceneController: NSObject {
         let move = SCNAction.customAction(duration: duration) { node, elapsed in
             let progress = min(1, Float(elapsed) / Float(duration))
             let inverse = 1 - progress
+            let vertical = arcHeight == 0 ? progress * progress : progress
             node.position = SCNVector3(
                 start.x * inverse + end.x * progress,
-                start.y * inverse + end.y * progress
+                start.y * (1 - vertical) + end.y * vertical
                     + 4 * arcHeight * progress * inverse,
                 start.z * inverse + end.z * progress
             )
@@ -315,8 +328,8 @@ final class GameDiceBowlSceneController: NSObject {
     private func placeSettledDice(result: GameDiceRollResult) {
         setTopFace(result.first, on: firstDie)
         setTopFace(result.second, on: secondDie)
-        firstDie.position = SCNVector3(-1.05, 0.88, 0.15)
-        secondDie.position = SCNVector3(1.05, 0.88, -0.12)
+        firstDie.position = RollPath.left.rest
+        secondDie.position = RollPath.right.rest
         firstDie.eulerAngles = SCNVector3(0.03, -0.20, -0.05)
         secondDie.eulerAngles = SCNVector3(-0.04, 0.24, 0.07)
     }

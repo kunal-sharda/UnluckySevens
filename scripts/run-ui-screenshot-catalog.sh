@@ -202,11 +202,14 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
     plutil -create xml1 "$PREFERENCES_PATH"
   fi
   # Edit the stopped simulator's plist directly, avoiding the host defaults cache.
-  for KEY in uls.debug.launchFixtureID uls.debug.launchActorID; do
+  for KEY in uls.debug.launchFixtureID uls.debug.launchActorID uls.debug.compactLaunchFixture; do
     if /usr/libexec/PlistBuddy -c "Print :$KEY" "$PREFERENCES_PATH" >/dev/null 2>&1; then
       /usr/libexec/PlistBuddy -c "Delete :$KEY" "$PREFERENCES_PATH"
     fi
   done
+  if [[ "$TEST_NAME" == testCompactRollPlayback || "$TEST_NAME" == testPreRollMapInspectionExpandsCompactRollOnly ]]; then
+    /usr/libexec/PlistBuddy -c 'Add :uls.debug.compactLaunchFixture bool true' "$PREFERENCES_PATH"
+  fi
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.beginnerPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   if [[ "$TEST_NAME" == testBeginner* ]]; then
     /usr/libexec/PlistBuddy -c 'Add :uls.debug.beginnerPreview bool true' "$PREFERENCES_PATH"
