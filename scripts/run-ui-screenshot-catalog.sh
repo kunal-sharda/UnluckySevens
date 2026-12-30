@@ -207,6 +207,10 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
       /usr/libexec/PlistBuddy -c "Delete :$KEY" "$PREFERENCES_PATH"
     fi
   done
+  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.beginnerPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
+  if [[ "$TEST_NAME" == testBeginner* ]]; then
+    /usr/libexec/PlistBuddy -c 'Add :uls.debug.beginnerPreview bool true' "$PREFERENCES_PATH"
+  fi
   # Only opt-in journeys start undecided.
   if [[ "$TEST_NAME" == testTutorialOptInProduction* ]]; then
     for KEY in uls.tutorialPopupsEnabled uls.tutorialOptInHandled; do
@@ -218,7 +222,7 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
     /usr/libexec/PlistBuddy -c 'Add :uls.tutorialPopupsEnabled bool false' "$PREFERENCES_PATH"
   fi
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.tipsOptInPreview' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-  if [[ "$TEST_NAME" == testTutorialOptInPreview* ]]; then
+  if [[ "$TEST_NAME" == testTutorialOptInPreview* || "$TEST_NAME" == testBeginnerChoice ]]; then
     /usr/libexec/PlistBuddy -c 'Add :uls.debug.tipsOptInPreview bool true' "$PREFERENCES_PATH"
   fi
   /usr/libexec/PlistBuddy -c 'Delete :uls.debug.hostLayoutProbe' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
@@ -316,7 +320,7 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
     /usr/libexec/PlistBuddy -c 'Delete :uls.skipAnimations' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   fi
   # These teaching journeys need a fresh local preference baseline, not a fresh game rule state.
-  if [[ "$TEST_NAME" == testCompactSetupHelp || "$TEST_NAME" == testBankHelpPreview || "$TEST_NAME" == testAutomaticSetupTeaching || "$TEST_NAME" == testAutomaticSevenTeaching || "$TEST_NAME" == testAutomaticDevBankTeaching || "$TEST_NAME" == testTableReferenceCopyPreview || "$TEST_NAME" == testDevPurchaseTeachingCadence || "$TEST_NAME" == testDevDrawHelpPreview || "$TEST_NAME" == testGameplayActionBuyDevCardCommitsCanonicalState || "$TEST_NAME" == testTutorialTimingPreferenceControls || "$TEST_NAME" == testDevPolishBankAndOwnedCards ]]; then
+  if [[ "$TEST_NAME" == testBeginnerOpening || "$TEST_NAME" == testCompactSetupHelp || "$TEST_NAME" == testBankHelpPreview || "$TEST_NAME" == testAutomaticSetupTeaching || "$TEST_NAME" == testAutomaticSevenTeaching || "$TEST_NAME" == testAutomaticDevBankTeaching || "$TEST_NAME" == testTableReferenceCopyPreview || "$TEST_NAME" == testDevPurchaseTeachingCadence || "$TEST_NAME" == testDevDrawHelpPreview || "$TEST_NAME" == testGameplayActionBuyDevCardCommitsCanonicalState || "$TEST_NAME" == testTutorialTimingPreferenceControls || "$TEST_NAME" == testDevPolishBankAndOwnedCards ]]; then
     for KEY in uls.tutorialPopupsEnabled uls.disabledTutorialTips uls.seenHelpCues uls.seenLessons uls.learnedDevCardKinds uls.devCardGeneralIntroSeen; do
       /usr/libexec/PlistBuddy -c "Delete :$KEY" "$PREFERENCES_PATH" >/dev/null 2>&1 || true
     done

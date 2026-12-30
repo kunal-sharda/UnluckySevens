@@ -1587,6 +1587,7 @@ struct GameShellView: View {
                               opponentColor: opponent.map { Color(red: $0.red, green: $0.green, blue: $0.blue) } ?? .blue,
                               players: screenModel.gameInfo.players, order: setupPlacementModel?.order ?? [],
                               bank: bankTrayModel, developmentDeckCount: screenModel.devDeckCount,
+                              openCosts: { closeHelp(); openBuildReference() },
                               disable: automaticHelp ? disableHelp : nil, close: closeHelp)
             }
         }

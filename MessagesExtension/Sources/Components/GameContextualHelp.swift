@@ -233,6 +233,7 @@ struct GameHelpPanel: View {
     let order: [GameSetupPlacementModel.OrderEntry]
     let bank: GameBankTrayModel
     let developmentDeckCount: Int
+    let openCosts: () -> Void
     let disable: (() -> Void)?
     let close: () -> Void
     @State private var expanded = false
@@ -261,7 +262,19 @@ struct GameHelpPanel: View {
         }
     }
 
-    private var explanation: some View {
+    @ViewBuilder private var explanation: some View {
+        #if DEBUG
+        if topic == .settlement && UserDefaults.standard.bool(forKey: "uls.debug.beginnerPreview") {
+            BeginnerOpeningPreview(playerColor: playerColor, openCosts: openCosts, showsScoring: $expanded)
+        } else {
+            topicExplanation
+        }
+        #else
+        topicExplanation
+        #endif
+    }
+
+    private var topicExplanation: some View {
         VStack(spacing: 16) {
             Text(topic.title)
                 .font(.title3.bold())
@@ -881,3 +894,65 @@ struct GameHelpActions: View {
         .buttonStyle(.plain)
     }
 }
+
+#if DEBUG
+private struct BeginnerOpeningPreview: View {
+    let playerColor: Color
+    let openCosts: () -> Void
+    @Binding var showsScoring: Bool
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Text("Reach 10 Victory Points")
+                .font(.title2.bold())
+                .accessibilityAddTraits(.isHeader)
+            Text("Win on your turn with 10 VP. Collect resources and trade to build settlements and cities.")
+            HStack(alignment: .top, spacing: 16) {
+                piece(.settlement, "Settlement", "1 VP")
+                piece(.city, "City", "2 VP total")
+            }
+            Button { showsScoring.toggle() } label: {
+                Label("Other ways to score", systemImage: showsScoring ? "chevron.up" : "chevron.down")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(minHeight: 44)
+            }
+            .accessibilityValue(showsScoring ? "Expanded" : "Collapsed")
+            .accessibilityIdentifier("uls.beginner.scoring")
+            if showsScoring {
+                HStack {
+                    GameTabletopPortraitCardView(face: .ownedDevelopment(.victoryPoint),
+                                                 size: CGSize(width: 30, height: 42))
+                        .accessibilityHidden(true)
+                    Text("Longest Road and Largest Army earn 2 VP each. Each Victory Point card adds 1 VP.")
+                        .font(.subheadline)
+                }
+            }
+            Divider()
+            Text("Your first settlement").font(.headline).accessibilityAddTraits(.isHeader)
+            SetupRollComparison()
+            Text("More dots mean better odds. Pick a corner near resources you’ll need for your next build.")
+            Button(action: openCosts) {
+                Label("Check Build Costs", systemImage: "list.bullet.rectangle")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .background(GameTheme.felt.opacity(0.08), in: RoundedRectangle(cornerRadius: 9))
+            }
+            .accessibilityIdentifier("uls.beginner.costs")
+        }
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func piece(_ kind: GameTabletopPiecePropView.Kind, _ name: String, _ points: String) -> some View {
+        VStack(spacing: 3) {
+            GameTabletopPiecePropView(kind: kind, color: playerColor, isSelected: false)
+                .frame(width: 52, height: 44)
+                .accessibilityHidden(true)
+            Text(name).font(.subheadline)
+            Text(points).font(.headline)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+}
+#endif

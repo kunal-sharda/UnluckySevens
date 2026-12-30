@@ -699,6 +699,60 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         verifyResourceHelp(isSetup: true)
     }
 
+    func testBeginnerChoice() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Lobby ready")
+        hideUXLabChromeWithoutChangingFixture()
+        let accept = messages.buttons["uls.tipsOptIn.accept"].firstMatch
+        let decline = messages.buttons["uls.tipsOptIn.decline"].firstMatch
+        XCTAssertTrue(waitForHittable(accept, timeout: 8))
+        XCTAssertEqual(accept.label, "Teach me as I play")
+        XCTAssertTrue(decline.isHittable)
+        XCTAssertEqual(decline.label, "I know how to play")
+        let before = gameplayActionEvidenceValue()
+        attachScreenshot(named: "Beginner choice")
+        accept.tap()
+        XCTAssertTrue(accept.waitForNonExistence(timeout: 4))
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
+    func testBeginnerOpening() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Setup placement")
+        hideUXLabChromeWithoutChangingFixture()
+        let costs = messages.buttons["uls.beginner.costs"].firstMatch
+        let scoring = messages.buttons["uls.beginner.scoring"].firstMatch
+        XCTAssertTrue(waitForHittable(scoring, timeout: 6))
+        XCTAssertTrue(messages.staticTexts["Reach 10 Victory Points"].firstMatch.exists)
+        XCTAssertTrue(messages.staticTexts["Your first settlement"].firstMatch.exists)
+        XCTAssertTrue(messages.buttons["uls.setupHelp.disable"].firstMatch.isHittable)
+        XCTAssertTrue(costs.isHittable)
+        let before = gameplayActionEvidenceValue()
+        attachScreenshot(named: "Goal and first settlement")
+        scoring.tap()
+        XCTAssertTrue(messages.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@", "Longest Road and Largest Army")
+        ).firstMatch.waitForExistence(timeout: 3))
+        scoring.tap()
+        XCTAssertTrue(waitForHittable(costs, timeout: 4))
+        costs.tap()
+        let close = messages.buttons["uls.purchase.close"].firstMatch
+        XCTAssertTrue(waitForHittable(close, timeout: 5))
+        XCTAssertFalse(messages.buttons["uls.setupHelp.close"].firstMatch.exists)
+        attachScreenshot(named: "Build Costs during setup")
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 4))
+        let info = messages.buttons["uls.setupHelp.info"].firstMatch
+        XCTAssertTrue(waitForHittable(info, timeout: 4))
+        XCTAssertFalse(costs.waitForExistence(timeout: 2))
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        info.tap()
+        XCTAssertTrue(waitForHittable(costs, timeout: 4))
+        messages.buttons["uls.setupHelp.close"].firstMatch.tap()
+        XCTAssertTrue(costs.waitForNonExistence(timeout: 4))
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
     func testAutomaticSetupTeaching() throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Setup placement")

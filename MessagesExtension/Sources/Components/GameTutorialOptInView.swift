@@ -8,6 +8,14 @@ struct GameTutorialOptInView: View {
     @State private var showsExample = false
     @State private var wearsGlasses = false
 
+    private var beginnerPreview: Bool {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "uls.debug.beginnerPreview")
+        #else
+        false
+        #endif
+    }
+
     var body: some View {
         ViewThatFits(in: .vertical) {
             composition.fixedSize(horizontal: false, vertical: true)
@@ -35,7 +43,7 @@ struct GameTutorialOptInView: View {
     private var content: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text("Want tips as you play?")
+                Text(beginnerPreview ? "New to the game?" : "Want tips as you play?")
                     .font(.title2.bold())
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
@@ -55,25 +63,25 @@ struct GameTutorialOptInView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if showsExample {
-                Text("This is an example tip, but why did you click this?")
+                Text(beginnerPreview ? "More dots under a number mean it’s more likely to roll." : "This is an example tip, but why did you click this?")
                     .font(.subheadline.weight(.medium))
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("uls.tipsOptIn.example")
             }
-            Text("Learn unfamiliar rules and pick up a little strategy when it’s useful.")
+            Text(beginnerPreview ? "Beginner Mode shows short, illustrated tips the first time you try something new." : "Learn unfamiliar rules and pick up a little strategy when it’s useful.")
                 .font(.body)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Even when tips are off, you can press the info button next to the instruction heading in the game to see rules and advice.")
+            Text(beginnerPreview ? "Tap ⓘ beside an instruction for help, even with tips off." : "Even when tips are off, you can press the info button next to the instruction heading in the game to see rules and advice.")
                 .font(.subheadline)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("uls.tipsOptIn.info")
             VStack(spacing: 10) {
-                let layout = dynamicTypeSize.isAccessibilitySize
+                let layout = beginnerPreview || dynamicTypeSize.isAccessibilitySize
                     ? AnyLayout(VStackLayout(spacing: 10))
                     : AnyLayout(HStackLayout(spacing: 10))
                 layout {
-                    choice("Show tips", primary: true, identifier: "accept", action: onShowTips)
-                    choice("No thanks", primary: false, identifier: "decline", action: onDecline)
+                    choice(beginnerPreview ? "Teach me as I play" : "Show tips", primary: true, identifier: "accept", action: onShowTips)
+                    choice(beginnerPreview ? "I know how to play" : "No thanks", primary: false, identifier: "decline", action: onDecline)
                 }
                 Text("Change anytime in Settings")
                     .font(.caption)

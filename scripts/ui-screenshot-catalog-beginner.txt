@@ -1,0 +1,2 @@
+testBeginnerChoice|lobby-ready|host
+testBeginnerOpening|setup-placement|host
