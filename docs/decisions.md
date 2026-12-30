@@ -3,14 +3,14 @@
 This file records **locked product + architecture decisions** for the MVP.  
 If a change is desired, update this file **first**, then update code/tests.
 
-**Last updated:** 2026-08-28
+**Last updated:** 2026-12-30
 
 ---
 
 ## 1) Product scope and packaging
 
 - MVP is **full standard Catan** (base game) inside iMessage: setup → normal turns → win at 10 VP, with non-terminal player resignation, unanimous draws, and a host-only neutral end.
-- No custom “twists” or house rules in MVP (twists come later).
+- Standard remains the default. The one opt-in exception is **5896 Edition**, chosen before inviting and fixed for the match. On each seven or Knight move to a resource, each active player with a settlement or city beside the desert immediately receives one matching card from the bank. The mover qualifies too. Cities and multiple buildings never increase the bonus. Resolve discards first, then the bonus, then stealing from the updated hands. If the bank cannot pay everyone, nobody gets the bonus. Initial placement, returning to desert, later construction and subsequent rolls never trigger it. Blocking, setup and victory rules stay unchanged.
 - Platform: iOS + iPadOS (Messages).
 - Product distribution target: **standalone iMessage app**.
 - The shipped/generated app target is resource-only and patched after Tuist generation to Apple's standalone Messages-only product type (`com.apple.product-type.application.messages`). The playable surface remains **only accessible within Messages**.

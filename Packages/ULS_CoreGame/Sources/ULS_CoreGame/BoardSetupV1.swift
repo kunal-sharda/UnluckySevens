@@ -6,10 +6,17 @@ public enum BoardGenStrategyV1: String, Codable, Equatable {
     case noRedAdjacentV1
 }
 
+public enum HouseEditionV1: String, Codable, Equatable {
+    case edition5896 = "5896"
+}
+
 public struct BoardRulesV1: Codable, Equatable {
     public let strategy: BoardGenStrategyV1
 
-    public init(strategy: BoardGenStrategyV1 = .randomV1) {
+    public let edition: HouseEditionV1?
+
+    public init(strategy: BoardGenStrategyV1 = .randomV1, edition: HouseEditionV1? = nil) {
+        self.edition = edition
         self.strategy = strategy
     }
 }
@@ -81,7 +88,9 @@ public struct BoardSetupV1: Codable, Equatable {
 
 extension BoardRulesV1 {
     internal func canonicalJSONValue() -> [String: Any] {
-        ["strategy": strategy.rawValue]
+        var rules = ["strategy": strategy.rawValue]
+        rules["edition"] = edition?.rawValue
+        return rules
     }
 }
 

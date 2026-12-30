@@ -23,6 +23,10 @@ There are three runtime layers:
 
 The generated app target is a resource-only standalone Messages app bundle that embeds `MessagesExtension`. It exists for installation and TestFlight packaging, but the shipped product surface is only accessible from Messages.
 
+## Match edition
+
+The optional `BoardRulesV1.edition` is absent from standard JSON and canonical hashes. A 5896 invite pins both edition and board strategy through lobby convergence, setup and play. CompactStateV4 uses its existing B field with codes 0 and 1 for standard random and balanced boards, and 2 and 3 for their 5896 counterparts. Edition messages always use compact encoding so older readers reject the unknown code. Board generation itself is independent of edition. Core computes a public landing bonus and applies it before victim selection. Transition validation replays possible robber actions against the entire successor. Decoding a snapshot never awards cards.
+
 ## Dependency Direction
 
 The dependency rule is strict:

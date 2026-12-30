@@ -744,7 +744,10 @@ private struct CompactStateTransportV1: Codable, Equatable {
         settlementsByNode = try Self.compactOwnershipMap(state.settlementsByNode, rosterIndexMap: rosterIndexMap)
         citiesByNode = try Self.compactOwnershipMap(state.citiesByNode, rosterIndexMap: rosterIndexMap)
         roadsByEdge = try Self.compactOwnershipMap(state.roadsByEdge, rosterIndexMap: rosterIndexMap)
-        boardStrategyCode = state.boardRules.map { CompactStateCodec.encodeBoardStrategy($0.strategy) }
+        boardStrategyCode = state.boardRules.map {
+            // Codes 0/1 stay byte-compatible. Legacy decoders reject 2/3.
+            CompactStateCodec.encodeBoardStrategy($0.strategy) + ($0.edition == .edition5896 ? 2 : 0)
+        }
         compactBoard = state.board.map { CompactBoardTransportV1(robberTile: $0.robberTile) }
         setupState = try state.setupState.map { try CompactSetupStateTransportV1(setupState: $0, roster: state.roster, rosterIndexMap: rosterIndexMap) }
         turnState = try state.turnState.map { try CompactTurnStateTransportV1(turnState: $0, roster: state.roster, rosterIndexMap: rosterIndexMap) }
@@ -909,7 +912,11 @@ private struct CompactStateTransportV1: Codable, Equatable {
         guard let boardStrategyCode else {
             return nil
         }
-        return BoardRulesV1(strategy: try CompactStateCodec.decodeBoardStrategy(boardStrategyCode))
+        let house = boardStrategyCode == 2 || boardStrategyCode == 3
+        return BoardRulesV1(
+            strategy: try CompactStateCodec.decodeBoardStrategy(house ? boardStrategyCode - 2 : boardStrategyCode),
+            edition: house ? .edition5896 : nil
+        )
     }
 
     private func rehydratedBoard() throws -> BoardSetupV1? {
@@ -1013,7 +1020,7 @@ public enum CompactStateTransport {
         let rawData = try encoder.encode(state)
         let compactData = try encoder.encode(CompactStateTransportV1(state: state))
 
-        let selectedData = compactData.count < rawData.count ? compactData : rawData
+        let selectedData = state.boardRules?.edition != nil || compactData.count < rawData.count ? compactData : rawData
         guard let jsonString = String(data: selectedData, encoding: .utf8) else {
             throw CompactStateTransportError.invalidPayload
         }

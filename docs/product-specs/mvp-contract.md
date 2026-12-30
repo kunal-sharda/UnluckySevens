@@ -12,6 +12,7 @@ The current MVP includes:
 
 - iMessage-first async play inside a group conversation
 - full standard Catan rules for setup, turns, building, trading, dev cards, awards, and victory
+- an optional [5896 Edition](../decisions.md#1-product-scope-and-packaging) with a one-card desert bonus when the robber lands
 - deterministic balanced board generation and gameplay randomness
 - a bubble-first experience where the game remains legible from transcript bubbles and the expanded view
 - secrecy-safe UI that shows opponents by hand size, not hand composition
@@ -23,7 +24,7 @@ The current MVP includes:
 The current MVP does not include:
 
 - GameKit or a backend service
-- house rules or gameplay twists as part of the shipped contract
+- other house rules or custom rule combinations
 - AI opponents or 2-player variants
 - monetization, cosmetics, analytics, or crash reporting as ship criteria
 

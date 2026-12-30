@@ -143,18 +143,19 @@ public extension CoreGameStateV1 {
             return []
         }
 
+        let hands = economyAfterLanding(on: tileID).resourcesByPlayer
         var victims: Set<String> = []
         for node in topology.tiles[tileID].nodes {
             if let cityOwner = citiesByNode[node],
-               cityOwner != actor,
-               (resourcesByPlayer[cityOwner] ?? .zero).totalCount > 0
+               cityOwner != actor, isActivePlayer(cityOwner),
+               (hands[cityOwner] ?? .zero).totalCount > 0
             {
                 victims.insert(cityOwner)
                 continue
             }
             if let settlementOwner = settlementsByNode[node],
-               settlementOwner != actor,
-               (resourcesByPlayer[settlementOwner] ?? .zero).totalCount > 0
+               settlementOwner != actor, isActivePlayer(settlementOwner),
+               (hands[settlementOwner] ?? .zero).totalCount > 0
             {
                 victims.insert(settlementOwner)
             }

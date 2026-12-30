@@ -338,11 +338,12 @@ public func apply(intent: TurnIntentV1, to state: CoreGameStateV1, actor: String
             boardHash: ""
         ).rehashed()
 
+        let landing = state.economyAfterLanding(on: tileID)
         let victims = eligibleRobberVictims(
             for: tileID,
             settlementsByNode: state.settlementsByNode,
             citiesByNode: state.citiesByNode,
-            resourcesByPlayer: state.resourcesByPlayer,
+            resourcesByPlayer: landing.resourcesByPlayer,
             currentPlayer: state.currentPlayer,
             eligiblePlayers: Set(state.activePlayers)
         )
@@ -358,7 +359,9 @@ public func apply(intent: TurnIntentV1, to state: CoreGameStateV1, actor: String
                 step: nextStep,
                 lastRoll: turnState.lastRoll,
                 eligibleStealVictims: victims
-            )
+            ),
+            resourcesByPlayer: landing.resourcesByPlayer,
+            bankResources: landing.bankResources
         )
 
     case let .selectStealVictim(victimPlayer):
@@ -799,13 +802,14 @@ public func apply(intent: TurnIntentV1, to state: CoreGameStateV1, actor: String
             boardHash: ""
         ).rehashed()
 
-        var updatedResourcesByPlayer = state.resourcesByPlayer
+        let landing = state.economyAfterLanding(on: tileID)
+        var updatedResourcesByPlayer = landing.resourcesByPlayer
         var nextRobberSeed = robberSeed
         let victims = eligibleRobberVictims(
             for: tileID,
             settlementsByNode: state.settlementsByNode,
             citiesByNode: state.citiesByNode,
-            resourcesByPlayer: state.resourcesByPlayer,
+            resourcesByPlayer: landing.resourcesByPlayer,
             currentPlayer: state.currentPlayer,
             eligiblePlayers: Set(state.activePlayers)
         )
@@ -814,7 +818,7 @@ public func apply(intent: TurnIntentV1, to state: CoreGameStateV1, actor: String
             guard victims.contains(selectedVictim) else {
                 throw CoreGameError.robberStealVictimNotEligible
             }
-            let victimHand = state.resourcesByPlayer[selectedVictim] ?? .zero
+            let victimHand = landing.resourcesByPlayer[selectedVictim] ?? .zero
             guard victimHand.totalCount > 0 else {
                 throw CoreGameError.robberStealVictimNotEligible
             }
@@ -823,7 +827,7 @@ public func apply(intent: TurnIntentV1, to state: CoreGameStateV1, actor: String
             let stolen = TurnRulesPrimitivesV1.deterministicStolenResource(from: victimHand, rng: &rng)
             nextRobberSeed = rng.state
 
-            let stealerHand = state.resourcesByPlayer[state.currentPlayer] ?? .zero
+            let stealerHand = landing.resourcesByPlayer[state.currentPlayer] ?? .zero
             updatedResourcesByPlayer[state.currentPlayer] = stealerHand.addingOne(for: stolen)
             updatedResourcesByPlayer[selectedVictim] = victimHand.subtracting(1, for: stolen)
         }
@@ -836,6 +840,7 @@ public func apply(intent: TurnIntentV1, to state: CoreGameStateV1, actor: String
             board: movedBoard,
             turnState: turnState,
             resourcesByPlayer: updatedResourcesByPlayer,
+            bankResources: landing.bankResources,
             devCardsByPlayer: updatedDevCardsByPlayer,
             devCardActionPlayedThisTurn: true,
             knightsPlayedByPlayer: updatedKnightsPlayedByPlayer

@@ -128,3 +128,48 @@ internal func applyProductionPayout(
 
     return EconomyUpdateV1(resourcesByPlayer: updatedResources, bankResources: bank)
 }
+
+public struct DesertBonusV1: Equatable {
+    public let resource: ResourceV1
+    public let recipients: Set<String>
+    public let bankShortage: Bool
+}
+
+extension CoreGameStateV1 {
+    /// Public movement preview. Neither hand contents nor the result of a steal are exposed.
+    public func desertBonus(landingOn tile: TileID) -> DesertBonusV1? {
+        guard boardRules?.edition == .edition5896, let board,
+              board.resourcesByTile.indices.contains(tile), tile != board.robberTile,
+              board.resourcesByTile[tile] != .desert,
+              let desert = board.resourcesByTile.firstIndex(of: .desert),
+              economyTopology.tiles.indices.contains(desert) else { return nil }
+        let owners = Set(economyTopology.tiles[desert].nodes.compactMap {
+            citiesByNode[$0] ?? settlementsByNode[$0]
+        }).intersection(activePlayers)
+        guard !owners.isEmpty else { return nil }
+        let resource = board.resourcesByTile[tile]
+        let shortage = bankResources.count(for: resource) < owners.count
+        return DesertBonusV1(resource: resource, recipients: shortage ? [] : owners, bankShortage: shortage)
+    }
+
+    func economyAfterLanding(on tile: TileID) -> EconomyUpdateV1 {
+        var hands = resourcesByPlayer
+        var bank = bankResources
+        if let bonus = desertBonus(landingOn: tile) {
+            for player in bonus.recipients {
+                hands[player] = (hands[player] ?? .zero).addingOne(for: bonus.resource)
+                bank = bank.subtracting(1, for: bonus.resource)
+            }
+        }
+        return EconomyUpdateV1(resourcesByPlayer: hands, bankResources: bank)
+    }
+}
+
+extension CoreGameStateV1 {
+    public func desertBonus(for intent: TurnIntentV1) -> DesertBonusV1? {
+        switch intent {
+        case let .playKnight(tile, _), let .moveRobber(tile): return desertBonus(landingOn: tile)
+        default: return nil
+        }
+    }
+}

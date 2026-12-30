@@ -160,6 +160,7 @@ public func validateTransition(from: CoreGameStateV1, to: CoreGameStateV1, actor
 
     let isStartTransition = from.phase == .lobby && to.phase == .setup
     if isStartTransition {
+        try validateMatchEdition(from: from, to: to)
         guard (3 ... 4).contains(from.roster.count), to.roster == from.roster else {
             throw CoreGameError.lobbyPlayerLimitInvalid
         }
@@ -209,6 +210,24 @@ public func validateTransition(from: CoreGameStateV1, to: CoreGameStateV1, actor
     try validateAwardTransition(from: from, to: to, isStartTransition: isStartTransition)
     try validateVictoryTransition(from: from, to: to, isStartTransition: isStartTransition)
     try validateAuditTransition(from: from, to: to, actor: actor)
+
+    // A Knight can both pay and steal the same resource. Replay the legal choices
+    // so a missing bonus, skipped steal or forged victim list cannot pass as a no-op.
+    if from.boardRules?.edition == .edition5896, from.phase == .turn,
+       let tile = to.board?.robberTile, from.board?.robberTile != tile {
+        let intents: [TurnIntentV1]
+        if from.turnState?.step == .needsRobberMove {
+            intents = [.moveRobber(tileID: tile)]
+        } else {
+            let victims = from.legalKnightVictims(for: tile, actor: actor)
+            intents = victims.isEmpty ? [.playKnight(tileID: tile, victimPlayer: nil)]
+                : victims.map { .playKnight(tileID: tile, victimPlayer: $0) }
+        }
+        guard intents.contains(where: { (try? apply(intent: $0, to: from, actor: actor)) == to }) else {
+            throw CoreGameError.resourcesByPlayerInvalid
+        }
+        return
+    }
 
     let expectedEconomy = expectedEconomyAfterTransition(
         from: from,
@@ -607,7 +626,18 @@ private func validateVictoryTransition(
     }
 }
 
-public func validateCanonicalSnapshot(_ state: CoreGameStateV1) throws {
+private func validateMatchEdition(from: CoreGameStateV1, to: CoreGameStateV1) throws {
+    guard from.boardRules?.edition == to.boardRules?.edition,
+          from.boardRules?.edition == nil || from.boardRules == to.boardRules else {
+        throw CoreGameError.boardRulesChanged
+    }
+}
+
+/// Messages can skip revisions. Preserve the edition even without a direct parent.
+public func validateCanonicalSnapshot(_ state: CoreGameStateV1, knownState: CoreGameStateV1? = nil) throws {
+    if let knownState, knownState.gameId == state.gameId {
+        try validateMatchEdition(from: knownState, to: state)
+    }
     try validateStateHash(state)
 
     if let board = state.board, board.boardHash != board.rehashed().boardHash {

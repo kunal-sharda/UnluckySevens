@@ -32,7 +32,7 @@ Unlucky Sevens is not a generic mobile board-game lobby with chat attached. The 
 
 ## Capabilities and Constraints
 
-- The current supported game is standard 3–4-player Catan. AI opponents, 1v1 rules, house rules, and Game Center are not current shipped capabilities.
+- Games default to standard 3–4-player play. Friends can choose [5896 Edition](docs/decisions.md#1-product-scope-and-packaging) before inviting. AI opponents, 1v1 and Game Center remain outside scope.
 - `ULS_CoreGame` owns rules, legality, determinism, and secrecy-safe queries. Presentation does not become a second rules engine.
 - `ULS_Transport` owns the compact message/protocol boundary. Messages lifecycle and presentation remain extension concerns.
 - Canonical state travels through Messages; private information must not leak through transcript copy, accessibility, preview art, history, or diagnostics.
