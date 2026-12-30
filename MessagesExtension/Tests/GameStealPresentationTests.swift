@@ -157,7 +157,7 @@ final class GameStealPresentationTests: XCTestCase {
         model.stateHandoffForTesting = { _ in sends += 1 }
         try stage(model, intent: intent)
         let successor = try apply(intent: intent, to: state, actor: "host")
-        let envelope = EnvelopeV1(kind: .state, body: .state(payload: try CompactStateTransport.encode(successor)))
+        let envelope = EnvelopeV2(kind: .state, body: .state(payload: try CompactStateTransport.encode(successor)))
         let message = try TranscriptTransportSupport.buildMessage(
             encodedEnvelope: encode(envelope), caption: "Updated", summaryLabel: "Updated",
             session: MSSession(), sessionPolicy: .state(gameId: state.gameId)

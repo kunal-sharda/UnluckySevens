@@ -57,11 +57,11 @@ final class LobbyReconciliationHandoffTests: XCTestCase {
         let b = try XCTUnwrap(LobbyMembershipResolver.joinedLobbyState(state: root, localParticipant: "b"))
         let defaults = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
         let ledger = TranscriptGameLedgerStore(userDefaults: defaults)
-        for state in [root, a, b] { ledger.record(state: state, payload: "", localActor: "host") }
+        for state in [root, a, b] { ledger.record(state: state, localActor: "host") }
         let model = LobbyDriverViewModel(userDefaults: defaults, testState: a)
         model.localParticipantForTesting = "host"
         // Bind the session through the same validated receipt path as a real selected bubble.
-        let envelope = EnvelopeV1(kind: .state, body: .state(payload: try CompactStateTransport.encode(a)))
+        let envelope = EnvelopeV2(kind: .state, body: .state(payload: try CompactStateTransport.encode(a)))
         let message = try TranscriptTransportSupport.buildMessage(encodedEnvelope: encode(envelope), caption: "Lobby",
             summaryLabel: "Lobby", session: MSSession(), sessionPolicy: .state(gameId: root.gameId)).message
         _ = model.updateContext(conversation: nil, selectedMessage: message, trigger: .didSelect)
@@ -85,7 +85,7 @@ final class LobbyReconciliationHandoffTests: XCTestCase {
         model.stateHandoffForTesting = { callbacks.append($0) }
         XCTAssertTrue(model.publishLobbyReconciliationIfNeeded(from: anchor))
         let third = try XCTUnwrap(LobbyMembershipResolver.joinedLobbyState(state: root, localParticipant: "c"))
-        ledger.record(state: third, payload: "", localActor: "host")
+        ledger.record(state: third, localActor: "host")
         XCTAssertFalse(model.publishLobbyReconciliationIfNeeded(from: anchor))
         callbacks[0](.success(()))
         XCTAssertEqual(callbacks.count, 2)
@@ -112,6 +112,26 @@ final class LobbyReconciliationHandoffTests: XCTestCase {
         XCTAssertEqual(model.gameplayShellProjection.stateHash, started.stateHash)
         XCTAssertEqual(model.lastError, "-")
         XCTAssertFalse(model.isReconcilingLobby)
+    }
+
+    func testPreviousBetaMessageCannotRestoreAValidLobby() throws {
+        let (_, _, root, _) = try scenario()
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
+        let model = LobbyDriverViewModel(userDefaults: defaults)
+        model.localParticipantForTesting = "new-guest"
+        let payload = try CompactStateTransport.encode(root)
+        let envelope = EnvelopeV2(kind: .state, body: .state(payload: payload))
+        var bytes = try XCTUnwrap(base64URLDecode(encode(envelope)))
+        bytes[bytes.startIndex] = 1
+        let message = try TranscriptTransportSupport.buildMessage(
+            encodedEnvelope: base64URLEncode(bytes), caption: "Lobby", summaryLabel: "Lobby",
+            session: MSSession(), sessionPolicy: .state(gameId: root.gameId)
+        ).message
+        _ = model.updateContext(conversation: nil, selectedMessage: message, trigger: .didSelect)
+        XCTAssertTrue(model.lastError.contains("earlier beta"), model.lastError)
+        XCTAssertTrue(TranscriptGameLedgerStore(userDefaults: defaults).recoveredStates().isEmpty)
+        try receive(root, model: model, trigger: .didSelect)
+        XCTAssertEqual(model.gameplayShellProjection.stateHash, root.stateHash)
     }
 
     func testFreshGuestCanOpenLatestJoinedBubbleWithoutGenesis() throws {
@@ -145,7 +165,7 @@ final class LobbyReconciliationHandoffTests: XCTestCase {
 
     private func receive(_ state: CoreGameStateV1, model: LobbyDriverViewModel,
                          trigger: TranscriptSelectionTrigger = .didReceive) throws {
-        let envelope = EnvelopeV1(kind: .state, body: .state(payload: try CompactStateTransport.encode(state)))
+        let envelope = EnvelopeV2(kind: .state, body: .state(payload: try CompactStateTransport.encode(state)))
         let message = try TranscriptTransportSupport.buildMessage(encodedEnvelope: encode(envelope), caption: "Lobby",
             summaryLabel: "Lobby", session: MSSession(), sessionPolicy: .state(gameId: state.gameId)).message
         _ = model.updateContext(conversation: nil, selectedMessage: message, trigger: trigger)

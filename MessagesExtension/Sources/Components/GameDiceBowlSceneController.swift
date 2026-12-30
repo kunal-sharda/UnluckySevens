@@ -167,7 +167,7 @@ final class GameDiceBowlSceneController: NSObject {
     private func configureDie(_ node: SCNNode) {
         let box = SCNBox(width: 1.18, height: 1.18, length: 1.18, chamferRadius: 0.15)
         box.chamferSegmentCount = 4
-        box.materials = [2, 4, 5, 3, 1, 6].map(faceMaterial)
+        box.materials = Self.faceValues(top: 1).map(faceMaterial)
         node.geometry = box
         node.castsShadow = true
     }
@@ -322,15 +322,26 @@ final class GameDiceBowlSceneController: NSObject {
     }
 
     private func applyStandardFaces(to node: SCNNode) {
-        node.geometry?.materials = [2, 4, 5, 3, 1, 6].map(faceMaterial)
+        node.geometry?.materials = Self.faceValues(top: 1).map(faceMaterial)
     }
 
     private func setTopFace(_ value: Int, on node: SCNNode) {
-        let bounded = min(max(value, 1), 6)
-        let sideA = bounded == 6 ? 1 : bounded + 1
-        let sideB = bounded <= 2 ? bounded + 3 : bounded - 2
-        node.geometry?.materials = [sideA, sideB, 7 - sideA, 7 - sideB, bounded, 7 - bounded]
-            .map(faceMaterial)
+        node.geometry?.materials = Self.faceValues(top: value).map(faceMaterial)
+    }
+
+    // SCNBox order is front, right, back, left, top, bottom. Rotate one fixed die.
+    static func faceValues(top: Int) -> [Int] {
+        let sides: (front: Int, right: Int)
+        switch top {
+        case 1: sides = (2, 4)
+        case 2: sides = (6, 4)
+        case 3: sides = (2, 1)
+        case 4: sides = (2, 6)
+        case 5: sides = (1, 4)
+        case 6: sides = (5, 4)
+        default: preconditionFailure("Invalid die value")
+        }
+        return [sides.front, sides.right, 7 - sides.front, 7 - sides.right, top, 7 - top]
     }
 
     private func faceMaterial(_ value: Int) -> SCNMaterial {

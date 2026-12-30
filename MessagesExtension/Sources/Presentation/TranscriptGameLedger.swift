@@ -1,16 +1,12 @@
 import Foundation
 import ULS_CoreGame
-@_spi(CompactState) import ULS_Transport
 
 struct TranscriptGameLedgerEntry: Codable, Equatable {
-    static let currentSchemaVersion = 5
+    static let currentSchemaVersion = 6
 
     let schemaVersion: Int
     let gameId: String
     var latestStateData: Data?
-    var latestStatePayload: String?
-    var latestStateRev: Int?
-    var latestStateHash: String?
     var localActor: String?
     var observedJoiners: [String]
     var lobbyStateDataByHash: [String: Data]
@@ -21,9 +17,6 @@ struct TranscriptGameLedgerEntry: Codable, Equatable {
         schemaVersion: Int = Self.currentSchemaVersion,
         gameId: String,
         latestStateData: Data? = nil,
-        latestStatePayload: String? = nil,
-        latestStateRev: Int? = nil,
-        latestStateHash: String? = nil,
         localActor: String? = nil,
         observedJoiners: [String] = [],
         lobbyStateDataByHash: [String: Data] = [:],
@@ -33,9 +26,6 @@ struct TranscriptGameLedgerEntry: Codable, Equatable {
         self.schemaVersion = schemaVersion
         self.gameId = gameId
         self.latestStateData = latestStateData
-        self.latestStatePayload = latestStatePayload
-        self.latestStateRev = latestStateRev
-        self.latestStateHash = latestStateHash
         self.localActor = localActor
         self.observedJoiners = observedJoiners
         self.lobbyStateDataByHash = lobbyStateDataByHash
@@ -43,40 +33,7 @@ struct TranscriptGameLedgerEntry: Codable, Equatable {
         self.updatedAt = updatedAt
     }
 
-    private enum CodingKeys: String, CodingKey {
-        case schemaVersion
-        case gameId
-        case latestStateData
-        case latestStatePayload
-        case latestStateRev
-        case latestStateHash
-        case localActor
-        case observedJoiners
-        case lobbyStateDataByHash
-        case convergenceContext
-        case updatedAt
-    }
 
-    init(from decoder: Decoder) throws {
-        let values = try decoder.container(keyedBy: CodingKeys.self)
-        schemaVersion = try values.decodeIfPresent(Int.self, forKey: .schemaVersion) ?? 1
-        gameId = try values.decode(String.self, forKey: .gameId)
-        latestStateData = try values.decodeIfPresent(Data.self, forKey: .latestStateData)
-        latestStatePayload = try values.decodeIfPresent(String.self, forKey: .latestStatePayload)
-        latestStateRev = try values.decodeIfPresent(Int.self, forKey: .latestStateRev)
-        latestStateHash = try values.decodeIfPresent(String.self, forKey: .latestStateHash)
-        localActor = try values.decodeIfPresent(String.self, forKey: .localActor)
-        observedJoiners = try values.decodeIfPresent([String].self, forKey: .observedJoiners) ?? []
-        lobbyStateDataByHash = try values.decodeIfPresent(
-            [String: Data].self,
-            forKey: .lobbyStateDataByHash
-        ) ?? [:]
-        convergenceContext = try values.decodeIfPresent(
-            CanonicalStateConvergenceContextV1.self,
-            forKey: .convergenceContext
-        ) ?? .init()
-        updatedAt = try values.decodeIfPresent(TimeInterval.self, forKey: .updatedAt) ?? 0
-    }
 }
 
 struct TranscriptGameLedgerSnapshot {
@@ -136,7 +93,7 @@ struct TranscriptGameLedgerStore {
     }
 
     func latestState(for gameId: String) -> CoreGameStateV1? {
-        guard var entry = entry(for: gameId) else {
+        guard let entry = entry(for: gameId) else {
             return nil
         }
         guard let state = decodedState(from: entry) else {
@@ -144,13 +101,6 @@ struct TranscriptGameLedgerStore {
             return nil
         }
 
-        if entry.schemaVersion != TranscriptGameLedgerEntry.currentSchemaVersion
-            || entry.latestStateData == nil
-            || entry.latestStatePayload != nil
-        {
-            entry = migratedEntry(entry, state: state)
-            save(entry)
-        }
         return state
     }
 
@@ -223,10 +173,9 @@ struct TranscriptGameLedgerStore {
             }
     }
 
-    func record(state: CoreGameStateV1, payload _: String, localActor: String? = nil) {
-        guard (try? validateCanonicalSnapshot(state)) != nil else {
-            return
-        }
+    func record(state: CoreGameStateV1, localActor: String? = nil) {
+        guard (try? validateCanonicalSnapshot(state)) != nil,
+              let data = try? JSONEncoder().encode(state) else { return }
 
         let existingState = latestState(for: state.gameId)
         // Start is a causal close barrier. Once any canonical non-lobby state
@@ -244,8 +193,7 @@ struct TranscriptGameLedgerStore {
         updatedEntry.convergenceContext = convergenceContext
         if
             state.phase == .lobby,
-            existingState?.phase == .lobby || existingState == nil,
-            let data = try? JSONEncoder().encode(state)
+            existingState?.phase == .lobby || existingState == nil
         {
             updatedEntry.lobbyStateDataByHash[state.stateHash] = data
             updatedEntry.lobbyStateDataByHash = boundedLobbyEvidence(
@@ -271,7 +219,10 @@ struct TranscriptGameLedgerStore {
             }
         }
 
-        updatedEntry = migratedEntry(updatedEntry, state: state)
+        updatedEntry.latestStateData = data
+        if let actor = updatedEntry.localActor, !state.roster.contains(actor) {
+            updatedEntry.localActor = nil
+        }
         updatedEntry.updatedAt = Date.now.timeIntervalSince1970
         save(updatedEntry)
         pruneFinishedGames()
@@ -306,46 +257,13 @@ struct TranscriptGameLedgerStore {
     }
 
     private func decodedState(from entry: TranscriptGameLedgerEntry) -> CoreGameStateV1? {
-        let decoded: CoreGameStateV1?
-        if let data = entry.latestStateData {
-            decoded = try? JSONDecoder().decode(CoreGameStateV1.self, from: data)
-        } else if let payload = entry.latestStatePayload {
-            decoded = try? CompactStateTransport.decode(payload)
-        } else {
-            decoded = nil
-        }
-
-        guard let decoded, decoded.gameId == entry.gameId else {
-            return nil
-        }
+        guard let data = entry.latestStateData,
+              let decoded = try? JSONDecoder().decode(CoreGameStateV1.self, from: data),
+              decoded.gameId == entry.gameId else { return nil }
         guard (try? validateCanonicalSnapshot(decoded)) != nil else {
             return nil
         }
         return decoded
-    }
-
-    private func migratedEntry(
-        _ entry: TranscriptGameLedgerEntry,
-        state: CoreGameStateV1
-    ) -> TranscriptGameLedgerEntry {
-        var lobbyStateDataByHash = entry.lobbyStateDataByHash
-        if state.phase == .lobby, let data = try? JSONEncoder().encode(state) {
-            lobbyStateDataByHash[state.stateHash] = data
-            lobbyStateDataByHash = boundedLobbyEvidence(lobbyStateDataByHash)
-        }
-        return TranscriptGameLedgerEntry(
-            gameId: entry.gameId,
-            latestStateData: try? JSONEncoder().encode(state),
-            latestStateRev: state.rev,
-            latestStateHash: state.stateHash,
-            localActor: entry.localActor.flatMap {
-                state.roster.contains($0) ? $0 : nil
-            },
-            observedJoiners: entry.observedJoiners,
-            lobbyStateDataByHash: lobbyStateDataByHash,
-            convergenceContext: entry.convergenceContext,
-            updatedAt: entry.updatedAt
-        )
     }
 
     private func boundedLobbyEvidence(_ evidence: [String: Data]) -> [String: Data] {
@@ -384,7 +302,9 @@ struct TranscriptGameLedgerStore {
         guard let data = userDefaults.data(forKey: entryKey(for: gameId)) else {
             return nil
         }
-        guard let entry = try? JSONDecoder().decode(TranscriptGameLedgerEntry.self, from: data) else {
+        guard let entry = try? JSONDecoder().decode(TranscriptGameLedgerEntry.self, from: data),
+              entry.schemaVersion == TranscriptGameLedgerEntry.currentSchemaVersion,
+              entry.gameId == gameId else {
             removeEntry(gameId)
             return nil
         }

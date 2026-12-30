@@ -127,6 +127,7 @@ Turn rules relevant to presentation:
 - Inspect Board and Back to Roll are accessible controls. Inspection removes the pre-roll accessibility hiding from the mounted board and does not commit board targets; game/revision or shell resets clear inspection.
 - Closing the Dev chooser returns without consuming a card.
 - Completing a pre-roll Dev action returns to Roll alone.
+- In compact Messages, tapping Roll Dice requests expansion. Roll only after Messages expands with the same current game state. A declined transition leaves the turn unplayed and the control available to retry.
 - Dice animation decorates the already-authoritative result. Skip, Reduce Motion, and Skip Animations all resolve to that same result and still require explicit continuation.
 
 ### Normal Post-Roll Presentation
@@ -304,7 +305,7 @@ The compact fresh-launch robber entrance replays on each fresh activation, subje
 
 Approved behavior (2026-10-27): [#55](https://github.com/kunal-sharda/UnluckySevens/issues/55), coordinated with costs in #13 and Dev guidance in #14.
 
-- On the first expanded lobby, undecided local profiles choose **Show tips** or **No thanks**. Either choice persists the master switch and a handled marker; reopening does not repeat the prompt. Compact/transcript/game routes and an open utility do not present or consume it. Until a choice is made, automatic teaching is off. A legacy explicitly stored master true/false is already a decision and skips the prompt. Choice/migration never resets topic selections, learned Dev-card types or unrelated settings; later Settings changes remain authoritative. Rules, manual ⓘ help and required game guidance remain accessible with tips off.
+- On the first expanded lobby, undecided local profiles choose **Show tips** or **No thanks**. The presence of a saved master switch records the decision, including an explicit off choice. Reopening does not repeat the prompt. Compact/transcript/game routes and an open utility do not present or consume it. Until a choice is made, automatic teaching is off. Changing the master switch preserves topic selections, learned Dev-card types and unrelated settings. Rules, manual ⓘ help and required game guidance remain accessible with tips off.
 - The opt-in’s adjacent info control expands the example joke and gives the mascot glasses for that presentation. During play, ⓘ opens help even with automatic tips off. Find it beside setup and placement prompts, the dice after a roll, discard and robber prompts, the active trade panel, your own score and Starting deck. Tapping Bank switches the dice help to supply. **Done** returns to the same board, selection, quote or draft. An incoming state change dismisses stale help.
 - Build Costs opens a read-only reference independent of Tutorial Tips. Road, Settlement, City and Dev Card rows show canonical costs and VP effects. A city replaces a settlement. Use Build to place pieces and the Dev pile to buy cards.
 - Expanding **Awards & development cards** scrolls to that heading within the reference. Longest Road and Largest Army each show their requirements and 2 VP. A shared rule explains how to take either award and who keeps it on a tie. Starting deck lists original totals by type. Its ⓘ opens action timing and the five effects on request. No award popup interrupts the reference. Closing it preserves the board and current action.
@@ -432,6 +433,8 @@ These tests prove current implementation behavior. Remaining beta observations a
 Settings → Help offers Reliability Report for the currently open game in lobby and gameplay. The view explains bounded local collection and exclusions, previews the exact frozen JSON, and offers explicit system file export. Closing/canceling sends nothing. Clear Local Reports requires confirmation and clears diagnostic history for all local games without altering canonical state or exported files; unavailable storage/deletion is disclosed. No report is available without an open game. No automatic upload or account is required. See [report scope and operator procedure](../quality/reliability-reports.md).
 
 ### Retrying a game update
+
+Earlier beta game messages cannot resume play. A previous envelope on the current message route asks players to update together and start a new game. Games and Player Record start fresh after the compatibility reset.
 
 Settings → Help → Game not updating? (including lobby, setup and game over) explains “Resend the previous game update to continue.” Its Send update again action is enabled when a validated game and its bound Messages session are available in the compatible conversation; otherwise it is disabled with an availability explanation. Game Information retains its existing Resend Game Update entry. This republishes the same latest known state; it does not repeat a move. A failed local send leaves canonical gameplay unchanged so the original action can be retried. A successful local handoff is not a delivery receipt from the other phone.
 

@@ -4,7 +4,6 @@ import Observation
 @MainActor
 @Observable
 final class AppPreferences {
-    static let tutorialOptInHandledKey = "uls.tutorialOptInHandled"
     static let tutorialPopupsKey = "uls.tutorialPopupsEnabled"
     static let disabledTutorialTipsKey = "uls.disabledTutorialTips"
     static let colorBlindModeKey = "uls.colorBlindMode"
@@ -82,7 +81,6 @@ final class AppPreferences {
         didSet {
             userDefaults.set(tutorialPopupsEnabled, forKey: Self.tutorialPopupsKey)
             tutorialOptInHandled = true
-            userDefaults.set(true, forKey: Self.tutorialOptInHandledKey)
         }
     }
 
@@ -134,13 +132,8 @@ final class AppPreferences {
         self.userDefaults = userDefaults
         disabledTutorialTips = Set(userDefaults.stringArray(forKey: Self.disabledTutorialTipsKey) ?? [])
         let storedGlobal = userDefaults.object(forKey: Self.tutorialPopupsKey) as? Bool
-        let handled = userDefaults.bool(forKey: Self.tutorialOptInHandledKey) || storedGlobal != nil
-        tutorialOptInHandled = handled
+        tutorialOptInHandled = storedGlobal != nil
         tutorialPopupsEnabled = storedGlobal ?? false
-        // A legacy explicit Settings value is already a decision. Never replay consent.
-        if handled {
-            userDefaults.set(true, forKey: Self.tutorialOptInHandledKey)
-        }
         colorBlindMode = userDefaults.bool(forKey: Self.colorBlindModeKey)
         skipsAnimations = userDefaults.bool(forKey: Self.skipAnimationsKey)
     }

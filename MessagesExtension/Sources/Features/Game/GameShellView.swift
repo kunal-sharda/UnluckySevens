@@ -265,6 +265,8 @@ struct GameShellView: View {
     @State private var normalTurnContextSnapshot: GameNormalTurnContextSnapshot
     @State private var physicalBoardCenteringOffset: CGFloat = 0
     @State private var physicalBoardMeasuredFrame: CGRect = .zero
+    private let expandedLayoutRevision: Int?
+    @State private var pendingRollHash: String?
     @State private var physicalDiceRollResult: GameDiceRollResult?
     @State private var physicalDiceCompletionGate = GameDiceRollCompletionGate()
     @State private var showsPhysicalTradeRecipients = false
@@ -301,7 +303,8 @@ struct GameShellView: View {
         initialMode: GameMode = .idle,
         initialRoute: GameShellRoute = .none,
         isUtilityPresented: Bool = false,
-        gameInfoRequest: Int = 0
+        gameInfoRequest: Int = 0,
+        expandedLayoutRevision: Int?
     ) {
         self.viewModel = viewModel
         self.presentSettings = onSettingsTap
@@ -310,6 +313,7 @@ struct GameShellView: View {
         initialModeOnReset = initialMode
         initialRouteOnReset = initialRoute
         self.gameInfoRequest = gameInfoRequest
+        self.expandedLayoutRevision = expandedLayoutRevision
         self.isUtilityPresented = isUtilityPresented
         let initialProjection = viewModel.gameplayShellProjection
         _shellProjection = State(initialValue: initialProjection)
@@ -370,10 +374,8 @@ struct GameShellView: View {
             mode: resolvedMode,
             overlayModel: overlayModel
         )
-        let selectedDockKind = shellRoute.selectedDockKind
         let selectedDiscardHandCounts = GameResourceHandDraftTransform.countMap(for: discardDraft)
         let isGameInfoOpen = shellRoute == .gameInfo
-        let hasPendingTrade = projection.tradePanelModel?.activeOffer != nil
         let visibleBoardSelectionText = resolvedMode.usesPhysicalHeaderTargetPrompt
             ? nil
             : selectionText
@@ -381,7 +383,6 @@ struct GameShellView: View {
         let isBoardDevAction = resolvedMode == .devCardKnightMove || resolvedMode == .devCardKnightVictim
             || resolvedMode == .devCardRoadBuildingFirst || resolvedMode == .devCardRoadBuildingSecond
         let isPhysicalStartTurn = isNormalPreRollTurn && !isBoardDevAction
-        let isPhysicalNotPrimaryPlayer = notPrimaryPlayerContext != nil
         let isPhysicalDiscard = resolvedMode == .discard
         let isPhysicalRobberFlow = resolvedMode == .robberMove || resolvedMode == .robberVictim
         let isActionablePhysicalDiscard = isPhysicalDiscard
@@ -1397,8 +1398,9 @@ struct GameShellView: View {
                                 )
                             },
                             onSelectDevCard: handleDevCardSelection,
-                            onRoll: beginPhysicalDiceRoll
+                            onRoll: requestDiceRoll
                         )
+                        .disabled(pendingRollHash != nil)
                         .frame(width: shellSize.width, height: shellSize.height)
                         .overlay(alignment: .top) {
                             if isInspectingPreRollBoard {
@@ -1600,7 +1602,24 @@ struct GameShellView: View {
                               disable: automaticHelp ? disableHelp : nil, close: closeHelp)
             }
         }
+        .task(id: expandedLayoutRevision) {
+            guard expandedLayoutRevision != nil, let hash = pendingRollHash else { return }
+            // Hold the idle pair while Messages finishes sliding the expanded panel into place.
+            // A new layout revision cancels this task and restarts the settling interval.
+            do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
+            guard !Task.isCancelled, pendingRollHash == hash else { return }
+            pendingRollHash = nil
+            guard !isUtilityPresented, hash == viewModel.gameplayShellProjection.stateHash else { return }
+            beginPhysicalDiceRoll()
+        }
+        .task(id: pendingRollHash) {
+            // Messages may decline expansion. Never publish a delayed roll on a later resize.
+            guard pendingRollHash != nil else { return }
+            do { try await Task.sleep(for: .seconds(3)) } catch { return }
+            pendingRollHash = nil
+        }
         .onChange(of: shellProjection.stateHash) { _, newHash in
+            pendingRollHash = nil
             closeHelp()
             // Both Messages and UX Lab accept a purchase before installing its successor.
             // Only teach after that exact local successor reaches this shell.
@@ -1646,6 +1665,7 @@ struct GameShellView: View {
         }
         .animation(motionPolicy.resolvedAnimation(), value: showsBuildReference)
         .onChange(of: isUtilityPresented) { _, presented in
+            if presented { pendingRollHash = nil }
             if presented { deckIntent = nil; drawLaunch = nil }
         }
         .onChange(of: deckIntent?.started) { _, _ in
@@ -1996,9 +2016,20 @@ struct GameShellView: View {
         }
     }
 
+    private func requestDiceRoll() {
+        guard pendingRollHash == nil, physicalDiceRollResult == nil else { return }
+        guard expandedLayoutRevision == nil else {
+            beginPhysicalDiceRoll()
+            return
+        }
+        pendingRollHash = shellProjection.stateHash
+        viewModel.onRequestExpanded?()
+    }
+
     private func beginPhysicalDiceRoll() {
         guard physicalDiceRollResult == nil else { return }
         clearBoardSelection()
+        let rollHash = viewModel.gameplayShellProjection.stateHash
         guard let result = viewModel.previewDiceRoll() else { return }
         currentMode = .idle
         shellRoute = .none
@@ -2009,7 +2040,8 @@ struct GameShellView: View {
         Task { @MainActor in
             await Task.yield()
             guard physicalDiceRollResult == result else { return }
-            guard viewModel.publishDiceRoll() == result else {
+            guard viewModel.gameplayShellProjection.stateHash == rollHash,
+                  viewModel.publishDiceRoll() == result else {
                 physicalDiceRollResult = nil
                 return
             }

@@ -6,7 +6,7 @@ final class CanonicalStatePayloadBudgetTests: XCTestCase {
     func testStressStateEnvelopeStaysUnder64KB() throws {
         let state = makeStressState()
         let payload = try jsonString(state)
-        let envelope = EnvelopeV1(kind: .state, body: .state(payload: payload))
+        let envelope = EnvelopeV2(kind: .state, body: .state(payload: payload))
 
         let bytes = try encodedByteCount(of: envelope)
 
@@ -17,7 +17,7 @@ final class CanonicalStatePayloadBudgetTests: XCTestCase {
     func testStressStateEnvelopeRoundTripsCoreGamePayload() throws {
         let state = makeStressState()
         let payload = try jsonString(state)
-        let envelope = EnvelopeV1(kind: .state, body: .state(payload: payload))
+        let envelope = EnvelopeV2(kind: .state, body: .state(payload: payload))
 
         let encoded = try encode(envelope)
         let decoded = try decode(encoded)

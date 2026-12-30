@@ -1,14 +1,14 @@
 import Foundation
 
-public func encode(_ envelope: EnvelopeV1) throws -> String {
-    guard envelope.v == 1 else {
+public func encode(_ envelope: EnvelopeV2) throws -> String {
+    guard envelope.v == EnvelopeV2.currentVersion else {
         throw TransportError.unsupportedVersion(envelope.v)
     }
 
     return base64URLEncode(try compactEnvelopeData(from: envelope))
 }
 
-public func decode(_ string: String) throws -> EnvelopeV1 {
+public func decode(_ string: String) throws -> EnvelopeV2 {
     let trimmed = string.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !trimmed.isEmpty else {
         throw TransportError.emptyPayload
@@ -20,10 +20,6 @@ public func decode(_ string: String) throws -> EnvelopeV1 {
 
     let envelope = try decodeEnvelope(from: data)
 
-    guard envelope.v == 1 else {
-        throw TransportError.unsupportedVersion(envelope.v)
-    }
-
     guard envelope.kind == envelope.body.kind else {
         throw TransportError.invalidJSON
     }
@@ -31,11 +27,11 @@ public func decode(_ string: String) throws -> EnvelopeV1 {
     return envelope
 }
 
-public func encodedStringLength(of envelope: EnvelopeV1) throws -> Int {
+public func encodedStringLength(of envelope: EnvelopeV2) throws -> Int {
     try encode(envelope).count
 }
 
-public func encodedByteCount(of envelope: EnvelopeV1) throws -> Int {
+public func encodedByteCount(of envelope: EnvelopeV2) throws -> Int {
     try encode(envelope).utf8.count
 }
 
@@ -43,7 +39,7 @@ private enum CompactEnvelopeKindCode: UInt8 {
     case state = 0x53 // S
     case stateCompressed = 0x73 // s
 
-    init(kind: EnvelopeV1.Kind, compressed: Bool) {
+    init(kind: EnvelopeV2.Kind, compressed: Bool) {
         switch (kind, compressed) {
         case (.state, false):
             self = .state
@@ -52,7 +48,7 @@ private enum CompactEnvelopeKindCode: UInt8 {
         }
     }
 
-    var kind: EnvelopeV1.Kind {
+    var kind: EnvelopeV2.Kind {
         switch self {
         case .state, .stateCompressed:
             return .state
@@ -69,7 +65,7 @@ private enum CompactEnvelopeKindCode: UInt8 {
     }
 }
 
-private func compactEnvelopeData(from envelope: EnvelopeV1) throws -> Data {
+private func compactEnvelopeData(from envelope: EnvelopeV2) throws -> Data {
     let payload: String
     switch envelope.body {
     case let .state(payloadValue):
@@ -91,12 +87,15 @@ private func compactEnvelopeData(from envelope: EnvelopeV1) throws -> Data {
     return data
 }
 
-private func decodeEnvelope(from data: Data) throws -> EnvelopeV1 {
+private func decodeEnvelope(from data: Data) throws -> EnvelopeV2 {
     guard data.count >= 2 else {
         throw TransportError.invalidJSON
     }
 
     let version = Int(data[data.startIndex])
+    guard version == EnvelopeV2.currentVersion else {
+        throw TransportError.unsupportedVersion(version)
+    }
     guard let kindCode = CompactEnvelopeKindCode(rawValue: data[data.startIndex + 1]) else {
         throw TransportError.invalidJSON
     }
@@ -114,13 +113,13 @@ private func decodeEnvelope(from data: Data) throws -> EnvelopeV1 {
     }
 
     let kind = kindCode.kind
-    let body: EnvelopeV1.Body
+    let body: EnvelopeV2.Body
     switch kind {
     case .state:
         body = .state(payload: payload)
     }
 
-    return EnvelopeV1(v: version, kind: kind, body: body)
+    return EnvelopeV2(v: version, kind: kind, body: body)
 }
 
 private func bestCompressedPayload(from data: Data) -> Data {

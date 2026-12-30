@@ -14,7 +14,7 @@ final class StatePublicationHandoffTests: XCTestCase {
         let ledger = TranscriptGameLedgerStore(userDefaults: defaults)
         var completion: ((Result<Void, Error>) -> Void)?
         model.stateHandoffForTesting = { completion = $0 }
-        let envelope = EnvelopeV1(kind: .state, body: .state(payload: try CompactStateTransport.encode(next)))
+        let envelope = EnvelopeV2(kind: .state, body: .state(payload: try CompactStateTransport.encode(next)))
         let copy = TranscriptBubbleCopyBuilder.lobbyJoin(to: next, joiningPlayer: "B")
 
         try model.sendStateUpdate(envelope, bubbleCopy: copy, state: next, successStatus: "Joined")
@@ -46,15 +46,15 @@ final class StatePublicationHandoffTests: XCTestCase {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
         let model = LobbyDriverViewModel(userDefaults: defaults, testState: base, testActorID: "A")
         TranscriptGameLedgerStore(userDefaults: defaults).record(
-            state: base, payload: try CompactStateTransport.encode(base), localActor: "A")
+            state: base, localActor: "A")
         var completion: ((Result<Void, Error>) -> Void)?
         model.stateHandoffForTesting = { completion = $0 }
-        let envelope = EnvelopeV1(kind: .state, body: .state(payload: try CompactStateTransport.encode(sent)))
+        let envelope = EnvelopeV2(kind: .state, body: .state(payload: try CompactStateTransport.encode(sent)))
         let copy = TranscriptBubbleCopyBuilder.lobbyJoin(to: sent, joiningPlayer: "B")
         try model.sendStateUpdate(envelope, bubbleCopy: copy, state: sent, successStatus: "Joined")
         // A received echo and its successor can arrive before the original local callback.
         for observed in [sent, received] {
-            let incoming = EnvelopeV1(kind: .state, body: .state(payload: try CompactStateTransport.encode(observed)))
+            let incoming = EnvelopeV2(kind: .state, body: .state(payload: try CompactStateTransport.encode(observed)))
             let message = try TranscriptTransportSupport.buildMessage(
                 encodedEnvelope: encode(incoming), caption: "Updated", summaryLabel: "Updated",
                 session: MSSession(), sessionPolicy: .state(gameId: base.gameId)

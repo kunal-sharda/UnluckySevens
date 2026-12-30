@@ -54,7 +54,7 @@ struct GamePhysicalStartTurnChoiceView: View {
             if canRoll {
                 Button(action: onRoll) {
                     VStack(spacing: isDevChooserOpen ? 5 : 10) {
-                        GamePhysicalDicePairView(isRolling: false)
+                        GamePhysicalDicePairView()
                             .scaleEffect(isDevChooserOpen ? 0.88 : 1.16)
                             .frame(height: isDevChooserOpen ? 62 : 92)
 

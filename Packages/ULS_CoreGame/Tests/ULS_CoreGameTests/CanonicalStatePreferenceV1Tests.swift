@@ -23,6 +23,30 @@ final class CanonicalStatePreferenceV1Tests: XCTestCase {
         XCTAssertNotEqual(bWins, cWins)
     }
 
+    func testLocalTradeEvidenceRequiresCurrentFieldsOnReopen() throws {
+        let branches = try makeCompetingAcceptBranches()
+        var context = CanonicalStateConvergenceContextV1()
+        context.observe(branches.acceptedByB)
+        context.observe(branches.acceptedByC)
+        let data = try JSONEncoder().encode(context)
+        let decoder = JSONDecoder()
+        XCTAssertEqual(try decoder.decode(CanonicalStateConvergenceContextV1.self, from: data), context)
+        var fields = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        for key in ["tradeAcceptanceClaims", "lineageStateHashesByAcceptedStateHash"] {
+            var partial = fields
+            partial.removeValue(forKey: key)
+            let incomplete = try JSONSerialization.data(withJSONObject: partial)
+            XCTAssertThrowsError(try decoder.decode(CanonicalStateConvergenceContextV1.self, from: incomplete))
+        }
+        var claims = try XCTUnwrap(fields["tradeAcceptanceClaims"] as? [[String: Any]])
+        XCTAssertEqual(claims.count, 2)
+        guard !claims.isEmpty else { return }
+        claims[0].removeValue(forKey: "acceptedStateHash")
+        fields["tradeAcceptanceClaims"] = claims
+        let incomplete = try JSONSerialization.data(withJSONObject: fields)
+        XCTAssertThrowsError(try decoder.decode(CanonicalStateConvergenceContextV1.self, from: incomplete))
+    }
+
     func testWinningAcceptLineageOutranksLaterLosingDescendant() throws {
         let branches = try makeCompetingAcceptBranches()
         let winner = CanonicalStatePreferenceV1.prefers(branches.acceptedByB, over: branches.acceptedByC)

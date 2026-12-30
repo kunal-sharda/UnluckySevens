@@ -69,13 +69,11 @@ final class TranscriptTransportSupportTests: XCTestCase {
         XCTAssertEqual(decoded?.source, .url)
     }
 
-    func testDecodePayloadPreservesPreTestFlightLegacyHostCompatibility() {
-        let url = URL(string: "https://unluckysevens.app/msg?payload=legacy-payload")
-
-        let decoded = TranscriptTransportSupport.decodePayload(from: url)
-
-        XCTAssertEqual(decoded?.payload, "legacy-payload")
-        XCTAssertEqual(decoded?.source, .url)
+    func testDecodeRejectsRetiredAndUnrelatedMessageRoutes() {
+        for route in ["https://unluckysevens.app/msg", "https://ksharda.me/msg",
+                      "http://ksharda.me/unluckysevens/msg", "https://example.com/unluckysevens/msg"] {
+            XCTAssertNil(TranscriptTransportSupport.decodePayload(from: URL(string: route + "?payload=game")))
+        }
     }
 
     func testDecodePayloadReturnsNilWithoutURLPayload() {

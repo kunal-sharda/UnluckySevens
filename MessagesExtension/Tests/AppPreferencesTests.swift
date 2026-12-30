@@ -91,7 +91,7 @@ final class AppPreferencesTests: XCTestCase {
             preferences.chooseTutorialTips(enabled: enabled)
             let reopened = AppPreferences(userDefaults: userDefaults)
             XCTAssertFalse(reopened.needsTutorialOptIn)
-            XCTAssertTrue(userDefaults.bool(forKey: AppPreferences.tutorialOptInHandledKey))
+            XCTAssertEqual(userDefaults.object(forKey: AppPreferences.tutorialPopupsKey) as? Bool, enabled)
             XCTAssertEqual(reopened.tutorialPopupsEnabled, enabled)
             XCTAssertFalse(reopened.isTipEnabled(.actionCardTiming))
             XCTAssertEqual(userDefaults.stringArray(forKey: AppPreferences.learnedDevCardKindsKey), ["knight"])
@@ -103,19 +103,6 @@ final class AppPreferencesTests: XCTestCase {
             XCTAssertEqual(afterSettings.tutorialPopupsEnabled, !enabled)
             XCTAssertFalse(afterSettings.isTipEnabled(.actionCardTiming))
             XCTAssertEqual(userDefaults.stringArray(forKey: AppPreferences.learnedDevCardKindsKey), ["knight"])
-        }
-    }
-
-    func testLegacyExplicitGlobalValuesSkipPromptWithoutResettingPreferences() {
-        for enabled in [true, false] {
-            userDefaults.removePersistentDomain(forName: suiteName)
-            userDefaults.set(enabled, forKey: AppPreferences.tutorialPopupsKey)
-            userDefaults.set(["buildCosts"], forKey: AppPreferences.disabledTutorialTipsKey)
-            let preferences = AppPreferences(userDefaults: userDefaults)
-            XCTAssertFalse(preferences.needsTutorialOptIn)
-            XCTAssertEqual(preferences.tutorialPopupsEnabled, enabled)
-            XCTAssertEqual(userDefaults.stringArray(forKey: AppPreferences.disabledTutorialTipsKey), ["buildCosts"])
-            XCTAssertFalse(AppPreferences(userDefaults: userDefaults).needsTutorialOptIn)
         }
     }
 
@@ -229,7 +216,7 @@ final class AppPreferencesTests: XCTestCase {
         XCTAssertTrue(AppPreferences(userDefaults: userDefaults).shouldShowTip(.firstSettlement))
     }
 
-    func testGlobalPausePreservesIndividualChoicesAndLegacyOffPreference() {
+    func testGlobalPausePreservesIndividualChoicesAndOffPreference() {
         userDefaults.set(false, forKey: AppPreferences.tutorialPopupsKey)
         let preferences = AppPreferences(userDefaults: userDefaults)
         XCTAssertTrue(GameTutorialTip.allCases.allSatisfy { !preferences.shouldShowTip($0) })

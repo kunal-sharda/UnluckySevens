@@ -1,9 +1,24 @@
 import XCTest
 @testable import ULS_Transport
 
-final class EnvelopeV1CompactCodecTests: XCTestCase {
+final class EnvelopeV2CompactCodecTests: XCTestCase {
+    func testOnlyCurrentWireVersionCanBeSentOrReceived() throws {
+        let envelope = EnvelopeV2(kind: .state, body: .state(payload: "game"))
+        let bytes = try XCTUnwrap(base64URLDecode(encode(envelope)))
+        XCTAssertEqual(bytes.first, 2)
+        XCTAssertEqual(try decode(encode(envelope)), envelope)
+        for v in [1, 3] {
+            var other = bytes
+            other[other.startIndex] = UInt8(v)
+            XCTAssertThrowsError(try decode(base64URLEncode(other))) {
+                XCTAssertEqual($0 as? TransportError, .unsupportedVersion(v))
+            }
+            XCTAssertThrowsError(try encode(EnvelopeV2(v: v, kind: .state, body: envelope.body)))
+        }
+    }
+
     func testDecodeRejectsJSONEnvelopeEncoding() throws {
-        let envelope = EnvelopeV1(
+        let envelope = EnvelopeV2(
             kind: .state,
             body: .state(payload: #"{"gameId":"game-1","rev":0}"#)
         )
@@ -16,7 +31,7 @@ final class EnvelopeV1CompactCodecTests: XCTestCase {
 
     func testCompactEncodingIsSmallerThanJSONEncoding() throws {
         let payload = String(repeating: #"{"gameId":"game-1","rev":17,"phase":"turn","currentPlayer":"player-a","stateHash":"hash-17"}"#, count: 3)
-        let envelope = EnvelopeV1(kind: .state, body: .state(payload: payload))
+        let envelope = EnvelopeV2(kind: .state, body: .state(payload: payload))
 
         let compactEncoded = try encode(envelope)
         let jsonEncoded = base64URLEncode(try JSONEncoder().encode(envelope))
@@ -29,7 +44,7 @@ final class EnvelopeV1CompactCodecTests: XCTestCase {
             repeating: #"{"gameId":"game-1","rev":91,"phase":"turn","currentPlayer":"player-a","audit":["roll","trade","build","endTurn"]}"#,
             count: 24
         )
-        let envelope = EnvelopeV1(kind: .state, body: .state(payload: payload))
+        let envelope = EnvelopeV2(kind: .state, body: .state(payload: payload))
 
         let encoded = try encode(envelope)
         let decoded = try decode(encoded)
@@ -40,7 +55,7 @@ final class EnvelopeV1CompactCodecTests: XCTestCase {
         XCTAssertLessThan(encoded.count, baselineCompact.count)
     }
 
-    private func uncompressedCompactEncoding(of envelope: EnvelopeV1) throws -> String {
+    private func uncompressedCompactEncoding(of envelope: EnvelopeV2) throws -> String {
         let payload: String
         switch envelope.body {
         case let .state(value):

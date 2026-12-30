@@ -7,9 +7,8 @@ final class TranscriptGameLedgerTests: XCTestCase {
         let userDefaults = makeUserDefaults()
         let store = TranscriptGameLedgerStore(userDefaults: userDefaults)
         let state = makeLobbyState(gameId: "game-1", rev: 2, roster: ["host", "guest"])
-        let payload = try! encode(state)
 
-        store.record(state: state, payload: payload)
+        store.record(state: state)
         store.markActiveGame(state.gameId)
 
         let snapshot = store.bootstrapSnapshot()
@@ -24,7 +23,7 @@ final class TranscriptGameLedgerTests: XCTestCase {
         let store = TranscriptGameLedgerStore(userDefaults: userDefaults)
         let state = makeLobbyState(gameId: "game-actor", rev: 2, roster: ["host", "guest"])
 
-        store.record(state: state, payload: try! encode(state), localActor: "guest")
+        store.record(state: state, localActor: "guest")
 
         let recovered = store.recoveredStates().first
         XCTAssertEqual(recovered?.state, state)
@@ -36,9 +35,9 @@ final class TranscriptGameLedgerTests: XCTestCase {
         let store = TranscriptGameLedgerStore(userDefaults: userDefaults)
         let newer = makeLobbyState(gameId: "game-backfill", rev: 3, roster: ["host", "guest"])
         let older = makeLobbyState(gameId: "game-backfill", rev: 2, roster: ["host", "guest"])
-        store.record(state: newer, payload: try! encode(newer))
+        store.record(state: newer)
 
-        store.record(state: older, payload: try! encode(older), localActor: "guest")
+        store.record(state: older, localActor: "guest")
 
         XCTAssertEqual(store.recoveredStates().first?.state, newer)
         XCTAssertEqual(store.recoveredStates().first?.localActor, "guest")
@@ -61,8 +60,8 @@ final class TranscriptGameLedgerTests: XCTestCase {
         let newer = makeLobbyState(gameId: "game-1", rev: 3, roster: ["host", "guest-a"])
         let older = makeLobbyState(gameId: "game-1", rev: 1, roster: ["host"])
 
-        store.record(state: newer, payload: try! encode(newer))
-        store.record(state: older, payload: try! encode(older))
+        store.record(state: newer)
+        store.record(state: older)
 
         XCTAssertEqual(store.latestState(for: "game-1")?.rev, 3)
         XCTAssertEqual(store.observedJoiners(for: "game-1"), ["guest-a"])
@@ -74,8 +73,8 @@ final class TranscriptGameLedgerTests: XCTestCase {
         let older = makeLobbyState(gameId: "game-1", rev: 1, roster: ["host"])
         let newer = makeLobbyState(gameId: "game-2", rev: 4, roster: ["host", "guest"])
 
-        store.record(state: older, payload: try! encode(older))
-        store.record(state: newer, payload: try! encode(newer))
+        store.record(state: older)
+        store.record(state: newer)
 
         XCTAssertEqual(store.mostRecentState()?.gameId, "game-2")
         XCTAssertEqual(store.mostRecentState()?.rev, 4)
@@ -87,8 +86,8 @@ final class TranscriptGameLedgerTests: XCTestCase {
         let older = makeLobbyState(gameId: "game-1", rev: 2, roster: ["host", "guest-a"])
         let newer = makeLobbyState(gameId: "game-2", rev: 5, roster: ["host", "guest-b"])
 
-        store.record(state: older, payload: try! encode(older))
-        store.record(state: newer, payload: try! encode(newer))
+        store.record(state: older)
+        store.record(state: newer)
         store.markActiveGame("game-1")
 
         let recovered = store.recoveredStates()
@@ -114,8 +113,8 @@ final class TranscriptGameLedgerTests: XCTestCase {
             resourcesByPlayer: ["host": .zero, "guest": .zero]
         ).rehashed()
 
-        store.record(state: first, payload: try! encode(first))
-        store.record(state: sibling, payload: try! encode(sibling))
+        store.record(state: first)
+        store.record(state: sibling)
 
         XCTAssertEqual(
             store.latestState(for: "game-1")?.stateHash,
@@ -131,9 +130,9 @@ final class TranscriptGameLedgerTests: XCTestCase {
         let alice = makeJoinedLobbyState(parent: root, actor: "alice")
         let ben = makeJoinedLobbyState(parent: root, actor: "ben")
 
-        store.record(state: root, payload: try! encode(root))
-        store.record(state: alice, payload: try! encode(alice))
-        store.record(state: ben, payload: try! encode(ben))
+        store.record(state: root)
+        store.record(state: alice)
+        store.record(state: ben)
 
         let reopened = TranscriptGameLedgerStore(userDefaults: userDefaults)
         XCTAssertEqual(
@@ -148,9 +147,9 @@ final class TranscriptGameLedgerTests: XCTestCase {
         let root = makeLobbyState(gameId: "closed-lobby", rev: 0, roster: ["host"])
         let alice = makeJoinedLobbyState(parent: root, actor: "alice")
         let lobby = makeJoinedLobbyState(parent: alice, actor: "ben")
-        store.record(state: root, payload: try! encode(root))
-        store.record(state: alice, payload: try! encode(alice))
-        store.record(state: lobby, payload: try! encode(lobby))
+        store.record(state: root)
+        store.record(state: alice)
+        store.record(state: lobby)
         let started = CoreGameStateV1(
             gameId: lobby.gameId,
             rev: lobby.rev + 1,
@@ -165,15 +164,14 @@ final class TranscriptGameLedgerTests: XCTestCase {
             setupState: initializeSetupState(roster: lobby.roster)
         ).rehashed()
 
-        store.record(state: started, payload: try! encode(started))
+        store.record(state: started)
         let lateHigherRevisionLobby = makeLobbyState(
             gameId: lobby.gameId,
             rev: started.rev + 100,
             roster: ["host", "late-a", "late-b", "late-c"]
         )
         store.record(
-            state: lateHigherRevisionLobby,
-            payload: try! encode(lateHigherRevisionLobby)
+            state: lateHigherRevisionLobby
         )
 
         XCTAssertTrue(store.lobbyStates(for: lobby.gameId).isEmpty)
@@ -185,9 +183,9 @@ final class TranscriptGameLedgerTests: XCTestCase {
         let store = TranscriptGameLedgerStore(userDefaults: userDefaults)
         let branches = try makeCompetingTradeAcceptBranches()
 
-        store.record(state: branches.loser, payload: try encode(branches.loser))
-        store.record(state: branches.losingDescendant, payload: try encode(branches.losingDescendant))
-        store.record(state: branches.winner, payload: try encode(branches.winner))
+        store.record(state: branches.loser)
+        store.record(state: branches.losingDescendant)
+        store.record(state: branches.winner)
         XCTAssertEqual(store.latestState(for: branches.winner.gameId), branches.winner)
         XCTAssertEqual(
             store.bootstrapSnapshot()
@@ -198,8 +196,7 @@ final class TranscriptGameLedgerTests: XCTestCase {
 
         let restartedStore = TranscriptGameLedgerStore(userDefaults: userDefaults)
         restartedStore.record(
-            state: branches.losingDescendant,
-            payload: try encode(branches.losingDescendant)
+            state: branches.losingDescendant
         )
         XCTAssertEqual(restartedStore.latestState(for: branches.winner.gameId), branches.winner)
     }
@@ -208,7 +205,7 @@ final class TranscriptGameLedgerTests: XCTestCase {
         let userDefaults = makeUserDefaults()
         let store = TranscriptGameLedgerStore(userDefaults: userDefaults)
         let state = makeLobbyState(gameId: "game-archive", rev: 1, roster: ["host"])
-        store.record(state: state, payload: try! encode(state))
+        store.record(state: state)
         store.markActiveGame(state.gameId)
 
         store.archive(gameId: state.gameId)
@@ -230,40 +227,26 @@ final class TranscriptGameLedgerTests: XCTestCase {
         XCTAssertNil(userDefaults.data(forKey: "uls.gameLedger.corrupt"))
     }
 
-    func testBootstrapMigratesLegacyPayloadRecordToVersionedCanonicalData() throws {
-        let userDefaults = makeUserDefaults()
-        let state = makeLobbyState(gameId: "legacy", rev: 2, roster: ["host", "guest"])
-        let legacyEntry = TranscriptGameLedgerEntry(
-            schemaVersion: 1,
-            gameId: state.gameId,
-            latestStatePayload: try encode(state),
-            latestStateRev: state.rev,
-            latestStateHash: state.stateHash,
-            observedJoiners: ["guest"],
-            updatedAt: 42
-        )
-        userDefaults.set([state.gameId], forKey: "uls.gameLedger.index")
-        userDefaults.set(
-            try JSONEncoder().encode(legacyEntry),
-            forKey: "uls.gameLedger.\(state.gameId)"
-        )
-
-        let store = TranscriptGameLedgerStore(userDefaults: userDefaults)
+    func testBootstrapDiscardsPreviousBetaAndUnversionedRecordsWithoutLosingNewGames() throws {
+        let defaults = makeUserDefaults()
+        let store = TranscriptGameLedgerStore(userDefaults: defaults)
+        let current = makeLobbyState(gameId: "current", rev: 1, roster: ["host"])
+        store.record(state: current)
+        let ids = ["old", "missing", "future"]
+        for (index, id) in ids.enumerated() {
+            let state = makeLobbyState(gameId: id, rev: 1, roster: ["host"])
+            let entry = TranscriptGameLedgerEntry(gameId: id, latestStateData: try JSONEncoder().encode(state))
+            var fields = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(entry)) as? [String: Any])
+            fields["schemaVersion"] = [5, nil, 7][index] as Int?
+            defaults.set(try JSONSerialization.data(withJSONObject: fields), forKey: "uls.gameLedger.\(id)")
+        }
+        defaults.set(ids + [current.gameId], forKey: "uls.gameLedger.index")
+        store.markActiveGame("old")
         let snapshot = store.bootstrapSnapshot()
-        let migratedData = try XCTUnwrap(
-            userDefaults.data(forKey: "uls.gameLedger.\(state.gameId)")
-        )
-        let migrated = try JSONDecoder().decode(
-            TranscriptGameLedgerEntry.self,
-            from: migratedData
-        )
-
-        XCTAssertEqual(snapshot.latestKnownStatesByGameId[state.gameId], state)
-        XCTAssertEqual(migrated.schemaVersion, TranscriptGameLedgerEntry.currentSchemaVersion)
-        XCTAssertNotNil(migrated.latestStateData)
-        XCTAssertNil(migrated.latestStatePayload)
-        XCTAssertEqual(migrated.observedJoiners, ["guest"])
-        XCTAssertEqual(Set(migrated.lobbyStateDataByHash.keys), [state.stateHash])
+        XCTAssertEqual(snapshot.latestKnownStatesByGameId, [current.gameId: current])
+        XCTAssertNil(store.lastActiveGameId())
+        XCTAssertEqual(store.recoveredStates().map(\.state), [current])
+        for id in ids { XCTAssertNil(defaults.data(forKey: "uls.gameLedger.\(id)")) }
     }
 
     func testRecordRejectsInvalidCanonicalSnapshot() throws {
@@ -283,7 +266,7 @@ final class TranscriptGameLedgerTests: XCTestCase {
             resourcesByPlayer: state.resourcesByPlayer
         )
 
-        store.record(state: invalid, payload: try encode(invalid))
+        store.record(state: invalid)
 
         XCTAssertNil(store.latestState(for: invalid.gameId))
         XCTAssertTrue(store.recoveredStates().isEmpty)
@@ -300,7 +283,7 @@ final class TranscriptGameLedgerTests: XCTestCase {
                 to: active,
                 actor: "host"
             )
-            store.record(state: finished, payload: try encode(finished))
+            store.record(state: finished)
         }
 
         let recovered = store.recoveredStates()
@@ -315,7 +298,7 @@ final class TranscriptGameLedgerTests: XCTestCase {
         let userDefaults = makeUserDefaults()
         let store = TranscriptGameLedgerStore(userDefaults: userDefaults)
         let active = makeTurnState(gameId: "active-forever", rev: 1)
-        store.record(state: active, payload: try encode(active))
+        store.record(state: active)
 
         for index in 0..<10 {
             let turn = makeTurnState(gameId: "ended-\(index)", rev: index + 1)
@@ -324,7 +307,7 @@ final class TranscriptGameLedgerTests: XCTestCase {
                 to: turn,
                 actor: "host"
             )
-            store.record(state: finished, payload: try encode(finished))
+            store.record(state: finished)
         }
 
         XCTAssertEqual(store.latestState(for: active.gameId), active)
@@ -337,14 +320,6 @@ final class TranscriptGameLedgerTests: XCTestCase {
         let defaults = UserDefaults(suiteName: suiteName)!
         defaults.removePersistentDomain(forName: suiteName)
         return defaults
-    }
-
-    private func encode(_ state: CoreGameStateV1) throws -> String {
-        let data = try JSONEncoder().encode(state)
-        guard let payload = String(data: data, encoding: .utf8) else {
-            throw NSError(domain: "TranscriptGameLedgerTests", code: 1)
-        }
-        return payload
     }
 
     private func makeLobbyState(

@@ -1,0 +1,2 @@
+testCompactRollPlayback|turn-needs-roll-only|host
+testDrawerRelaunchStartsFreshLobbyWithoutDiscardingSavedGames

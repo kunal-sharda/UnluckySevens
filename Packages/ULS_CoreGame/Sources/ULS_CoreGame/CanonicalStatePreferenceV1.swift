@@ -31,22 +31,6 @@ public struct TradeAcceptanceBranchClaimV1: Codable, Equatable {
         self.auditPrefixDigest = auditPrefixDigest
     }
 
-    private enum CodingKeys: String, CodingKey {
-        case gameId, acceptedAtRev, parentStateHash, offerHash, responderActorID
-        case acceptedStateHash, auditPrefixCount, auditPrefixDigest
-    }
-
-    public init(from decoder: Decoder) throws {
-        let values = try decoder.container(keyedBy: CodingKeys.self)
-        gameId = try values.decode(String.self, forKey: .gameId)
-        acceptedAtRev = try values.decode(Int.self, forKey: .acceptedAtRev)
-        parentStateHash = try values.decode(String.self, forKey: .parentStateHash)
-        offerHash = try values.decode(String.self, forKey: .offerHash)
-        responderActorID = try values.decode(String.self, forKey: .responderActorID)
-        acceptedStateHash = try values.decodeIfPresent(String.self, forKey: .acceptedStateHash) ?? ""
-        auditPrefixCount = try values.decode(Int.self, forKey: .auditPrefixCount)
-        auditPrefixDigest = try values.decode(String.self, forKey: .auditPrefixDigest)
-    }
 }
 
 /// Device-local evidence used to remember proven competing Accept branches.
@@ -61,26 +45,6 @@ public struct CanonicalStateConvergenceContextV1: Codable, Equatable {
     ) {
         self.tradeAcceptanceClaims = tradeAcceptanceClaims
         self.lineageStateHashesByAcceptedStateHash = lineageStateHashesByAcceptedStateHash
-    }
-
-    private enum CodingKeys: String, CodingKey {
-        case tradeAcceptanceClaims
-        case lineageStateHashesByAcceptedStateHash
-    }
-
-    public init(from decoder: Decoder) throws {
-        let values = try decoder.container(keyedBy: CodingKeys.self)
-        tradeAcceptanceClaims = try values.decodeIfPresent(
-            [TradeAcceptanceBranchClaimV1].self,
-            forKey: .tradeAcceptanceClaims
-        ) ?? []
-        lineageStateHashesByAcceptedStateHash = try values.decodeIfPresent(
-            [String: [String]].self,
-            forKey: .lineageStateHashesByAcceptedStateHash
-        ) ?? [:]
-        for claim in tradeAcceptanceClaims {
-            appendLineageHash(claim.acceptedStateHash, for: claim.acceptedStateHash)
-        }
     }
 
     public mutating func observe(_ state: CoreGameStateV1) {

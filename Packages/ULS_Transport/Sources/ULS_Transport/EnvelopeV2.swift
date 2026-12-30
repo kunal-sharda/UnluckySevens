@@ -1,6 +1,8 @@
 import Foundation
 
-public struct EnvelopeV1: Codable, Equatable {
+public struct EnvelopeV2: Codable, Equatable {
+    public static let currentVersion = 2
+
     public enum Kind: String, Codable, Equatable {
         case state = "STATE"
     }
@@ -49,7 +51,7 @@ public struct EnvelopeV1: Codable, Equatable {
     public let kind: Kind
     public let body: Body
 
-    public init(v: Int = 1, kind: Kind, body: Body) {
+    public init(v: Int = Self.currentVersion, kind: Kind, body: Body) {
         self.v = v
         self.kind = kind
         self.body = body

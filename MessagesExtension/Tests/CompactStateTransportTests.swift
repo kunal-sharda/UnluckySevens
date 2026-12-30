@@ -84,8 +84,8 @@ final class CompactStateTransportTests: XCTestCase {
         let rawPayload = try rawJSONString(from: state)
         let compactPayload = try CompactStateTransport.encode(state)
 
-        let rawEnvelope = EnvelopeV1(kind: .state, body: .state(payload: rawPayload))
-        let compactEnvelope = EnvelopeV1(kind: .state, body: .state(payload: compactPayload))
+        let rawEnvelope = EnvelopeV2(kind: .state, body: .state(payload: rawPayload))
+        let compactEnvelope = EnvelopeV2(kind: .state, body: .state(payload: compactPayload))
 
         let rawEncodedLength = try encodedStringLength(of: rawEnvelope)
         let compactEncodedLength = try encodedStringLength(of: compactEnvelope)
@@ -98,7 +98,7 @@ final class CompactStateTransportTests: XCTestCase {
     func testCompactStateTransportKeepsStressStateUnderURLBudgetWithoutSummaryMirror() throws {
         let state = makeStressState()
         let compactPayload = try CompactStateTransport.encode(state)
-        let compactEnvelope = EnvelopeV1(kind: .state, body: .state(payload: compactPayload))
+        let compactEnvelope = EnvelopeV2(kind: .state, body: .state(payload: compactPayload))
         let compactEncoded = try encode(compactEnvelope)
 
         let builtMessage = try TranscriptTransportSupport.buildMessage(

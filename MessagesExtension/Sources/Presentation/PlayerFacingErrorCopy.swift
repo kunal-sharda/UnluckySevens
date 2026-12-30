@@ -40,6 +40,9 @@ enum PlayerFacingErrorCopy {
         if message.contains("missing message payload") {
             return "This message doesn't contain a game. Ask the sender to resend the latest game state."
         }
+        if message.contains("earlier beta game") {
+            return "This game is from an earlier beta. Start a new game with everyone on the latest version."
+        }
         if message.contains("unsupported transport") {
             return "This game message uses an unsupported version. Update Unlucky Sevens, then ask the sender to resend it."
         }

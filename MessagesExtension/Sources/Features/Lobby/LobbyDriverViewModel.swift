@@ -297,17 +297,7 @@ final class LobbyDriverViewModel: ObservableObject {
             gameLedgerStore.archive(gameId: state.gameId)
         }
         for state in states {
-            do {
-                let payload = try CompactStateTransport.encode(state)
-                gameLedgerStore.record(
-                    state: state,
-                    payload: payload,
-                    localActor: UXTestFixtures.host
-                )
-            } catch {
-                setLastError("UX Lab could not seed recovery fixtures.")
-                return
-            }
+            gameLedgerStore.record(state: state, localActor: UXTestFixtures.host)
         }
 
         uxTestingSelectedFixtureID = UXTestFixtures.defaultFixtureID
@@ -456,7 +446,7 @@ final class LobbyDriverViewModel: ObservableObject {
 
             try validateTransition(from: fromState, to: joinedState, actor: actorID)
             let payload = try jsonString(from: joinedState)
-            let envelope = EnvelopeV1(kind: .state, body: .state(payload: payload))
+            let envelope = EnvelopeV2(kind: .state, body: .state(payload: payload))
             try sendEnvelope(
                 envelope,
                 bubbleCopy: TranscriptBubbleCopyBuilder.lobbyJoin(
@@ -1156,7 +1146,7 @@ final class LobbyDriverViewModel: ObservableObject {
         isSendingInvite = true
         do {
             let payload = try jsonString(from: state)
-            let envelope = EnvelopeV1(kind: .state, body: .state(payload: payload))
+            let envelope = EnvelopeV2(kind: .state, body: .state(payload: payload))
             try sendEnvelope(
                 envelope,
                 bubbleCopy: TranscriptBubbleCopyBuilder.invite(for: state),
@@ -1267,7 +1257,7 @@ final class LobbyDriverViewModel: ObservableObject {
         do {
             try validateTransition(from: state, to: joinedState, actor: actor)
             let payload = try jsonString(from: joinedState)
-            let envelope = EnvelopeV1(kind: .state, body: .state(payload: payload))
+            let envelope = EnvelopeV2(kind: .state, body: .state(payload: payload))
             try sendStateUpdate(
                 envelope,
                 bubbleCopy: TranscriptBubbleCopyBuilder.lobbyJoin(to: joinedState, joiningPlayer: actor),
@@ -1310,7 +1300,7 @@ final class LobbyDriverViewModel: ObservableObject {
         do {
             try validateTransition(from: state, to: renamedState, actor: actor)
             let payload = try jsonString(from: renamedState)
-            let envelope = EnvelopeV1(kind: .state, body: .state(payload: payload))
+            let envelope = EnvelopeV2(kind: .state, body: .state(payload: payload))
             try sendStateUpdate(
                 envelope,
                 bubbleCopy: TranscriptBubbleCopyBuilder.lobbyRename(
@@ -1413,7 +1403,7 @@ final class LobbyDriverViewModel: ObservableObject {
         do {
             try validateTransition(from: fromState, to: toState, actor: inviter)
             let payload = try jsonString(from: toState)
-            let envelope = EnvelopeV1(kind: .state, body: .state(payload: payload))
+            let envelope = EnvelopeV2(kind: .state, body: .state(payload: payload))
             try sendStateUpdate(
                 envelope,
                 bubbleCopy: TranscriptBubbleCopyBuilder.startGame(from: fromState, to: toState),
@@ -2111,7 +2101,7 @@ final class LobbyDriverViewModel: ObservableObject {
         recordReliability(state: fromState, boundary: .eligibility, outcome: .accepted, action: .setup)
 
         let payload = try jsonString(from: toState)
-        let envelope = EnvelopeV1(kind: .state, body: .state(payload: payload))
+        let envelope = EnvelopeV2(kind: .state, body: .state(payload: payload))
         try sendStateUpdate(
             envelope,
             bubbleCopy: TranscriptBubbleCopyBuilder.setupIntent(
@@ -2196,7 +2186,7 @@ final class LobbyDriverViewModel: ObservableObject {
     }
 
     private func apply(
-        envelope: EnvelopeV1,
+        envelope: EnvelopeV2,
         message: MSMessage,
         source: TranscriptPayloadSource,
         trigger: TranscriptSelectionTrigger
@@ -2240,7 +2230,6 @@ final class LobbyDriverViewModel: ObservableObject {
         )
         gameLedgerStore.record(
             state: state,
-            payload: payload,
             localActor: localActorIdentifier(for: state)
         )
         refreshRecoveredGames()
@@ -2516,7 +2505,7 @@ final class LobbyDriverViewModel: ObservableObject {
             preparedAction = true
             recordReliability(state: fromState, boundary: .eligibility, outcome: .accepted, action: .lifecycle)
             let payload = try jsonString(from: draft.resultingState)
-            let envelope = EnvelopeV1(kind: .state, body: .state(payload: payload))
+            let envelope = EnvelopeV2(kind: .state, body: .state(payload: payload))
             try sendStateUpdate(
                 envelope,
                 bubbleCopy: receipt(draft.resultingState, actor),
@@ -2567,7 +2556,6 @@ final class LobbyDriverViewModel: ObservableObject {
         }
         gameLedgerStore.record(
             state: state,
-            payload: cached.payload,
             localActor: localActorIdentifier(for: state)
         )
         refreshRecoveredGames()
@@ -2750,7 +2738,7 @@ final class LobbyDriverViewModel: ObservableObject {
             let payload = try jsonString(from: state)
             // Republish the exact snapshot in its bound session. Never apply another turn intent.
             try sendStateUpdate(
-                EnvelopeV1(kind: .state, body: .state(payload: payload)),
+                EnvelopeV2(kind: .state, body: .state(payload: payload)),
                 bubbleCopy: TranscriptBubbleCopyBuilder.resend(state),
                 state: state, successStatus: "Resent game update", diagnosticAction: .recovery
             )
@@ -2758,7 +2746,7 @@ final class LobbyDriverViewModel: ObservableObject {
     }
 
     func sendStateUpdate(
-        _ envelope: EnvelopeV1,
+        _ envelope: EnvelopeV2,
         bubbleCopy: TranscriptBubbleCopy,
         state: CoreGameStateV1,
         successStatus: String,
@@ -2828,7 +2816,7 @@ final class LobbyDriverViewModel: ObservableObject {
     }
 
     private func sendEnvelope(
-        _ envelope: EnvelopeV1,
+        _ envelope: EnvelopeV2,
         bubbleCopy: TranscriptBubbleCopy,
         sessionPolicy: TranscriptSessionPolicy,
         postPublishEffect: PostPublishEffect = .none,
@@ -2914,7 +2902,7 @@ final class LobbyDriverViewModel: ObservableObject {
 
     #if DEBUG
     private func applyUXTestingEnvelope(
-        _ envelope: EnvelopeV1,
+        _ envelope: EnvelopeV2,
         bubbleCopy: TranscriptBubbleCopy,
         onAccepted: (() -> Void)? = nil
     ) throws {
@@ -2929,7 +2917,6 @@ final class LobbyDriverViewModel: ObservableObject {
         onAccepted?()
         gameLedgerStore.record(
             state: state,
-            payload: payload,
             localActor: state.roster.contains(uxTestingActorID) ? uxTestingActorID : nil
         )
         if uxTestingFollowsTurnOwner, state.roster.contains(state.currentPlayer) {
@@ -2947,7 +2934,7 @@ final class LobbyDriverViewModel: ObservableObject {
     private func publish(
         _ message: MSMessage,
         into conversation: MSConversation,
-        envelopeKind _: EnvelopeV1.Kind,
+        envelopeKind _: EnvelopeV2.Kind,
         diagnosticState: CoreGameStateV1?,
         diagnosticAction: ReliabilityDiagnosticBuffer.Action,
         sessionPolicy _: TranscriptSessionPolicy,
@@ -3010,7 +2997,7 @@ final class LobbyDriverViewModel: ObservableObject {
         }
     }
 
-    private func localLedgerStateRecord(from envelope: EnvelopeV1) -> Data? {
+    private func localLedgerStateRecord(from envelope: EnvelopeV2) -> Data? {
         guard case let .state(payload) = envelope.body else {
             return nil
         }
@@ -3219,7 +3206,7 @@ final class LobbyDriverViewModel: ObservableObject {
 
         do {
             let payload = try jsonString(from: reconciledState)
-            let envelope = EnvelopeV1(kind: .state, body: .state(payload: payload))
+            let envelope = EnvelopeV2(kind: .state, body: .state(payload: payload))
             selectionStatus = "Sending reconciled lobby rev\(reconciledState.rev)"
             try sendEnvelope(
                 envelope,
@@ -3232,7 +3219,6 @@ final class LobbyDriverViewModel: ObservableObject {
                 self?.completeLobbyReconciliationPublication(
                     attempt: attempt,
                     state: reconciledState,
-                    payload: payload,
                     result: result
                 )
             }
@@ -3251,7 +3237,6 @@ final class LobbyDriverViewModel: ObservableObject {
     private func completeLobbyReconciliationPublication(
         attempt: LobbyReconciliationPublicationAttempt,
         state: CoreGameStateV1,
-        payload: String,
         result: Result<PublicationReceipt, Error>
     ) {
         let outcome: LobbyReconciliationPublicationOutcome = switch result {
@@ -3283,7 +3268,6 @@ final class LobbyDriverViewModel: ObservableObject {
             } else {
                 gameLedgerStore.record(
                     state: state,
-                    payload: payload,
                     localActor: localParticipantIdentifier()
                 )
                 refreshRecoveredGames()
@@ -3369,7 +3353,7 @@ final class LobbyDriverViewModel: ObservableObject {
                           action: .turn(draft.intent))
 
         let payload = try jsonString(from: toState)
-        let envelope = EnvelopeV1(kind: .state, body: .state(payload: payload))
+        let envelope = EnvelopeV2(kind: .state, body: .state(payload: payload))
         try sendStateUpdate(
             envelope,
             bubbleCopy: TranscriptBubbleCopyBuilder.turnIntent(
@@ -3501,8 +3485,11 @@ final class LobbyDriverViewModel: ObservableObject {
     private func playerFacingRecoveryErrorMessage(for error: Error) -> String {
         if
             let transportError = error as? TransportError,
-            case .unsupportedVersion = transportError
+            case .unsupportedVersion(let version) = transportError
         {
+            if version < EnvelopeV2.currentVersion {
+                return "Earlier beta game."
+            }
             return "Unsupported transport version."
         }
         if

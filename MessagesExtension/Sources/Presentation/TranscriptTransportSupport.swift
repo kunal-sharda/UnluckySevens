@@ -192,7 +192,10 @@ enum TranscriptTransportSupport {
     private static func payloadQueryValue(from url: URL?) -> String? {
         guard
             let url,
-            let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+            let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+            components.scheme?.lowercased() == "https",
+            components.host?.lowercased() == AppWebLinks.messageHost,
+            components.path == AppWebLinks.messagePath
         else {
             return nil
         }

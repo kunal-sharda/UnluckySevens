@@ -5787,6 +5787,32 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         attachScreenshot(named: "Legacy Winning Game - Declared Victory")
     }
 
+    func testCompactRollPlayback() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Turn needs roll only")
+        hideUXLabChromeWithoutChangingFixture()
+        let roll = turnElement(identifier: "uls.startTurn.roll", labels: ["Roll dice"])
+        XCTAssertTrue(waitForHittable(roll, timeout: 8))
+        let canvas = messages.descendants(matching: .any)["uls.host.usableCanvas"].firstMatch
+        XCTAssertTrue(String(describing: canvas.value).contains("style=compact"))
+        XCTAssertEqual(evidenceField("rev", in: gameplayActionEvidenceValue()), "8")
+        attachScreenshot(named: "Compact before roll")
+        roll.tap()
+        let bowl = messages.buttons["uls.startTurn.diceRoll"].firstMatch
+        XCTAssertTrue(bowl.waitForExistence(timeout: 8))
+        let settled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label BEGINSWITH 'Rolled '"), object: bowl)
+        XCTAssertEqual(XCTWaiter.wait(for: [settled], timeout: 10), .completed)
+        XCTAssertTrue(String(describing: canvas.value).contains("style=expanded"))
+        XCTAssertEqual(bowl.label, "Rolled 3 and 2")
+        attachScreenshot(named: "Settled dice")
+        bowl.tap()
+        XCTAssertTrue(bowl.waitForNonExistence(timeout: 8))
+        let after = gameplayActionEvidenceValue()
+        XCTAssertEqual(evidenceField("rev", in: after), "9", after)
+        XCTAssertFalse(after.contains("step=needsRoll"))
+        attachScreenshot(named: "After roll")
+    }
+
     func testSettleStartOfTurnDiceBowlForDirectStill() throws {
         openUnluckySevensExtension()
         waitForUXLabChrome()

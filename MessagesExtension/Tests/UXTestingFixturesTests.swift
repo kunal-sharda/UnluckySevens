@@ -57,10 +57,9 @@ final class UXTestingFixturesTests: XCTestCase {
         defaults.removePersistentDomain(forName: suiteName)
         let store = TranscriptGameLedgerStore(userDefaults: defaults)
         store.record(
-            state: active,
-            payload: try CompactStateTransport.encode(active)
+            state: active
         )
-        store.record(state: resigned, payload: compactPayload)
+        store.record(state: resigned)
 
         XCTAssertEqual(store.latestState(for: active.gameId), resigned)
         XCTAssertTrue(

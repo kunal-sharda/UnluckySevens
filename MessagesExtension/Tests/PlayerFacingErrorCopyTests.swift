@@ -34,6 +34,8 @@ final class PlayerFacingErrorCopyTests: XCTestCase {
     }
 
     func testRecoveryFailuresHaveDistinctGuidance() {
+        XCTAssertEqual(PlayerFacingErrorCopy.message(for: "Earlier beta game."),
+                       "This game is from an earlier beta. Start a new game with everyone on the latest version.")
         XCTAssertEqual(
             PlayerFacingErrorCopy.message(for: "Missing message payload."),
             "This message doesn't contain a game. Ask the sender to resend the latest game state."

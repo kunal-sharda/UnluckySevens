@@ -213,9 +213,7 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
   fi
   # Only opt-in journeys start undecided.
   if [[ "$TEST_NAME" == testTutorialOptInProduction* ]]; then
-    for KEY in uls.tutorialPopupsEnabled uls.tutorialOptInHandled; do
-      /usr/libexec/PlistBuddy -c "Delete :$KEY" "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-    done
+    /usr/libexec/PlistBuddy -c 'Delete :uls.tutorialPopupsEnabled' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
   else
     # Gameplay and manual-help routes use the ordinary No thanks baseline.
     /usr/libexec/PlistBuddy -c 'Delete :uls.tutorialPopupsEnabled' "$PREFERENCES_PATH" >/dev/null 2>&1 || true

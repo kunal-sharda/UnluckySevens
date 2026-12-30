@@ -134,7 +134,8 @@ struct MessagesRootView: View {
                                     ? .build
                                     : viewModel.uxTestingInitialGameRoute,
                                 isUtilityPresented: utilityRoute != nil,
-                                gameInfoRequest: gameInfoRequest
+                                gameInfoRequest: gameInfoRequest,
+                                expandedLayoutRevision: hostLayout.presentationStyle == .expanded ? hostLayout.revision : nil
                             )
                             .id("\(viewModel.gameShellResetToken)-\(viewModel.uxTestingForcesCityTargets)")
                             }
@@ -145,7 +146,8 @@ struct MessagesRootView: View {
                                 onGamesTap: showGames,
                                 preferences: appPreferences,
                                 isUtilityPresented: utilityRoute != nil,
-                                gameInfoRequest: gameInfoRequest
+                                gameInfoRequest: gameInfoRequest,
+                                expandedLayoutRevision: hostLayout.presentationStyle == .expanded ? hostLayout.revision : nil
                             )
                     #endif
                         }
