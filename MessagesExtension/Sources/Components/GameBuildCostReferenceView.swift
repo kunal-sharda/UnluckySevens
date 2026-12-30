@@ -7,6 +7,7 @@ struct GameBuildCostReferenceView: View {
     let pieces: [GameBuildShelfItem]
     let devReason: String?
     let onClose: () -> Void
+    @State private var contentHeight: CGFloat?
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -80,8 +81,11 @@ struct GameBuildCostReferenceView: View {
                     GameAwardsDeckReferenceView(playerColor: playerColor, onExpand: onExpand)
                         .id(GameAwardsDeckReferenceView.anchor)
                 }
-            }.scrollBounceBehavior(.basedOnSize)
-                .accessibilityIdentifier("uls.buildCosts.scroll")
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+            }
+            .frame(maxHeight: contentHeight)
+            .scrollBounceBehavior(.basedOnSize)
+            .accessibilityIdentifier("uls.buildCosts.scroll")
         }
         .padding(14)
         .frame(maxWidth: 370)

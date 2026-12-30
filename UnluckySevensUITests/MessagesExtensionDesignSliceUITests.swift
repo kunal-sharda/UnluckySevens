@@ -447,7 +447,18 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(extras.waitForExistence(timeout: 4))
         XCTAssertEqual(extras.value as? String, "Collapsed")
         if captureCosts { attachScreenshot(named: "Build Costs") }
-        if !extras.isHittable || extras.frame.maxY > scroll.frame.maxY { scroll.swipeUp() }
+        if !extras.isHittable || extras.frame.maxY > scroll.frame.maxY {
+            scroll.swipeUp(velocity: .slow)
+            // A partially visible disclosure can be hittable while the scroll view is still settling.
+            var previous = CGRect.null
+            let settled = NSPredicate { _, _ in
+                let frame = extras.frame
+                defer { previous = frame }
+                return frame == previous && scroll.frame.insetBy(dx: -1, dy: -1).contains(frame)
+            }
+            let visible = XCTNSPredicateExpectation(predicate: settled, object: extras)
+            XCTAssertEqual(XCTWaiter.wait(for: [visible], timeout: 5), .completed)
+        }
         XCTAssertTrue(waitForHittable(extras, timeout: 5))
         extras.tap()
         XCTAssertFalse(done.exists)
