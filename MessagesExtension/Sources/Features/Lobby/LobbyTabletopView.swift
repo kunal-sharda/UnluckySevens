@@ -45,6 +45,7 @@ struct LobbyTabletopView: View {
     #if DEBUG
     private let sparklePreview = UserDefaults.standard.string(forKey: UXTestFixtures.launchFixtureIDDefaultsKey) == "lobby-sparkle"
     @State private var showsEditionRule = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     #else
     private let sparklePreview = false
     #endif
@@ -181,17 +182,22 @@ struct LobbyTabletopView: View {
                     guestSeat(at: 0)
                         .position(x: center.x, y: center.y - side / 2)
                     ForEach(1...2, id: \.self) { index in
-                        let left = index == 1
+                        let occupied = guests.indices.contains(index)
+                        let width = min(94, side * 0.30)
+                        let inset = occupied ? width / 2 : (geometry.size.width - side) / 2
                         guestSeat(at: index)
-                            .rotationEffect(.degrees(guests.indices.contains(index) ? (left ? -90 : 90) : 0))
-                            .position(x: center.x + (left ? -side : side) / 2, y: center.y)
+                            .frame(width: occupied ? width : 44)
+                            .position(x: index == 1 ? inset : geometry.size.width - inset,
+                                      y: center.y - (occupied ? side * 0.29 : 0))
                     }
                     bottomSeat
                         .frame(maxWidth: max(76, side - 92))
                         .position(x: center.x, y: bottom + 6)
                     if editionChoice != nil || settingsSummary.is5896 {
-                        sparkleButton
-                            .position(x: center.x + side / 2 - 12, y: bottom + 6)
+                        let splashWidth = min(152, side * 0.48)
+                        editionSplash(width: splashWidth)
+                            .position(x: center.x + side / 2 + 20 - splashWidth / 2,
+                                      y: bottom - 50)
                     }
                     #endif
                 } else {
@@ -211,21 +217,30 @@ struct LobbyTabletopView: View {
     }
 
     #if DEBUG
-    private var sparkleButton: some View {
+    private func editionSplash(width: CGFloat) -> some View {
         let selected = settingsSummary.is5896
+        let still = reduceMotion || pausesMotion || showsEditionRule
         return Button {
             showsEditionRule = true
         } label: {
-            VStack(spacing: 1) {
-                Image(systemName: "sparkles")
-                    .font(.system(size: selected ? 23 : 26, weight: .medium))
-                if selected {
-                    Text("5896").font(.system(size: 12, weight: .bold, design: .rounded))
+            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: still)) { time in
+                let pulse = still ? 1 : 1 + 0.035 * sin(time.date.timeIntervalSinceReferenceDate * 5)
+                HStack(spacing: 4) {
+                    if selected {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 16, weight: .black))
+                    }
+                    Text(selected ? "5896 Edition!" : "5896 Edition?")
+                        .font(.system(size: 21, weight: .heavy, design: .rounded))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.65)
                 }
+                .foregroundStyle(Color(red: 1, green: 0.92, blue: 0.18))
+                .shadow(color: .black.opacity(0.85), radius: 0, x: 1.5, y: 2)
+                .scaleEffect(pulse)
+                .rotationEffect(.degrees(-18))
             }
-            .foregroundStyle(selected ? GameTheme.ink : GamePhysicalTurnPalette.selectedKeyline)
-            .frame(width: 48, height: 48)
-            .background(selected ? GamePhysicalTurnPalette.selectedKeyline : Color.clear, in: Circle())
+            .frame(width: width, height: 56)
             .contentShape(Rectangle())
         }
         .disabled(isSendingInvite)

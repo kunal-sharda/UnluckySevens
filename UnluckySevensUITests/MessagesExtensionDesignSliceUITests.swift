@@ -1433,6 +1433,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let seats = (0...2).map { messages.descendants(matching: .any)["uls.lobby.seat.\($0)"].firstMatch }
         for (index, seat) in seats.enumerated() {
             XCTAssertTrue(seat.exists)
+            XCTAssertGreaterThan(seat.frame.width, seat.frame.height)
             XCTAssertFalse(seat.frame.intersects(name.frame))
             XCTAssertFalse(seat.frame.intersects(star.frame))
             for other in seats.prefix(index) { XCTAssertFalse(seat.frame.intersects(other.frame)) }
@@ -1457,7 +1458,11 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(nameFrame, name.frame)
         attachScreenshot(named: "Sparkle - Selected")
         star.tap()
-        messages.buttons["Use Standard"].firstMatch.tap()
+        let standard = messages.buttons["Use Standard"].firstMatch
+        XCTAssertTrue(standard.waitForExistence(timeout: 5))
+        standard.tap()
+        XCTAssertTrue(standard.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(star.waitForExistence(timeout: 5))
         XCTAssertEqual(star.value as? String, "Off")
     }
 
