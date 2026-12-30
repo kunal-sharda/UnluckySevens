@@ -762,6 +762,9 @@ final class GameBoardScene: SKScene {
         showsOwnerMarks: Bool
     ) -> SKNode {
         let node = SKNode()
+        #if DEBUG
+        node.name = "structure.\(structure.nodeID)"
+        #endif
         node.position = scenePoint(for: layout.nodePoint(for: structure.nodeID))
         node.zPosition = 60
 
@@ -797,6 +800,21 @@ final class GameBoardScene: SKScene {
         node.addChild(glyph)
     }
 
+    #if DEBUG
+    private func landReplayPiece(_ piece: SKNode?, radius: CGFloat) {
+        guard let piece else { return }
+        let target = piece.position
+        piece.position.y += radius * 1.4
+        let drop = SKAction.move(to: target, duration: 0.22)
+        drop.timingMode = .easeIn
+        let rebound = SKAction.moveBy(x: 0, y: radius * 0.15, duration: 0.07)
+        rebound.timingMode = .easeOut
+        let settle = SKAction.move(to: target, duration: 0.07)
+        settle.timingMode = .easeIn
+        piece.run(.sequence([drop, rebound, settle]))
+    }
+    #endif
+
     private func makeOverlayNode(
         overlayModel: GameBoardOverlayModel,
         layout: GameBoardLayout,
@@ -809,8 +827,12 @@ final class GameBoardScene: SKScene {
             let point: CGPoint
             switch highlight {
             case .tile(let id): point = layout.tileCenter(for: id)
-            case .node(let id): point = layout.nodePoint(for: id)
-            case .edge(let id): point = layout.edgeMidpoint(for: id, topology: topology)
+            case .node(let id):
+                point = layout.nodePoint(for: id)
+                landReplayPiece(structureContentNode.childNode(withName: "structure.\(id)"), radius: layout.tileRadius)
+            case .edge(let id):
+                point = layout.edgeMidpoint(for: id, topology: topology)
+                landReplayPiece(roadContentNode.childNode(withName: "road.\(id)"), radius: layout.tileRadius)
             }
             let ring = SKNode()
             ring.position = scenePoint(for: point)

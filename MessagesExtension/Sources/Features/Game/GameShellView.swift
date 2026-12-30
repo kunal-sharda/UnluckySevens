@@ -29,7 +29,7 @@ struct GameShellView: View {
 
     #if DEBUG
     @AppStorage("uls.preview.tutorialPopupsEnabled") private var previewTutorialPopupsEnabled = true
-    @State private var catchStep = 0
+    @State private var catchStep = -1
     @State private var catchDismissed = false
 
     private var catchActive: Bool {
@@ -345,7 +345,7 @@ struct GameShellView: View {
         let showingCatchUp = catchActive && !catchDismissed
         let playingCatchUp = showingCatchUp && ["catch-up-replay", "catch-up-skip"].contains(designPreviewID)
             && catchMotion.animatesSpatialMotion && catchStep < UXTestFixtures.catchUp.turns.count * 2
-        let tableRenderModel = playingCatchUp ? UXTestFixtures.catchUp.board(at: catchStep) : screenModel.boardRenderModel
+        let tableRenderModel = playingCatchUp ? UXTestFixtures.catchUp.board(at: max(0, catchStep)) : screenModel.boardRenderModel
         #else
         let showingCatchUp = false
         let tableRenderModel = screenModel.boardRenderModel
@@ -356,7 +356,7 @@ struct GameShellView: View {
             selectedTarget: selectedBoardTarget
         )
         #if DEBUG
-        let overlayModel = playingCatchUp ? UXTestFixtures.catchUp.overlay(at: catchStep)
+        let overlayModel = playingCatchUp && catchStep >= 0 ? UXTestFixtures.catchUp.overlay(at: catchStep)
             : (designPreviewID == "preview-road-building" ? roadPreviewOverlay : productionOverlayModel)
         let boardInteractionMode = designPreviewID == "preview-road-building" ? roadPreviewDraft.mode : resolvedMode
         #else
@@ -1478,7 +1478,7 @@ struct GameShellView: View {
                     #if DEBUG
                     if catchActive {
                         GameCatchUpPreview(mode: designPreviewID, motion: catchMotion,
-                                           hasReplaySpace: shellSize.height > 600,
+                                           viewportSize: shellSize,
                                            step: $catchStep, dismissed: $catchDismissed)
                             .frame(width: shellSize.width, height: shellSize.height)
                             .zIndex(6)
