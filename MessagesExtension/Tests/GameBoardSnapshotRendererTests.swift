@@ -37,6 +37,26 @@ final class GameBoardSnapshotRendererTests: XCTestCase {
         add(attachment)
     }
 
+    func testPlacedPiecesRemainVisibleAcrossViewports() throws {
+        let board = try XCTUnwrap(makeRenderModel())
+        let empty = GameBoardRenderModel(
+            topology: board.topology, geometry: board.geometry, playerOrder: board.playerOrder,
+            tiles: board.tiles, ports: board.ports, structures: [], roads: []
+        )
+        for size in [CGSize(width: 375, height: 300), CGSize(width: 402, height: 402),
+                     CGSize(width: 820, height: 620)] {
+            func sample(_ model: GameBoardRenderModel) throws -> VisualSample {
+                let image = try XCTUnwrap(GameBoardSnapshotRenderer.render(
+                    renderModel: model, referenceSize: size, viewportSize: size, cameraState: .init()
+                ))
+                XCTAssertEqual(image.size, size)
+                return try VisualSample(image)
+            }
+            let changed = try sample(board).changedPixels(from: sample(empty))
+            XCTAssertGreaterThan(changed, 10, "Pieces disappeared at \(size)")
+        }
+    }
+
     private func makeRenderModel() -> GameBoardRenderModel? {
         let board = BoardSetupV1(
             resourcesByTile: [

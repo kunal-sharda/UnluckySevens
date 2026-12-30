@@ -117,6 +117,15 @@ final class TranscriptBubbleImageRendererTests: XCTestCase {
             )
         )
 
+        let families = ["lobby", "setup", "gameplay", "trade", "game over"]
+        let samples = try [lobby, setup, gameplay, trade, gameOver].map(VisualSample.init)
+        for i in samples.indices {
+            for j in 0..<i {
+                XCTAssertGreaterThan(samples[i].changedPixels(from: samples[j]), 100,
+                                     "Indistinguishable \(families[i]) and \(families[j]) bubbles")
+            }
+        }
+
         attach(lobby, name: "Preview family 1 - Lobby")
         attach(setup, name: "Preview family 2 - Setup")
         attach(gameplay, name: "Preview family 3 - Gameplay")

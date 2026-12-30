@@ -68,10 +68,11 @@ struct GamePhysicalTurnTopBarView: View {
             if let onEndTurn {
                 Button(action: onEndTurn) {
                     Text("End turn")
-                        .lineLimit(1).minimumScaleFactor(0.45)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(GamePhysicalTurnPalette.primaryText)
-                        .padding(.horizontal, emphasizesEndTurn ? 12 : 0)
+                        .padding(.horizontal, emphasizesEndTurn ? 6 : 0)
                         .frame(minWidth: 58, minHeight: 34)
                         .background {
                             if emphasizesEndTurn {
@@ -85,7 +86,8 @@ struct GamePhysicalTurnTopBarView: View {
                 .buttonStyle(.plain)
                 .accessibilityHint("Opens end-turn confirmation")
                 .accessibilityIdentifier("uls.turnObject.endTurn")
-                .frame(width: emphasizesEndTurn ? 92 : nil, alignment: .trailing)
+                .frame(minWidth: emphasizesEndTurn ? 92 : nil, alignment: .trailing)
+                .layoutPriority(1)
             } else {
                 Color.clear.frame(width: 44, height: 44)
                     .accessibilityHidden(true)

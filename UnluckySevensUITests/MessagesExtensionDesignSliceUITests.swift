@@ -366,6 +366,10 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "End turn action")
         hideUXLabChromeWithoutChangingFixture()
+        let end = messages.buttons["uls.turnObject.endTurn"].firstMatch
+        XCTAssertTrue(end.waitForExistence(timeout: 5))
+        XCTAssertEqual(end.label, "End turn")
+        assertElement(end, isContainedIn: messages.frame, message: "End turn remains on screen")
         verifyPersonalScoreAndAwards(capture: false)
     }
 
@@ -2732,6 +2736,35 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(gameplayActionEvidenceValue(), before)
     }
 
+    func testPlayedCardsAccessibilityLayout() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Four-player table")
+        hideUXLabChromeWithoutChangingFixture()
+        let initial = gameplayActionEvidenceValue()
+        turnElement(identifier: "uls.preview.cornerSeat.host", labels: []).tap()
+        let close = messages.buttons["uls.playerDetails.close"].firstMatch
+        XCTAssertTrue(waitForHittable(close, timeout: 5))
+        let monopoly = turnElement(identifier: "uls.playerDetails.card.monopoly", labels: [])
+        let knight = turnElement(identifier: "uls.playerDetails.card.knight", labels: [])
+        XCTAssertTrue(monopoly.waitForExistence(timeout: 5))
+        XCTAssertGreaterThan(monopoly.frame.minX, knight.frame.maxX)
+        XCTAssertEqual(monopoly.frame.minY, knight.frame.minY, accuracy: 1)
+        XCTAssertEqual(monopoly.frame.height, knight.frame.height, accuracy: 1)
+        XCTAssertTrue(knight.label.contains("2 played"))
+        let scroll = messages.scrollViews["uls.playerDetails.scroll"].firstMatch
+        XCTAssertTrue(scroll.waitForExistence(timeout: 5))
+        assertElement(monopoly, isContainedIn: scroll.frame, message: "Monopoly fits the first row")
+        attachScreenshot(named: "Accessible played cards")
+        let victory = messages.descendants(matching: .any)["uls.playerDetails.card.victoryPoint"].firstMatch
+        scroll.swipeUp()
+        XCTAssertTrue(victory.waitForExistence(timeout: 5))
+        assertElement(victory, isContainedIn: scroll.frame, message: "The last card is reachable")
+        attachScreenshot(named: "Accessible played cards after scroll")
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(gameplayActionEvidenceValue(), initial)
+    }
+
     func testPlayerDetailsProductionRoster() throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Four-player table")
@@ -4502,7 +4535,13 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(roll.exists)
         XCTAssertEqual(dev.exists, withDev)
         let before = gameplayActionEvidenceValue()
-        if capturePrompt { attachScreenshot(named: "Pre-roll - Inspect Board") }
+        if capturePrompt {
+            XCTAssertTrue(roll.isHittable)
+            XCTAssertGreaterThanOrEqual(roll.frame.height, 100)
+            XCTAssertLessThanOrEqual(roll.frame.maxY, inspect.frame.minY)
+            assertElement(roll, isContainedIn: messages.frame, message: "Both dice and Roll Dice fit")
+            attachScreenshot(named: "Pre-roll - Inspect Board")
+        }
         if withDev {
             dev.tap()
             XCTAssertTrue(messages.descendants(matching: .any)["uls.startTurn.devChooser"].firstMatch.waitForExistence(timeout: 5))

@@ -13,6 +13,8 @@ This is the durable rationale index for structural debt. GitHub Issues own actio
 
 ### TD-002 — Production board visual assertions are shallow
 
+- Beta 1.2 coverage now compares visible pieces at three viewport sizes and five transcript families, with compact roll and large-text header and rail checks. These comparisons catch missing or duplicate renders. They do not establish per-piece ownership legibility, tracked in [#22](https://github.com/kunal-sharda/UnluckySevens/issues/22).
+
 - Risk: real gameplay boards, transcript variants, and device-sized compositions remain under-protected against visual regressions.
 - Direction: representative deterministic fixtures and production-surface assertions.
 - Owner: [GitHub issue #3](https://github.com/kunal-sharda/UnluckySevens/issues/3)

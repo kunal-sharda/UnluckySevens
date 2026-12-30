@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct GamePlayerDetailsView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let model: GamePlayerDetailsModel
     let onClose: () -> Void
 
@@ -62,7 +63,8 @@ struct GamePlayerDetailsView: View {
                     }
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Cards played").font(.headline)
-                        HStack(alignment: .top, spacing: 4) {
+                        let columns = typeSize.isAccessibilitySize ? 2 : (typeSize >= .xxLarge ? 3 : 5)
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4, alignment: .top), count: columns), spacing: 12) {
                             ForEach(GameDevCardVisualKind.allCases, id: \.self) { kind in
                                 playedCard(kind)
                             }
@@ -84,12 +86,15 @@ struct GamePlayerDetailsView: View {
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
+            .clipped()
+            .accessibilityIdentifier("uls.playerDetails.scroll")
         }
         .padding(20)
         .foregroundStyle(GameTheme.ink)
         .buttonStyle(.plain)
         .frame(maxWidth: 346, maxHeight: 520)
         .background(GameTheme.surface, in: RoundedRectangle(cornerRadius: 14))
+        .clipShape(RoundedRectangle(cornerRadius: 14))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("uls.playerDetails")
     }
