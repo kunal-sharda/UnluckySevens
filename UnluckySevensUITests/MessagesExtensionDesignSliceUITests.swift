@@ -4594,6 +4594,55 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         attachGameplayActionEvidence(name: "Read-only pre-roll inspection", before: before, after: gameplayActionEvidenceValue())
     }
 
+    private func catchUp(_ mode: String) {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Catch up " + mode)
+        let evidence = gameplayActionEvidenceValue()
+        // A launch fixture may already have opened the clean, expanded table.
+        let canvas = messages.descendants(matching: .any)["uls.host.usableCanvas"].firstMatch
+        let restore = messages.buttons["uls.uxLab.restoreChrome"].firstMatch
+        if !restore.exists || canvas.frame.height < 600 {
+            prepareExpandedScreenshot()
+        }
+        XCTAssertGreaterThan(canvas.frame.height, 600)
+        XCTAssertTrue(restore.exists)
+        let skip = messages.buttons["catch.skip"].firstMatch
+        let lookup = messages.buttons["catch.lookup"].firstMatch
+        let gains = messages.descendants(matching: .any)["catch.gains"].firstMatch
+        let close = messages.buttons["catch.close"].firstMatch
+        if mode == "replay" || mode == "skip" {
+            if mode == "skip" {
+                XCTAssertTrue(skip.waitForExistence(timeout: 5))
+                tapCurrentFrame(of: skip)
+            }
+            XCTAssertTrue(lookup.waitForExistence(timeout: 11))
+            XCTAssertTrue(messages.buttons["uls.startTurn.roll"].firstMatch.exists)
+            tapCurrentFrame(of: lookup)
+        }
+        XCTAssertTrue(close.waitForExistence(timeout: 4))
+        XCTAssertFalse(skip.exists)
+        XCTAssertEqual(gains.exists, mode != "missing")
+        XCTAssertEqual(messages.staticTexts["Theo’s turn"].exists, mode == "summary")
+        if mode == "summary" { attachScreenshot(named: "Previous turn") }
+        if mode == "missing" {
+            XCTAssertTrue(messages.staticTexts["catch.missing"].exists)
+            attachScreenshot(named: "Unavailable history")
+        }
+        if mode == "replay" { Thread.sleep(forTimeInterval: 1.5) }
+        tapCurrentFrame(of: close)
+        XCTAssertTrue(lookup.waitForExistence(timeout: 4))
+        XCTAssertFalse(skip.exists)
+        XCTAssertTrue(messages.buttons["uls.startTurn.roll"].firstMatch.exists)
+        XCTAssertEqual(gameplayActionEvidenceValue(), evidence)
+    }
+
+    func testCatchSummary() { catchUp("summary") }
+    func testCatchReplay() { catchUp("replay") }
+    func testCatchSkipReplay() { catchUp("skip") }
+    func testCatchMissing() { catchUp("missing") }
+    func testCatchReduced() { catchUp("reduced") }
+    func testCatchInstant() { catchUp("instant") }
+
     func testPreviewMapInspection() throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Preview map inspection")

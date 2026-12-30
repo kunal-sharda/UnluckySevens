@@ -29,6 +29,20 @@ struct GameShellView: View {
 
     #if DEBUG
     @AppStorage("uls.preview.tutorialPopupsEnabled") private var previewTutorialPopupsEnabled = true
+    @State private var catchStep = 0
+    @State private var catchDismissed = false
+
+    private var catchActive: Bool {
+        designPreviewID.hasPrefix("catch-up-") && viewModel.uxTestingChromeHiddenForScreenshot
+            && viewModel.uxTestingActorID == UXTestFixtures.host
+            && viewModel.uxTestingHumanActorID == UXTestFixtures.host
+    }
+
+    private var catchMotion: GameMotionPolicy {
+        GameMotionPolicy(skipsAnimations: motionPolicy.skipsAnimations || designPreviewID == "catch-up-instant",
+                         reducesMotion: motionPolicy.reducesMotion || designPreviewID == "catch-up-reduced")
+    }
+
     @State private var devTimingPreviewDismissed = false
     @State private var roadPreviewDraft = GameRoadBuildingPreviewDraft()
     @State private var roadPreviewAcknowledgment: String?
@@ -327,6 +341,15 @@ struct GameShellView: View {
             draft: devCardDraft
         )
         let ownedPanel = viewModel.makeDevCardPanelModel(mode: .playDevCard, draft: nil)
+        #if DEBUG
+        let showingCatchUp = catchActive && !catchDismissed
+        let playingCatchUp = showingCatchUp && ["catch-up-replay", "catch-up-skip"].contains(designPreviewID)
+            && catchMotion.animatesSpatialMotion && catchStep < UXTestFixtures.catchUp.turns.count * 2
+        let tableRenderModel = playingCatchUp ? UXTestFixtures.catchUp.board(at: catchStep) : screenModel.boardRenderModel
+        #else
+        let showingCatchUp = false
+        let tableRenderModel = screenModel.boardRenderModel
+        #endif
         let productionOverlayModel = viewModel.makeBoardOverlayModel(
             mode: resolvedMode,
             devCardDraft: devCardDraft,
@@ -660,7 +683,7 @@ struct GameShellView: View {
 
                             BoardContainerView(
                                 model: boardModel,
-                                renderModel: screenModel.boardRenderModel?.withOwnerMarks(preferences.colorBlindMode),
+                                renderModel: tableRenderModel?.withOwnerMarks(preferences.colorBlindMode),
                                 overlayModel: overlayModel.differentiatingTargets(differentiateTargets),
                                 interactionMode: boardInteractionMode,
                                 selectionText: visibleBoardSelectionText,
@@ -1346,7 +1369,7 @@ struct GameShellView: View {
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
 
-                    if designPreviewID != "preview-map-inspection", !isGameOver, isPhysicalStartTurn, physicalDiceRollResult == nil,
+                    if !showingCatchUp, designPreviewID != "preview-map-inspection", !isGameOver, isPhysicalStartTurn, physicalDiceRollResult == nil,
                        resolvedMode == .idle || resolvedMode == .playDevCard {
                         GamePreRollInspectionView(
                             devCardPanel: ownedPanel?.executableSelectionOnly(),
@@ -1452,7 +1475,13 @@ struct GameShellView: View {
                     }
 
                     #if DEBUG
-                    if designPreviewID.hasPrefix("preview-cost-"), previewTutorialPopupsEnabled {
+                    if catchActive {
+                        GameCatchUpPreview(mode: designPreviewID, motion: catchMotion,
+                                           expandedLayoutRevision: expandedLayoutRevision,
+                                           step: $catchStep, dismissed: $catchDismissed)
+                            .frame(width: shellSize.width, height: shellSize.height)
+                            .zIndex(6)
+                    } else if designPreviewID.hasPrefix("preview-cost-"), previewTutorialPopupsEnabled {
                         GamePurchaseCostPreviewView(
                             screen: designPreviewID == "preview-cost-build" ? .build : designPreviewID == "preview-cost-dev" ? .devAvailable : .devUnavailable,
                             onDisableTutorialPopups: { previewTutorialPopupsEnabled = false }

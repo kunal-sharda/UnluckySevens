@@ -1,0 +1,6 @@
+testCatchSummary|catch-up-summary|host
+testCatchReplay|catch-up-replay|host
+testCatchSkipReplay|catch-up-skip|host
+testCatchMissing|catch-up-missing|host
+testCatchReduced|catch-up-reduced|host
+testCatchInstant|catch-up-instant|host

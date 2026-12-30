@@ -1,0 +1,49 @@
+# Catch-up comparison [#59](https://github.com/kunal-sharda/UnluckySevens/issues/59)
+
+## Execution Settings
+- Validation profile: `standard`
+- Delivery posture: `checkpointed`
+- Rationale: owner wants to compare how much a returning player can look up after missing play.
+
+## Scope and approval gate
+DEBUG only on beta-1.2. Use the same deterministic Core sequence from local end turn to next local turn. A shows the previous turn and personal gains. B automatically plays the intervening public actions once with immediate Skip and a reopenable personal gains slip only. No persistent action ledger, transport, production history, preferences or rules changes. #18 owns production attribution. Stop at first visual review before integration, fresh reviews and completion gate. No product contract change until approved.
+
+## Locked proof
+Canonical screenshot runner with generation, iPhone Messages journeys for A, uninterrupted B with gains lookup, skip, missing history, Reduce Motion and Skip Animations. Inspect three representative artifacts (A, B clip including gains, missing). Use real motion policy with fixture overrides. Check viewer gating, ordered reducer events, board restoration, absence of opponent details on slip and no second playback on dismissal via source and scoped journeys. Initial plus up to ten diagnosed retries under QA. Diff/doc checks and simulator cleanup. Live deduplication across reopen, older bubbles, reconciliation, suspension and device delivery remain outside fixture proof.
+
+## Verification Contract and Fresh Review
+<!-- verification-contract:start -->
+| ID | Class | Source | Acceptance | Verification | Evidence | Status | Rationale |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| RECAP-001 | mechanical | #18 and #59 | Local roll receipts only, no rules or protocol changes | Source and fixture inspection | report:catch-up-fixture-source | pass | Core roll snapshots and host-only revealedHand, both UX identities gated, no transport or engine diff |
+| RECAP-002 | observable | owner | A and B, Skip, gains lookup and static fallbacks | Focused native journeys | report:catch-up-visual-journeys | pass | Six scoped journeys across attempts 2, 4 and 6 |
+| RECAP-003 | judgment | owner | Choose what remains available after replay | Visual approval | pending | pending | Stop here |
+<!-- verification-contract:end -->
+<!-- fresh-review:start -->
+| Reviewer | Required | Verdict | Evidence |
+| --- | --- | --- | --- |
+| constraint-auditor | yes | pending | pending |
+| product-ux | yes | pending | pending |
+<!-- fresh-review:end -->
+
+## Progress
+Proof locked before implementation. Existing unrelated Build Guide edits excluded from commits.
+
+Attempt 1 stopped at compilation before any journey. The dice and piece helpers took the round instead of its nested Turn. Correct both signatures and repeat the same catalog. No runtime artifacts generated.
+
+Attempt 2 built and installed matching hashes. A passed and inspected (2 Wood, 2 Brick, Theo rolled 3 and built a city). The temporary clipped frame during expansion settled correctly. B failed at line 4607: the exported hierarchy contains catch.skip during playback and catch.lookup after, recording confirms the AX query followed expansion and playback too late. Runner log, result summary and still show the final pre-roll table. Move evidence read before expansion, use continuous video and lookup for natural playback, hold a separate skip fixture at step 2 for a deterministic tap. Improve replay legibility by moving the You label off the artwork and bounding preview type. Repeat only B and remaining routes. No change to A.
+
+Attempt 3 uninterrupted B passed the lookup, return and unchanged action checks. Video inspection showed the first roll ticking away in compact presentation while Messages expanded. Within existing playback proof, bind the animation clock to the existing expandedLayoutRevision with the same 500 ms settling window used by dice. Repeat only timed playback and Skip after the serial fallback routes finish. No production host changes.
+
+Attempt 3 Skip stopped at the shared eight-second expansion expectation (8116). The failure hierarchy and simulator still show a fully expanded board and 58×44 Skip button on the road step. The tap was never reached. Keep the same expanded-style predicate and use a 25-second timeout only for these recorded journeys. Run corrected B, Skip and remaining fallback routes in sequence.
+
+Attempt 4 B passed. Inspected native clip shows both rolls, builds and later gains. Skip again stopped at style wait despite a 402×748 usable canvas in exported AX hierarchy and full board in the failure still. Runner and xcresult show no Skip action reached. Restore shared helper unchanged. For remaining static and Skip fixtures verify actual tall viewport and hidden UX controls after the same expansion tap, without claiming host style or lifecycle acceptance.
+
+Attempt 5 stopped at 4605 because Expand was absent. Exported hierarchy and still show restoreChrome, 748 pt viewport and the held Skip step already visible on launch. Use that clean full-height entry directly when present, otherwise use the original shared expansion helper. Keep viewport and hidden-chrome checks.
+
+## Visual checkpoint evidence
+A from output/catch59-2/attachments/testCatchSummary (attachment A23B00B1) compares the immediately previous turn with all local gains. B from output/catch59-4/replay-and-gains.mp4 is trimmed at native speed. Maya rolled 6 then built a road, Theo rolled 3 then upgraded to a city. Core-generated before and after board models feed the mounted board. The final player tabs and bank behind it are the current table throughout. Tapping Your gains after playback shows 2 Wood and 2 Brick only. All results are scoped to this deterministic sequence. The separately held Skip fixture allows an AX tap without racing the animation.
+
+Attempt 6 passed Skip, missing (F121D96B) and Reduce Motion in output/catch59-6. The inspected Reduce Motion recording goes directly to the same gains card visible near the end of B. Motion flags are injected through GameMotionPolicy, not device-wide settings. Attempts 4 and 6 share the exact extension binary, with matching install hashes. A is from the earlier build before replay-specific corrections. All three visual references are local ignored evidence. Existing production Game Information still has its previous-turn text. Whether to retire that text if B wins requires approval.
+
+Skip Animations also passed in attempt 6. Task iPhone verified shut down and Simulator closed. This plan owns preview evidence. Product, design, architecture, QA, decisions and historical docs are unaffected by this DEBUG comparison. Awaiting visual approval, no fresh review or completion gate.

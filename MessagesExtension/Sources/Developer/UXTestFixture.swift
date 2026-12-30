@@ -117,6 +117,12 @@ enum UXTestFixtures {
         UXTestFixture(id: "preview-cost-build", title: "Preview Build costs", detail: "Visual checkpoint only", defaultActorID: host, state: turnAfterRoll.state),
         UXTestFixture(id: "preview-cost-dev", title: "Preview Dev purchase", detail: "Visual checkpoint only", defaultActorID: host, state: turnAfterRoll.state),
         UXTestFixture(id: "preview-cost-dev-unavailable", title: "Preview unavailable Dev", detail: "Visual checkpoint only", defaultActorID: host, state: turnAfterRoll.state),
+        UXTestFixture(id: "catch-up-summary", title: "Catch up summary", detail: "Local replay comparison", defaultActorID: host, state: catchUp.final),
+        UXTestFixture(id: "catch-up-replay", title: "Catch up replay", detail: "Local replay comparison", defaultActorID: host, state: catchUp.final),
+        UXTestFixture(id: "catch-up-skip", title: "Catch up skip", detail: "Local skip comparison", defaultActorID: host, state: catchUp.final),
+        UXTestFixture(id: "catch-up-missing", title: "Catch up missing", detail: "Local replay comparison", defaultActorID: host, state: catchUp.final),
+        UXTestFixture(id: "catch-up-reduced", title: "Catch up reduced", detail: "Local replay comparison", defaultActorID: host, state: catchUp.final),
+        UXTestFixture(id: "catch-up-instant", title: "Catch up instant", detail: "Local replay comparison", defaultActorID: host, state: catchUp.final),
         UXTestFixture(id: "preview-map-inspection", title: "Preview map inspection", detail: "Visual checkpoint only", defaultActorID: host, state: turnNeedsRoll.state),
         UXTestFixture(id: "preview-lifecycle", title: "Preview lifecycle", detail: "Visual checkpoint only", defaultActorID: host, state: turnAfterRoll.state),
         UXTestFixture(id: "preview-road-building", title: "Preview Road Building", detail: "Local two-road draft only", defaultActorID: host, state: turnAfterRoll.state),
@@ -303,6 +309,34 @@ enum UXTestFixtures {
             )
         )
     }
+
+    // Only adjacent before/after snapshots of a single Core roll supply a receipt.
+    // The fixture never compares arbitrary messages or reads another player's cards.
+    static let catchUp: CatchUpRound = {
+        for seed in UInt64(1)...128 {
+            var hands = defaultResources
+            hands[ben] = ResourceHandV1(wheat: 2, ore: 3)
+            hands[host] = ResourceHandV1(wood: 1, brick: 1)
+            let start = makeState(rev: 12, phase: .turn, diceRngState: seed,
+                resourcesByPlayer: hands, devCardsByPlayer: [:], newDevCardsByPlayer: [:],
+                knightsPlayedByPlayer: [:], largestArmyOwner: nil, largestArmySize: 0,
+                longestRoadOwner: nil, longestRoadLength: 0,
+                turnState: TurnStateV1(step: .afterRoll, lastRoll: DiceRollV1(d1: 2, d2: 3)))
+            guard let first = try? apply(intent: .endTurn, to: start, actor: host),
+                  let maya = try? apply(intent: .rollDice, to: first, actor: alice),
+                  let edge = maya.legalBuildRoadEdges(for: alice).first,
+                  let road = try? apply(intent: .buildRoad(edgeID: edge), to: maya, actor: alice),
+                  let second = try? apply(intent: .endTurn, to: road, actor: alice),
+                  let theo = try? apply(intent: .rollDice, to: second, actor: ben),
+                  let node = theo.legalBuildCityNodes(for: ben).first,
+                  let city = try? apply(intent: .buildCity(nodeID: node), to: theo, actor: ben),
+                  let final = try? apply(intent: .endTurn, to: city, actor: ben),
+                  final.currentPlayer == host else { continue }
+            let round = CatchUpRound(first: first, maya: maya, road: road, second: second, theo: theo, city: city, final: final)
+            if Set(round.gains).count >= 2 { return round }
+        }
+        preconditionFailure("Expected two productive turns for catch-up")
+    }()
 
     private static let roster = [host, alice, ben]
     private static let displayNames = [
