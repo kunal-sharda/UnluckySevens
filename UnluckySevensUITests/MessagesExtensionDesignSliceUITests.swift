@@ -10,9 +10,12 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         expectedTurnActionWellFrame = nil
     }
 
-    func testDevDrawTaps() {
+    func testDevDrawTaps() { captureDrawCost(short: false) }
+    func testDevDrawShort() { captureDrawCost(short: true) }
+
+    private func captureDrawCost(short: Bool) {
         openUnluckySevensExtension()
-        assertLaunchFixtureLoaded(title: "Draw by tapping")
+        assertLaunchFixtureLoaded(title: short ? "Draw missing sheep" : "Draw by tapping")
         hideUXLabChromeWithoutChangingFixture()
         let board = turnElement(identifier: "uls.tabletop.board", labels: [])
         let host = turnElement(identifier: "uls.tabletop.boardHost", labels: [])
@@ -23,14 +26,26 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(waitForHittable(deck, timeout: 6))
         let owned = messages.buttons["uls.physicalProps.ownedDevCards"].firstMatch
         let original = owned.value as? String
+        let status = messages.descendants(matching: .any)["uls.turn.status"].firstMatch
+        let hint = short ? "Need 1 Sheep" : "Double-tap to buy"
         deck.tap()
-        Thread.sleep(forTimeInterval: 2.5)
+        XCTAssertTrue(status.label.contains(hint))
+        Thread.sleep(forTimeInterval: 2.2)
+        XCTAssertFalse(status.label.contains(hint))
         XCTAssertEqual(owned.value as? String, original)
         deck.doubleTap()
         Thread.sleep(forTimeInterval: 1.1)
-        XCTAssertNotEqual(owned.value as? String, original)
-        XCTAssertEqual(messages.descendants(matching: .any)["uls.physicalProps.handCard.sheep"].firstMatch.label, "Sheep, 4 owned")
-        attachScreenshot(named: "Card in hand")
+        if short {
+            XCTAssertEqual(owned.value as? String, original)
+        } else {
+            XCTAssertNotEqual(owned.value as? String, original)
+        }
+        for resource in ["Sheep", "Wheat", "Ore"] {
+            let remaining = short ? (resource == "Sheep" ? 0 : 5) : 4
+            let id = "uls.physicalProps.handCard." + resource.lowercased()
+            XCTAssertEqual(messages.descendants(matching: .any)[id].firstMatch.label, "\(resource), \(remaining) owned")
+        }
+        attachScreenshot(named: short ? "Draw blocked" : "Card in hand")
         assertFrame(of: board, matches: frame, message: "Keep the map in place")
         XCTAssertEqual(boardMountIdentity(of: host), mount)
         XCTAssertEqual(gameplayActionEvidenceValue(), before)
@@ -51,6 +66,15 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let frame = board.frame
         let mount = boardMountIdentity(of: host)
         let before = gameplayActionEvidenceValue()
+        if title != "Owned purchase" {
+            XCTAssertEqual(close.label, "Back")
+            let status = turnElement(identifier: "uls.turn.status", labels: [])
+            XCTAssertEqual(status.label, title == "Owned ready" ? "Choose a Dev Card" : "Dev Card already played")
+            let endTurn = messages.buttons["uls.turnObject.endTurn"].firstMatch
+            XCTAssertTrue(endTurn.isHittable)
+            XCTAssertGreaterThan(endTurn.frame.midX, status.frame.midX)
+            XCTAssertGreaterThan(close.frame.minY, turnElement(identifier: "uls.devStudy.knight", labels: []).frame.maxY - 1)
+        }
         attachScreenshot(named: title)
         let footer = turnElement(identifier: "uls.devStudy.footer", labels: [])
         XCTAssertGreaterThanOrEqual(footer.frame.minY, frame.maxY - 1)

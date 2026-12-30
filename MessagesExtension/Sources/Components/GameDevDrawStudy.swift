@@ -28,16 +28,30 @@ struct DrawStudy {
     }
 }
 
-struct DrawHint: View {
+extension EnvironmentValues {
+    @Entry var showsDrawCost = false
+}
+
+struct DrawCostCard: View {
+    let chip: GameHandChip
+    @Environment(\.showsDrawCost) private var showing
+
     var body: some View {
-        HStack(spacing: 12) {
-            GameBuildCostRow(cost: CoreBuildCostsV1.developmentCard)
-            Text("Double-tap to buy").font(.headline)
-                .foregroundStyle(GamePhysicalTurnPalette.primaryText)
-                .accessibilityIdentifier("uls.draw.hint")
-        }
-        .frame(maxWidth: .infinity)
-        .transition(.scale(scale: 0.9).combined(with: .opacity))
+        let price = CoreBuildCostsV1.developmentCard.count(for: chip.resource)
+        let highlighted = showing && price > 0
+        let missing = chip.count < price
+        GamePhysicalResourceHandCardView(chip: chip, isFaded: !highlighted)
+            .overlay {
+                if highlighted {
+                    RoundedRectangle(cornerRadius: 6)
+                        .stroke(missing ? Color(red: 1, green: 0.42, blue: 0.35) : GamePhysicalTurnPalette.selectedKeyline,
+                                lineWidth: 2)
+                        .padding(-1)
+                }
+            }
+            .shadow(color: .black.opacity(highlighted ? 0.26 : 0), radius: 3, y: 3)
+            .offset(y: highlighted && !missing ? -6 : 0)
+            .animation(.easeOut(duration: 0.16), value: highlighted)
     }
 }
 

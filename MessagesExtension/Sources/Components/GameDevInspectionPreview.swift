@@ -40,22 +40,14 @@ struct GameDevInspectionPreview: View {
                     }
                 }
             } else {
-                VStack(spacing: 8) {
+                VStack(spacing: 6) {
                     HStack(alignment: .top, spacing: 2) {
                         ForEach(panel.cards) { card in
                             tile(card)
                         }
                     }
-                    Text(panel.cards.contains(where: { $0.isEnabled })
-                         ? "New cards are ready next turn."
-                         : "You’ve played a Dev Card this turn.")
-                        .font(.subheadline)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .foregroundStyle(GamePhysicalTurnPalette.secondaryText)
-                        .padding(.horizontal, 6)
+                    dismiss("Back")
                 }
-                .padding(.bottom, 6)
             }
         }
         .foregroundStyle(GamePhysicalTurnPalette.primaryText)
@@ -73,9 +65,9 @@ struct GameDevInspectionPreview: View {
 
     private func tile(_ card: GameDevCardTileModel) -> some View {
         let vp = card.kind == .victoryPoint
-        return VStack(spacing: 2) {
+        return VStack(spacing: 1) {
             GameTabletopPortraitCardView(face: .ownedDevelopment(card.kind),
-                size: CGSize(width: 34, height: 40), stackDepth: min(card.count, 2))
+                size: CGSize(width: 31, height: 36), stackDepth: min(card.count, 2))
                 .overlay {
                     if !vp && card.isEnabled {
                         RoundedRectangle(cornerRadius: 6)
@@ -84,7 +76,7 @@ struct GameDevInspectionPreview: View {
                 }
             Text(vp ? "\(card.count) hidden VP" : card.kind.title)
                 .font(.caption.weight(.semibold)).lineLimit(2)
-                .minimumScaleFactor(0.82).frame(height: 32)
+                .minimumScaleFactor(0.82).frame(height: 30)
             if !vp {
                 Text(card.compactStatus.replacingOccurrences(of: " · ", with: textSize.isAccessibilitySize ? "\n" : " · "))
                     .font(.caption2).lineLimit(textSize.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.82)

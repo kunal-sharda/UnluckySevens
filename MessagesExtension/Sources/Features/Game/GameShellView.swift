@@ -549,37 +549,31 @@ struct GameShellView: View {
                 )
 
                 #if DEBUG
-                let drawing = designPreviewID == "preview-draw-taps"
-                let drawHint = drawing && drawStudy.armed != nil
+                let drawing = designPreviewID.hasPrefix("preview-draw-taps")
+                let drawTitle: String? = drawing && drawStudy.armed != nil
+                    ? (viewModel.devPurchaseUnavailableReason() ?? "Double-tap to buy") : nil
                 let showsDevStudy = !devStudyDismissed && designPreviewID.hasPrefix("preview-inspection-")
+                let inspecting = showsDevStudy && !designPreviewID.hasSuffix("-purchase")
+                let inspectionTitle = designPreviewID.hasSuffix("-spent")
+                    ? "Dev Card already played" : GamePhysicalTurnHeaderPrompt.chooseDevCard.text
+                let focusPrompt = inspecting ? inspectionTitle : drawTitle
                 #else
+                let focusPrompt: String? = nil
                 let showsDevStudy = false
                 #endif
                 let turnBar = GamePhysicalTurnTopBarView(
                     title: showsDevStudy ? "Dev Cards" : physicalHeaderTitle,
                     subtitle: headerModel.statusLine.subtitle,
-                    prompt: physicalHeaderPrompt,
+                    promptText: focusPrompt ?? physicalHeaderPrompt?.text,
                     onSettingsTap: onSettingsTap,
-                    onEndTurn: showsTopEndTurn && !showsDevStudy ? {
+                    onEndTurn: showsTopEndTurn ? {
                         handleActionSelection(.endTurn, currentMode: resolvedMode,
                             availability: screenModel.modeAvailability, actionDock: screenModel.actionDock)
                     } : nil,
-                    emphasizesEndTurn: emphasizesTopEndTurn && !showsDevStudy
+                    emphasizesEndTurn: emphasizesTopEndTurn
                 )
-                #if DEBUG
-                .overlay(alignment: .trailing) {
-                    if showsDevStudy && !designPreviewID.hasSuffix("-purchase") {
-                        Button("Done") { devStudyDismissed = true }
-                            .buttonStyle(GameDevCardActionButtonStyle())
-                            .frame(width: 82)
-                            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                            .accessibilityIdentifier("uls.devStudy.close")
-                    }
-                }
-                #endif
-
                 let turnBarWithHelp = turnBar.overlay {
-                    if !showsDevStudy, !showsDevPurchase, !showsBuildReference,
+                    if focusPrompt == nil, !showsDevStudy, !showsDevPurchase, !showsBuildReference,
                        emphasizesTopEndTurn, physicalHeaderPrompt == nil,
                        physicalHeaderTitle == "Your turn", resolvedMode == .idle, shellRoute == .none {
                         let topic: GameHelpTopic = physicalBankCountsRevealed ? .bank : .production
@@ -637,12 +631,7 @@ struct GameShellView: View {
                                                 settings: onSettingsTap, open: { helpTopic = topic })
                                                 .id(topic)
                                         } else {
-                                            #if DEBUG
-                                            if drawHint { DrawHint() }
-                                            else { turnBarWithHelp }
-                                            #else
                                             turnBarWithHelp
-                                            #endif
                                         }
                                     }
                                 }
@@ -1043,6 +1032,9 @@ struct GameShellView: View {
                                     #endif
                                 }
                                 .scaleEffect(physicalLayout.contentScale)
+                                #if DEBUG
+                                .environment(\.showsDrawCost, drawTitle != nil)
+                                #endif
                                 .accessibilityIdentifier(usesSharedTableLayout ? "uls.preview.tableHand" : "uls.physicalProps.actionSpread")
                                 .frame(height: previewActionSurfaceHeight)
                                 .frame(maxWidth: lowerRailWidth)
@@ -2119,10 +2111,11 @@ struct GameShellView: View {
 
     private func handlePublicDevDeckPurchase() {
         #if DEBUG
-        if designPreviewID == "preview-draw-taps" {
+        if designPreviewID.hasPrefix("preview-draw-taps") {
             guard drawStudy.launch == nil else { return }
             let now = Date()
-            if let first = drawStudy.armed, now.timeIntervalSince(first) < 2 {
+            if let first = drawStudy.armed, now.timeIntervalSince(first) < 2,
+               viewModel.devPurchaseUnavailableReason() == nil {
                 drawStudy.armed = nil
                 drawStudy.launch = now
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.78) {

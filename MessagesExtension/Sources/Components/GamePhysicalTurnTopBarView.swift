@@ -3,7 +3,7 @@ import SwiftUI
 struct GamePhysicalTurnTopBarView: View {
     let title: String
     let subtitle: String
-    var prompt: GamePhysicalTurnHeaderPrompt? = nil
+    let promptText: String?
     let onSettingsTap: () -> Void
     let onEndTurn: (() -> Void)?
     let emphasizesEndTurn: Bool
@@ -11,14 +11,14 @@ struct GamePhysicalTurnTopBarView: View {
     init(
         title: String,
         subtitle: String,
-        prompt: GamePhysicalTurnHeaderPrompt? = nil,
+        promptText: String? = nil,
         onSettingsTap: @escaping () -> Void,
         onEndTurn: (() -> Void)? = nil,
         emphasizesEndTurn: Bool = false
     ) {
         self.title = title
         self.subtitle = subtitle
-        self.prompt = prompt
+        self.promptText = promptText
         self.onSettingsTap = onSettingsTap
         self.onEndTurn = onEndTurn
         self.emphasizesEndTurn = emphasizesEndTurn
@@ -33,8 +33,8 @@ struct GamePhysicalTurnTopBarView: View {
             .frame(width: emphasizesEndTurn ? 92 : nil, alignment: .leading)
 
             HStack(spacing: 7) {
-                if let prompt {
-                    GamePhysicalTurnPromptView(text: prompt.text)
+                if let promptText {
+                    GamePhysicalTurnPromptView(text: promptText)
                 } else if title != "Your turn" {
                     Text(title)
                         .font(.subheadline.weight(.semibold))
@@ -62,7 +62,7 @@ struct GamePhysicalTurnTopBarView: View {
             }
             .frame(maxWidth: .infinity, minHeight: 44)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(prompt?.text ?? "\(title), \(subtitle)")
+            .accessibilityLabel(promptText ?? "\(title), \(subtitle)")
             .accessibilityIdentifier("uls.turn.status")
 
             if let onEndTurn {

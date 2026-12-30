@@ -45,7 +45,11 @@ struct GamePhysicalTurnActionSpreadView: View {
             HStack(spacing: 6) {
                 ForEach(hand.chips) { chip in
                     ZStack {
+                        #if DEBUG
+                        DrawCostCard(chip: chip)
+                        #else
                         GamePhysicalResourceHandCardView(chip: chip, isFaded: true)
+                        #endif
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(chip.shortLabel), \(chip.count) owned")
