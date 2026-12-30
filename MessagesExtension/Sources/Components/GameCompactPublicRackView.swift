@@ -8,6 +8,8 @@ struct GameCompactPublicRackView: View {
     var resourceChoiceFocus = false
     let onBank: () -> Void
     let onDevelopment: () -> Void
+    var purchaseBlocker: String? = nil
+    var accessibleBuy: (() -> Void)? = nil
 
     var body: some View {
         HStack {
@@ -35,9 +37,7 @@ struct GameCompactPublicRackView: View {
             Button(action: onDevelopment) {
                 HStack(spacing: 8) {
                     GameTabletopPortraitCardView(face: .developmentBack, size: CGSize(width: 30, height: 40), stackDepth: 2)
-                        #if DEBUG
                         .anchorPreference(key: DrawLocations.self, value: .bounds) { [.deck: $0] }
-                        #endif
                         .overlay(alignment: .bottom) {
                             if revealsBankCounts {
                                 levels(GamePublicPileLevel.devCardFilledSegments(remaining: developmentDeckCount))
@@ -52,7 +52,12 @@ struct GameCompactPublicRackView: View {
             .accessibilityHidden(resourceChoiceFocus)
             .accessibilityLabel("Dev Cards")
             .accessibilityValue(revealsBankCounts ? GamePublicPileLevel.devCardSupplyDescription(remaining: developmentDeckCount) : (developmentDeckCount > 0 ? "Cards available" : "Deck empty"))
-            .accessibilityHint("Opens purchase information")
+            .accessibilityHint("One sheep, one wheat and one ore for a random hidden card. " + (purchaseBlocker ?? "Activate to inspect. Use the Buy Dev Card action to purchase."))
+            .accessibilityActions {
+                if purchaseBlocker == nil, let accessibleBuy {
+                    Button("Buy Dev Card", action: accessibleBuy)
+                }
+            }
             .accessibilityIdentifier("uls.tabletop.devDeck")
         }
         .buttonStyle(.plain)

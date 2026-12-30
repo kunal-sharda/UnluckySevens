@@ -1,4 +1,3 @@
-#if DEBUG
 import SwiftUI
 import ULS_CoreGame
 
@@ -10,31 +9,26 @@ struct DrawLocations: PreferenceKey {
     }
 }
 
-struct DrawStudy {
-    var armed: Date?
-    var launch: Date?
-    var landed = false
+/// A single tap inspects. A second tap only confirms the same unchanged table.
+struct DevDeckIntent {
+    let stateHash: String
+    let started = ContinuousClock.now
 
-    func hand(_ original: GameHandTrayModel) -> GameHandTrayModel {
-        guard launch != nil else { return original }
-        return GameHandTrayModel(title: original.title, chips: original.chips.map {
-            GameHandChip(resource: $0.resource, count: $0.count - CoreBuildCostsV1.developmentCard.count(for: $0.resource))
-        })
-    }
-
-    func cards(_ original: [GameOwnedDevCardSummary]) -> [GameOwnedDevCardSummary] {
-        guard landed else { return original }
-        return original + [GameOwnedDevCardSummary(kind: .knight, playableCount: 0, newCount: 1)]
+    func confirms(_ hash: String) -> Bool {
+        stateHash == hash && started.duration(to: .now) < .seconds(2)
     }
 }
 
 extension EnvironmentValues {
     @Entry var showsDrawCost = false
+    @Entry var animatesDrawCost = true
 }
 
 struct DrawCostCard: View {
     let chip: GameHandChip
     @Environment(\.showsDrawCost) private var showing
+
+    @Environment(\.animatesDrawCost) private var animates
 
     var body: some View {
         let price = CoreBuildCostsV1.developmentCard.count(for: chip.resource)
@@ -51,7 +45,7 @@ struct DrawCostCard: View {
             }
             .shadow(color: .black.opacity(highlighted ? 0.26 : 0), radius: 3, y: 3)
             .offset(y: highlighted && !missing ? -6 : 0)
-            .animation(.easeOut(duration: 0.16), value: highlighted)
+            .animation(animates ? .easeOut(duration: 0.16) : nil, value: highlighted)
     }
 }
 
@@ -80,4 +74,3 @@ struct DrawFlight: View {
         .accessibilityHidden(true)
     }
 }
-#endif

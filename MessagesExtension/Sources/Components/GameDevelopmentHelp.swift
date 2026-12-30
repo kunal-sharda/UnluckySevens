@@ -38,7 +38,9 @@ struct GameDevelopmentHelp: View {
             if firstDraw {
                 Divider()
                 VStack(alignment: .leading, spacing: 12) {
+                    rule("rectangle.stack", "Find new cards in your hand. Tap the blue stack to see them.")
                     rule("calendar", GameHelpTopic.development.text)
+                    rule("person.crop.circle", "Tap any player’s name to see which Development Cards they’ve played.")
                     if kind != .victoryPoint {
                         rule("star.fill", "VP cards count immediately.")
                     }

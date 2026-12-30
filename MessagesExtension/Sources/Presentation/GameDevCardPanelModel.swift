@@ -91,6 +91,11 @@ struct GameDevCardTileModel: Identifiable, Equatable {
     var heldCount: Int = 0
     var newCount: Int = 0
 
+    var playableAction: GameDevCardActionKind? {
+        guard kind != .victoryPoint, readyCount > 0, isEnabled else { return nil }
+        return actionKind
+    }
+
     var compactStatus: String {
         guard kind != .victoryPoint else { return "" }
         var parts: [String] = []
@@ -116,10 +121,29 @@ struct GameDevCardPanelModel: Equatable {
     let canConfirm: Bool
     let showsBackButton: Bool
 
+    var inspectionBlocker: String? = nil
+
+    var inspectionTitle: String {
+        if let inspectionBlocker { return inspectionBlocker }
+        if cards.contains(where: { $0.playableAction != nil }) { return GamePhysicalTurnHeaderPrompt.chooseDevCard.text }
+        let actions = cards.filter { $0.kind != .victoryPoint }
+        if actions.isEmpty { return "VP counts automatically" }
+        if actions.allSatisfy({ $0.heldCount == 0 && $0.newCount > 0 }) { return "Ready next turn" }
+        return "No playable cards"
+    }
+
+    var ownedDescription: String {
+        let inventory = cards.map { card in
+            if card.kind == .victoryPoint { return "\(card.count) hidden VP, counted automatically" }
+            return "\(card.kind.title): \(card.count) owned, \(card.compactStatus)"
+        }
+        return ([inspectionTitle] + inventory).joined(separator: ". ")
+    }
+
     func executableSelectionOnly() -> GameDevCardPanelModel {
         GameDevCardPanelModel(
             message: message,
-            cards: cards.filter { $0.isEnabled || $0.isSelected },
+            cards: cards.filter { $0.playableAction != nil || $0.isSelected },
             playableCounts: playableCounts,
             heldCounts: heldCounts,
             newCounts: newCounts,

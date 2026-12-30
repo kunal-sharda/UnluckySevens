@@ -248,9 +248,33 @@ final class GameDevCardPanelModelBuilderTests: XCTestCase {
                 turnState: TurnStateV1(step: step, lastRoll: DiceRollV1(d1: 3, d2: 4))
             )
             let panel = GameDevCardPanelModelBuilder.build(state: state, actingAs: "A")
-            XCTAssertTrue(panel?.playActions.isEmpty ?? true)
+            XCTAssertEqual(panel?.cards.map(\.kind), [.knight, .monopoly])
+            XCTAssertEqual(panel?.inspectionTitle, "Finish required action")
+            XCTAssertTrue(panel?.cards.allSatisfy { $0.heldCount == 1 && $0.playableAction == nil } == true)
+            XCTAssertTrue(panel?.playActions.isEmpty == true)
             XCTAssertFalse(panel?.canConfirm ?? false)
         }
+    }
+
+    func testOwnedDescriptionsRespectCurrentActorTimingAndPassivePoints() throws {
+        let state = makeState(currentPlayer: "A", resourcesByPlayer: ["A": .zero, "B": .zero],
+            devCardsByPlayer: ["A": DevCardInventoryV1(victoryPoint: 1), "B": DevCardInventoryV1(knight: 2)],
+            newDevCardsByPlayer: ["A": DevCardInventoryV1(monopoly: 1)])
+        let local = try XCTUnwrap(GameDevCardPanelModelBuilder.build(state: state, actingAs: "A"))
+        XCTAssertEqual(local.inspectionTitle, "Ready next turn")
+        XCTAssertTrue(local.ownedDescription.contains("1 hidden VP, counted automatically"))
+        XCTAssertFalse(local.ownedDescription.contains("Knight"))
+        XCTAssertTrue(local.executableSelectionOnly().cards.isEmpty)
+        let guest = try XCTUnwrap(GameDevCardPanelModelBuilder.build(state: state, actingAs: "B"))
+        XCTAssertEqual(guest.inspectionTitle, "Wait for your turn")
+        XCTAssertTrue(guest.ownedDescription.contains("2 held"))
+        XCTAssertFalse(guest.ownedDescription.contains("hidden VP"))
+    }
+
+    func testPurchaseConfirmationIsBoundToTheInspectedState() {
+        let tap = DevDeckIntent(stateHash: "a")
+        XCTAssertTrue(tap.confirms("a"))
+        XCTAssertFalse(tap.confirms("b"))
     }
 
     private func makeState(

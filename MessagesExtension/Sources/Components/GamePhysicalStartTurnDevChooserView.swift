@@ -9,11 +9,12 @@ struct GamePhysicalStartTurnDevChooserView: View {
             ForEach(panel?.cards ?? []) { card in
                 GamePhysicalDevCardPropView(
                     card: card,
-                    action: card.isEnabled ? card.actionKind : nil,
+                    action: card.playableAction,
                     onSelect: onSelect
                 )
             }
         }
+        .foregroundStyle(GamePhysicalTurnPalette.primaryText)
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("uls.startTurn.devChooser")

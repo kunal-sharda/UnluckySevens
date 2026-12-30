@@ -13,6 +13,9 @@ struct GameDiscardComposerView: View {
     var previewsTableSelection = false
     var onOpenBuildCosts: () -> Void = {}
 
+    var ownedPanel: GameDevCardPanelModel? = nil
+    var onInspect: () -> Void = {}
+
     private static let resources: [ResourceV1] = [.wood, .brick, .sheep, .wheat, .ore]
 
     var body: some View {
@@ -24,7 +27,7 @@ struct GameDiscardComposerView: View {
                         GameDiscardSelectionView(requiredCount: requiredCount, hand: availableHand,
                             selectedCounts: selectedCountsByResource,
                             onAdd: onAddResource, onRemove: onRemoveResource, onSubmit: onSubmit,
-                            onOpenBuildCosts: onOpenBuildCosts)
+                            onOpenBuildCosts: onOpenBuildCosts, ownedPanel: ownedPanel, onInspect: onInspect)
                     } else {
                         activeComposer(requiredCount: requiredCount, availableHand: availableHand)
                     }

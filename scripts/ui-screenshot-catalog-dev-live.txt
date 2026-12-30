@@ -1,0 +1,3 @@
+testDevInspectionPlay|mixed-new-dev-cards|host
+testDevInspectionBoundaries|dev-short|host
+testDevPurchaseTeachingCadence|dev-purchase-cadence|host

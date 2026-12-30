@@ -44,13 +44,7 @@ struct GamePhysicalTurnActionSpreadView: View {
         HStack(spacing: 12) {
             HStack(spacing: 6) {
                 ForEach(hand.chips) { chip in
-                    ZStack {
-                        #if DEBUG
-                        DrawCostCard(chip: chip)
-                        #else
-                        GamePhysicalResourceHandCardView(chip: chip, isFaded: true)
-                        #endif
-                    }
+                    DrawCostCard(chip: chip)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(chip.shortLabel), \(chip.count) owned")
                     .accessibilityIdentifier(
@@ -63,9 +57,7 @@ struct GamePhysicalTurnActionSpreadView: View {
                 Button(action: onOpenDevCards) {
                     ownedDevStack
                         .frame(width: 58, height: 54)
-                        #if DEBUG
                         .anchorPreference(key: DrawLocations.self, value: .bounds) { [.hand: $0] }
-                        #endif
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -117,6 +109,14 @@ struct GamePhysicalTurnActionSpreadView: View {
                 .offset(x: 7)
             }
 
+            if devCardPanel?.cards.contains(where: { $0.playableAction != nil }) == true {
+                Text("Play")
+                    .font(.caption2.bold())
+                    .foregroundStyle(GamePhysicalTurnPalette.cardCountInk)
+                    .padding(.horizontal, 5)
+                    .background(GamePhysicalTurnPalette.selectedKeyline, in: Capsule())
+                    .offset(x: -12, y: -20)
+            }
             if ownedNewCount > 0 {
                 Text("New")
                     .font(.caption2)
@@ -134,21 +134,11 @@ struct GamePhysicalTurnActionSpreadView: View {
     }
 
     private var ownedNewCount: Int {
-        ownedDevelopmentCards.reduce(0) { $0 + $1.newCount }
+        ownedDevelopmentCards.reduce(0) { $0 + ($1.kind == .victoryPoint ? 0 : $1.newCount) }
     }
 
     private var ownedDevAccessibilityValue: String {
-        ownedDevelopmentCards.map { card in
-            var parts = ["\(card.kind.title): \(card.totalCount) owned"]
-            if card.playableCount > 0 {
-                parts.append("\(card.playableCount) playable")
-            }
-            if card.newCount > 0 {
-                parts.append("\(card.newCount) new")
-            }
-            return parts.joined(separator: ", ")
-        }
-        .joined(separator: ". ")
+        devCardPanel?.ownedDescription ?? "Inspect your cards"
     }
 
     private var devCardSpread: some View {

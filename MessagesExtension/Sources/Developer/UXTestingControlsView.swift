@@ -18,6 +18,12 @@ struct UXTestingControlsView: View {
     private var chrome: some View {
         VStack(alignment: .trailing, spacing: 8) {
             HStack(spacing: 8) {
+                if let next = nextCardFixture {
+                    cleanShotButton(systemImage: "rectangle.stack", accessibilityLabel: "Next card scenario",
+                                    accessibilityIdentifier: "uls.uxLab.nextCardScenario") {
+                        activateCleanFixture(id: next, actingAs: UXTestFixtures.host)
+                    }
+                }
                 quickStateMenu
                 startTurnDevChooserButton
                 hideChromeButton
@@ -32,6 +38,14 @@ struct UXTestingControlsView: View {
         }
         .padding(.top, 10)
         .padding(.trailing, 10)
+    }
+
+    // Reuse the normal fixture loader, including hand and route resets, between checks.
+    private var nextCardFixture: String? {
+        let order = ["dev-short", "dev-empty", "dev-spent", UXTestFixtures.waitingOnAliceID,
+                     "robber-move", "pending-discard", UXTestFixtures.turnNeedsRollID]
+        guard let index = order.firstIndex(of: viewModel.uxTestingSelectedFixtureID) else { return nil }
+        return order.dropFirst(index + 1).first
     }
 
     private var quickStateMenu: some View {

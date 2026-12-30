@@ -10,16 +10,31 @@ struct GameDiscardSelectionView: View {
     let onSubmit: () -> Void
     let onOpenBuildCosts: () -> Void
 
+    var ownedPanel: GameDevCardPanelModel? = nil
+    var onInspect: () -> Void = {}
+
     private var selectedCount: Int { selectedCounts.values.reduce(0, +) }
 
     var body: some View {
         VStack(spacing: 2) {
-            HStack(spacing: 10) {
+            HStack(spacing: ownedPanel?.cards.isEmpty == false ? 5 : 10) {
                 ForEach(hand) { chip in
                     GameDiscardResourceSelectionView(chip: chip,
                         selected: selectedCounts[chip.resource] ?? 0,
                         canAdd: selectedCount < requiredCount && (selectedCounts[chip.resource] ?? 0) < chip.count,
                         onAdd: { onAdd?(chip.resource) }, onRemove: { onRemove?(chip.resource) })
+                }
+                if let ownedPanel, !ownedPanel.cards.isEmpty {
+                    Button(action: onInspect) {
+                        GameTabletopPortraitCardView(face: .developmentBack, size: CGSize(width: 38, height: 48),
+                            count: ownedPanel.cards.reduce(0) { $0 + $1.count }, stackDepth: 2)
+                            .frame(width: 44, height: 48).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Owned Dev Cards")
+                    .accessibilityValue(ownedPanel.ownedDescription)
+                    .accessibilityIdentifier("uls.physicalProps.ownedDevCards")
+                    .frame(height: 92, alignment: .top)
                 }
             }
 

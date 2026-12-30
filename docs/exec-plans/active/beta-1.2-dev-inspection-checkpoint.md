@@ -1,31 +1,33 @@
 # Owned Dev Cards and purchase inspection
 ## Purpose and Outcome
-Preview [#14](https://github.com/kunal-sharda/UnluckySevens/issues/14) following [the sprint](beta-1.2-verification-sprint.md) and [Build Costs](beta-1.2-costs-help-closure.md). The [earlier guidance experiment](beta-1.2-dev-timing.md) was about purchase teaching. This comparison concerns the manual chooser and purchase layout.
+Integrate [#14](https://github.com/kunal-sharda/UnluckySevens/issues/14) following [the sprint](beta-1.2-verification-sprint.md) and [Build Costs](beta-1.2-costs-help-closure.md). The [earlier guidance experiment](beta-1.2-dev-timing.md) was about purchase teaching. This comparison concerns the manual chooser and purchase layout.
 
 ## Execution Settings
 - Validation profile: `standard`
 - Delivery posture: `checkpointed`
-- Rationale: The owner wants to see the UI before wiring. Stop at the visual decision. No actions, production routes, rules, preferences or release UI changes.
+- Rationale: Owner approved the two-tap draw, cost highlights, owned-card row, compact Back, shared header and profile hint. Proceed with production integration. Keep existing pre-roll choice layout and clarify its instruction.
 
 ## Locked proof
 - Round one, up to three DEBUG-only iPhone 17 Accessibility Medium Messages captures via bash ./scripts/run-ui-screenshot-catalog.sh iphone scripts/ui-screenshot-catalog-dev-inspection.txt. Use the real board, Core costs, existing card faces and private panel models. Show a blocked buy, two mixed purchases with passive VP and a spent action. Inspect native captures and verify stable board, dismissal and no gameplay action. Standard QA circuit breaker. Maximum two visual rounds.
-- Approval gate: user judgment of the three proposed layouts. Hold production wiring, fresh review and completion gate until approval. Before integration, verify remaining pre-roll appearance with owner. Lock the next proof set for actual activation, disabled reasons, empty deck, forced/off-turn inspection, private eligibility, accessible announcement, purchase and dismissal regression tests at both sizes.
+- Original gate (passed, see integration below): user judgment of the three proposed layouts. Hold production wiring, fresh review and completion gate until approval. Before integration, verify remaining pre-roll appearance with owner. Lock the next proof set for actual activation, disabled reasons, empty deck, forced/off-turn inspection, private eligibility, accessible announcement, purchase and dismissal regression tests at both sizes.
 
 ## Verification Contract
 <!-- verification-contract:start -->
 | ID | Class | Source | Acceptance | Verification | Evidence | Status | Rationale |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | DC-001 | observable | #14 | Three real preview states preserve the table | Native captures and dismissal assertions | report:preview | pass | Visual checkpoint |
-| DC-002 | judgment | owner | Approve design before integration | Owner visual decision | report:approval | pending | Approval required |
-| DC-003 | mechanical | #14 | Production respects private legal actions and safe inspection | Subsequent integration tests | report:integration | pending | Future phase |
+| DC-002 | judgment | owner | Approve design before integration | Owner visual decision | report:approval | pass | Owner requested integration after d721022 |
+| DC-003 | mechanical | #14 | Production respects private legal actions and safe inspection | Focused model and resolver tests | report:integration | pass | Check private readiness, timing, purchase blockers and passive VP |
+| DC-004 | observable | #14 | Real two-tap purchase, private lesson, legal play, phase blockers and dismissal | Messages journeys at Large and Accessibility Medium | report:live | pass | Verify local canonical evidence |
+| DC-005 | judgment | owner | Approved geometry, legible prompts, status and profile guidance | Inspect open native attachments at both sizes | report:layout | pass | Match approved composition |
 <!-- verification-contract:end -->
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
 | --- | --- | --- | --- |
-| constraint-auditor | yes | pending | report:pending |
+| constraint-auditor | yes | pass | report:audit |
 | architecture | no | not-applicable | Existing projection only |
-| behavioral | yes | pending | report:pending |
-| product-ux | yes | pending | report:pending |
+| behavioral | yes | pass | report:integration |
+| product-ux | yes | pass | report:layout |
 <!-- fresh-review:end -->
 
 ## Living Record
@@ -62,3 +64,23 @@ Owner accepted returning to larger cards with the quantity on the face, a small 
 ## Lower owned row and clearer Back
 Standard, checkpointed, owner requested. Move the owned-card row slightly lower and use a compact visible Back affordance with a 44 pt target. Retain the face size, counts and header. No tutorial, player details, purchase or production changes. Lock iPhone 17 Large Ready and Spent Messages journeys and compare open-panel attachments to the preceding review. Verify clearance, Back target and dismissal, counts, stable mount, board and gameplay evidence. Initial run plus at most two diagnosed retries. Scoped diff, doc freshness and simulator cleanup. Visual decision pending before production, fresh review and final gate.
 - Both iPhone 17 Large routes passed on first run, matching hashes 0e99aaefa0ce. Inspected open captures against previous round. Row moved down 8 pt, compact 78 × 30 outlined Back retained a 44 pt target. Counts, board clearance, mount, hand restoration, prompt and action evidence passed. Restored Large, device shut down and GUI closed. Visual review pending. Player details already show public totals under Cards played. No specific discovery tip found or added.
+
+
+## Production integration
+Owner approval after d721022 supersedes the original explicit Buy sheet, status lines, preview-only restrictions and any new pre-roll redesign. Same roll/choose and inspection routes, clear pre-roll text. No Core or transport changes. Only teach privately on accepted successor. Keep discovery observation in #8 and #55. No milestone or device claim.
+- Standard, checkpointed approval passed. Lock focused MessagesExtensionTests GameDevCardPanelModelBuilderTests, DevCardInteractionResolverTests and GamePurchaseTutorialTests. Run bash ./scripts/gen.sh before xcodebuild. Run the live Dev catalog via bash ./scripts/run-ui-screenshot-catalog.sh iphone scripts/ui-screenshot-catalog-dev-live.txt on iPhone 17 Large and Accessibility Medium. Test production controls with UX Lab local interception: tap vs double tap, short and empty, accepted draw/new lesson and profile sentence, mixed, spent, passive VP, pre-roll chooser, off-turn, forced robber/discard, safe Back and board, legal selection and Monopoly handoff. Inspect attachments and action evidence. Standard QA diagnostic-first ceiling per journey, fresh independent constraint, behavior and product-UX reviews, doc freshness, completion-gate and simulator cleanup. Gate failures outside this issue are reported separately.
+
+- Focused workspace test run live14-unit1: 31 tests passed, including required-action inspection, privacy, timing, stale purchase intent, all card types and unsuccessful publication. Running live catalog at both sizes.
+- Normal run 1 stopped at Knight button lookup. Inspected xcresult summary, failure details, exported hierarchies (last before opening), runner log and final still. Amber actions visible but Knight unavailable as a button. Product accessibility issue: grouping the Button with children ignored can strip its role. Keep the native Button for actions and group passive content only. Add Escape dismissal. Retry Play and run unattempted boundary and purchase routes.
+- Large run 2 passed mixed Play and boundaries. Reviewed the mixed ownership and action attachment: revision 11 to 12, old Monopoly spent and new copy retained. Inspected all eight boundary attachments. The pre-roll panel inherited dark labels over the veil, a visible contrast defect despite functional success. Apply the standard foreground to the pre-roll chooser and repeat the boundary route.
+- Large run 2 passed cadence too. Video shows price lifting, two-second hint dismissal, face-down flight to stack and private Knight lesson with player-name hint. Repeat Knight suppressed, Monopoly effect only. Accessibility Medium mixed Play passed.
+- Behavioral review identified a stale-purchase path if ledger recovery prefers a newer legal authoring state after the visible confirmation. Extend DC-003 to compare the inspected state with the resolved state before drafting and regression test a second legal purchase with the stale hash. Recheck focused tests and the purchase journey at both sizes. The non-purchase routes do not use this branch.
+- Accessibility Medium passed all three routes. Inspected all exported images. The lesson correctly uses its scroll layout with controls pinned. Include the scrolled guidance in the purchase rerun to see the profile line below the fold. Pre-roll labels are light against the dimmed board.
+- Integration proof live14-unit2 passed 32 tests, zero failures. Rejected an old inspected hash on a still-affordable table without sending or teaching, then accepted the new hash. Behavioral re-review passed the resolved-state guard and shared accessibility action. Purchase and Large pre-roll reruns pending.
+- Live proof normal2 and access, iPhone 17 at Large and Accessibility Medium with local intercepted publication. A single tap left revision and board unchanged. Three accepted draws produced revisions 10, 11 and 12. No duplicate Knight guidance. The first lesson exposed the player-name sentence and the later Monopoly lesson omitted general guidance. Action selection used the older copy, the new copy remained and no second play was available. Off-turn, spent and both mandatory steps showed held cards with no Knight action. Inspection and Back retained the same board frame, mount and action evidence. Short and empty double taps had no effect. Pre-roll offered Roll or playable cards only. The closed hand, four legal targets, passive VP, Back target and End Turn passed the native control checks.
+- Layout proof from exported open attachments and recorded purchase. Full board above the chooser, mixed counts and badges separate, compact outlined Back below names, no cropped names at either size. Opening the chooser preserves the header position. The first lesson scrolls above fixed actions when needed. The captured draw travels face down from deck to stack before teaching.
+- Independent harness scan flagged four other plans: beta-1.2-approved-integration references an absent local result bundle, grouped-build-supply-preview lacks rationale, player-strip-tool-mat-preview lacks a single profile, setup-build-chooser-preview lacks its required auditor. Leave those plans untouched.
+- Independent product UX review passed the two-size captures and flight. It identified ambiguity in the spoken double-tap wording because VoiceOver uses double-tap to activate inspection. Point the accessibility hint and announcement to the named Buy Dev Card action. Verify by source and build plus the remaining purchase rerun. No VoiceOver device claim.
+- Final reruns normal3 (Large boundaries and purchase) and access2 (Accessibility Medium purchase) passed with matching installed and built binaries per run. Confirmed light pre-roll names, the full profile sentence after scrolling and stable dismiss controls. Accessibility copy names the Buy Dev Card action. Simulator restored to Large and verified shut down, Simulator app closed.
+- Audit report. Independent constraint auditor passed DC-001 through DC-005, verifying both corrected purchases, resources and inventory at revisions 9 through 12, visual hierarchy and scrolled lesson. Independent behavioral review passed after the stale-state correction. Product UX passed both sizes. No real delivery, physical VoiceOver or uncoached discovery claim. Leave first-time discovery in #8 and #55.
+- Selected standard verification contract passed. The shared completion gate stopped at the four unrelated harness audit errors above. Ran the standard build separately with make build, successfully. Doc freshness and whitespace checks passed. Updated DESIGN.md, UI flows, QA and this plan. No architecture, decisions, rules, transport, roadmap or historical reference changes.

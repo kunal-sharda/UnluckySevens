@@ -1827,7 +1827,7 @@ final class LobbyDriverViewModel: ObservableObject {
     }
 
     @discardableResult
-    func handleDevCardAction(_ action: GameDevCardActionKind) -> Bool {
+    func handleDevCardAction(_ action: GameDevCardActionKind, inspectedHash: String? = nil) -> Bool {
         let diagnosticAnchor = selectedState
         var preparedAction = false
         defer {
@@ -1839,6 +1839,11 @@ final class LobbyDriverViewModel: ObservableObject {
         switch action {
         case .buyDevCard:
             let resolution = actionAuthoringStateResolution()
+            guard let expected = inspectedHash ?? diagnosticAnchor?.stateHash,
+                  resolution.state?.stateHash == expected else {
+                setLastError("The game changed. Check the latest turn before buying.")
+                return false
+            }
             guard let draft = DevCardInteractionResolver.draftBuyDevCardIntent(
                 state: resolution.state,
                 actingAs: localActorIdentifier(for: resolution.state)

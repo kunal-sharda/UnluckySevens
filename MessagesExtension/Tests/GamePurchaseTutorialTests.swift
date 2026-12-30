@@ -105,6 +105,23 @@ final class GamePurchaseTutorialTests: XCTestCase {
         }
     }
 
+    func testStaleInspectionCannotSpendOnAnotherLegalTurnState() {
+        let original = makeState(deck: [.knight, .knight])
+        let model = LobbyDriverViewModel(userDefaults: defaults, testState: original, testActorID: "A")
+        var sends = 0
+        model.stateHandoffForTesting = { sends += 1; $0(.success(())) }
+        XCTAssertTrue(model.handleDevCardAction(.buyDevCard, inspectedHash: original.stateHash))
+        let latest = model.gameplayShellProjection.stateHash
+        XCTAssertNotEqual(latest, original.stateHash)
+        XCTAssertNil(model.devPurchaseUnavailableReason())
+        XCTAssertFalse(model.handleDevCardAction(.buyDevCard, inspectedHash: original.stateHash))
+        XCTAssertEqual(sends, 1)
+        XCTAssertEqual(model.devPurchaseTutorialToken, 1)
+        XCTAssertEqual(model.gameplayShellProjection.stateHash, latest)
+        XCTAssertTrue(model.handleDevCardAction(.buyDevCard, inspectedHash: latest))
+        XCTAssertEqual(sends, 2)
+    }
+
     func testFailedPurchaseDoesNotProduceTimingDeltaAndExplicitRetryCanSucceed() throws {
         let state = makeState(deck: [.knight])
         let model = LobbyDriverViewModel(userDefaults: defaults, testState: state, testActorID: "A")

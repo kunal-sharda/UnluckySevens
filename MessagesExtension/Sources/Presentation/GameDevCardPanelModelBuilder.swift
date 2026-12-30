@@ -11,7 +11,7 @@ enum GameDevCardPanelModelBuilder {
             let state,
             state.phase == .turn,
             mode.isDevCardMode,
-            state.turnState?.step.allowsDevCardPlay == true
+            mode == .playDevCard || state.turnState?.step.allowsDevCardPlay == true
         else {
             return nil
         }
@@ -21,7 +21,9 @@ enum GameDevCardPanelModelBuilder {
         }
         let revealedPlayable = visibleCards?.revealedPlayable ?? .zero
         let revealedNew = visibleCards?.revealedNew ?? .zero
-        let playActions = actingAs.map { rootActions(state: state, actingAs: $0) } ?? []
+        let allowsPlay = state.turnState?.step.allowsDevCardPlay == true
+        let playActions = allowsPlay && actingAs == state.currentPlayer
+            ? rootActions(state: state, actingAs: state.currentPlayer) : []
         let playableCounts = actionableCounts(
             from: revealedPlayable,
             state: state,
@@ -64,9 +66,9 @@ enum GameDevCardPanelModelBuilder {
             )
         }
 
-        guard actingAs == state.currentPlayer else {
+        if !allowsPlay || actingAs != state.currentPlayer {
             return GameDevCardPanelModel(
-                message: waitingMessage(
+                message: !allowsPlay ? "Finish the required action first." : waitingMessage(
                     currentPlayer: state.currentPlayer,
                     state: state,
                     playableCounts: playableCounts,
@@ -88,7 +90,8 @@ enum GameDevCardPanelModelBuilder {
                 draftSummary: nil,
                 confirmTitle: nil,
                 canConfirm: false,
-                showsBackButton: false
+                showsBackButton: false,
+                inspectionBlocker: allowsPlay ? "Wait for your turn" : "Finish required action"
             )
         }
         switch mode {
@@ -116,7 +119,8 @@ enum GameDevCardPanelModelBuilder {
                 draftSummary: nil,
                 confirmTitle: nil,
                 canConfirm: false,
-                showsBackButton: false
+                showsBackButton: false,
+                inspectionBlocker: state.devCardActionPlayedThisTurn ? "Dev Card already played" : nil
             )
         case .devCardKnightMove:
             return stagedModel(

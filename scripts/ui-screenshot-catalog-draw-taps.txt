@@ -1,2 +1,0 @@
-testDevDrawTaps|preview-draw-taps|host
-testDevDrawShort|preview-draw-taps-short|host

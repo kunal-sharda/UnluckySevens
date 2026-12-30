@@ -1,3 +1,0 @@
-testDevStudyReady|preview-inspection-ready|host
-testDevStudyPurchase|preview-inspection-purchase|host
-testDevStudySpent|preview-inspection-spent|host

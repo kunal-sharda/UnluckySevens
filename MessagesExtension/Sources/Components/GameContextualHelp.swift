@@ -342,7 +342,7 @@ struct GameHelpPanel: View {
                 Divider()
                 DevPurchaseExample()
                 VStack(spacing: 6) {
-                    Text("Tap Dev Cards to buy one.")
+                    Text("Double-tap Dev Cards to buy a random hidden card.")
                         .font(.body)
                     balancedText("You can find all Dev card types\nand costs in Build Costs.")
                         .font(.subheadline)

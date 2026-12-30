@@ -22,8 +22,6 @@ struct GameShellView: View {
     #if DEBUG
     @AppStorage("uls.debug.buildSupplyVariant") private var buildSupplyVariant = 0
     @AppStorage("uls.preview.tutorialPopupsEnabled") private var previewTutorialPopupsEnabled = true
-    @State private var drawStudy = DrawStudy()
-    @State private var devStudyDismissed = false
     @State private var devTimingPreviewDismissed = false
     @State private var roadPreviewDraft = GameRoadBuildingPreviewDraft()
     @State private var roadPreviewAcknowledgment: String?
@@ -262,7 +260,9 @@ struct GameShellView: View {
     @State private var physicalDiceRollResult: GameDiceRollResult?
     @State private var physicalDiceCompletionGate = GameDiceRollCompletionGate()
     @State private var showsPhysicalTradeRecipients = false
-    @State private var showsDevPurchase = false
+    @State private var inspectingOwned = false
+    @State private var deckIntent: DevDeckIntent?
+    @State private var drawLaunch: Date?
     @State private var showsBuildReference = false
     private let gameInfoRequest: Int
     private let isUtilityPresented: Bool
@@ -340,6 +340,7 @@ struct GameShellView: View {
             mode: resolvedMode,
             draft: devCardDraft
         )
+        let ownedPanel = viewModel.makeDevCardPanelModel(mode: .playDevCard, draft: nil)
         let productionOverlayModel = viewModel.makeBoardOverlayModel(
             mode: resolvedMode,
             devCardDraft: devCardDraft,
@@ -548,21 +549,12 @@ struct GameShellView: View {
                     tradePanelHeight: tradePanelHeight
                 )
 
-                #if DEBUG
-                let drawing = designPreviewID.hasPrefix("preview-draw-taps")
-                let drawTitle: String? = drawing && drawStudy.armed != nil
-                    ? (viewModel.devPurchaseUnavailableReason() ?? "Double-tap to buy") : nil
-                let showsDevStudy = !devStudyDismissed && designPreviewID.hasPrefix("preview-inspection-")
-                let inspecting = showsDevStudy && !designPreviewID.hasSuffix("-purchase")
-                let inspectionTitle = designPreviewID.hasSuffix("-spent")
-                    ? "Dev Card already played" : GamePhysicalTurnHeaderPrompt.chooseDevCard.text
-                let focusPrompt = inspecting ? inspectionTitle : drawTitle
-                #else
-                let focusPrompt: String? = nil
-                let showsDevStudy = false
-                #endif
+                let inspecting = !isPhysicalStartTurn && ownedPanel != nil &&
+                    (inspectingOwned || (shellRoute == .devCards && resolvedMode == .playDevCard))
+                let drawTitle: String? = deckIntent == nil ? nil : (viewModel.devPurchaseUnavailableReason() ?? "Double-tap to buy")
+                let focusPrompt = inspecting ? ownedPanel?.inspectionTitle : drawTitle
                 let turnBar = GamePhysicalTurnTopBarView(
-                    title: showsDevStudy ? "Dev Cards" : physicalHeaderTitle,
+                    title: physicalHeaderTitle,
                     subtitle: headerModel.statusLine.subtitle,
                     promptText: focusPrompt ?? physicalHeaderPrompt?.text,
                     onSettingsTap: onSettingsTap,
@@ -572,8 +564,8 @@ struct GameShellView: View {
                     } : nil,
                     emphasizesEndTurn: emphasizesTopEndTurn
                 )
-                let turnBarWithHelp = turnBar.overlay {
-                    if focusPrompt == nil, !showsDevStudy, !showsDevPurchase, !showsBuildReference,
+                let turnBarWithHelp = turnBar.dynamicTypeSize(...(focusPrompt == nil ? DynamicTypeSize.accessibility5 : .large)).overlay {
+                    if focusPrompt == nil, !showsBuildReference,
                        emphasizesTopEndTurn, physicalHeaderPrompt == nil,
                        physicalHeaderTitle == "Your turn", resolvedMode == .idle, shellRoute == .none {
                         let topic: GameHelpTopic = physicalBankCountsRevealed ? .bank : .production
@@ -623,7 +615,7 @@ struct GameShellView: View {
                                         GameEndTopTableauView(model: endScreen)
                                 } else {
                                     Group {
-                                        if !showsBuildReference, !showsDevPurchase,
+                                        if focusPrompt == nil, !showsBuildReference,
                                            viewModel.stealPresentation == nil,
                                            let topic = GameHelpTopic(mode: resolvedMode, discard: projection.discardPanelModel) {
                                             GameHelpHeader(title: physicalHeaderPrompt?.text ?? physicalHeaderTitle,
@@ -660,10 +652,13 @@ struct GameShellView: View {
                                             revealsBankCounts: physicalBankCountsRevealed || isTradePanelPresented || isChoosingDevResources,
                                             developmentDeckCount: screenModel.devDeckCount,
                                             onBank: {
+                                                deckIntent = nil
                                                 physicalBankCountsRevealed.toggle()
                                                 preferences.markRead(.devPurchase)
                                             },
-                                            onDevelopment: handlePublicDevDeckPurchase)
+                                            onDevelopment: handlePublicDevDeckPurchase,
+                                            purchaseBlocker: viewModel.devPurchaseUnavailableReason(),
+                                            accessibleBuy: confirmPublicDevDeckPurchase)
                                             .opacity(isChoosingDevResources ? 0 : 1)
                                             .accessibilityHidden(isChoosingDevResources)
                                     }
@@ -727,7 +722,7 @@ struct GameShellView: View {
                                     .clipShape(RoundedRectangle(cornerRadius: GameTheme.largeRadius + 8))
                                 }
                             }
-                            .allowsHitTesting(!isGameInfoOpen && !showsBuildReference && !showsDevPurchase)
+                            .allowsHitTesting(!inspecting && !isGameInfoOpen && !showsBuildReference)
                             .background {
                                 GeometryReader { boardGeometry in
                                     Color.clear.preference(
@@ -802,17 +797,13 @@ struct GameShellView: View {
                         .contentShape(Rectangle())
                         .accessibilityHidden(isChoosingDevResources)
 
-                        #if DEBUG
-                        if showsDevStudy, let panel = viewModel.makeDevCardPanelModel(mode: .playDevCard, draft: nil) {
-                            GameDevInspectionPreview(isPurchase: designPreviewID.hasSuffix("-purchase"),
-                                reason: viewModel.devPurchaseUnavailableReason(), panel: panel,
-                                close: { devStudyDismissed = true })
+                        if inspecting, let ownedPanel {
+                            GameOwnedDevCardsView(panel: ownedPanel, close: closeOwnedCards, select: selectOwnedCard)
                                 .padding(.horizontal, 12)
-                                .padding(.bottom, physicalLayout.bottomRailPadding + (inspecting ? 0 : 4))
+                                .padding(.bottom, physicalLayout.bottomRailPadding)
                                 .zIndex(2)
                         }
-                        #endif
-                        if !showsDevStudy, !isGameOver, !isPhysicalStartTurn, !isActionablePhysicalDiscard,
+                        if !inspecting, !isGameOver, !isPhysicalStartTurn, !isActionablePhysicalDiscard,
                            !(usesSharedTableLayout && hasForcedTableAction),
                            resolvedMode != .devCardRoadBuildingFirst, resolvedMode != .devCardRoadBuildingSecond,
                            resolvedMode != .devCardKnightMove, resolvedMode != .devCardKnightVictim {
@@ -869,8 +860,8 @@ struct GameShellView: View {
                                 physicalLayout.bottomRailPadding
                             )
                             .opacity(isChoosingDevResources ? 0 : 1)
-                            .allowsHitTesting(!showsBuildReference && !showsDevPurchase && !isChoosingDevResources)
-                            .accessibilityHidden(showsBuildReference || showsDevPurchase || isChoosingDevResources)
+                            .allowsHitTesting(!showsBuildReference && !isChoosingDevResources)
+                            .accessibilityHidden(showsBuildReference || isChoosingDevResources)
                             .zIndex(0.5)
                         }
 
@@ -914,8 +905,8 @@ struct GameShellView: View {
                             .frame(maxWidth: lowerRailWidth)
                             .padding(.horizontal, GameTheme.shellPadding)
                             .padding(.bottom, GameTheme.shellPadding + reservedTrayHeight)
-                            .allowsHitTesting(!showsBuildReference && !showsDevPurchase)
-                            .accessibilityHidden(showsBuildReference || showsDevPurchase)
+                            .allowsHitTesting(!showsBuildReference)
+                            .accessibilityHidden(showsBuildReference)
                             .zIndex(0.75)
                         }
                         if usesPieceChooserPreview, isPhysicalSetup,
@@ -953,17 +944,17 @@ struct GameShellView: View {
                         }
 #endif
 
-                        if usesSharedTableLayout, !isGameOver, hasForcedTableAction, !isActionablePhysicalDiscard {
+                        if !inspecting, usesSharedTableLayout, !isGameOver, hasForcedTableAction, !isActionablePhysicalDiscard {
                             GameForcedBuildCostsButtonView(onOpen: openBuildReference, isStandalone: true)
                             .frame(maxWidth: 316)
                             .padding(.horizontal, GameTheme.shellPadding)
                             .padding(.bottom, max(physicalLayout.bottomRailPadding, GameTheme.shellPadding + 2))
-                            .allowsHitTesting(!isGameInfoOpen && !showsBuildReference && !showsDevPurchase)
-                            .accessibilityHidden(isGameInfoOpen || showsBuildReference || showsDevPurchase)
+                            .allowsHitTesting(!isGameInfoOpen && !showsBuildReference)
+                            .accessibilityHidden(isGameInfoOpen || showsBuildReference)
                             .zIndex(0.75)
                         }
 
-                        if !showsDevStudy, !isGameOver,
+                        if !inspecting, !isGameOver,
                            !isPhysicalStartTurn,
                            !isPhysicalSetup,
                            (notPrimaryPlayerContext?.isWaitingForDiscard != true || usesSharedTableLayout) {
@@ -980,7 +971,8 @@ struct GameShellView: View {
                                         selectedBoardTarget = nil
                                     },
                                     previewsTableSelection: usesSharedTableLayout,
-                                    onOpenBuildCosts: openBuildReference
+                                    onOpenBuildCosts: openBuildReference,
+                                    ownedPanel: ownedPanel, onInspect: openOwnedCards
                                 )
                                 .scaleEffect(physicalLayout.contentScale)
                                 .frame(height: physicalDiscardSurfaceHeight)
@@ -988,34 +980,20 @@ struct GameShellView: View {
                                 .padding(.horizontal, GameTheme.shellPadding)
                                 .padding(.bottom, GameTheme.shellPadding + (usesSharedTableLayout ? 2 : 0))
                                 .transition(.opacity)
-                                .allowsHitTesting(!showsBuildReference && !showsDevPurchase)
-                                .accessibilityHidden(showsBuildReference || showsDevPurchase)
+                                .allowsHitTesting(!showsBuildReference)
+                                .accessibilityHidden(showsBuildReference)
                                 .zIndex(0.75)
                             } else if isHandOpen || showsSharedTableHand {
-                                #if DEBUG
-                                let tray = drawing ? drawStudy.hand(screenModel.handTray) : screenModel.handTray
-                                let cards = drawing ? drawStudy.cards(screenModel.ownedDevCards) : screenModel.ownedDevCards
-                                #else
-                                let tray = screenModel.handTray
-                                let cards = screenModel.ownedDevCards
-                                #endif
                                 let handSpread = GamePhysicalTurnActionSpreadView(
                                     content: .hand,
-                                    hand: tray,
-                                    ownedDevelopmentCards: cards,
+                                    hand: screenModel.handTray,
+                                    ownedDevelopmentCards: screenModel.ownedDevCards,
                                     buildItems: screenModel.actionDock.buildShelfItems,
-                                    devCardPanel: devCardPanelModel,
-                                    canOpenDevCards: !hasForcedTableAction && !isBoardDevAction && !screenModel.ownedDevCards.isEmpty,
+                                    devCardPanel: ownedPanel,
+                                    canOpenDevCards: !isBoardDevAction && ownedPanel != nil,
                                     playerColor: physicalPlayerColor,
                                     onSelectBuild: handleBuildShelfSelection,
-                                    onOpenDevCards: {
-                                        handleActionSelection(
-                                            .devCards,
-                                            currentMode: resolvedMode,
-                                            availability: screenModel.modeAvailability,
-                                            actionDock: screenModel.actionDock
-                                        )
-                                    },
+                                    onOpenDevCards: openOwnedCards,
                                     onSelectDevCard: handleDevCardSelection
                                 )
                                 Group {
@@ -1032,9 +1010,8 @@ struct GameShellView: View {
                                     #endif
                                 }
                                 .scaleEffect(physicalLayout.contentScale)
-                                #if DEBUG
                                 .environment(\.showsDrawCost, drawTitle != nil)
-                                #endif
+                                .environment(\.animatesDrawCost, motionPolicy.animatesSpatialMotion)
                                 .accessibilityIdentifier(usesSharedTableLayout ? "uls.preview.tableHand" : "uls.physicalProps.actionSpread")
                                 .frame(height: previewActionSurfaceHeight)
                                 .frame(maxWidth: lowerRailWidth)
@@ -1043,8 +1020,8 @@ struct GameShellView: View {
                                     + (usesSharedTableLayout && hasForcedTableAction ? 16 : 0)
                                     + (isBoardDevAction ? 24 : 0))
                                 .transition(.opacity)
-                                .allowsHitTesting(!showsBuildReference && !showsDevPurchase && !hasForcedTableAction && !isBoardDevAction)
-                                .accessibilityHidden((showsBuildReference && !usesAvailableBuildChooser) || showsDevPurchase)
+                                .allowsHitTesting(!showsBuildReference && !isBoardDevAction)
+                                .accessibilityHidden((showsBuildReference && !usesAvailableBuildChooser))
                                 .zIndex(0.75)
                             } else if shellRoute == .build, resolvedMode == .idle, !usesGatheredSupplyPreview, !usesAvailableBuildChooser {
                                 let buildSpread = GamePhysicalTurnActionSpreadView(
@@ -1088,30 +1065,8 @@ struct GameShellView: View {
                                 .padding(.horizontal, GameTheme.shellPadding)
                                 .padding(.bottom, GameTheme.shellPadding + previewReservedTrayHeight)
                                 .transition(.opacity)
-                                .allowsHitTesting(!showsBuildReference && !showsDevPurchase)
-                                .accessibilityHidden(showsBuildReference || showsDevPurchase)
-                                .zIndex(0.75)
-                            } else if shellRoute == .devCards, resolvedMode == .playDevCard {
-                                GamePhysicalTurnActionSpreadView(
-                                    content: .devCards,
-                                    hand: screenModel.handTray,
-                                    ownedDevelopmentCards: screenModel.ownedDevCards,
-                                    buildItems: screenModel.actionDock.buildShelfItems,
-                                    devCardPanel: devCardPanelModel,
-                                    canOpenDevCards: true,
-                                    playerColor: physicalPlayerColor,
-                                    onSelectBuild: handleBuildShelfSelection,
-                                    onOpenDevCards: {},
-                                    onSelectDevCard: handleDevCardSelection
-                                )
-                                .scaleEffect(physicalLayout.contentScale)
-                                .frame(height: actionSurfaceHeight)
-                                .frame(maxWidth: lowerRailWidth)
-                                .padding(.horizontal, GameTheme.shellPadding)
-                                .padding(.bottom, GameTheme.shellPadding + reservedTrayHeight)
-                                .transition(.opacity)
-                                .allowsHitTesting(!showsBuildReference && !showsDevPurchase)
-                                .accessibilityHidden(showsBuildReference || showsDevPurchase)
+                                .allowsHitTesting(!showsBuildReference)
+                                .accessibilityHidden(showsBuildReference)
                                 .zIndex(0.75)
                             } else if shellRoute == .devCards,
                                       resolvedMode == .devCardMonopoly
@@ -1132,8 +1087,8 @@ struct GameShellView: View {
                                 .padding(.horizontal, GameTheme.shellPadding)
                                 .padding(.bottom, GameTheme.shellPadding + physicalLayout.bottomRailPadding)
                                 .transition(.opacity)
-                                .allowsHitTesting(!showsBuildReference && !showsDevPurchase)
-                                .accessibilityHidden(showsBuildReference || showsDevPurchase)
+                                .allowsHitTesting(!showsBuildReference)
+                                .accessibilityHidden(showsBuildReference)
                                 .zIndex(3)
                             }
                         }
@@ -1410,10 +1365,8 @@ struct GameShellView: View {
                     if designPreviewID != "preview-map-inspection", !isGameOver, isPhysicalStartTurn, physicalDiceRollResult == nil,
                        resolvedMode == .idle || resolvedMode == .playDevCard {
                         GamePreRollInspectionView(
-                            devCardPanel: devCardPanelModel?.executableSelectionOnly(),
-                            canPlayDevCards: screenModel.actionDock.primaryItems.contains {
-                                $0.kind == .devCards && $0.isEnabled
-                            },
+                            devCardPanel: ownedPanel?.executableSelectionOnly(),
+                            canPlayDevCards: ownedPanel?.cards.contains { $0.playableAction != nil } == true && screenModel.modeAvailability.canPlayDevCard,
                             canRoll: screenModel.actionDock.primaryItems.contains {
                                 $0.kind == .roll && $0.isEnabled
                             },
@@ -1463,24 +1416,14 @@ struct GameShellView: View {
                     }
 
                     if !isGameOver, !designPreviewID.hasPrefix("preview-") {
-                        if (showsBuildReference && !previewsPortraitReference) || showsDevPurchase {
+                        if showsBuildReference && !previewsPortraitReference {
                             ZStack(alignment: .bottom) {
-                                Group {
-                                    if showsBuildReference {
-                                        GameBuildCostReferenceView(
-                                            playerColor: physicalPlayerColor,
-                                            pieces: screenModel.actionDock.buildShelfItems,
-                                            devReason: viewModel.devPurchaseUnavailableReason(),
-                                            onClose: closeTableCard
-                                        )
-                                    } else {
-                                        GamePurchaseTutorialView(
-                                            canBuy: screenModel.canBuyDevCard,
-                                            unavailableReason: viewModel.devPurchaseUnavailableReason(),
-                                            onBuy: confirmPublicDevDeckPurchase,
-                                            onClose: closeTableCard)
-                                    }
-                                }
+                                GameBuildCostReferenceView(
+                                    playerColor: physicalPlayerColor,
+                                    pieces: screenModel.actionDock.buildShelfItems,
+                                    devReason: viewModel.devPurchaseUnavailableReason(),
+                                    onClose: closeTableCard
+                                )
                                 .padding(.horizontal, 12)
                                 .padding(.top, physicalLayout.topBarHeight + publicRailHeight + 20
                                     + (usesCompactTableLayout ? 16 : 0))
@@ -1585,13 +1528,12 @@ struct GameShellView: View {
                             .id(steal.id)
                     }
                 }
-                #if DEBUG
                 .overlayPreferenceValue(DrawLocations.self) { locations in
-                    if drawing, let start = drawStudy.launch, !drawStudy.landed {
-                        DrawFlight(locations: locations, start: start)
+                    if let drawLaunch, motionPolicy.animatesSpatialMotion {
+                        DrawFlight(locations: locations, start: drawLaunch)
                     }
                 }
-                .onChange(of: designPreviewID) { _, _ in drawStudy = DrawStudy() }
+                #if DEBUG
                 .overlayPreferenceValue(BuildReferenceAnchor.self) { anchor in
                     if previewsPortraitReference, let anchor {
                         GeometryReader { canvas in
@@ -1623,7 +1565,7 @@ struct GameShellView: View {
         let nextLesson = automaticTopic(mode: resolvedMode)
         let canCue = !helpIsOpen && !isUtilityPresented
             && viewModel.stealPresentation == nil && physicalDiceRollResult == nil
-            && !isSendingGameUpdate && !showsDevPurchase && pendingDrawToken == nil
+            && !isSendingGameUpdate && pendingDrawToken == nil
             && nextLesson == nil
         return shell
         .environment(\.helpPreferences, canCue ? preferences : nil)
@@ -1653,13 +1595,25 @@ struct GameShellView: View {
             // Both Messages and UX Lab accept a purchase before installing its successor.
             // Only teach after that exact local successor reaches this shell.
             defer { pendingDrawToken = nil }
+            deckIntent = nil
+            inspectingOwned = false
+            drawLaunch = nil
             guard pendingDrawToken == viewModel.devPurchaseTutorialToken,
                   viewModel.devPurchaseTutorialHash == newHash,
                   !isUtilityPresented, !isGameOver, viewModel.stealPresentation == nil,
-                  let kind = viewModel.devPurchaseTutorialKind,
-                  let first = preferences.claimNewDevCardTeaching(kind: kind) else { return }
-            purchasedDevShowsGeneralGuidance = first
-            purchasedDevKind = kind
+                  let kind = viewModel.devPurchaseTutorialKind else { return }
+            let start = Date()
+            let animate = motionPolicy.animatesSpatialMotion
+            if animate { drawLaunch = start }
+            DispatchQueue.main.asyncAfter(deadline: .now() + (animate ? 0.78 : 0)) {
+                guard !animate || drawLaunch == start else { return }
+                drawLaunch = nil
+                guard shellProjection.stateHash == newHash, !isUtilityPresented, shellRoute == .none,
+                      !inspectingOwned, helpTopic == nil,
+                      let first = preferences.claimNewDevCardTeaching(kind: kind) else { return }
+                purchasedDevShowsGeneralGuidance = first
+                purchasedDevKind = kind
+            }
         }
         .onAppear {
             synchronizeMode(with: screenModel.modeAvailability)
@@ -1681,10 +1635,18 @@ struct GameShellView: View {
             helpTopic = nextLesson
         }
         .animation(motionPolicy.resolvedAnimation(), value: showsBuildReference)
-        .animation(motionPolicy.resolvedAnimation(), value: showsDevPurchase)
+        .onChange(of: isUtilityPresented) { _, presented in
+            if presented { deckIntent = nil; drawLaunch = nil }
+        }
+        .onChange(of: deckIntent?.started) { _, _ in
+            if deckIntent != nil {
+                let reason = viewModel.devPurchaseUnavailableReason() ?? "Use the Buy Dev Card action to buy a random hidden card."
+                AccessibilityNotification.Announcement(reason).post()
+            }
+        }
         .onReceive(viewModel.$isSendingGameUpdate.removeDuplicates()) { isSendingGameUpdate = $0 }
         .onReceive(viewModel.$devPurchaseTutorialToken.dropFirst()) { token in
-            showsDevPurchase = false
+            deckIntent = nil
             pendingDrawToken = token
         }
         .onReceive(viewModel.$gameplayShellProjection.removeDuplicates()) { projection in
@@ -1734,6 +1696,7 @@ struct GameShellView: View {
             }
         }
         .onChange(of: resolvedMode) { _, newMode in
+            deckIntent = nil
             if newMode != .idle && newMode != .playDevCard { isInspectingPreRollBoard = false }
             handleResolvedModeChange(newMode)
         }
@@ -1741,6 +1704,8 @@ struct GameShellView: View {
             if !enabled && (automaticHelp || purchasedDevKind != nil) { closeHelp() }
         }
         .onChange(of: shellRoute) { _, newRoute in
+            deckIntent = nil
+            inspectingOwned = false
             if newRoute != .gameInfo { selectedPlayerID = nil }
             if usesAvailableBuildChooser && newRoute == .none { isHandOpen = true }
             if newRoute != .build { showsBuildReference = false }
@@ -1758,6 +1723,8 @@ struct GameShellView: View {
             synchronizeBoardSelection(mode: resolvedMode)
         }
         .onDisappear {
+            deckIntent = nil
+            drawLaunch = nil
             NotificationCenter.default.post(
                 name: .gameBoardPanelOcclusionChanged,
                 object: nil,
@@ -2109,33 +2076,39 @@ struct GameShellView: View {
         clearBoardSelection()
     }
 
+    private func openOwnedCards() {
+        deckIntent = nil
+        inspectingOwned = true
+    }
+
+    private func closeOwnedCards() {
+        inspectingOwned = false
+        if shellRoute == .devCards { dismissDevCardFlow() }
+    }
+
+    private func selectOwnedCard(_ action: GameDevCardActionKind) {
+        guard !viewModel.isSendingGameUpdate,
+              viewModel.makeDevCardPanelModel(mode: .playDevCard, draft: nil)?.cards
+                .contains(where: { $0.playableAction == action }) == true else { return }
+        inspectingOwned = false
+        isHandOpen = false
+        handleDevCardSelection(action)
+    }
+
     private func handlePublicDevDeckPurchase() {
-        #if DEBUG
-        if designPreviewID.hasPrefix("preview-draw-taps") {
-            guard drawStudy.launch == nil else { return }
-            let now = Date()
-            if let first = drawStudy.armed, now.timeIntervalSince(first) < 2,
-               viewModel.devPurchaseUnavailableReason() == nil {
-                drawStudy.armed = nil
-                drawStudy.launch = now
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.78) {
-                    guard drawStudy.launch == now else { return }
-                    withAnimation(.spring(duration: 0.24)) { drawStudy.landed = true }
-                }
-            } else {
-                withAnimation(.easeOut(duration: 0.12)) { drawStudy.armed = now }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                    if drawStudy.armed == now { drawStudy.armed = nil }
-                }
-            }
+        guard drawLaunch == nil, !viewModel.isSendingGameUpdate, !showsBuildReference,
+              shellRoute == .none, !isUtilityPresented else { return }
+        inspectingOwned = false
+        let hash = shellProjection.stateHash
+        if deckIntent?.confirms(hash) == true, viewModel.devPurchaseUnavailableReason() == nil {
+            confirmPublicDevDeckPurchase()
             return
         }
-        if designPreviewID.hasPrefix("preview-cost-") { return }
-        #endif
-        purchasedDevKind = nil
-        showsBuildReference = false
-        shellRoute = .none
-        showsDevPurchase = true
+        let intent = DevDeckIntent(stateHash: hash)
+        deckIntent = intent
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+            if deckIntent?.started == intent.started { deckIntent = nil }
+        }
     }
 
     private func closeHelp() {
@@ -2159,7 +2132,7 @@ struct GameShellView: View {
         guard preferences.tutorialPopupsEnabled,
               !isUtilityPresented, !designPreviewID.hasPrefix("preview-"),
               viewModel.stealPresentation == nil, physicalDiceRollResult == nil,
-              !isSendingGameUpdate, !showsBuildReference, !showsDevPurchase,
+              !isSendingGameUpdate, !showsBuildReference, !inspectingOwned, deckIntent == nil, drawLaunch == nil,
               shellRoute == .none, boardCommitDraft == nil, pendingDrawToken == nil,
               helpTopic == nil, purchasedDevKind == nil else { return nil }
         if let model = shellProjection.setupPlacementModel {
@@ -2183,16 +2156,22 @@ struct GameShellView: View {
     }
 
     private func openBuildReference() {
+        deckIntent = nil
         showsBuildReference = true
     }
 
     private func closeTableCard() {
         showsBuildReference = false
-        showsDevPurchase = false
+        deckIntent = nil
     }
 
     private func confirmPublicDevDeckPurchase() {
-        guard viewModel.handleDevCardAction(.buyDevCard) else { return }
+        deckIntent = nil
+        guard !isUtilityPresented, !viewModel.isSendingGameUpdate, drawLaunch == nil,
+              !showsBuildReference, shellRoute == .none, currentMode == .idle,
+              shellProjection.gameScreenModel.canBuyDevCard, viewModel.devPurchaseUnavailableReason() == nil,
+              viewModel.handleDevCardAction(.buyDevCard, inspectedHash: shellProjection.stateHash) else { return }
+        inspectingOwned = false
         // The accepted local handoff emits the private tutorial event.
         currentMode = .idle
         shellRoute = .none
@@ -2604,8 +2583,10 @@ struct GameShellView: View {
 
     private func resetLocalShellInteractionState() {
         isInspectingPreRollBoard = false
+        inspectingOwned = false
+        deckIntent = nil
+        drawLaunch = nil
         showsBuildReference = false
-        showsDevPurchase = false
         purchasedDevKind = nil
         roadSubmissionHash = nil
         currentMode = .idle
