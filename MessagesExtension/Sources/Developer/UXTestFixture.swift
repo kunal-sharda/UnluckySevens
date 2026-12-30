@@ -90,6 +90,14 @@ enum UXTestFixtures {
     static let all: [UXTestFixture] = [
         lobbyInvite,
         editionInvite,
+        UXTestFixture(
+            id: "lobby-sparkle", title: "Sparkle lobby", detail: "Four seats and a locked edition.",
+            defaultActorID: host,
+            state: makeCleanLobbyState(roster: [host, alice, ben, "jules"], revision: 3,
+                                       edition: .edition5896, previewNames: [
+                host: "Kunal", alice: "Maya", ben: "Theodore", "jules": "Julianne Rose"
+            ])
+        ),
         lobbyReady,
         setupPlacement,
         setupRoadPlacement,
@@ -1061,11 +1069,11 @@ enum UXTestFixtures {
         )
     }
 
-    private static func makeCleanLobbyState(roster: [String], revision: Int, edition: HouseEditionV1? = nil) -> CoreGameStateV1 {
+    private static func makeCleanLobbyState(roster: [String], revision: Int, edition: HouseEditionV1? = nil, previewNames: [String: String]? = nil) -> CoreGameStateV1 {
         CoreGameStateV1(gameId: edition == nil ? "ux-single-device-game" : "ux-5896", rev: revision,
             prevHash: revision > 0 ? "ux-prev-\(revision - 1)" : nil, stateHash: "",
             roster: roster, currentPlayer: roster[0],
-            playerDisplayNamesByPlayer: displayNames.filter { roster.contains($0.key) },
+            playerDisplayNamesByPlayer: previewNames ?? displayNames.filter { roster.contains($0.key) },
             phase: .lobby, seed: nil, diceRngState: nil,
             resourcesByPlayer: Dictionary(uniqueKeysWithValues: roster.map { ($0, .zero) }),
             boardRules: edition.map { BoardRulesV1(strategy: .noRedAdjacentV1, edition: $0) })

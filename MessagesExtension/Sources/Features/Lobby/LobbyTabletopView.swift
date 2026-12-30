@@ -42,8 +42,16 @@ struct LobbyTabletopView: View {
         return nil
     }
 
+    #if DEBUG
+    private let sparklePreview = UserDefaults.standard.string(forKey: UXTestFixtures.launchFixtureIDDefaultsKey) == "lobby-sparkle"
+    @State private var showsEditionRule = false
+    #else
+    private let sparklePreview = false
+    #endif
+
     private var editionHeight: CGFloat {
-        (editionChoice == nil ? 0 : 56) + (settingsSummary.is5896 ? 108 : 0)
+        if sparklePreview { return 0 }
+        return (editionChoice == nil ? 0 : 56) + (settingsSummary.is5896 ? 108 : 0)
     }
 
     var body: some View {
@@ -67,16 +75,16 @@ struct LobbyTabletopView: View {
                     Spacer(minLength: 16)
 
                     VStack(spacing: 12) {
-                        if let editionChoice {
+                        if !sparklePreview, let editionChoice {
                             Toggle("5896 Edition", isOn: editionChoice)
                                 .font(GameTheme.bodyFont)
                                 .frame(minHeight: 44)
                                 .disabled(isSendingInvite)
                                 .accessibilityIdentifier("uls.lobby.edition5896")
-                        } else if settingsSummary.is5896 {
+                        } else if !sparklePreview && settingsSummary.is5896 {
                             Text(settingsSummary.rules).font(GameTheme.headingFont)
                         }
-                        if settingsSummary.is5896 {
+                        if !sparklePreview && settingsSummary.is5896 {
                             Text(GameSettingsSummary.houseRule)
                                 .font(GameTheme.metaFont)
                                 .multilineTextAlignment(.center)
@@ -163,29 +171,88 @@ struct LobbyTabletopView: View {
 
                 LobbyHoppingRobber(travelDistance: side * 0.64, pausesMotion: pausesMotion)
                     .opacity(hidesRobber ? 0 : 1)
-                    .position(x: center.x - side * 0.32, y: center.y - tableHeight / 2 - 23)
+                    .position(x: center.x - side * 0.32, y: center.y - tableHeight / 2 - (sparklePreview ? 48 : 23))
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
 
-                guestSeat(at: 0)
-                    .position(x: center.x, y: center.y - tableHeight / 2 + 22)
-                guestSeat(at: 1)
-                    .position(x: max(58, center.x - side / 2 + 2), y: center.y)
-                guestSeat(at: 2)
-                    .position(x: min(geometry.size.width - 58, center.x + side / 2 - 2), y: center.y)
-                bottomSeat
-                    .position(x: center.x, y: center.y + tableHeight / 2 + 8)
+                if sparklePreview {
+                    #if DEBUG
+                    let bottom = center.y + side / 2
+                    guestSeat(at: 0)
+                        .position(x: center.x, y: center.y - side / 2)
+                    ForEach(1...2, id: \.self) { index in
+                        let left = index == 1
+                        guestSeat(at: index)
+                            .rotationEffect(.degrees(guests.indices.contains(index) ? (left ? -90 : 90) : 0))
+                            .position(x: center.x + (left ? -side : side) / 2, y: center.y)
+                    }
+                    bottomSeat
+                        .frame(maxWidth: max(76, side - 92))
+                        .position(x: center.x, y: bottom + 6)
+                    if editionChoice != nil || settingsSummary.is5896 {
+                        sparkleButton
+                            .position(x: center.x + side / 2 - 12, y: bottom + 6)
+                    }
+                    #endif
+                } else {
+                    guestSeat(at: 0)
+                        .position(x: center.x, y: center.y - tableHeight / 2 + 22)
+                    guestSeat(at: 1)
+                        .position(x: max(58, center.x - side / 2 + 2), y: center.y)
+                    guestSeat(at: 2)
+                        .position(x: min(geometry.size.width - 58, center.x + side / 2 - 2), y: center.y)
+                    bottomSeat
+                        .position(x: center.x, y: center.y + tableHeight / 2 + 8)
+                }
             }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("uls.lobby.roster")
     }
 
+    #if DEBUG
+    private var sparkleButton: some View {
+        let selected = settingsSummary.is5896
+        return Button {
+            showsEditionRule = true
+        } label: {
+            VStack(spacing: 1) {
+                Image(systemName: "sparkles")
+                    .font(.system(size: selected ? 23 : 26, weight: .medium))
+                if selected {
+                    Text("5896").font(.system(size: 12, weight: .bold, design: .rounded))
+                }
+            }
+            .foregroundStyle(selected ? GameTheme.ink : GamePhysicalTurnPalette.selectedKeyline)
+            .frame(width: 48, height: 48)
+            .background(selected ? GamePhysicalTurnPalette.selectedKeyline : Color.clear, in: Circle())
+            .contentShape(Rectangle())
+        }
+        .disabled(isSendingInvite)
+        .accessibilityLabel("5896 Edition")
+        .accessibilityValue(selected ? "On" : "Off")
+        .accessibilityIdentifier("uls.lobby.sparkle")
+        .alert("5896 Edition", isPresented: $showsEditionRule) {
+            if let editionChoice {
+                Button(selected ? "Use Standard" : "Use 5896") {
+                    editionChoice.wrappedValue.toggle()
+                }
+                Button("Cancel", role: .cancel) {}
+            } else {
+                Button("OK", role: .cancel) {}
+            }
+        } message: {
+            Text(GameSettingsSummary.houseRule)
+        }
+    }
+    #endif
+
     @ViewBuilder
     private func guestSeat(at index: Int) -> some View {
         if guests.indices.contains(index) {
             let guest = guests[index]
             nameplate(guest.displayName)
+                .accessibilityIdentifier("uls.lobby.seat.\(index)")
                 .accessibilityLabel("\(guest.displayName), \(guest.detailText)")
         } else {
             Image(systemName: "plus")

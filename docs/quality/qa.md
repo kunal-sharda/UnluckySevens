@@ -2,6 +2,10 @@
 
 This is a living document. Update it whenever UI scope, Messages behavior, validation lanes, or device expectations change. Do not rely on chat memory for what needs to be tested.
 
+## Preview text size
+
+For ordinary design previews, use `UI_SCREENSHOT_CONTENT_SIZE=large` (the iOS default). Verify the live simulator setting after boot and label shared previews “Default text (Large)”. Name any deliberate larger or accessibility setting separately. Keep accessibility test passes and user preferences intact.
+
 ## Guide Map
 
 - [Constraint verification](constraint-verification.md): completion contracts, evidence classes, reviewer routing, and completion language.

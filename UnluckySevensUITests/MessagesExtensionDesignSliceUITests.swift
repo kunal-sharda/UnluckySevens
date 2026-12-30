@@ -1418,6 +1418,49 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(turnElement(identifier: "uls.setup.pieceRail", labels: []).waitForExistence(timeout: 8))
     }
 
+    func testLobbySparklePreview() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Sparkle lobby")
+        prepareExpandedScreenshot()
+        hideUXLabChromeWithoutChangingFixture()
+        let star = messages.buttons["uls.lobby.sparkle"].firstMatch
+        XCTAssertTrue(star.waitForExistence(timeout: 6))
+        let name = messages.buttons["uls.lobby.editName"].firstMatch
+        XCTAssertTrue(name.isHittable && star.isHittable)
+        XCTAssertGreaterThanOrEqual(star.frame.height, 44)
+        XCTAssertGreaterThanOrEqual(name.frame.height, 44)
+        XCTAssertFalse(star.frame.intersects(name.frame))
+        let seats = (0...2).map { messages.descendants(matching: .any)["uls.lobby.seat.\($0)"].firstMatch }
+        for (index, seat) in seats.enumerated() {
+            XCTAssertTrue(seat.exists)
+            XCTAssertFalse(seat.frame.intersects(name.frame))
+            XCTAssertFalse(seat.frame.intersects(star.frame))
+            for other in seats.prefix(index) { XCTAssertFalse(seat.frame.intersects(other.frame)) }
+        }
+        attachScreenshot(named: "Sparkle - Four names")
+        restoreUXLabChrome()
+        activateUXLabNestedQuickState(title: "Invitation", identifier: "uls.uxLab.cleanShot.lobbyInvite")
+        let invite = messages.buttons["uls.lobby.action.Send Invite"].firstMatch
+        XCTAssertTrue(invite.waitForExistence(timeout: 8))
+        XCTAssertTrue(invite.isHittable)
+        let inviteFrame = invite.frame
+        let nameFrame = name.frame
+        XCTAssertEqual(star.value as? String, "Off")
+        attachScreenshot(named: "Sparkle - Standard")
+        star.tap()
+        let enable = messages.buttons["Use 5896"].firstMatch
+        XCTAssertTrue(enable.waitForExistence(timeout: 5))
+        enable.tap()
+        XCTAssertTrue(enable.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(star.value as? String, "On")
+        XCTAssertEqual(inviteFrame, invite.frame)
+        XCTAssertEqual(nameFrame, name.frame)
+        attachScreenshot(named: "Sparkle - Selected")
+        star.tap()
+        messages.buttons["Use Standard"].firstMatch.tap()
+        XCTAssertEqual(star.value as? String, "Off")
+    }
+
     func testEdition5896Invite() throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "5896 invite")

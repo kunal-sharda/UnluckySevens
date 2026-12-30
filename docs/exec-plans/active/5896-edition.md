@@ -9,7 +9,7 @@ Give friends the option to play their apartment rule in a new match. [Issue #45]
 - Validation profile: `standard`
 - Delivery posture: `checkpointed`
 - Rationale: Timing changes the economy and steal eligibility. Agree on the rule before changing canonical game state.
-- Approval gate: passed by user for immediate capped payout.
+- Approval gate: rule approved, lobby sparkle preview pending owner selection.
 
 ## Context and Boundaries
 
@@ -38,6 +38,7 @@ Proposed immediate ordering: finish any discards, move on a seven or Knight, pay
 | ED-002 | mechanical | #45 | Each resource, desert, cities, multiple owners, shortages, seven and Knight conserve cards | Core reducer and transition tests | report:four-Edition5896Tests | pass | Immediate payout then theft |
 | ED-003 | mechanical | #45 | Immutable opt-in, legacy standard, unsupported clients and duplicate replay safe | Codec and session reconciliation tests | report:transport-nine-and-known-state-guard | pass | Two board strategies and skipped revisions |
 | ED-004 | observable | #45 | Participants see edition and accurate public feedback | Messages simulator catalog and multiplayer replay | report:catalog-4fe57ef7-and-27-extension-tests | pass | DEBUG publication only |
+| ED-005 | judgment | Owner lobby feedback | Approve sparkle position and readable rim names at default text | Owner review of native previews | pending | pending | Lobby approval gate |
 <!-- verification-contract:end -->
 
 <!-- fresh-review:start -->
@@ -76,3 +77,13 @@ Final clean Core run passed 189 tests including all scripted match evals. Four f
 Fresh constraint audit passed ED-001 through ED-004 against the implementation, legacy decoder, logs and screenshots. Doc freshness and scoped whitespace passed. The main checkout passed the selected contract but its harness audit stopped on four unrelated iPad files under docs/design/workbench. Leave local design work intact and run the same gate on the committed tree in isolation. Owner changes cover architecture, decisions, product context, MVP scope, UI flows and QA. No new visual language, setup instructions or historical corrections.
 
 The standard completion gate passed on pushed implementation 2968f33 in a clean detached worktree. The first isolated audit lacked the ignored beta12-production-models-final result required by a prior plan. Linking the existing checkout’s output directory supplied the original evidence. No audit exemptions or design file changes were needed. Contract, harness audit, whitespace, doc freshness, generation and generic simulator build all passed. No live multiplayer or release claim. Final gate note retained locally after automatic review declined separate external publication of the plan update.
+
+## Lobby design checkpoint
+
+2026-12-30. Owner rejected the inline switch and the resulting board shrink. Retain standard / checkpointed, with the visual decision pending independently of the settled game rule. Round one of two in the DEBUG fixture only. Restore the original board dimensions, rest the names on the rim, and try a selectable sparkle at the lower right. Preserve the edition binding, selectable local name, real roster, and invite action. A short rule explanation should stay available when choosing the edition. Owner requests previews at default text with an explicit note.
+
+Lock three native iPhone 17 attachments through one Messages catalog route at verified Large (default): four occupied seats, fresh invite, selected invite. Check restored geometry, collisions, 44-point targets, the rule prompt and switching back, built/installed hashes, size readback and cleanup. Initial plus two diagnosed harness retries. Scope whitespace and doc freshness. No real sends. Pause for owner selection before changing ordinary app behavior, fresh reviews or gate. QA owns the preview-size convention. Current production design and flow contracts remain in effect.
+
+Round one passed on attempt one using `UI_SCREENSHOT_TARGET_ONLY=1 bash ./scripts/run-ui-screenshot-catalog.sh iphone scripts/ui-screenshot-catalog-lobby-sparkle.txt` with the isolated device ID supplied. Built and installed extension hashes matched at 069d316c. The live post-boot content size was large, the default. The ordinary tabletop already fixes its typography at Large. The inline edition block caused the earlier reduction in available board space. QA now requires the size label and the runner defaults to Large with post-boot verification and explicit overrides. Existing catch-up settings remain intact.
+
+Inspected the new game, selected and four-name attachments plus the returned Standard still. The rim carries vertical side names and centered upper and lower tags. The lower-right sparkle opens the rule and selects 5896 or returns to Standard. Four names stayed apart, star and editor reached 44 points and invite and name frames stayed fixed. No send. Temporary device removed and Simulator verified closed. Whitespace, shell syntax and doc freshness passed. Ordinary lobby, product docs and rules remain unchanged pending owner review. No fresh review or completion gate during this checkpoint.

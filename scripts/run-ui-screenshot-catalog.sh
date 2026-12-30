@@ -14,7 +14,7 @@ MAX_FOCUSED_RERUNS="${UI_SCREENSHOT_MAX_FOCUSED_RERUNS:-10}"
 ATTEMPT_NUMBER="${ATTEMPT_ARGUMENT:-${UI_SCREENSHOT_ATTEMPT_NUMBER:-1}}"
 RETRY_DIAGNOSIS="${DIAGNOSIS_ARGUMENT:-${UI_SCREENSHOT_RETRY_DIAGNOSIS:-}}"
 RETRY_CORRECTION="${CORRECTION_ARGUMENT:-${UI_SCREENSHOT_RETRY_CORRECTION:-}}"
-CONTENT_SIZE="${UI_SCREENSHOT_CONTENT_SIZE:-}"
+CONTENT_SIZE="${UI_SCREENSHOT_CONTENT_SIZE:-large}"
 ORIGINAL_CONTENT_SIZE=""
 
 restore_content_size() {
@@ -309,6 +309,12 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
   cp "$PREFERENCES_PATH" "$RESULT_ROOT/logs/$TEST_NAME.launch-preferences.plist"
   xcrun simctl boot "$DEVICE_ID"
   xcrun simctl bootstatus "$DEVICE_ID" -b
+  ACTUAL_SIZE="$(xcrun simctl ui "$DEVICE_ID" content_size)"
+  printf 'verified_content_size.%s=%s\n' "$TEST_NAME" "$ACTUAL_SIZE" >> "$RESULT_ROOT/run-manifest.txt"
+  if [[ "$ACTUAL_SIZE" != "$CONTENT_SIZE" ]]; then
+    echo "Expected text size $CONTENT_SIZE, observed $ACTUAL_SIZE" >&2
+    exit 65
+  fi
   printf 'running=%s\n' "$TEST_NAME" | tee -a "$RESULT_ROOT/run-manifest.txt"
   VIDEO_PID=""
   if [[ "${UI_SCREENSHOT_RECORD_VIDEO:-0}" == "1" ]]; then
