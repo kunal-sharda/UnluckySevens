@@ -808,7 +808,7 @@ struct GameShellView: View {
                                 reason: viewModel.devPurchaseUnavailableReason(), panel: panel,
                                 close: { devStudyDismissed = true })
                                 .padding(.horizontal, 12)
-                                .padding(.bottom, physicalLayout.bottomRailPadding + 4)
+                                .padding(.bottom, physicalLayout.bottomRailPadding + (inspecting ? 0 : 4))
                                 .zIndex(2)
                         }
                         #endif

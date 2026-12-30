@@ -39,7 +39,7 @@ struct GameDevInspectionPreview: View {
                     }
                 }
             } else {
-                VStack(spacing: 8) {
+                VStack(spacing: 4) {
                     HStack(alignment: .top, spacing: 4) {
                         ForEach(panel.cards) { card in
                             tile(card)
@@ -48,9 +48,15 @@ struct GameDevInspectionPreview: View {
                     Button(action: close) {
                         HStack(spacing: 4) {
                             Image(systemName: "chevron.left").font(.caption.weight(.semibold))
-                            Text("Back").font(.subheadline.weight(.medium))
+                            Text("Back").font(.subheadline.weight(.semibold))
                         }
-                        .frame(minWidth: 76, minHeight: 44)
+                        .frame(minWidth: 78, minHeight: 30)
+                        .background(GamePhysicalTurnPalette.primaryText.opacity(0.08), in: RoundedRectangle(cornerRadius: 9))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 9)
+                                .strokeBorder(GamePhysicalTurnPalette.primaryText.opacity(0.35))
+                        }
+                        .frame(minHeight: 44)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
