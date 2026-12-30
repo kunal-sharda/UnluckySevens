@@ -22,6 +22,7 @@ struct GameShellView: View {
     #if DEBUG
     @AppStorage("uls.debug.buildSupplyVariant") private var buildSupplyVariant = 0
     @AppStorage("uls.preview.tutorialPopupsEnabled") private var previewTutorialPopupsEnabled = true
+    @State private var drawStudy = DrawStudy()
     @State private var devStudyDismissed = false
     @State private var devTimingPreviewDismissed = false
     @State private var roadPreviewDraft = GameRoadBuildingPreviewDraft()
@@ -548,6 +549,8 @@ struct GameShellView: View {
                 )
 
                 #if DEBUG
+                let drawing = designPreviewID == "preview-draw-taps"
+                let drawHint = drawing && drawStudy.armed != nil
                 let showsDevStudy = !devStudyDismissed && designPreviewID.hasPrefix("preview-inspection-")
                 #else
                 let showsDevStudy = false
@@ -574,6 +577,20 @@ struct GameShellView: View {
                     }
                 }
                 #endif
+
+                let turnBarWithHelp = turnBar.overlay {
+                    if !showsDevStudy, !showsDevPurchase, !showsBuildReference,
+                       emphasizesTopEndTurn, physicalHeaderPrompt == nil,
+                       physicalHeaderTitle == "Your turn", resolvedMode == .idle, shellRoute == .none {
+                        let topic: GameHelpTopic = physicalBankCountsRevealed ? .bank : .production
+                        GameHelpButton(topic: topic, animates: motionPolicy.animatesSpatialMotion) {
+                            helpTopic = topic
+                        }
+                        .id(topic)
+                        .buttonStyle(.plain)
+                        .offset(x: 56)
+                    }
+                }
 
                 ZStack(alignment: .topLeading) {
                     #if DEBUG
@@ -620,19 +637,12 @@ struct GameShellView: View {
                                                 settings: onSettingsTap, open: { helpTopic = topic })
                                                 .id(topic)
                                         } else {
-                                            turnBar.overlay {
-                                                if !showsDevStudy, !showsDevPurchase, !showsBuildReference,
-                                                   emphasizesTopEndTurn, physicalHeaderPrompt == nil,
-                                                   physicalHeaderTitle == "Your turn", resolvedMode == .idle, shellRoute == .none {
-                                                    let topic: GameHelpTopic = physicalBankCountsRevealed ? .bank : .production
-                                                    GameHelpButton(topic: topic, animates: motionPolicy.animatesSpatialMotion) {
-                                                        helpTopic = topic
-                                                    }
-                                                    .id(topic)
-                                                    .buttonStyle(.plain)
-                                                    .offset(x: 56)
-                                                }
-                                            }
+                                            #if DEBUG
+                                            if drawHint { DrawHint() }
+                                            else { turnBarWithHelp }
+                                            #else
+                                            turnBarWithHelp
+                                            #endif
                                         }
                                     }
                                 }
@@ -993,10 +1003,17 @@ struct GameShellView: View {
                                 .accessibilityHidden(showsBuildReference || showsDevPurchase)
                                 .zIndex(0.75)
                             } else if isHandOpen || showsSharedTableHand {
+                                #if DEBUG
+                                let tray = drawing ? drawStudy.hand(screenModel.handTray) : screenModel.handTray
+                                let cards = drawing ? drawStudy.cards(screenModel.ownedDevCards) : screenModel.ownedDevCards
+                                #else
+                                let tray = screenModel.handTray
+                                let cards = screenModel.ownedDevCards
+                                #endif
                                 let handSpread = GamePhysicalTurnActionSpreadView(
                                     content: .hand,
-                                    hand: screenModel.handTray,
-                                    ownedDevelopmentCards: screenModel.ownedDevCards,
+                                    hand: tray,
+                                    ownedDevelopmentCards: cards,
                                     buildItems: screenModel.actionDock.buildShelfItems,
                                     devCardPanel: devCardPanelModel,
                                     canOpenDevCards: !hasForcedTableAction && !isBoardDevAction && !screenModel.ownedDevCards.isEmpty,
@@ -1577,6 +1594,12 @@ struct GameShellView: View {
                     }
                 }
                 #if DEBUG
+                .overlayPreferenceValue(DrawLocations.self) { locations in
+                    if drawing, let start = drawStudy.launch, !drawStudy.landed {
+                        DrawFlight(locations: locations, start: start)
+                    }
+                }
+                .onChange(of: designPreviewID) { _, _ in drawStudy = DrawStudy() }
                 .overlayPreferenceValue(BuildReferenceAnchor.self) { anchor in
                     if previewsPortraitReference, let anchor {
                         GeometryReader { canvas in
@@ -2096,6 +2119,24 @@ struct GameShellView: View {
 
     private func handlePublicDevDeckPurchase() {
         #if DEBUG
+        if designPreviewID == "preview-draw-taps" {
+            guard drawStudy.launch == nil else { return }
+            let now = Date()
+            if let first = drawStudy.armed, now.timeIntervalSince(first) < 2 {
+                drawStudy.armed = nil
+                drawStudy.launch = now
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.78) {
+                    guard drawStudy.launch == now else { return }
+                    withAnimation(.spring(duration: 0.24)) { drawStudy.landed = true }
+                }
+            } else {
+                withAnimation(.easeOut(duration: 0.12)) { drawStudy.armed = now }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                    if drawStudy.armed == now { drawStudy.armed = nil }
+                }
+            }
+            return
+        }
         if designPreviewID.hasPrefix("preview-cost-") { return }
         #endif
         purchasedDevKind = nil

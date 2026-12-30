@@ -10,6 +10,32 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         expectedTurnActionWellFrame = nil
     }
 
+    func testDevDrawTaps() {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Draw by tapping")
+        hideUXLabChromeWithoutChangingFixture()
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let host = turnElement(identifier: "uls.tabletop.boardHost", labels: [])
+        let frame = board.frame
+        let mount = boardMountIdentity(of: host)
+        let before = gameplayActionEvidenceValue()
+        let deck = messages.buttons["uls.tabletop.devDeck"].firstMatch
+        XCTAssertTrue(waitForHittable(deck, timeout: 6))
+        let owned = messages.buttons["uls.physicalProps.ownedDevCards"].firstMatch
+        let original = owned.value as? String
+        deck.tap()
+        Thread.sleep(forTimeInterval: 2.5)
+        XCTAssertEqual(owned.value as? String, original)
+        deck.doubleTap()
+        Thread.sleep(forTimeInterval: 1.1)
+        XCTAssertNotEqual(owned.value as? String, original)
+        XCTAssertEqual(messages.descendants(matching: .any)["uls.physicalProps.handCard.sheep"].firstMatch.label, "Sheep, 4 owned")
+        attachScreenshot(named: "Card in hand")
+        assertFrame(of: board, matches: frame, message: "Keep the map in place")
+        XCTAssertEqual(boardMountIdentity(of: host), mount)
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+    }
+
     func testDevStudyReady() { captureDevStudy("Owned ready") }
     func testDevStudyPurchase() { captureDevStudy("Owned purchase") }
     func testDevStudySpent() { captureDevStudy("Owned spent") }

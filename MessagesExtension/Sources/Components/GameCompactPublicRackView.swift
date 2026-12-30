@@ -35,6 +35,9 @@ struct GameCompactPublicRackView: View {
             Button(action: onDevelopment) {
                 HStack(spacing: 8) {
                     GameTabletopPortraitCardView(face: .developmentBack, size: CGSize(width: 30, height: 40), stackDepth: 2)
+                        #if DEBUG
+                        .anchorPreference(key: DrawLocations.self, value: .bounds) { [.deck: $0] }
+                        #endif
                         .overlay(alignment: .bottom) {
                             if revealsBankCounts {
                                 levels(GamePublicPileLevel.devCardFilledSegments(remaining: developmentDeckCount))

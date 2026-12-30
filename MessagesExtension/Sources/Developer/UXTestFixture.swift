@@ -98,6 +98,8 @@ enum UXTestFixtures {
         turnNeedsRollOnly,
         turnAfterRoll,
         devPurchaseCadence,
+        UXTestFixture(id: "preview-draw-taps", title: "Draw by tapping", detail: "Two taps, local preview only",
+                      defaultActorID: host, state: devPurchaseCadence.state),
         devDrawHelp,
         mixedNewDevCards,
         UXTestFixture(id: "preview-inspection-ready", title: "Owned ready", detail: "Mixed purchases",

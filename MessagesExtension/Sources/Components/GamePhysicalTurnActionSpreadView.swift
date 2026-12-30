@@ -59,6 +59,9 @@ struct GamePhysicalTurnActionSpreadView: View {
                 Button(action: onOpenDevCards) {
                     ownedDevStack
                         .frame(width: 58, height: 54)
+                        #if DEBUG
+                        .anchorPreference(key: DrawLocations.self, value: .bounds) { [.hand: $0] }
+                        #endif
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
