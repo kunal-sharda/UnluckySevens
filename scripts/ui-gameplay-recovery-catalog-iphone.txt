@@ -1,5 +1,5 @@
-# Single-iPhone relaunch and saved-game recovery evidence.
-testGameplayRecoveryMessagesRelaunchRestoresSavedGames
-testRecoveryGamesArchiveAndRestoreJourney
-testRecoveryResendAndResignationContinuesJourney
-testInlineGamesCanOpenRecoveredGame
+# Current-build relaunch, read-only history and resend in the local Messages fixture.
+testDrawerRelaunchStartsFreshLobbyWithoutDiscardingSavedGames
+testRecoveryGamesLibraryUsesDedicatedSurface
+testResendGameUpdatePreservesCanonicalState
+testCurrentGameLifecycleActionsAreDiscoverableForNonHostDuringTurn
