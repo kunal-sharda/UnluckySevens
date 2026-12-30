@@ -68,6 +68,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let before = gameplayActionEvidenceValue()
         if title != "Owned purchase" {
             XCTAssertEqual(close.label, "Back")
+            XCTAssertGreaterThanOrEqual(close.frame.height, 44)
             let status = turnElement(identifier: "uls.turn.status", labels: [])
             XCTAssertEqual(status.label, title == "Owned ready" ? "Choose a Dev Card" : "Dev Card already played")
             let endTurn = messages.buttons["uls.turnObject.endTurn"].firstMatch

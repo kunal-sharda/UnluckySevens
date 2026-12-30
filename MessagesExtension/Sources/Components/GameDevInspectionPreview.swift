@@ -8,7 +8,6 @@ struct GameDevInspectionPreview: View {
     let reason: String?
     let panel: GameDevCardPanelModel
     let close: () -> Void
-    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         Group {
@@ -40,13 +39,23 @@ struct GameDevInspectionPreview: View {
                     }
                 }
             } else {
-                VStack(spacing: 6) {
-                    HStack(alignment: .top, spacing: 2) {
+                VStack(spacing: 2) {
+                    HStack(alignment: .top, spacing: 4) {
                         ForEach(panel.cards) { card in
                             tile(card)
                         }
                     }
-                    dismiss("Back")
+                    Button(action: close) {
+                        HStack(spacing: 4) {
+                            Image(systemName: "chevron.left").font(.caption.weight(.semibold))
+                            Text("Back").font(.subheadline.weight(.medium))
+                        }
+                        .frame(minWidth: 76, minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Back")
+                    .accessibilityIdentifier("uls.devStudy.close")
                 }
             }
         }
@@ -78,9 +87,18 @@ struct GameDevInspectionPreview: View {
                 .font(.caption.weight(.semibold)).lineLimit(2)
                 .minimumScaleFactor(0.82).frame(height: 30)
             if !vp {
-                Text(card.compactStatus.replacingOccurrences(of: " · ", with: textSize.isAccessibilitySize ? "\n" : " · "))
-                    .font(.caption2).lineLimit(textSize.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.82)
-                    .foregroundStyle(GamePhysicalTurnPalette.primaryText.opacity(0.94))
+                VStack(spacing: 0) {
+                    if card.readyCount > 0 { Text("\(card.readyCount) ready") }
+                    if card.heldCount > 0 { Text("\(card.heldCount) held") }
+                    if card.newCount > 0 {
+                        Text("\(card.newCount) new")
+                            .foregroundStyle(GamePhysicalTurnPalette.secondaryText)
+                    }
+                }
+                .monospacedDigit()
+                .font(.caption2)
+                .lineLimit(1)
+                .frame(height: 28, alignment: .top)
             }
         }
         .multilineTextAlignment(.center)
