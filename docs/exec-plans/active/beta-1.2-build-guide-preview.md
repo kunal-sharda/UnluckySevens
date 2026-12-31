@@ -84,3 +84,10 @@ The portrait checkpoint passed in 20261105T002506Z-iphone/testPortraitReferenceP
 Standard profile, checkpointed preview. Interpret the owner's bottom diagram feedback as the miniature Build Costs face. Give it a legible cover, reduce the heading illustration to a small printer's mark, and remove piece VP captions on the felt and reference rows. Keep the separately requested Longest Road award. Locked proof is the existing isolated iPhone pickup journey, inspected tucked and open captures, swipe and X plus stable board/action evidence. Production integration awaits review of this revision.
 
 The scoped pickup test passed in both visual rounds. The first screenshot showed a truncated cover title. The second capture in 20261105T031421Z-iphone verifies both words on the cover. The open face uses a small road mark beside the title, with the resource costs as the focus. The plan owns this preview revision. Doc freshness passed and production design and UI-flow docs await visual selection.
+
+Local revision after owner feedback: remove the illustrated landscape asset from both card states. Try a small plain bordered back with the Build Costs label beside the piece names on the felt. Source diff checked only. Visual validation and push are pending; ask the owner before running builds, UI tests or a simulator on their Mac.
+
+Next local preview places the entire 46 × 70 point cream card beside City, with 10 points of additional separation. The two-line title is printed on the resting face. The measured face still supplies the pickup and return position. Diff and Swift syntax checked only; visual and runtime validation await permission to use Simulator.
+
+## Superseded by the December footer
+The [approved reference](beta-1.2-costs-help-closure.md) opens separately from Build and Trade. The November pickup design and pending visual review above are superseded. See [preview retirement](retire-portrait-reference.md).

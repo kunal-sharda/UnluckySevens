@@ -281,11 +281,6 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
     /usr/libexec/PlistBuddy -c 'Delete :uls.tutorialPopupsEnabled' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
     /usr/libexec/PlistBuddy -c 'Add :uls.tutorialPopupsEnabled bool false' "$PREFERENCES_PATH"
   fi
-  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.portraitReference' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-  if [[ "$TEST_NAME" == testPortraitReferencePickup ]]; then
-    /usr/libexec/PlistBuddy -c 'Add :uls.debug.portraitReference bool true' "$PREFERENCES_PATH"
-    /usr/libexec/PlistBuddy -c 'Delete :uls.skipAnimations' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
-  fi
   # These teaching journeys need a fresh local preference baseline, not a fresh game rule state.
   if [[ "$TEST_NAME" == testBeginnerOpening || "$TEST_NAME" == testCompactSetupHelp || "$TEST_NAME" == testBankHelpPreview || "$TEST_NAME" == testAutomaticSetupTeaching || "$TEST_NAME" == testAutomaticSevenTeaching || "$TEST_NAME" == testAutomaticDevBankTeaching || "$TEST_NAME" == testTableReferenceCopyPreview || "$TEST_NAME" == testDevPurchaseTeachingCadence || "$TEST_NAME" == testDevDrawHelpPreview || "$TEST_NAME" == testGameplayActionBuyDevCardCommitsCanonicalState || "$TEST_NAME" == testTutorialTimingPreferenceControls || "$TEST_NAME" == testDevPolishBankAndOwnedCards ]]; then
     for KEY in uls.tutorialPopupsEnabled uls.disabledTutorialTips uls.seenHelpCues uls.seenLessons uls.learnedDevCardKinds uls.devCardGeneralIntroSeen; do

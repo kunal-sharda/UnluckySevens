@@ -166,14 +166,6 @@ struct GamePhysicalTurnActionSpreadView: View {
         }
     }
 
-    private var usesPortraitReference: Bool {
-        #if DEBUG
-        UserDefaults.standard.bool(forKey: "uls.debug.portraitReference")
-        #else
-        false
-        #endif
-    }
-
     private var buildSpread: some View {
         HStack(alignment: .center, spacing: 6) {
             ForEach(buildItems) { item in
@@ -197,11 +189,9 @@ struct GamePhysicalTurnActionSpreadView: View {
                             .lineLimit(1)
                             .frame(height: 16)
 
-                        if !usesPortraitReference {
-                            Text(item.kind == .buildRoad ? "0 VP" : item.kind == .buildSettlement ? "1 VP" : "2 VP")
-                                .font(.caption2)
-                                .foregroundStyle(GamePhysicalTurnPalette.primaryText)
-                        }
+                        Text(item.kind == .buildRoad ? "0 VP" : item.kind == .buildSettlement ? "1 VP" : "2 VP")
+                            .font(.caption2)
+                            .foregroundStyle(GamePhysicalTurnPalette.primaryText)
                         if !item.isEnabled, let reason = item.unavailableReason {
                             Text(reason).font(.caption2)
                                 .multilineTextAlignment(.center)
@@ -219,18 +209,7 @@ struct GamePhysicalTurnActionSpreadView: View {
                 .accessibilityLabel(buildAccessibilityLabel(item))
                 .accessibilityHint(item.isEnabled ? "Shows placement targets for \(item.title)" : item.unavailableReason ?? "Unavailable now")
             }
-            #if DEBUG
-            if usesPortraitReference {
-                Button(action: onOpenBuildCosts) {
-                    Color.clear.frame(width: 54, height: 74)
-                        .anchorPreference(key: BuildReferenceAnchor.self, value: .bounds) { $0 }
-                        .contentShape(Rectangle())
-                }
-                .accessibilityLabel("Build Costs").accessibilityIdentifier("uls.buildCosts.open")
-            } else { buildCostsProp }
-            #else
             buildCostsProp
-            #endif
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         .accessibilityElement(children: .contain)

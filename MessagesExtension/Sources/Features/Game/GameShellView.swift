@@ -1430,7 +1430,7 @@ struct GameShellView: View {
                     }
 
                     if !isGameOver, !designPreviewID.hasPrefix("preview-") {
-                        if showsBuildReference && !previewsPortraitReference {
+                        if showsBuildReference {
                             ZStack(alignment: .bottom) {
                                 GameBuildCostReferenceView(
                                     playerColor: physicalPlayerColor,
@@ -1570,20 +1570,6 @@ struct GameShellView: View {
                         DrawFlight(locations: locations, start: drawLaunch)
                     }
                 }
-                #if DEBUG
-                .overlayPreferenceValue(BuildReferenceAnchor.self) { anchor in
-                    if previewsPortraitReference, let anchor {
-                        GeometryReader { canvas in
-                            GamePortraitReferencePreview(origin: canvas[anchor], size: canvas.size,
-                                lifted: showsBuildReference, policy: motionPolicy,
-                                items: screenModel.actionDock.buildShelfItems, playerColor: physicalPlayerColor,
-                                onBuild: handleBuildShelfSelection, onDev: handlePublicDevDeckPurchase,
-                                onClose: closeTableCard)
-                        }
-                        .allowsHitTesting(showsBuildReference)
-                    }
-                }
-                #endif
                 }
                 #if DEBUG
                 .overlay(alignment: .topLeading) {
@@ -2159,14 +2145,6 @@ struct GameShellView: View {
               shellProjection.tradePanelModel?.activeOffer == nil,
               viewModel.isNormalPostRollActiveTurn, !physicalBankCountsRevealed else { return nil }
         return .bank
-    }
-
-    private var previewsPortraitReference: Bool {
-        #if DEBUG
-        UserDefaults.standard.bool(forKey: "uls.debug.portraitReference")
-        #else
-        false
-        #endif
     }
 
     private func openBuildReference() {
