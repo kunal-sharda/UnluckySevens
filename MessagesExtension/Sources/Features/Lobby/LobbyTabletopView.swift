@@ -44,6 +44,7 @@ struct LobbyTabletopView: View {
 
     #if DEBUG
     private let sparklePreview = UserDefaults.standard.string(forKey: UXTestFixtures.launchFixtureIDDefaultsKey) == "lobby-sparkle"
+    @State private var centeredSubtitle = false
     @State private var showsEditionRule = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     #else
@@ -60,15 +61,32 @@ struct LobbyTabletopView: View {
             ScrollView(.vertical, showsIndicators: true) {
                 VStack(spacing: 0) {
                     ZStack {
-                        LobbyBrandTitle()
-                            .accessibilityValue(model.title)
-                            // Balance the title against the splash extending to its right.
-                            .offset(x: sparklePreview ? -14 : 0, y: sparklePreview ? -17 : 0)
                         #if DEBUG
                         if sparklePreview {
+                            if centeredSubtitle {
+                                LobbyBrandTitle()
+                                    .accessibilityValue(model.title)
+                                    .offset(y: -18)
+                            } else {
+                                Text("Unlucky Sevens")
+                                    .font(.system(size: 32, weight: .bold, design: .serif))
+                                    .tracking(-0.7)
+                                    .foregroundStyle(GameTheme.surface)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.75)
+                                    .padding(.horizontal, 48)
+                                    .offset(y: -14)
+                                    .accessibilityValue(model.title)
+                                    .accessibilityIdentifier("uls.lobby.inviteTitle")
+                            }
                             editionRow
-                                .offset(x: min(56, max(0, geometry.size.width / 2 - 102)), y: 25)
+                                .offset(x: centeredSubtitle ? 0 : min(54, max(0, geometry.size.width / 2 - 102)),
+                                        y: centeredSubtitle ? 32 : 23)
+                        } else {
+                            LobbyBrandTitle().accessibilityValue(model.title)
                         }
+                        #else
+                        LobbyBrandTitle().accessibilityValue(model.title)
                         #endif
                         HStack {
                             utility("Player Record", symbol: "chart.bar.xaxis", action: games)
@@ -228,7 +246,7 @@ struct LobbyTabletopView: View {
                 showsEditionRule = true
             }
         } label: {
-            LobbyEditionLetteringPreview(selected: selected, still: still)
+            LobbyEditionLetteringPreview(selected: selected, still: still, centered: centeredSubtitle)
                 .frame(width: 164, height: 44)
                 .contentShape(Rectangle())
         }
@@ -237,6 +255,7 @@ struct LobbyTabletopView: View {
         .accessibilityHint(editionChoice == nil ? "Show rules" : "Switch editions")
         .accessibilityIdentifier("uls.lobby.sparkle")
         .alert(title, isPresented: $showsEditionRule) {
+            Button("Compare header") { centeredSubtitle.toggle() }
             Button("OK", role: .cancel) {}
         } message: {
             Text(selected ? GameSettingsSummary.houseRule : "Standard rules apply.")

@@ -1418,6 +1418,36 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(turnElement(identifier: "uls.setup.pieceRail", labels: []).waitForExistence(timeout: 8))
     }
 
+    func testLobbyHeaderComparison() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Sparkle lobby")
+        prepareExpandedScreenshot()
+        hideUXLabChromeWithoutChangingFixture()
+        let edition = messages.buttons["uls.lobby.sparkle"].firstMatch
+        let name = messages.buttons["uls.lobby.editName"].firstMatch
+        let start = messages.buttons["uls.lobby.action.Start Game"].firstMatch
+        let seat = messages.descendants(matching: .any)["uls.lobby.seat.0"].firstMatch
+        XCTAssertTrue(edition.waitForExistence(timeout: 6))
+        let original = [seat.frame, name.frame, start.frame]
+        for style in ["Wide", "Centered"] {
+            if style == "Centered" {
+                edition.tap()
+                let compare = messages.buttons["Compare header"].firstMatch
+                XCTAssertTrue(compare.waitForExistence(timeout: 5))
+                compare.tap()
+                XCTAssertTrue(compare.waitForNonExistence(timeout: 5))
+                XCTAssertEqual(edition.frame.midX, name.frame.midX, accuracy: 1)
+            }
+            XCTAssertTrue(edition.isHittable && name.isHittable && start.isHittable)
+            XCTAssertEqual(edition.label, "5896 Edition")
+            XCTAssertEqual([seat.frame, name.frame, start.frame], original)
+            XCTAssertGreaterThanOrEqual(edition.frame.height, 44)
+            XCTAssertLessThan(edition.frame.maxY, seat.frame.minY)
+            Thread.sleep(forTimeInterval: 3)
+            attachScreenshot(named: "Header - \(style)")
+        }
+    }
+
     func testLobbySparklePreview() throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Sparkle lobby")
