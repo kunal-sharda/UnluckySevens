@@ -13,6 +13,10 @@ struct GameTableActionFooterView: View {
 
     private var actionWidth: CGFloat { 316 / 3 }
 
+    #if DEBUG
+    @Environment(\.previewsHexTray) private var previewsHexTray
+    #endif
+
     var body: some View {
         Group {
             if isBuilding {
@@ -26,9 +30,12 @@ struct GameTableActionFooterView: View {
                 HStack(alignment: .bottom, spacing: 0) {
                     Button(action: onBuild) {
                         VStack(spacing: 0) {
-                            GameBuildPiecesView(playerColor: playerColor)
-                                .scaleEffect(0.62)
-                                .frame(width: 50, height: 40)
+                            #if DEBUG
+                            if previewsHexTray { HexTrayPreview(color: playerColor) }
+                            else { standardIcon }
+                            #else
+                            standardIcon
+                            #endif
                             Text("Build").font(.caption.weight(.semibold)).frame(height: 18)
                         }.frame(width: actionWidth, height: 58).contentShape(Rectangle())
                     }
@@ -53,6 +60,12 @@ struct GameTableActionFooterView: View {
         .foregroundStyle(GamePhysicalTurnPalette.primaryText)
         .frame(width: 316, height: 58)
     }
+    private var standardIcon: some View {
+        GameBuildPiecesView(playerColor: playerColor)
+            .scaleEffect(0.62)
+            .frame(width: 50, height: 40)
+    }
+
     private var costsButton: some View {
         Button(action: onCosts) {
             VStack(spacing: 3) {

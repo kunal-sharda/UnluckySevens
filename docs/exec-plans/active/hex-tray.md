@@ -1,0 +1,20 @@
+# Hex tray visual checkpoint
+## Execution Settings
+- Validation profile: `standard`
+- Delivery posture: `checkpointed`
+- Approval gate: pending owner visual choice. Stop before production, fresh review and completion gate.
+
+## Locked proof
+Isolated DEBUG long-username fixture. One iPhone mixed purchases catalog via canonical generation. Review resting toolbar and open Build at native size, verify mixed legal buttons, cancel and unchanged board/action evidence. Inspect supply source. Up to two visual rounds, two diagnosed retries per route. No rules or release behavior changes.
+<!-- verification-contract:start -->
+| ID | Class | Source | Acceptance | Verification | Evidence | Status | Rationale |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| HT-001 | judgment | owner | Recognizable wooden hex tray without tiny numbers | iPhone resting capture and owner choice | report:01 | pending | Toolbar legibility |
+| HT-002 | observable | owner | Open inventory with legal choices preserved | Mixed fixture capture and assertions | report:03 | pass | Counts belong in chooser |
+<!-- verification-contract:end -->
+
+## Progress
+Proof locked before preview. Keep original footer outside fixture.
+Attempt 1 built successfully. Shared Preview simulator shut down during preflight (SimError 405). No XCTest, xcresult or images. Infrastructure retry on dedicated clone with target-only resets.
+
+Round 1, attempt 2 passed on iPhone 17 at Large (20261231T052827Z-iphone, built and installed hashes 19613947… match). Reviewed 01 and 03. The static illustrated tray groups the pieces but the upright roads resemble towers. Open chooser uses initial fixture supply only (12 roads, 4 settlements, 3 cities). Need 1 Sheep explains the inactive middle option. Road and City hit tests, absent Settlement button, costs, cancellation, board mount, frame and gameplay evidence passed. No purchases, live depletion or expansion animation tested. Dedicated clone removed, Simulator app absent. Other jobs own the shared devices. Doc freshness and diff checks passed. No production design, product, QA or architecture changes. Await owner decision.

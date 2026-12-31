@@ -6,9 +6,28 @@ struct GameAvailableBuildChooserView: View {
     let playerColor: Color
     let onSelect: (GameBuildShelfItem.Kind) -> Void
 
+    #if DEBUG
+    @Environment(\.previewsHexTray) private var previewsHexTray
+    #endif
+
     var body: some View {
         ZStack {
             Color.black.opacity(0.48)
+            #if DEBUG
+            if previewsHexTray {
+                HexTrayChoices(items: items, color: playerColor, select: onSelect)
+            } else { standardChoices }
+            #else
+            standardChoices
+            #endif
+        }
+        .foregroundStyle(GamePhysicalTurnPalette.primaryText)
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("uls.preview.build.chooser")
+    }
+
+    private var standardChoices: some View {
             VStack(spacing: 22) {
                 Text("Build").font(.title2.weight(.semibold))
                 HStack(spacing: 20) {
@@ -36,11 +55,6 @@ struct GameAvailableBuildChooserView: View {
             .padding(22)
             .background(GameTheme.felt, in: RoundedRectangle(cornerRadius: 16))
             .padding(12)
-        }
-        .foregroundStyle(GamePhysicalTurnPalette.primaryText)
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("uls.preview.build.chooser")
     }
 
     private func piece(_ kind: GameBuildShelfItem.Kind) -> GameTabletopPiecePropView.Kind {

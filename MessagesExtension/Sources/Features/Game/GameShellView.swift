@@ -731,6 +731,9 @@ struct GameShellView: View {
                                         playerColor: physicalPlayerColor,
                                         onSelect: handleBuildShelfSelection
                                     )
+                                    #if DEBUG
+                                    .environment(\.previewsHexTray, designPreviewID == "long-username-players")
+                                    #endif
                                     .clipShape(RoundedRectangle(cornerRadius: GameTheme.largeRadius + 8))
                                 }
                             }
@@ -858,6 +861,9 @@ struct GameShellView: View {
                                                 canTrade: screenModel.actionDock.primaryItems.contains { $0.kind == .trade && $0.isEnabled }
                                                     || screenModel.actionDock.utilityItems.contains { $0.kind == .trade && $0.isEnabled }
                                             )
+                                    #if DEBUG
+                                    .environment(\.previewsHexTray, designPreviewID == "long-username-players")
+                                    #endif
                                     }
                                 }
                             }
