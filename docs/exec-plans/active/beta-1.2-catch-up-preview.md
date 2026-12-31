@@ -2,10 +2,13 @@
 
 ## Execution Settings
 - Validation profile: `standard`
-- Delivery posture: `checkpointed`
+- Delivery posture: `direct`
 - Rationale: owner wants to compare how much a returning player can look up after missing play.
 
-## Scope and approval gate
+## Approved delivery
+Owner approved the board replay and gains-only lookup, lower ocean landing and Replay until first action. Checkpoint cleared. Integrate [#18](https://github.com/kunal-sharda/UnluckySevens/issues/18) and #59 together. Standard profile. Exact additional proof locked before integration: focused ProductionReceipt and CatchUpHistory tests for allocator cases, canonical gaps, viewer isolation, seven, retention and replay eligibility across duplicates, stale, restart and sibling replacement. Same six Messages routes, replacing A with no production and adding manual restart to Skip. Inspect native playback, zero and static gains. Inspect transcript and protocol diff. Fresh behavioral, architecture, product and constraint review, doc freshness and plan completion gate. Field checks on #63.
+
+## Original scope and approval gate
 DEBUG only on beta-1.2. Use the same deterministic Core sequence from local end turn to next local turn. A shows the previous turn and personal gains. B automatically plays the intervening public actions once with immediate Skip and a reopenable personal gains slip only. No persistent action ledger, transport, production history, preferences or rules changes. #18 owns production attribution. Stop at first visual review before integration, fresh reviews and completion gate. No product contract change until approved.
 
 ## Locked proof
@@ -17,13 +20,18 @@ Canonical screenshot runner with generation, iPhone Messages journeys for A, uni
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | RECAP-001 | mechanical | #18 and #59 | Local roll receipts only, no rules or protocol changes | Source and fixture inspection | report:catch-up-fixture-source | pass | Core roll snapshots and host-only revealedHand, both UX identities gated, no transport or engine diff |
 | RECAP-002 | observable | owner | A and B, Skip, gains lookup and static fallbacks | Focused native journeys | report:catch-up-visual-journeys | pass | Six scoped journeys across attempts 2, 4 and 6 |
-| RECAP-003 | judgment | owner | Choose what remains available after replay | Visual approval | pending | pending | Stop here |
+| RECAP-003 | judgment | owner | Choose what remains available after replay | Visual approval | report:owner-approval | pass | Owner chose board replay and gains |
+| LIVE-001 | mechanical | #18 | Verified viewer production including suppression, zero and seven | Core tests and transcript inspection | pending | pending | Scoped proof |
+| LIVE-002 | mechanical | #59 | Bounded canonical history, deduplication, missing and expiry | History tests | pending | pending | Scoped proof |
+| LIVE-003 | observable | owner | Ocean dice, skip, replay, private lookup and motion policies | Messages catalog | pending | pending | Scoped proof |
 <!-- verification-contract:end -->
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
 | --- | --- | --- | --- |
 | constraint-auditor | yes | pending | pending |
 | product-ux | yes | pending | pending |
+| behavioral | yes | pending | pending |
+| architecture | yes | pending | pending |
 <!-- fresh-review:end -->
 
 ## Progress
@@ -80,3 +88,5 @@ Smooth attempt 1: matching hashes, verified Large. Replay and held Skip passed. 
 Reduced attempt 1 stopped on lookup after the coordinate-based Close tap (4738 in built test). Runner and xcresult reported one failed assertion. AX hierarchy and final still show catch.close and the correct 2 Wood, 2 Brick static gains. The recording shows the table expanding and the card moving while the coordinate tap was attempted. Use XCTest's live hittable button tap for dismissal and retry only the reduced journey. No product change.
 
 Smooth attempt 2 reduced journey passed at verified Large with matching installed hash and live button dismissal. Each run matched its own install, with different builds across attempts. Task device restored to its prior text setting and shut down, Simulator confirmed closed. Active plan updated only. No change to production behavior, design, QA commands, decisions, Core, protocol or historical documentation. Await owner visual approval.
+
+Approved integration. ProductionReceiptTests passed both methods, including exact multi-structure output, suppression, no gain, seven, outsider, non-roll and a recovered path. No wire changes.
