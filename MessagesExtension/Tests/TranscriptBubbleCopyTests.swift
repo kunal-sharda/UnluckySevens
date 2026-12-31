@@ -7,7 +7,8 @@ final class TranscriptBubbleCopyTests: XCTestCase {
         let state = makeLobbyState(roster: ["host"], customNames: [:], edition: .edition5896)
         let copy = TranscriptBubbleCopyBuilder.invite(for: state)
         XCTAssertEqual(copy.caption, "5896 Edition Invite")
-        XCTAssertTrue(copy.summary.contains("one matching card"))
+        XCTAssertEqual(copy.summary, GameSettingsSummary.houseRule)
+        XCTAssertTrue(copy.summary.contains("Cities and additional settlements don't increase the bonus."))
         XCTAssertFalse(TranscriptBubbleCopyBuilder.invite(for: makeLobbyState(roster: ["host"], customNames: [:])).caption.contains("5896"))
     }
 

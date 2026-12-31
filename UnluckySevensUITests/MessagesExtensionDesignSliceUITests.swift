@@ -1538,7 +1538,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             XCTAssertEqual(bonus.exists, selected)
             if selected {
                 XCTAssertTrue(bonus.isHittable)
-                XCTAssertTrue(bonus.label.contains("one matching card"))
+                XCTAssertEqual(bonus.label, "Settle on the desert to earn 1 matching resource whenever the robber moves to a resource tile. Cities and additional settlements don't increase the bonus.")
             }
             Thread.sleep(forTimeInterval: selected ? 3 : 1)
             attachScreenshot(named: selected ? "Rules - Desert" : "Rules - Base")

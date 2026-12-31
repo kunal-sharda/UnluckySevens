@@ -1,7 +1,7 @@
 import ULS_CoreGame
 
 struct GameSettingsSummary: Equatable {
-    static let houseRule = "When the robber lands on a resource, each player touching the desert gets one matching card, even with cities or multiple settlements."
+    static let houseRule = "Settle on the desert to earn 1 matching resource whenever the robber moves to a resource tile. Cities and additional settlements don't increase the bonus."
     let is5896: Bool
     let rules: String
     let board: String
