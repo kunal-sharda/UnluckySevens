@@ -39,14 +39,17 @@ struct LobbyRobberRoute {
             CGPoint(x: board.midX + offset, y: board.minY + 5)
         }
 
+        // Scale travel and planted pauses together, independently of the edition shimmer.
+        let playbackRate = 0.75
+        let woodTime = 0.55 / playbackRate
         let low: CGFloat = min(10, board.width * 0.04)
         let approach = [
-            Hop(from: wood(-outer), to: wood(-middle), duration: 0.55, rise: low),
-            Hop(from: wood(-middle), to: wood(-inner), duration: 0.55, rise: low)
+            Hop(from: wood(-outer), to: wood(-middle), duration: woodTime, rise: low),
+            Hop(from: wood(-middle), to: wood(-inner), duration: woodTime, rise: low)
         ]
         let departure = [
-            Hop(from: wood(inner), to: wood(middle), duration: 0.55, rise: low),
-            Hop(from: wood(middle), to: wood(outer), duration: 0.55, rise: low)
+            Hop(from: wood(inner), to: wood(middle), duration: woodTime, rise: low),
+            Hop(from: wood(middle), to: wood(outer), duration: woodTime, rise: low)
         ]
         func reversed(_ path: [Hop]) -> [Hop] {
             path.reversed().map { Hop(from: $0.to, to: $0.from, duration: $0.duration, rise: $0.rise) }
@@ -55,7 +58,7 @@ struct LobbyRobberRoute {
         if let topName {
             let tag = CGPoint(x: topName.midX, y: topName.minY)
             let climb = wood(0).y - tag.y
-            let landingTime = 0.75 + inner / 360
+            let landingTime = (0.75 + inner / 360) / playbackRate
             let landingRise = climb * 1.2
             let landing = approach + [
                 Hop(from: wood(-inner), to: tag, duration: landingTime, rise: landingRise),
@@ -65,7 +68,7 @@ struct LobbyRobberRoute {
             // At the start of lateral travel the arc is already at 59% of
             // its peak. Clear the entire label, including the near edge.
             let over = Hop(from: wood(-inner), to: wood(inner),
-                           duration: 0.9 + inner / 180, rise: (climb + 3) / 0.59)
+                           duration: (0.9 + inner / 180) / playbackRate, rise: (climb + 3) / 0.59)
             // Every third crossing skips the landing. Mirror the sequence so
             // the long jump alternates directions without random timing.
             let crossing = approach + [over] + departure
@@ -74,7 +77,7 @@ struct LobbyRobberRoute {
             let inbound = returning + landing + reversed(crossing)
             hops = outbound + inbound
         } else {
-            let over = Hop(from: wood(-inner), to: wood(inner), duration: 1.15, rise: 38)
+            let over = Hop(from: wood(-inner), to: wood(inner), duration: 1.15 / playbackRate, rise: 38)
             let path = approach + [over] + departure
             hops = path + reversed(path)
         }

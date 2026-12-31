@@ -57,6 +57,20 @@ final class LobbyRobberRouteTests: XCTestCase {
         }
     }
 
+    func testSlowerPaceForWoodLandingsAndClearances() {
+        let board = CGRect(x: 0, y: 0, width: 322, height: 322)
+        let tag = CGRect(x: 133, y: -17, width: 56, height: 34)
+        let route = LobbyRobberRoute(board: board, topName: tag)
+        let approach = route.hops[2]
+        let distance = board.midX - approach.from.x
+        XCTAssertEqual(route.hops[0].duration, 0.55 / 0.75, accuracy: 0.001)
+        XCTAssertEqual(approach.duration, (0.75 + distance / 360) / 0.75, accuracy: 0.001)
+        let leap = route.hops.first { $0.from.x < board.midX && $0.to.x > board.midX }
+        XCTAssertEqual(leap?.duration ?? 0, (0.9 + distance / 180) / 0.75, accuracy: 0.001)
+        let empty = LobbyRobberRoute(board: board, topName: nil)
+        XCTAssertEqual(empty.hops[2].duration, 1.15 / 0.75, accuracy: 0.001)
+    }
+
     func testWiderAndTallerNamesChangeTheJump() {
         let board = CGRect(x: 0, y: 0, width: 322, height: 322)
         func jump(_ width: CGFloat, _ height: CGFloat) -> LobbyRobberRoute.Hop {

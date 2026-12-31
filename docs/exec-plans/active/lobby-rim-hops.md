@@ -6,22 +6,22 @@
 - Rationale: Owner limited the route to the straight top edge after the [5896 lobby](5896-edition.md) landed. Preserve the approved board and controls. This supersedes the full perimeter route. The older tabletop integration plan has separate historical validation gaps.
 
 ## Scope and proof lock
-Make two quick, low hops along the available wood before each crossing, then alternate two landings with one jump over the measured top name. Scale the flight to the rendered tag. Reverse before the corner cuts. Clear an empty plus without landing. Use the active production view, isolate motion from board updates and leave input and game state alone. Verify geometry with LobbyRobberRouteTests on iPhone 17, and one Messages motion catalog with occupied and empty top recordings at verified default Large, matching hashes and hit checks. Inspect both recordings and policy bindings. One initial run and at most two diagnosed retries per route. Fresh product UX, behavioral and constraint reviews, owner docs, scoped diff, doc freshness and standard completion gate on a clean worktree to preserve unrelated local workbench files.
+Make two short, low hops along the available wood before each crossing, then alternate two landings with one jump over the measured top name. Scale the flight to the rendered tag. Reverse before the corner cuts. Clear an empty plus without landing. Use the active production view, isolate motion from board updates and leave input and game state alone. Verify geometry with LobbyRobberRouteTests on iPhone 17, and one Messages motion catalog with occupied and empty top recordings at verified default Large, matching hashes and hit checks. Inspect both recordings and policy bindings. One initial run and at most two diagnosed retries per route. Fresh product UX, behavioral and constraint reviews, owner docs, scoped diff, doc freshness and standard completion gate on a clean worktree to preserve unrelated local workbench files.
 
 <!-- verification-contract:start -->
 | ID | Class | Source | Acceptance | Verification | Evidence | Status | Rationale |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TOP-001 | mechanical | owner | Two short wood hops precede each crossing. Both directions stay on top, sometimes land on the tag and sometimes clear it, adapting to name size | Geometry tests and anchor inspection | report:over-tag-geometry-5-widths-4-states | pass | Supersedes RIM-001 |
-| TOP-002 | observable | owner | Filled and open top seat crossings clear the label and keep controls usable | Messages recordings and hit checks | report:20ad63c5-both-routes-and-editor | pass | Supersedes RIM-002 |
-| TOP-003 | judgment | DESIGN | Clean hops with planted feet and motion guards | Source and motion review | report:20ad63c5-recording-and-motion-guards | pass | Supersedes RIM-003 |
+| TOP-001 | mechanical | owner | Two short wood hops precede each crossing. Both directions stay on top, sometimes land on the tag and sometimes clear it, adapting to name size | Geometry tests and anchor inspection | report:slower-timing-and-geometry-tests | pass | Supersedes RIM-001 |
+| TOP-002 | observable | owner | Filled and open top seat crossings clear the label and keep controls usable | Messages recordings and hit checks | report:bc153833-both-routes-and-editor | pass | Supersedes RIM-002 |
+| TOP-003 | judgment | DESIGN | Slower hops with planted feet and motion guards | Source and motion review | report:bc153833-recording-and-motion-guards | pass | Supersedes RIM-003 |
 <!-- verification-contract:end -->
 
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
 | --- | --- | --- | --- |
-| constraint-auditor | yes | pass | report:over-tag-geometry-captures-and-guards |
-| behavioral | yes | pass | report:both-route-tests-six-crossings-and-editor |
-| product-ux | yes | pass | report:tag-landings-over-jump-and-solo |
+| constraint-auditor | yes | pass | report:slower-timing-full-and-solo-motion-audit |
+| behavioral | yes | pass | report:slower-timing-routes-and-editor |
+| product-ux | yes | pass | report:slower-wood-and-tag-frame-review |
 <!-- fresh-review:end -->
 
 ## Superseded perimeter evidence
@@ -70,3 +70,10 @@ Second focused test run passed both geometry tests. The first Messages catalog r
 Fresh behavioral and constraint reviews passed TOP-001 through TOP-003. Simulator removed and Simulator app closed.
 
 The standard completion gate passed on abeeb69 in a clean detached checkout using the existing QA evidence. Temporary checkout removed.
+
+## Final pace
+Direct, standard. Owner requested slower motion to finish. Use 75% of the previous speed for the full route, preserving landing locations and rhythm. Reuse the locked proof set and retry budget above, with timing assertions and a longer capture for a full cycle. No changes to edition shimmer or game logic.
+
+All three unit tests and the first Messages catalog passed at verified Large on iPhone 17 with matching bc153833 hashes. Inspected the full video, GIF and open seat frames. Times scale equally for all four hop types while the six-pass path stays intact. Both editor checks passed. Updated DESIGN for pace. UI flows, QA procedures, architecture and gameplay are unchanged.
+
+Behavioral and product UX reviews passed all three constraints. Motion settings checked in source. The temporary simulator was removed and Simulator closed.
