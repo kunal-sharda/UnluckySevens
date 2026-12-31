@@ -61,6 +61,11 @@ struct UXTestingControlsView: View {
                 }
                 .accessibilityIdentifier("uls.uxLab.cleanShot.lobbyInvite")
 
+                Button("Solo 5896", systemImage: "person") {
+                    activateCleanFixture(id: "lobby-5896", actingAs: UXTestFixtures.host)
+                }
+                .accessibilityIdentifier("uls.uxLab.cleanShot.solo5896")
+
                 Button("Join", systemImage: "person.badge.plus") {
                     activateCleanFixture(
                         id: UXTestFixtures.lobbyInviteID,

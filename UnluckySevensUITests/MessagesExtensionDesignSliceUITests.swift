@@ -1438,6 +1438,8 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             XCTAssertFalse(seat.frame.intersects(star.frame))
             for other in seats.prefix(index) { XCTAssertFalse(seat.frame.intersects(other.frame)) }
         }
+        let filled = seats.map(\.frame)
+        XCTAssertLessThan(star.frame.maxY, filled[0].minY)
         attachScreenshot(named: "Sparkle - Four names")
         restoreUXLabChrome()
         activateUXLabNestedQuickState(title: "Invitation", identifier: "uls.uxLab.cleanShot.lobbyInvite")
@@ -1456,7 +1458,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(star.value as? String, "On")
         XCTAssertEqual(inviteFrame, invite.frame)
         XCTAssertEqual(nameFrame, name.frame)
-        attachScreenshot(named: "Sparkle - Selected")
+        XCTAssertTrue(star.isHittable)
         star.tap()
         let standard = messages.buttons["Use Standard"].firstMatch
         XCTAssertTrue(standard.waitForExistence(timeout: 5))
@@ -1464,6 +1466,20 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(standard.waitForNonExistence(timeout: 5))
         XCTAssertTrue(star.waitForExistence(timeout: 5))
         XCTAssertEqual(star.value as? String, "Off")
+        restoreUXLabChrome()
+        activateUXLabNestedQuickState(title: "Solo 5896", identifier: "uls.uxLab.cleanShot.solo5896")
+        XCTAssertTrue(messages.staticTexts["Waiting for Players"].firstMatch.waitForExistence(timeout: 8))
+        XCTAssertTrue(name.label.contains("Kunal"))
+        XCTAssertEqual(star.value as? String, "On")
+        for (index, frame) in filled.enumerated() {
+            let open = messages.descendants(matching: .any)["uls.lobby.open.\(index)"].firstMatch
+            XCTAssertTrue(open.exists)
+            XCTAssertEqual(open.frame.midX, frame.midX, accuracy: 1)
+            XCTAssertEqual(open.frame.midY, frame.midY, accuracy: 1)
+            XCTAssertFalse(seats[index].exists)
+        }
+        XCTAssertFalse(messages.staticTexts["A newer update is available for this game."].firstMatch.exists)
+        attachScreenshot(named: "Sparkle - Solo")
     }
 
     func testEdition5896Invite() throws {

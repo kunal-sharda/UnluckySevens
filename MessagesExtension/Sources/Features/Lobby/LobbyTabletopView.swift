@@ -66,6 +66,11 @@ struct LobbyTabletopView: View {
                             utility("Player Record", symbol: "chart.bar.xaxis", action: games)
                                 .accessibilityIdentifier("uls.lobby.games")
                             Spacer()
+                            #if DEBUG
+                            if sparklePreview && (editionChoice != nil || settingsSummary.is5896) {
+                                editionSplash
+                            }
+                            #endif
                         }
                     }
                     .frame(height: 100)
@@ -179,26 +184,17 @@ struct LobbyTabletopView: View {
                 if sparklePreview {
                     #if DEBUG
                     let bottom = center.y + side / 2
-                    guestSeat(at: 0)
-                        .position(x: center.x, y: center.y - side / 2)
-                    ForEach(1...2, id: \.self) { index in
-                        let occupied = guests.indices.contains(index)
-                        let width = min(94, side * 0.30)
-                        let inset = occupied ? width / 2 : (geometry.size.width - side) / 2
+                    let seatWidth = min(100, side * 0.30)
+                    ForEach(0...2, id: \.self) { index in
+                        let sideX = index == 1 ? seatWidth / 2 : geometry.size.width - seatWidth / 2
                         guestSeat(at: index)
-                            .frame(width: occupied ? width : 44)
-                            .position(x: index == 1 ? inset : geometry.size.width - inset,
-                                      y: center.y - (occupied ? side * 0.29 : 0))
+                            .frame(width: index == 0 ? min(side * 0.52, 156) : seatWidth)
+                            .position(x: index == 0 ? center.x : sideX,
+                                      y: center.y - side * (index == 0 ? 0.5 : 0.29))
                     }
                     bottomSeat
-                        .frame(maxWidth: max(76, side - 92))
+                        .frame(maxWidth: max(76, side - 56))
                         .position(x: center.x, y: bottom + 6)
-                    if editionChoice != nil || settingsSummary.is5896 {
-                        let splashWidth = min(152, side * 0.48)
-                        editionSplash(width: splashWidth)
-                            .position(x: center.x + side / 2 + 20 - splashWidth / 2,
-                                      y: bottom - 50)
-                    }
                     #endif
                 } else {
                     guestSeat(at: 0)
@@ -217,31 +213,35 @@ struct LobbyTabletopView: View {
     }
 
     #if DEBUG
-    private func editionSplash(width: CGFloat) -> some View {
+    private var editionSplash: some View {
         let selected = settingsSummary.is5896
         let still = reduceMotion || pausesMotion || showsEditionRule
         return Button {
             showsEditionRule = true
         } label: {
             TimelineView(.animation(minimumInterval: 1.0 / 30, paused: still)) { time in
-                let pulse = still ? 1 : 1 + 0.035 * sin(time.date.timeIntervalSinceReferenceDate * 5)
-                HStack(spacing: 4) {
-                    if selected {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 16, weight: .black))
+                let pulse = still ? 1 : 1 + 0.045 * sin(time.date.timeIntervalSinceReferenceDate * 5)
+                Image(systemName: "sparkles")
+                    .font(.system(size: 26, weight: .medium))
+                    .foregroundStyle(selected ? Color.yellow : GamePhysicalTurnPalette.selectedKeyline)
+                    .scaleEffect(pulse)
+                    .frame(width: 48, height: 48)
+                    .overlay(alignment: .bottomTrailing) {
+                        if selected {
+                            Text("5896 Edition!")
+                                .font(.system(size: 18, weight: .heavy, design: .rounded))
+                                .fixedSize()
+                                .foregroundStyle(Color(red: 1, green: 0.92, blue: 0.18))
+                                .shadow(color: .black.opacity(0.85), radius: 0, x: 1.5, y: 2)
+                                .rotationEffect(.degrees(-17))
+                                .offset(x: -6, y: 18)
+                        }
                     }
-                    Text(selected ? "5896 Edition!" : "5896 Edition?")
-                        .font(.system(size: 21, weight: .heavy, design: .rounded))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.65)
-                }
-                .foregroundStyle(Color(red: 1, green: 0.92, blue: 0.18))
-                .shadow(color: .black.opacity(0.85), radius: 0, x: 1.5, y: 2)
-                .scaleEffect(pulse)
-                .rotationEffect(.degrees(-18))
             }
-            .frame(width: width, height: 56)
+            .frame(width: selected ? 124 : 48, height: 48, alignment: .trailing)
+            .padding(.bottom, selected ? 26 : 0)
             .contentShape(Rectangle())
+            .offset(y: selected ? 13 : 0)
         }
         .disabled(isSendingInvite)
         .accessibilityLabel("5896 Edition")
@@ -276,6 +276,7 @@ struct LobbyTabletopView: View {
                 .frame(width: 44, height: 44)
                 .background(seatFace, in: RoundedRectangle(cornerRadius: 8))
                 .accessibilityLabel("Open seat")
+                .accessibilityIdentifier("uls.lobby.open.\(index)")
         }
     }
 
