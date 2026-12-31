@@ -2,15 +2,33 @@ import SwiftUI
 
 struct GameRulesReferenceView: View {
     var is5896 = false
+    var backToLobby: (() -> Void)? = nil
     @State private var expandedTopics: Set<String> = []
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ScrollView(.vertical, showsIndicators: true) {
             VStack(alignment: .leading, spacing: 0) {
+                if is5896, backToLobby != nil {
+                    Text("5896 Edition")
+                        .font(GameTheme.headingFont)
+                        .foregroundStyle(UtilityStyle.ink)
+                    Text(GameSettingsSummary.houseRule)
+                        .font(GameTheme.bodyFont)
+                        .foregroundStyle(UtilityStyle.secondaryInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 4)
+                        .padding(.bottom, 16)
+                        .accessibilityIdentifier("uls.rules.desertBonus")
+                }
                 rule("Objective", text: "Be the first player to reach 10 victory points on your turn.")
                 if is5896 {
-                    rule("5896 Edition", text: GameSettingsSummary.houseRule + " Sevens and Knights both count. The bank pays before the steal. If there aren’t enough cards for everyone, nobody gets a bonus. Landing on the desert pays nothing.")
+                    let details = "Sevens and Knights both count. The bank pays before the steal. If there aren’t enough cards for everyone, nobody gets a bonus. Landing on the desert pays nothing."
+                    if backToLobby != nil {
+                        rule("Desert bonus details", text: details)
+                    } else {
+                        rule("5896 Edition", text: GameSettingsSummary.houseRule + " " + details)
+                    }
                 }
                 rule("Setup", text: "We shuffle the order for round 1, then reverse it for round 2. Each round, place a settlement and a connected road. The tiles next to your second settlement give you your starting resources.")
                 rule("Turn sequence", text: "Play an eligible development card, roll, trade and build in any order, then end your turn.")
@@ -64,13 +82,15 @@ struct GameRulesReferenceView: View {
                 .padding(.horizontal, 44)
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
-                Button { dismiss() } label: {
+                Button {
+                    if let backToLobby { backToLobby() } else { dismiss() }
+                } label: {
                     Image(systemName: "chevron.left")
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Back to Settings")
+                .accessibilityLabel(backToLobby == nil ? "Back to Settings" : "Back to Lobby")
                 Spacer()
             }
         }

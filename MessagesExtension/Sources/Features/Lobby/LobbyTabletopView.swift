@@ -44,11 +44,11 @@ struct LobbyTabletopView: View {
 
     #if DEBUG
     private let sparklePreview = UserDefaults.standard.string(forKey: UXTestFixtures.launchFixtureIDDefaultsKey) == "lobby-sparkle"
-    @State private var centeredSubtitle = false
-    @State private var showsEditionRule = false
+    @State private var showsLobbyRules = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     #else
     private let sparklePreview = false
+    private let showsLobbyRules = false
     #endif
 
     private var editionHeight: CGFloat {
@@ -61,38 +61,28 @@ struct LobbyTabletopView: View {
             ScrollView(.vertical, showsIndicators: true) {
                 VStack(spacing: 0) {
                     ZStack {
+                        ZStack(alignment: .leading) {
+                            LobbyBrandTitle()
+                                .accessibilityValue(model.title)
+                                .frame(maxWidth: .infinity)
+                            HStack {
+                                utility("Player Record", symbol: "chart.bar.xaxis", action: games)
+                                    .accessibilityIdentifier("uls.lobby.games")
+                                Spacer()
+                                #if DEBUG
+                                if sparklePreview {
+                                    utility("Rules", symbol: "info.circle") { showsLobbyRules = true }
+                                        .accessibilityIdentifier("uls.lobby.rules")
+                                }
+                                #endif
+                            }
+                        }
+                        .offset(y: sparklePreview ? -18 : 0)
                         #if DEBUG
                         if sparklePreview {
-                            if centeredSubtitle {
-                                LobbyBrandTitle()
-                                    .accessibilityValue(model.title)
-                                    .offset(y: -18)
-                            } else {
-                                Text("Unlucky Sevens")
-                                    .font(.system(size: 32, weight: .bold, design: .serif))
-                                    .tracking(-0.7)
-                                    .foregroundStyle(GameTheme.surface)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.75)
-                                    .padding(.horizontal, 48)
-                                    .offset(y: -14)
-                                    .accessibilityValue(model.title)
-                                    .accessibilityIdentifier("uls.lobby.inviteTitle")
-                            }
-                            editionRow
-                                .offset(x: centeredSubtitle ? 0 : min(54, max(0, geometry.size.width / 2 - 102)),
-                                        y: centeredSubtitle ? 32 : 23)
-                        } else {
-                            LobbyBrandTitle().accessibilityValue(model.title)
+                            editionRow.offset(y: 32)
                         }
-                        #else
-                        LobbyBrandTitle().accessibilityValue(model.title)
                         #endif
-                        HStack {
-                            utility("Player Record", symbol: "chart.bar.xaxis", action: games)
-                                .accessibilityIdentifier("uls.lobby.games")
-                            Spacer()
-                        }
                     }
                     .frame(height: sparklePreview ? 112 : 100)
 
@@ -175,6 +165,15 @@ struct LobbyTabletopView: View {
         .foregroundStyle(GamePhysicalTurnPalette.primaryText)
         .buttonStyle(.plain)
         .background(GameTheme.appBackground.ignoresSafeArea())
+        #if DEBUG
+        .allowsHitTesting(!showsLobbyRules)
+        .accessibilityHidden(showsLobbyRules)
+        .overlay {
+            if showsLobbyRules {
+                GameRulesReferenceView(is5896: settingsSummary.is5896, backToLobby: { showsLobbyRules = false })
+            }
+        }
+        #endif
         .alert("Your name", isPresented: $showsNameEditor) {
             TextField("Display Name", text: $displayNameDraft)
                 .textInputAutocapitalization(.words)
@@ -197,7 +196,7 @@ struct LobbyTabletopView: View {
                     .frame(width: side, height: tableHeight)
                     .position(center)
 
-                LobbyHoppingRobber(travelDistance: side * 0.64, pausesMotion: pausesMotion)
+                LobbyHoppingRobber(travelDistance: side * 0.64, pausesMotion: pausesMotion || showsLobbyRules)
                     .opacity(hidesRobber ? 0 : 1)
                     .position(x: center.x - side * 0.32, y: center.y - tableHeight / 2 - (sparklePreview ? 48 : 23))
                     .allowsHitTesting(false)
@@ -237,16 +236,16 @@ struct LobbyTabletopView: View {
     #if DEBUG
     private var editionRow: some View {
         let selected = settingsSummary.is5896
-        let still = reduceMotion || pausesMotion || showsEditionRule
+        let still = reduceMotion || pausesMotion || showsLobbyRules
         let title = selected ? "5896 Edition" : "Base Edition"
         return Button {
             if let editionChoice {
                 editionChoice.wrappedValue.toggle()
             } else {
-                showsEditionRule = true
+                showsLobbyRules = true
             }
         } label: {
-            LobbyEditionLetteringPreview(selected: selected, still: still, centered: centeredSubtitle)
+            LobbyEditionLetteringPreview(selected: selected, still: still)
                 .frame(width: 164, height: 44)
                 .contentShape(Rectangle())
         }
@@ -254,12 +253,6 @@ struct LobbyTabletopView: View {
         .accessibilityLabel(Text(title))
         .accessibilityHint(editionChoice == nil ? "Show rules" : "Switch editions")
         .accessibilityIdentifier("uls.lobby.sparkle")
-        .alert(title, isPresented: $showsEditionRule) {
-            Button("Compare header") { centeredSubtitle.toggle() }
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(selected ? GameSettingsSummary.houseRule : "Standard rules apply.")
-        }
     }
     #endif
 

@@ -4,16 +4,14 @@ import SwiftUI
 struct LobbyEditionLetteringPreview: View {
     let selected: Bool
     let still: Bool
-    let centered: Bool
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30, paused: still)) { time in
             let phase = still ? 0.3 : (time.date.timeIntervalSinceReferenceDate / 1.8).truncatingRemainder(dividingBy: 1)
             let sweep = phase * 2.15 - 0.28
-            let pulse = still ? 0 : sin(phase * 4 * .pi)
             let base = selected ? Color(red: 1, green: 0.91, blue: 0.14) : GameTheme.surface
             PixelSplash(selected: selected)
-                .frame(width: centered ? 124 : 138, height: centered ? 14 : 16)
+                .frame(width: 106, height: 12)
                 .foregroundStyle(LinearGradient(
                     colors: [base, selected ? .yellow : base, .white, .white, selected ? .yellow : base, base],
                     startPoint: UnitPoint(x: sweep - 0.18, y: 0),
@@ -21,11 +19,8 @@ struct LobbyEditionLetteringPreview: View {
                 ))
                 .shadow(color: Color(red: 0.42, green: 0.21, blue: 0.04), radius: 0, x: 2, y: 2)
                 .shadow(color: .black.opacity(0.6), radius: 1, y: 2)
-                .scaleEffect(1 + (centered ? 0 : 0.045 * pulse))
-                .rotationEffect(.degrees(centered ? 0 : -8))
         }
     }
-
 }
 
 private struct PixelSplash: Shape {

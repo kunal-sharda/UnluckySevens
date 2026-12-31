@@ -1418,36 +1418,6 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(turnElement(identifier: "uls.setup.pieceRail", labels: []).waitForExistence(timeout: 8))
     }
 
-    func testLobbyHeaderComparison() throws {
-        openUnluckySevensExtension()
-        assertLaunchFixtureLoaded(title: "Sparkle lobby")
-        prepareExpandedScreenshot()
-        hideUXLabChromeWithoutChangingFixture()
-        let edition = messages.buttons["uls.lobby.sparkle"].firstMatch
-        let name = messages.buttons["uls.lobby.editName"].firstMatch
-        let start = messages.buttons["uls.lobby.action.Start Game"].firstMatch
-        let seat = messages.descendants(matching: .any)["uls.lobby.seat.0"].firstMatch
-        XCTAssertTrue(edition.waitForExistence(timeout: 6))
-        let original = [seat.frame, name.frame, start.frame]
-        for style in ["Wide", "Centered"] {
-            if style == "Centered" {
-                edition.tap()
-                let compare = messages.buttons["Compare header"].firstMatch
-                XCTAssertTrue(compare.waitForExistence(timeout: 5))
-                compare.tap()
-                XCTAssertTrue(compare.waitForNonExistence(timeout: 5))
-                XCTAssertEqual(edition.frame.midX, name.frame.midX, accuracy: 1)
-            }
-            XCTAssertTrue(edition.isHittable && name.isHittable && start.isHittable)
-            XCTAssertEqual(edition.label, "5896 Edition")
-            XCTAssertEqual([seat.frame, name.frame, start.frame], original)
-            XCTAssertGreaterThanOrEqual(edition.frame.height, 44)
-            XCTAssertLessThan(edition.frame.maxY, seat.frame.minY)
-            Thread.sleep(forTimeInterval: 3)
-            attachScreenshot(named: "Header - \(style)")
-        }
-    }
-
     func testLobbySparklePreview() throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Sparkle lobby")
@@ -1469,15 +1439,42 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             for other in seats.prefix(index) { XCTAssertFalse(seat.frame.intersects(other.frame)) }
         }
         let filled = seats.map(\.frame)
+        let stats = messages.buttons["uls.lobby.games"].firstMatch
+        let title = messages.staticTexts["uls.lobby.inviteTitle"].firstMatch
+        let rules = messages.buttons["uls.lobby.rules"].firstMatch
+        func checkRules(selected: Bool) {
+            rules.tap()
+            let back = messages.buttons["Back to Lobby"].firstMatch
+            XCTAssertTrue(back.waitForExistence(timeout: 5))
+            XCTAssertTrue(messages.buttons["uls.rules.topic.Setup"].firstMatch.exists)
+            let bonus = messages.staticTexts["uls.rules.desertBonus"].firstMatch
+            XCTAssertEqual(bonus.exists, selected)
+            if selected {
+                XCTAssertTrue(bonus.isHittable)
+                XCTAssertTrue(bonus.label.contains("one matching card"))
+            }
+            attachScreenshot(named: selected ? "Rules - Desert" : "Rules - Base")
+            back.tap()
+            XCTAssertTrue(rules.waitForExistence(timeout: 5))
+            XCTAssertEqual(star.label, selected ? "5896 Edition" : "Base Edition")
+        }
         func assertEditionPosition(above action: XCUIElement) {
+            XCTAssertTrue(rules.isHittable)
+            XCTAssertEqual(stats.frame.size, rules.frame.size)
+            XCTAssertEqual(stats.frame.midY, rules.frame.midY, accuracy: 1)
+            XCTAssertEqual((stats.frame.midX + rules.frame.midX) / 2, title.frame.midX, accuracy: 1)
+            XCTAssertTrue(stats.isHittable && title.exists)
+            XCTAssertGreaterThanOrEqual(stats.frame.height, 44)
+            XCTAssertEqual(stats.frame.midY, title.frame.midY, accuracy: 1)
             XCTAssertTrue(action.isHittable)
             XCTAssertLessThan(star.frame.maxY, name.frame.minY)
             XCTAssertLessThan(star.frame.maxY, action.frame.minY)
-            XCTAssertGreaterThan(star.frame.midX, name.frame.midX)
-            XCTAssertFalse(star.frame.intersects(messages.buttons["uls.lobby.games"].firstMatch.frame))
+            XCTAssertEqual(star.frame.midX, name.frame.midX, accuracy: 1)
+            XCTAssertFalse(star.frame.intersects(stats.frame))
         }
         XCTAssertEqual(star.label, "5896 Edition")
         assertEditionPosition(above: messages.buttons["uls.lobby.action.Start Game"].firstMatch)
+        Thread.sleep(forTimeInterval: 2)
         attachScreenshot(named: "Sparkle - Four names")
         restoreUXLabChrome()
         activateUXLabNestedQuickState(title: "Invitation", identifier: "uls.uxLab.cleanShot.lobbyInvite")
@@ -1489,16 +1486,14 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(star.label, "Base Edition")
         assertEditionPosition(above: invite)
         let editionFrame = star.frame
-        Thread.sleep(forTimeInterval: 2)
-        attachScreenshot(named: "Sparkle - Standard")
+        checkRules(selected: false)
         star.tap()
         XCTAssertEqual(star.label, "5896 Edition")
         XCTAssertEqual(inviteFrame, invite.frame)
         XCTAssertEqual(nameFrame, name.frame)
         XCTAssertEqual(editionFrame, star.frame)
         assertEditionPosition(above: invite)
-        Thread.sleep(forTimeInterval: 2)
-        attachScreenshot(named: "Sparkle - Selected")
+        checkRules(selected: true)
         XCTAssertTrue(star.isHittable)
         star.tap()
         XCTAssertEqual(star.label, "Base Edition")

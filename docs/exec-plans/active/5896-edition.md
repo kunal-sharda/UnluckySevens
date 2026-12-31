@@ -141,3 +141,21 @@ First attempt passed on iPhone 17 at verified Large with matching b009d115 exten
 Standard, checkpointed. Spacing alone did not settle the header. Compare a centered stacked title and straight subtitle against a single-line title with an angled splash. Keep the same board, roster, fixture and selected rule. Lock proof to two clean full-lobby captures in one isolated iPhone catalog run with Large verification, hash match, frame and hit assertions, motion samples, scoped diff and doc freshness. One attempt plus two diagnosed retries. Stop for selection before production, reviews or final gate.
 
 First attempt passed on iPhone 17 at verified Large, matching build and installed hash 8faa758d. Reviewed both clean captures and motion samples. The single-line title keeps the angled pulse and the centered subtitle shimmers without scaling. The header button cleared 44 points, the top seat, local name and main action retained their frames, and the simulator was removed. Only the plan changes for documentation pending selection. Reviews and final gate deferred.
+
+### Compact centered edition checkpoint
+
+Standard, checkpointed. Owner prefers B. Preview a 106 × 12 point shimmering subtitle under the unchanged stacked title, preserving the hit target. Leave Settings and the hopping robber unchanged while explaining their history. Lock to the isolated iPhone sparkle catalog, Large and hash check, full, Base and switched captures, final waiting still, motion sample, center alignment, hit and toggle assertions, scoped diff and doc freshness. Initial run plus at most two diagnosed retries. Stop for sizing approval before production, reviews and final gate.
+
+Owner added stats alignment while the size comparison was running. Keep standard/checkpointed. Align Player Record and the stacked title in one centered row above the edition. For the new alignment run repeat the same proof set and budget with an explicit vertical midpoint and 44-point Player Record check in the same fixture.
+
+Compact attempt one timed out during the expanded canvas wait before any named attachments. Failure hierarchy and simulator still show the expanded lobby. Retry on initialized simulator including the requested stats alignment without changing readiness checks.
+
+### Rules shortcut comparison
+
+Owner asks whether to mirror stats with Rules. Standard, checkpointed. Use the compact centered preview before and after a matching info.circle. Reuse the existing edition-aware Rules view with direct return to lobby. Keep Settings intact. For this added direction lock to one isolated Large iPhone sparkle run, hash match, three captures, motion sample, mirrored 44-point buttons, Base and 5896 Rules contents and return, toggle and seat checks, scoped diff and doc freshness. One run plus at most two diagnosed retries. Await owner decision before production, reviews or final gate.
+
+Owner confirms a short, immediately visible 5896 description and ordinary rules for Base. Capture the full lobby and both Rules screens. Assert description presence and absence plus back navigation and retained selection.
+
+Compact attempt two passed including stats alignment at verified Large and matched hash 6c6083a9. Reviewed all three captures, waiting still and switch recording. Follow-up [Beta 1.2 #65](https://github.com/kunal-sharda/UnluckySevens/issues/65) tracks the lobby rollout separately from #45.
+
+Rules shortcut passed on attempt one in Messages on iPhone 17 with verified Large and matched installed and built hash 63fa05d6. Reviewed full roster, both Rules pages, motion and final waiting still. Stats and Rules align with title within one point. The regular objective and topics appear in Base. The 5896 bonus appears above the objective with expandable details. Both return to the same edition. Solo, full and reversible pre-invite assertions passed. Temporary device removed. Owner decision pending on moving #65 out of DEBUG. Only this active plan changes for documentation at the preview checkpoint. Production docs, reviews and completion gate await approval.
