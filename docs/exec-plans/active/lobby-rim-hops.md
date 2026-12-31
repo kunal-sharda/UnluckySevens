@@ -57,3 +57,5 @@ Owner requests two smaller hops on the wood before jumping onto the name. Standa
 First focused unit and catalog runs passed. The route test checks two shorter and lower wood steps before each crossing, loop continuity and clearance in both directions at five widths. Both Messages recordings at verified Large and matching 1cbd08f5 hashes showed short approaches, planted feet on the wood, a landing on the top name or clearance over the empty plus. Inspected six frames per second and the full screens. Name editing remained available. Updated DESIGN, UI flows and QA. Architecture, protocol and gameplay remain unchanged.
 
 Behavioral and product UX reviews passed all three constraints. Motion settings were verified by source inspection only. The temporary simulator was removed and Simulator closed.
+
+Fresh constraint audit passed TOP-001 through TOP-003 for short hops. The standard completion gate passed on 068ed72 in a clean detached checkout with the existing QA evidence. Removed temporary checkout.
