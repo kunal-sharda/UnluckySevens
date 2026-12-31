@@ -846,7 +846,13 @@ final class GameBoardScene: SKScene {
             ring.setScale(1.6)
             let settle = SKAction.scale(to: 1, duration: 0.32)
             settle.timingMode = .easeOut
-            ring.run(settle)
+            if overlayModel.replayRoll != nil {
+                ring.alpha = 0
+                ring.run(.sequence([.wait(forDuration: CatchUpTiming.throwTime),
+                                    .group([.fadeIn(withDuration: 0.1), settle])]))
+            } else {
+                ring.run(settle)
+            }
             node.addChild(ring)
         }
         #endif

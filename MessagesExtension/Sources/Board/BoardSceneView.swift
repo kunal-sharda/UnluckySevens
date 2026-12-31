@@ -57,10 +57,11 @@ struct BoardSceneView: View, Equatable {
                     onTargetTap: onTargetTap
                 )
                 #if DEBUG
-                if let roll = overlayModel.replayRoll {
+                if overlayModel.replayActive {
+                    let roll = overlayModel.replayRoll
                     CatchUpRollView(roll: roll, board: renderModel, camera: interactionController.cameraState,
                                     viewport: geometry.size, reference: referenceSize)
-                        .id(roll.dice.d1 * 10 + roll.dice.d2).allowsHitTesting(false).accessibilityHidden(true)
+                        .allowsHitTesting(false).accessibilityHidden(true)
                 }
                 #endif
             }

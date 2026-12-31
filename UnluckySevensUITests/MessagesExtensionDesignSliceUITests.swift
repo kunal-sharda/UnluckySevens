@@ -4735,7 +4735,8 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             attachScreenshot(named: "Unavailable history")
         }
         if mode == "replay" { Thread.sleep(forTimeInterval: 1.5) }
-        tapCurrentFrame(of: close)
+        XCTAssertTrue(waitForHittable(close, timeout: 5))
+        close.tap()
         XCTAssertTrue(lookup.waitForExistence(timeout: 4))
         XCTAssertFalse(skip.exists)
         XCTAssertTrue(messages.buttons["uls.startTurn.roll"].firstMatch.exists)

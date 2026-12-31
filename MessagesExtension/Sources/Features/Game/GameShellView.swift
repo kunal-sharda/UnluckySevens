@@ -356,7 +356,7 @@ struct GameShellView: View {
             selectedTarget: selectedBoardTarget
         )
         #if DEBUG
-        let overlayModel = playingCatchUp && catchStep >= 0 ? UXTestFixtures.catchUp.overlay(at: catchStep)
+        let overlayModel = playingCatchUp ? UXTestFixtures.catchUp.overlay(at: catchStep)
             : (designPreviewID == "preview-road-building" ? roadPreviewOverlay : productionOverlayModel)
         let boardInteractionMode = designPreviewID == "preview-road-building" ? roadPreviewDraft.mode : resolvedMode
         #else

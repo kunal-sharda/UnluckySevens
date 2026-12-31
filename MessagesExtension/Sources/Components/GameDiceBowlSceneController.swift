@@ -86,6 +86,43 @@ final class GameDiceBowlSceneController: NSObject {
         renderView?.isPlaying = false
     }
 
+    #if DEBUG
+    // The replay uses the same rounded dice and contact poses on the board itself.
+    private var isBoardReplay = false
+
+    func makeReplayView() -> SCNView {
+        isBoardReplay = true
+        let view = makeView(result: result, onAnimationFinished: {})
+        view.isOpaque = false
+        _ = view.prepare(scene, shouldAbortBlock: nil)
+        return view
+    }
+
+    func replay(_ roll: GameDiceRollResult?, duration: TimeInterval) {
+        stopActions()
+        guard let roll else {
+            renderView?.isPlaying = false
+            renderView?.rendersContinuously = false
+            return
+        }
+        setTopFace(roll.first, on: firstDie)
+        setTopFace(roll.second, on: secondDie)
+        Self.contactPose(firstDie, left: true, time: 0)
+        Self.contactPose(secondDie, left: false, time: 0)
+        renderView?.isPlaying = true
+        renderView?.rendersContinuously = true
+        firstDie.runAction(.customAction(duration: duration) { [weak self] _, elapsed in
+            guard let self else { return }
+            let time = Float(Double(elapsed) * Self.rollDuration / duration)
+            Self.contactPose(firstDie, left: true, time: time)
+            Self.contactPose(secondDie, left: false, time: time)
+        }) { [weak self] in
+            self?.setRestPose()
+            self?.renderView?.rendersContinuously = false
+        }
+    }
+    #endif
+
     private func configureScene() {
         scene.background.contents = UIColor.clear
 
@@ -129,6 +166,15 @@ final class GameDiceBowlSceneController: NSObject {
         ambientNode.light = ambient
         scene.rootNode.addChildNode(ambientNode)
 
+        #if DEBUG
+        if isBoardReplay {
+            camera.orthographicScale = 3.65
+            cameraNode.position = SCNVector3(0, 11, 4.2)
+            cameraNode.look(at: SCNVector3(0, 0.65, 0))
+            key.castsShadow = false
+            return
+        }
+        #endif
         scene.rootNode.addChildNode(makeBowl())
     }
 

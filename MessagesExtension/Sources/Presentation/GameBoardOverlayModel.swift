@@ -10,6 +10,7 @@ struct GameBoardOverlayModel: Equatable {
 
     #if DEBUG
     // Read-only replay emphasis, never a selectable target.
+    var replayActive = false
     var replayRoll: CatchUpRoll?
     var replayHighlights: [GameBoardTarget] = []
     #endif
