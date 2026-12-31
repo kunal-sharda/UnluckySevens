@@ -34,16 +34,8 @@ struct HexTrayPreview: View {
             draw(Path(roundedRect: CGRect(x: 22, y: 48, width: 36, height: 7), cornerRadius: 2), color, width: 2.5)
         }
         .frame(width: 41, height: 36)
-        .modifier(TrayIllustrationFinish())
+        .accessibilityHidden(true)
         .frame(height: 40)
-    }
-}
-
-private struct TrayIllustrationFinish: ViewModifier {
-    func body(content: Content) -> some View {
-        content
-            .shadow(color: .black.opacity(0.20), radius: 1.5, x: 0, y: 1)
-            .accessibilityHidden(true)
     }
 }
 
@@ -89,7 +81,7 @@ struct BuildCostScrollPreview: View {
             }
         }
         .frame(width: 41, height: 36)
-        .modifier(TrayIllustrationFinish())
+        .accessibilityHidden(true)
     }
 }
 
