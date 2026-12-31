@@ -16,44 +16,66 @@ struct LobbyRobberRoute {
         let squash: CGFloat
     }
 
-    let stops: [CGPoint]
+    struct Hop {
+        let from: CGPoint
+        let to: CGPoint
+        let duration: TimeInterval
+        let rise: CGFloat
+    }
+
+    let hops: [Hop]
     let height: CGFloat
-    let stepDuration: TimeInterval
-    private let rise: CGFloat
+    private let period: TimeInterval
 
     init(board: CGRect, topName: CGRect?) {
         height = min(36, board.width * 0.125)
-        // The corner cuts end at 13%. Keep the base inside the straight,
-        // ten-point-wide strip of wood, including at each turnaround.
-        let inset = board.width * 0.18
-        let left = CGPoint(x: board.minX + inset, y: board.minY + 5)
-        let right = CGPoint(x: board.maxX - inset, y: board.minY + 5)
+        // Stay inside the 13% corner cuts. Split the clear wood on either
+        // side of the name (or 44-point plus) into two equal strides.
+        let outer = board.width * 0.32
+        let occupied = (topName?.width ?? 44) / 2 + height * 0.23
+        let inner = occupied + min(board.width * 0.042, (outer - occupied) * 0.38)
+        let middle = (outer + inner) / 2
+        func wood(_ offset: CGFloat) -> CGPoint {
+            CGPoint(x: board.midX + offset, y: board.minY + 5)
+        }
+
+        let low: CGFloat = min(10, board.width * 0.04)
+        var path = [
+            Hop(from: wood(-outer), to: wood(-middle), duration: 0.55, rise: low),
+            Hop(from: wood(-middle), to: wood(-inner), duration: 0.55, rise: low)
+        ]
         if let topName {
             let tag = CGPoint(x: topName.midX, y: topName.minY)
-            stops = [left, tag, right, tag]
-            stepDuration = 1.25
-            rise = 34
+            path.append(Hop(from: wood(-inner), to: tag, duration: 0.95, rise: 26))
+            path.append(Hop(from: tag, to: wood(inner), duration: 0.95, rise: 26))
         } else {
-            // One longer jump clears the empty plus in each direction.
-            stops = [left, right]
-            stepDuration = 1.65
-            rise = 40
+            path.append(Hop(from: wood(-inner), to: wood(inner), duration: 1.15, rise: 38))
         }
+        path.append(Hop(from: wood(inner), to: wood(middle), duration: 0.55, rise: low))
+        path.append(Hop(from: wood(middle), to: wood(outer), duration: 0.55, rise: low))
+        hops = path + path.reversed().map { Hop(from: $0.to, to: $0.from, duration: $0.duration, rise: $0.rise) }
+        period = hops.reduce(0) { $0 + $1.duration }
     }
 
     func pose(at elapsed: TimeInterval) -> Pose {
-        let step = max(0, elapsed) / stepDuration
-        let index = Int(step) % stops.count
-        let a = stops[index]
-        let b = stops[(index + 1) % stops.count]
-        let phase = step - floor(step)
+        var remaining = max(0, elapsed).truncatingRemainder(dividingBy: period)
+        var hop = hops[0]
+        for candidate in hops {
+            hop = candidate
+            if remaining < candidate.duration { break }
+            remaining -= candidate.duration
+        }
+        let phase = remaining / hop.duration
         let t = max(0, (phase - 0.39) / 0.61)
         let arc = 4 * t * (1 - t)
-        // Lift clear of the tag edge before crossing it. Ease in symmetrically.
-        let travel = t * t * (3 - 2 * t)
+        // On the taller jumps lift vertically first to clear the near edge.
+        let progress = hop.rise > 10 ? min(1, max(0, (t - 0.18) / 0.64)) : t
+        let travel = progress * progress * (3 - 2 * progress)
+        let a = hop.from
+        let b = hop.to
         let squash = max(0, 1 - phase / 0.1) + max(0, 1 - abs(phase - 0.36) / 0.055)
         return Pose(
-            feet: CGPoint(x: a.x + (b.x - a.x) * travel, y: a.y + (b.y - a.y) * t - rise * arc),
+            feet: CGPoint(x: a.x + (b.x - a.x) * travel, y: a.y + (b.y - a.y) * t - hop.rise * arc),
             lift: arc, squash: squash
         )
     }

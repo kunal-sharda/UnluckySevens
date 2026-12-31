@@ -15,14 +15,28 @@ final class LobbyRobberRouteTests: XCTestCase {
                                   width: width, height: height)
                 let route = LobbyRobberRoute(board: board, topName: occupied ? seat : nil)
                 let tag = CGPoint(x: seat.midX, y: seat.minY)
-                let expected = occupied ? [left, tag, right, tag] : [left, right]
-                XCTAssertEqual(route.stops, expected)
+                let half = occupied ? 6 : 5
+                XCTAssertEqual(route.hops.count, half * 2)
+                for (i, start) in [(0, left), (half, right)] {
+                    let first = route.hops[i]
+                    let second = route.hops[i + 1]
+                    let crossing = route.hops[i + 2]
+                    XCTAssertEqual(first.from.x, start.x, accuracy: 0.001)
+                    for hop in [first, second] {
+                        XCTAssertEqual(hop.to.y, woodY)
+                        XCTAssertLessThan(abs(hop.to.x - board.midX), abs(hop.from.x - board.midX))
+                        XCTAssertLessThan(hop.rise, crossing.rise / 2)
+                        XCTAssertLessThan(hop.duration, crossing.duration)
+                    }
+                    XCTAssertEqual(crossing.to.y, occupied ? tag.y : woodY)
+                    if occupied { XCTAssertEqual(crossing.to, tag) }
+                }
                 let radius = route.height * 0.23
-                for (i, landing) in expected.enumerated() {
-                    let time = Double(i) * route.stepDuration
-                    XCTAssertEqual(route.pose(at: time + 0.2).feet, landing)
+                var time = 0.0
+                for hop in route.hops {
+                    XCTAssertEqual(route.pose(at: time + 0.1).feet, hop.from)
                     for sample in 0..<200 {
-                        let feet = route.pose(at: time + Double(sample) / 200 * route.stepDuration).feet
+                        let feet = route.pose(at: time + Double(sample) / 200 * hop.duration).feet
                         XCTAssertGreaterThan(feet.x - radius, board.minX + 0.13 * side)
                         XCTAssertLessThan(feet.x + radius, board.maxX - 0.13 * side)
                         XCTAssertLessThanOrEqual(feet.y, woodY)
@@ -30,8 +44,9 @@ final class LobbyRobberRouteTests: XCTestCase {
                             XCTAssertLessThanOrEqual(feet.y, seat.minY + 0.001)
                         }
                     }
+                    time += hop.duration
                 }
-                XCTAssertEqual(route.pose(at: Double(expected.count) * route.stepDuration).feet, left)
+                XCTAssertEqual(route.pose(at: time).feet, route.hops[0].from)
             }
         }
     }
