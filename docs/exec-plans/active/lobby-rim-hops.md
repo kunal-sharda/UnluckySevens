@@ -77,3 +77,5 @@ Direct, standard. Owner requested slower motion to finish. Use 75% of the previo
 All three unit tests and the first Messages catalog passed at verified Large on iPhone 17 with matching bc153833 hashes. Inspected the full video, GIF and open seat frames. Times scale equally for all four hop types while the six-pass path stays intact. Both editor checks passed. Updated DESIGN for pace. UI flows, QA procedures, architecture and gameplay are unchanged.
 
 Behavioral and product UX reviews passed all three constraints. Motion settings checked in source. The temporary simulator was removed and Simulator closed.
+
+Fresh constraint audit passed TOP-001 through TOP-003. Standard completion gate passed on 95decc8 in a clean detached checkout using existing QA evidence. Removed the temporary checkout.
