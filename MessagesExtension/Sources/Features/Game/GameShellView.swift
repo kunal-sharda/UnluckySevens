@@ -665,7 +665,7 @@ struct GameShellView: View {
                                             onBank: {
                                                 deckIntent = nil
                                                 physicalBankCountsRevealed.toggle()
-                                                preferences.markRead(.devPurchase)
+                                                if physicalBankCountsRevealed { preferences.discover(.bank) }
                                             },
                                             onDevelopment: handlePublicDevDeckPurchase,
                                             purchaseBlocker: viewModel.devPurchaseUnavailableReason(),
@@ -2103,6 +2103,9 @@ struct GameShellView: View {
             confirmPublicDevDeckPurchase()
             return
         }
+        if viewModel.devPurchaseUnavailableReason() == nil {
+            preferences.discover(.devCards)
+        }
         let intent = DevDeckIntent(stateHash: hash)
         deckIntent = intent
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
@@ -2163,6 +2166,7 @@ struct GameShellView: View {
               shellProjection.gameScreenModel.canBuyDevCard, viewModel.devPurchaseUnavailableReason() == nil,
               viewModel.handleDevCardAction(.buyDevCard, inspectedHash: shellProjection.stateHash) else { return }
         inspectingOwned = false
+        preferences.discover(.devCards)
         // The accepted local handoff emits the private tutorial event.
         currentMode = .idle
         shellRoute = .none

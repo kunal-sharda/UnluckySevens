@@ -21,6 +21,41 @@ final class AppPreferencesTests: XCTestCase {
         super.tearDown()
     }
 
+    func testPileDiscoveryNeedsBothControlsAcrossLaunchesInEitherOrder() {
+        for first in AppPreferences.PublicPile.allCases {
+            let prefs = AppPreferences(userDefaults: userDefaults)
+            prefs.enableAllTutorialTips()
+            prefs.discover(first)
+            prefs.discover(first)
+            let reopened = AppPreferences(userDefaults: userDefaults)
+            XCTAssertTrue(reopened.hasUnreadLesson(.devPurchase))
+            reopened.discover(first == .bank ? .devCards : .bank)
+            XCTAssertFalse(AppPreferences(userDefaults: userDefaults).claimLesson(.devPurchase))
+        }
+    }
+
+    func testPileDiscoveryResetsAndPreservesCombinedReads() {
+        userDefaults.set(["devPurchase"], forKey: "uls.seenLessons")
+        let prefs = AppPreferences(userDefaults: userDefaults)
+        XCTAssertFalse(prefs.hasUnreadLesson(.devPurchase))
+        prefs.enableAllTutorialTips()
+        prefs.discover(.bank)
+        prefs.setTip(.devPurchase, enabled: false)
+        XCTAssertFalse(prefs.claimLesson(.devPurchase))
+        prefs.setTip(.devPurchase, enabled: true)
+        prefs.discover(.devCards)
+        XCTAssertTrue(prefs.claimLesson(.devPurchase))
+        XCTAssertFalse(prefs.claimLesson(.devPurchase))
+        prefs.enableAllTutorialTips()
+        prefs.tutorialPopupsEnabled = false
+        prefs.discover(.bank)
+        XCTAssertFalse(prefs.claimLesson(.devPurchase))
+        prefs.tutorialPopupsEnabled = true
+        XCTAssertTrue(prefs.hasUnreadLesson(.devPurchase))
+        prefs.markRead(.devPurchase)
+        XCTAssertFalse(prefs.claimLesson(.devPurchase))
+    }
+
     func testProductionLessonSharesManualReadAndSurvivesReopening() throws {
         let prefs = AppPreferences(userDefaults: userDefaults)
         let manual = try XCTUnwrap(GameHelpTopic.production.lesson)

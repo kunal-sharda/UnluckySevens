@@ -348,7 +348,7 @@ struct GameHelpPanel: View {
                 balancedText("You can then steal one random\nresource from a neighboring player.")
                     .font(.subheadline.weight(.medium))
             } else if topic == .bank {
-                Text("Each dot is about ⅓ of the starting supply.")
+                Text("Each filled segment represents about ⅓ of the starting supply.")
                     .font(.subheadline)
                     .multilineTextAlignment(.center)
                     .accessibilityIdentifier("uls.setupHelp.supplyKey")
@@ -449,7 +449,7 @@ private struct BankSupplyExample: View {
             pile(.developmentBack, level: GamePublicPileLevel.devCardFilledSegments(remaining: deckCount), depth: 3)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("The resource cards and the Dev deck both show supply dots.")
+        .accessibilityLabel("Resource cards and the Dev deck show three-segment supply bars.")
         .accessibilityIdentifier("uls.setupHelp.piles")
     }
 

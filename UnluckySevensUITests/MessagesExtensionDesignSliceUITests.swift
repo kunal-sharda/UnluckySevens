@@ -5350,9 +5350,12 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
 
     func testAutomaticDevBankTeaching() throws {
         openUnluckySevensExtension()
+        let key = messages.staticTexts["uls.setupHelp.supplyKey"].firstMatch
+        XCTAssertTrue(key.waitForExistence(timeout: 8))
+        XCTAssertTrue(key.label.contains("filled segment"))
+        acknowledgeFirstTip("Bank and Development Cards")
         assertLaunchFixtureLoaded(title: "End turn action")
         hideUXLabChromeWithoutChangingFixture()
-        acknowledgeFirstTip("Bank and Development Cards")
         let before = gameplayActionEvidenceValue()
         let bank = messages.buttons["uls.tabletop.bankRack"].firstMatch
         XCTAssertTrue(bank.isHittable)
@@ -8151,7 +8154,9 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
     private func waitForUnluckySevensSurface(timeout: TimeInterval) -> Bool {
         let deadline = Date().addingTimeInterval(timeout)
         repeat {
-            if waitForInviteSlice(timeout: 0.2)
+            // A modal first-use lesson hides the underlying fixture from accessibility.
+            if messages.descendants(matching: .any)["uls.setupHelp.panel"].firstMatch.exists
+                || waitForInviteSlice(timeout: 0.2)
                 || messages.descendants(matching: .any)["uls.compactLaunch"].firstMatch.exists
                 || messages.buttons["uls.uxLab.toggle"].firstMatch.exists
                 || messages.buttons["uls.uxLab.restoreChrome"].firstMatch.exists

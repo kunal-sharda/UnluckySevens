@@ -26,6 +26,20 @@ final class AppPreferences {
         record(id, key: Self.seenCuesKey)
     }
 
+    enum PublicPile: String, CaseIterable {
+        case bank = "pile.bank"
+        case devCards = "pile.devCards"
+    }
+
+    // The combined lesson is satisfied by reading it or by discovering both controls.
+    func discover(_ pile: PublicPile) {
+        guard record(pile.rawValue, key: Self.seenLessonsKey) else { return }
+        let seen = Set(userDefaults.stringArray(forKey: Self.seenLessonsKey) ?? [])
+        if PublicPile.allCases.allSatisfy({ seen.contains($0.rawValue) }) {
+            markRead(.devPurchase)
+        }
+    }
+
     func markRead(_ lesson: GameTutorialTip) {
         _ = record(lesson.rawValue, key: Self.seenLessonsKey)
         _ = claimCue(lesson.rawValue)
@@ -105,8 +119,10 @@ final class AppPreferences {
         if enabled {
             let wasDisabled = disabledTutorialTips.remove(tip.rawValue) != nil
             if wasDisabled {
+                var reset: Set<String> = [tip.rawValue]
+                if tip == .devPurchase { reset.formUnion(PublicPile.allCases.map(\.rawValue)) }
                 for key in [Self.seenLessonsKey, Self.seenCuesKey] {
-                    let remaining = (userDefaults.stringArray(forKey: key) ?? []).filter { $0 != tip.rawValue }
+                    let remaining = (userDefaults.stringArray(forKey: key) ?? []).filter { !reset.contains($0) }
                     userDefaults.set(remaining, forKey: key)
                 }
                 let replayedKinds = Set(GameDevCardVisualKind.allCases
