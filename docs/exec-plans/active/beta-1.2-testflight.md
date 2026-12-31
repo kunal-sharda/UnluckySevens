@@ -17,15 +17,15 @@ Lock QA diagnostic candidate route. Run extension unit tests and Messages openin
 <!-- verification-contract:start -->
 | ID | Class | Source | Acceptance | Verification | Evidence | Status | Rationale |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TF-001 | mechanical | QA candidate | Signed Release identities, build, diagnostics tag, provisioning, privacy and debug exclusion | Inspect archive and source | artifact:`output/release/UnluckySevens-1.0-9-17e9c46.xcarchive` | blocked | Development signature verified, distribution export blocked |
+| TF-001 | mechanical | QA candidate | Signed Release identities, build, diagnostics tag, provisioning, privacy and debug exclusion | Inspect archive and source | artifact:`output/release/UnluckySevens-1.0-9-17e9c46.xcarchive` | pass | Strict archive and distribution IPA checks passed |
 | TF-002 | observable | QA candidate | Local Messages opens and focused behavior passes | Hosted smoke and extension tests | report:20261231T072327Z-iphone; command:uls-tf9-focus-30-of-30 | pass | Debug host smoke and six focused suites |
-| TF-003 | mechanical | Owner | Unique candidate for previous testers only with accurate notes | Live Apple record and privacy checks | report:Apple-sign-in-required | blocked | Verify audience and build number before upload |
+| TF-003 | mechanical | Owner | Unique candidate for previous testers only with accurate notes | Live Apple record and privacy checks | report:Apple-live-build8-manual-distribution-and-policy | pass | Unassigned preparation only. Resolve roster before distribution |
 <!-- verification-contract:end -->
 
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
 | --- | --- | --- | --- |
-| constraint-auditor | yes | pending | report:initial-audit-guest-fixture-confirmed-release-clearance-pending |
+| constraint-auditor | yes | pass | report:independent-22-file-IPA-and-focused-smoke-review-unassigned-only |
 <!-- fresh-review:end -->
 
 ## What to Test
@@ -54,3 +54,12 @@ The six focused suites passed 30/30 in /tmp/uls-tf9-focus.xcresult. Simulator sh
 
 Owner hold supersedes the earlier distribution instruction. Prepare only the local build now. No upload, distribution or notification until the owner resumes. Following Apple sign-in, recheck the agreement and certificate failure through an export-only invocation using the same archive and destination export.
 App Store Connect shows only expired 1.0 (8), with 28 invitations and 26 installations. The local-only export retry still reports PLA Update available and no distribution certificate. Keep build 9 archived. No send scheduled.
+
+Owner confirmed agreement acceptance. Retry local export after account change and check distribution settings. Prepare for upload only, keep all testing and notifications on hold.
+
+Agreement blocker cleared. Xcode exported output/release/TF9-export/UnluckySevensApp.ipa. Inspected unpacked app and extension with codesign, profile decoding, plist and executable string checks. Both strict signatures valid for Apple Distribution on team 8B83G5AZ22, exact app IDs, beta reporting enabled, debugging disabled, profiles expire 2027-08-24. Same version, candidate, platform, privacy and DEBUG exclusion findings as archive. Current Apple record has only build 8, Internal Smoke uses manual Xcode distribution, First Friends has 30 testers and public link disabled. Prior 28 invitations do not establish identical recipients. No group assignment or review submission in preparation scope. Confirm recipients before future distribution.
+Fresh auditor verified the 22 IPA payload files, signatures and test evidence. Local IPA SHA256 71fe976b2d33983dc8a7ca7bc51ea2e931b2b7442b0727a2d6466a8eed9e3a03. Verdict applies to packaging and unassigned upload readiness only.
+
+The standard gate stopped at the harness audit because four ignored iPad design files exist in the local workbench. Preserve them in place and rerun the same gate on a clean detached checkout with this plan.
+The detached run requires existing ignored evidence such as beta12-production-models-final.xcresult. Link the original output directory for evidence resolution.
+Standard completion gate passed in the detached checkout with original evidence linked (/tmp/uls-tf9-gate-clean2.log). Main checkout retains the four ignored artwork files. Distribution-signed IPA remains local, unassigned and unsubmitted pending owner direction.
