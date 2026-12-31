@@ -378,7 +378,7 @@ Additional requirements:
 ### Player Record
 
 - The app tracks the latest locally observed state per game for read-only history and statistics.
-- A dedicated Player Record is available from the fresh invitation/loading card and current-game Game Information. One read-only scroll presents overall Catan stats and honors first, then games with the current conversation's exact player set. It never replaces the current game and contains no Open, Reconnect, Resend, Resign, draw, host-end, or archive actions.
+- A dedicated Player Record is available from the fresh invitation/loading card and current-game Game Information. One read-only scroll presents overall stats and honors first, then games with the current conversation's exact player set. It never replaces the current game and contains no Open, Reconnect, Resend, Resign, draw, host-end, or archive actions.
 - Overall results are computed from the locally recorded player identity. Older records without that identity remain visible but are excluded from personal statistics.
 - Games With These Players includes records whose canonical roster exactly matches the current conversation's participant set. Messages exposes participants but no durable conversation identifier, so the title names the other players rather than implying a permanent thread identity.
 - In-progress records explicitly direct the player to open the game’s Messages bubble. Gameplay and lifecycle publication never begin from a ledger snapshot.

@@ -7,7 +7,7 @@ struct PlayerRecordScoreSheetView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: GameTheme.inlineSpacing) {
             HStack(alignment: .center, spacing: GameTheme.inlineSpacing) {
-                Text("Catan Stats")
+                Text("Overall Stats")
                     .font(GameTheme.titleFont)
                     .foregroundStyle(GameTheme.ink)
                     .accessibilityAddTraits(.isHeader)

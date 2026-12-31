@@ -7445,7 +7445,9 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertFalse(messages.buttons["Open"].firstMatch.exists)
         XCTAssertFalse(messages.buttons["Reconnect to Chat"].firstMatch.exists)
         XCTAssertFalse(messages.buttons["Resend Latest State"].firstMatch.exists)
-        attachScreenshot(named: "Player Record - Catan Stats")
+        let heading = messages.staticTexts.matching(NSPredicate(format: "label == %@", "Overall Stats")).firstMatch
+        XCTAssertTrue(heading.waitForExistence(timeout: 3))
+        attachScreenshot(named: "Player Record - Overall Stats")
 
         let swipeStart = messages.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.76))
         let swipeEnd = messages.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.30))
