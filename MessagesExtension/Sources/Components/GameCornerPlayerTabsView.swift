@@ -78,6 +78,14 @@ struct GameCornerPlayerTabsView: View {
                     .padding(.leading, leading ? 4 : 0)
                 let name = player.isLocalPlayer ? "You" : player.displayName
                 ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 4) {
+                        Text(name)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 8, weight: .bold))
+                            .opacity(0.58)
+                            .accessibilityHidden(true)
+                    }
+                    .fixedSize()
                     Text(name).fixedSize()
                     Text(GameInfoPlayerSummary.compactName(name, among: opponents.map(\.displayName)))
                         .minimumScaleFactor(0.8)
