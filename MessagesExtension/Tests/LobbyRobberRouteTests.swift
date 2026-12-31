@@ -8,32 +8,38 @@ final class LobbyRobberRouteTests: XCTestCase {
             let woodY = board.minY + 5
             let left = CGPoint(x: board.minX + 0.18 * side, y: woodY)
             let right = CGPoint(x: board.maxX - 0.18 * side, y: woodY)
-            for occupied in [false, true] {
-                let width = occupied ? min(112, 0.52 * side) : 44
-                let height = occupied ? 34.0 : 44.0
+            let maxWidth = min(112, 0.52 * side)
+            for (width, height) in [(44.0, 44.0), (56, 34), (maxWidth, 34), (maxWidth, 42)] {
+                let occupied = width != 44
                 let seat = CGRect(x: board.midX - width / 2, y: board.minY - height / 2,
                                   width: width, height: height)
                 let route = LobbyRobberRoute(board: board, topName: occupied ? seat : nil)
                 let tag = CGPoint(x: seat.midX, y: seat.minY)
-                let half = occupied ? 6 : 5
-                XCTAssertEqual(route.hops.count, half * 2)
-                for (i, start) in [(0, left), (half, right)] {
-                    let first = route.hops[i]
-                    let second = route.hops[i + 1]
+                let landings = occupied ? [true, true, false, true, true, false] : [false, false]
+                var i = 0
+                for (pass, shouldLand) in landings.enumerated() {
+                    let start = pass.isMultiple(of: 2) ? left : right
                     let crossing = route.hops[i + 2]
-                    XCTAssertEqual(first.from.x, start.x, accuracy: 0.001)
-                    for hop in [first, second] {
+                    XCTAssertEqual(route.hops[i].from.x, start.x, accuracy: 0.001)
+                    for hop in route.hops[i...i + 1] {
                         XCTAssertEqual(hop.to.y, woodY)
                         XCTAssertLessThan(abs(hop.to.x - board.midX), abs(hop.from.x - board.midX))
                         XCTAssertLessThan(hop.rise, crossing.rise / 2)
                         XCTAssertLessThan(hop.duration, crossing.duration)
                     }
-                    XCTAssertEqual(crossing.to.y, occupied ? tag.y : woodY)
-                    if occupied { XCTAssertEqual(crossing.to, tag) }
+                    if shouldLand {
+                        XCTAssertEqual(crossing.to, tag)
+                    } else {
+                        XCTAssertEqual(crossing.to.y, woodY)
+                        XCTAssertLessThan((crossing.from.x - board.midX) * (crossing.to.x - board.midX), 0)
+                    }
+                    i += shouldLand ? 6 : 5
                 }
+                XCTAssertEqual(route.hops.count, i)
                 let radius = route.height * 0.23
                 var time = 0.0
-                for hop in route.hops {
+                for (index, hop) in route.hops.enumerated() {
+                    XCTAssertEqual(hop.to, route.hops[(index + 1) % route.hops.count].from)
                     XCTAssertEqual(route.pose(at: time + 0.1).feet, hop.from)
                     for sample in 0..<200 {
                         let feet = route.pose(at: time + Double(sample) / 200 * hop.duration).feet
@@ -49,5 +55,20 @@ final class LobbyRobberRouteTests: XCTestCase {
                 XCTAssertEqual(route.pose(at: time).feet, route.hops[0].from)
             }
         }
+    }
+
+    func testWiderAndTallerNamesChangeTheJump() {
+        let board = CGRect(x: 0, y: 0, width: 322, height: 322)
+        func jump(_ width: CGFloat, _ height: CGFloat) -> LobbyRobberRoute.Hop {
+            let tag = CGRect(x: board.midX - width / 2, y: -height / 2, width: width, height: height)
+            return LobbyRobberRoute(board: board, topName: tag).hops.first {
+                $0.from.x < board.midX && $0.to.x > board.midX
+            }!
+        }
+        let short = jump(56, 34)
+        let wide = jump(112, 34)
+        XCTAssertGreaterThan(wide.to.x - wide.from.x, short.to.x - short.from.x)
+        XCTAssertGreaterThan(wide.duration, short.duration)
+        XCTAssertGreaterThan(jump(112, 42).rise, wide.rise)
     }
 }

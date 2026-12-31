@@ -1427,7 +1427,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             let editor = messages.buttons["uls.lobby.editName"].firstMatch
             XCTAssertTrue(editor.waitForExistence(timeout: 5))
             XCTAssertTrue(editor.isHittable)
-            Thread.sleep(forTimeInterval: 12)
+            Thread.sleep(forTimeInterval: name == "Full" ? 29 : 12)
             attachScreenshot(named: "Rim - \(name)")
             XCTAssertTrue(editor.isHittable)
             editor.tap()

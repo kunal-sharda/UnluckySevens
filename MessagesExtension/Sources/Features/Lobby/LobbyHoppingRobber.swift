@@ -40,20 +40,44 @@ struct LobbyRobberRoute {
         }
 
         let low: CGFloat = min(10, board.width * 0.04)
-        var path = [
+        let approach = [
             Hop(from: wood(-outer), to: wood(-middle), duration: 0.55, rise: low),
             Hop(from: wood(-middle), to: wood(-inner), duration: 0.55, rise: low)
         ]
+        let departure = [
+            Hop(from: wood(inner), to: wood(middle), duration: 0.55, rise: low),
+            Hop(from: wood(middle), to: wood(outer), duration: 0.55, rise: low)
+        ]
+        func reversed(_ path: [Hop]) -> [Hop] {
+            path.reversed().map { Hop(from: $0.to, to: $0.from, duration: $0.duration, rise: $0.rise) }
+        }
+
         if let topName {
             let tag = CGPoint(x: topName.midX, y: topName.minY)
-            path.append(Hop(from: wood(-inner), to: tag, duration: 0.95, rise: 26))
-            path.append(Hop(from: tag, to: wood(inner), duration: 0.95, rise: 26))
+            let climb = wood(0).y - tag.y
+            let landingTime = 0.75 + inner / 360
+            let landingRise = climb * 1.2
+            let landing = approach + [
+                Hop(from: wood(-inner), to: tag, duration: landingTime, rise: landingRise),
+                Hop(from: tag, to: wood(inner), duration: landingTime, rise: landingRise)
+            ] + departure
+
+            // At the start of lateral travel the arc is already at 59% of
+            // its peak. Clear the entire label, including the near edge.
+            let over = Hop(from: wood(-inner), to: wood(inner),
+                           duration: 0.9 + inner / 180, rise: (climb + 3) / 0.59)
+            // Every third crossing skips the landing. Mirror the sequence so
+            // the long jump alternates directions without random timing.
+            let crossing = approach + [over] + departure
+            let returning = reversed(landing)
+            let outbound = landing + returning + crossing
+            let inbound = returning + landing + reversed(crossing)
+            hops = outbound + inbound
         } else {
-            path.append(Hop(from: wood(-inner), to: wood(inner), duration: 1.15, rise: 38))
+            let over = Hop(from: wood(-inner), to: wood(inner), duration: 1.15, rise: 38)
+            let path = approach + [over] + departure
+            hops = path + reversed(path)
         }
-        path.append(Hop(from: wood(inner), to: wood(middle), duration: 0.55, rise: low))
-        path.append(Hop(from: wood(middle), to: wood(outer), duration: 0.55, rise: low))
-        hops = path + path.reversed().map { Hop(from: $0.to, to: $0.from, duration: $0.duration, rise: $0.rise) }
         period = hops.reduce(0) { $0 + $1.duration }
     }
 

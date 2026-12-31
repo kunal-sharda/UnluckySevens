@@ -224,8 +224,7 @@ struct LobbyTabletopView: View {
     private func guestSeat(at index: Int) -> some View {
         if guests.indices.contains(index) {
             let guest = guests[index]
-            nameplate(guest.displayName)
-                .anchorPreference(key: LobbyTopNameBounds.self, value: .bounds) { index == 0 ? $0 : nil }
+            nameplate(guest.displayName, isTop: index == 0)
                 .accessibilityIdentifier("uls.lobby.seat.\(index)")
                 .accessibilityLabel("\(guest.displayName), \(guest.detailText)")
         } else {
@@ -267,15 +266,17 @@ struct LobbyTabletopView: View {
         }
     }
 
-    private func nameplate(_ name: String) -> some View {
+    private func nameplate(_ name: String, isTop: Bool = false) -> some View {
         Text(name)
             .font(GameTheme.chipFont)
             .foregroundStyle(GameTheme.ink)
             .lineLimit(1)
             .minimumScaleFactor(0.75)
             .padding(.horizontal, 10)
-            .frame(maxWidth: 112, minHeight: 34)
+            .frame(minWidth: isTop ? 56 : nil, maxWidth: isTop ? nil : 112, minHeight: 34)
             .background(seatFace, in: RoundedRectangle(cornerRadius: 7))
+            .anchorPreference(key: LobbyTopNameBounds.self, value: .bounds) { isTop ? $0 : nil }
+            .frame(maxWidth: 112)
     }
 
     private var settingsButton: some View {
