@@ -68,3 +68,5 @@ Owner authorized upload for processing only. Use the verified archive with autom
 
 Xcode upload succeeded and Apple listed 1.0 (9) as Processing. No distribution action. Upload warnings were nonblocking. Apple flagged the April 2027 iOS 27 SDK requirement (warning reported 26.4, local bundle metadata iphoneos26.5) and LSApplicationLaunchProhibited on Mac and Vision Pro, expected for this iMessage-only app as on build 8.
 App Store Connect build record 3cbb81dc-6577-4d6d-ac98-5bc0408489f7 reached Ready to Submit. Verified Groups (0), Individual Testers (0) and no invitations. No beta review submission or tester notifications. Distribution stays on hold.
+
+Owner subsequently authorized Beta App Review only, without notifications. Created empty external group Beta Review Only and submitted 1.0 (9) with Automatically notify testers unchecked and build-specific What to Test notes. Apple shows Approved with manual Notify Testers available. Verified the sole assigned group has zero testers and the build has zero individual testers. First Friends and Internal Smoke untouched. Keep distribution on hold until authorized.
