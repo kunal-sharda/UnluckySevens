@@ -62,11 +62,12 @@ struct LobbyTabletopView: View {
                     ZStack {
                         LobbyBrandTitle()
                             .accessibilityValue(model.title)
-                            .offset(y: sparklePreview ? -19 : 0)
+                            // Balance the title against the splash extending to its right.
+                            .offset(x: sparklePreview ? -14 : 0, y: sparklePreview ? -17 : 0)
                         #if DEBUG
                         if sparklePreview {
                             editionRow
-                                .offset(x: min(78, max(0, geometry.size.width / 2 - 102)), y: 34)
+                                .offset(x: min(56, max(0, geometry.size.width / 2 - 102)), y: 25)
                         }
                         #endif
                         HStack {
@@ -77,7 +78,7 @@ struct LobbyTabletopView: View {
                     }
                     .frame(height: sparklePreview ? 112 : 100)
 
-                    Color.clear.frame(height: sparklePreview ? 60 : 32)
+                    Color.clear.frame(height: sparklePreview ? 44 : 32)
                     table
                         .frame(height: min(420, max(260, geometry.size.height - 308 - editionHeight)))
                     Spacer(minLength: 16)
