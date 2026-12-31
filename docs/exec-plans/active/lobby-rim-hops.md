@@ -48,3 +48,5 @@ Top-edge geometry passed on the first run. First catalog attempt timed out waiti
 Second catalog run passed on iPhone 17 with default Large and matching 89880be3 hashes. Inspected the full and solo clips and 4 fps samples of the top strip. The piece lands on wood, clears the corner cuts and either lands on the occupied name or clears the plus. Both name editor checks passed. Only the top guest emits an anchor. The route test samples both directions at five widths and guards the whole base against the corner cuts. Motion preferences, visibility and accessibility verified by source. Updated DESIGN, UI flows and QA. No gameplay, architecture or protocol changes.
 
 Product UX and behavioral reviewers passed the top edge route, editor checks and motion guards. Simulator removed and Simulator app closed.
+
+Fresh constraint audit passed TOP-001 through TOP-003. Standard completion gate passed against 90a722d in the clean worktree with existing QA evidence. Removed temporary checkout.
