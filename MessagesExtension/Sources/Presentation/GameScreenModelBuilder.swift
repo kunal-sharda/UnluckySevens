@@ -340,7 +340,7 @@ enum GameScreenModelBuilder {
         return "Last turn: \(PlayerPseudonymResolver.tableName(for: recap.actor, in: state)) \(parts.joined(separator: ", "))"
     }
 
-    private static func actionLabel(_ action: AuditActionV1) -> String {
+    static func actionLabel(_ action: AuditActionV1) -> String {
         switch action {
         case .rollDice:
             return "rolled"

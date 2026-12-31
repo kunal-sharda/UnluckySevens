@@ -56,14 +56,12 @@ struct BoardSceneView: View, Equatable {
                     },
                     onTargetTap: onTargetTap
                 )
-                #if DEBUG
                 if overlayModel.replayActive {
                     let roll = overlayModel.replayRoll
                     CatchUpRollView(roll: roll, board: renderModel, camera: interactionController.cameraState,
                                     viewport: geometry.size, reference: referenceSize)
                         .allowsHitTesting(false).accessibilityHidden(true)
                 }
-                #endif
             }
             .clipped()
             .onAppear {

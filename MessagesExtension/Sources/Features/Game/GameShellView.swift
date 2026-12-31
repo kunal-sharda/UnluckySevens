@@ -29,20 +29,17 @@ struct GameShellView: View {
 
     #if DEBUG
     @AppStorage("uls.preview.tutorialPopupsEnabled") private var previewTutorialPopupsEnabled = true
+    #endif
     @State private var catchStep = -1
-    @State private var catchDismissed = false
-
-    private var catchActive: Bool {
-        designPreviewID.hasPrefix("catch-up-") && viewModel.uxTestingChromeHiddenForScreenshot
-            && viewModel.uxTestingActorID == UXTestFixtures.host
-            && viewModel.uxTestingHumanActorID == UXTestFixtures.host
-    }
+    @State private var catchDismissed = true
+    @State private var arrivalHash: String?
 
     private var catchMotion: GameMotionPolicy {
         GameMotionPolicy(skipsAnimations: motionPolicy.skipsAnimations || designPreviewID == "catch-up-instant",
                          reducesMotion: motionPolicy.reducesMotion || designPreviewID == "catch-up-reduced")
     }
 
+    #if DEBUG
     @State private var devTimingPreviewDismissed = false
     @State private var roadPreviewDraft = GameRoadBuildingPreviewDraft()
     @State private var roadPreviewAcknowledgment: String?
@@ -341,26 +338,27 @@ struct GameShellView: View {
             draft: devCardDraft
         )
         let ownedPanel = viewModel.makeDevCardPanelModel(mode: .playDevCard, draft: nil)
-        #if DEBUG
-        let showingCatchUp = catchActive && !catchDismissed
-        let playingCatchUp = showingCatchUp && ["catch-up-replay", "catch-up-skip"].contains(designPreviewID)
-            && catchMotion.animatesSpatialMotion && catchStep < UXTestFixtures.catchUp.turns.count * 2
-        let tableRenderModel = playingCatchUp ? UXTestFixtures.catchUp.board(at: max(0, catchStep)) : screenModel.boardRenderModel
-        #else
-        let showingCatchUp = false
-        let tableRenderModel = screenModel.boardRenderModel
-        #endif
+        let arrival = viewModel.arrivalHistory
+        let catchActive = arrival != nil && isNormalPreRollTurn && shellRoute == .none && resolvedMode == .idle
+            && !isInspectingPreRollBoard && physicalDiceRollResult == nil && pendingRollHash == nil
+        let showingCatchUp = catchActive && !catchDismissed && arrivalHash == arrival?.hash
+        let playback = showingCatchUp && catchMotion.animatesSpatialMotion ? arrival : nil
+        let replayFrame = playback.flatMap { history -> GameCatchUpHistory.Frame? in
+            let index = max(0, catchStep)
+            return !history.missing && history.frames.indices.contains(index) ? history.frames[index] : nil
+        }
+        let tableRenderModel = screenModel.boardRenderModel.map { replayFrame?.board($0) ?? $0 }
+        let replayOverlay = replayFrame == nil ? nil : tableRenderModel.flatMap { playback?.overlay(at: catchStep, board: $0) }
         let productionOverlayModel = viewModel.makeBoardOverlayModel(
             mode: resolvedMode,
             devCardDraft: devCardDraft,
             selectedTarget: selectedBoardTarget
         )
         #if DEBUG
-        let overlayModel = playingCatchUp ? UXTestFixtures.catchUp.overlay(at: catchStep)
-            : (designPreviewID == "preview-road-building" ? roadPreviewOverlay : productionOverlayModel)
+        let overlayModel = replayOverlay ?? (designPreviewID == "preview-road-building" ? roadPreviewOverlay : productionOverlayModel)
         let boardInteractionMode = designPreviewID == "preview-road-building" ? roadPreviewDraft.mode : resolvedMode
         #else
-        let overlayModel = productionOverlayModel
+        let overlayModel = replayOverlay ?? productionOverlayModel
         let boardInteractionMode = resolvedMode
         #endif
         let headerModel = GameHeaderModel(
@@ -1114,7 +1112,7 @@ struct GameShellView: View {
                                         GamePlayerDetailsView(model: details, onClose: closePlayerDetails)
                                     } else {
                                 GameTurnGameInfoView(
-                                    model: screenModel.gameInfo,
+                                    model: GameInfoModel(players: screenModel.gameInfo.players, recapText: isGameOver ? screenModel.gameInfo.recapText : viewModel.personalGains),
                                     canClaimVictory: viewModel.canClaimVictoryInCurrentGame(),
                                     onClaimVictory: viewModel.claimVictoryInCurrentGame,
                                     canResendUpdate: viewModel.canResendCurrentGameUpdate(),
@@ -1475,14 +1473,30 @@ struct GameShellView: View {
                         }
                     }
 
-                    #if DEBUG
-                    if catchActive {
-                        GameCatchUpPreview(mode: designPreviewID, motion: catchMotion,
-                                           viewportSize: shellSize,
-                                           step: $catchStep, dismissed: $catchDismissed)
+                    if catchActive, let arrival, let board = screenModel.boardRenderModel {
+                        GameCatchUpView(round: arrival, board: board, holdForSkip: designPreviewID == "catch-up-skip",
+                                        motion: catchMotion, expanded: expandedLayoutRevision != nil,
+                                        requestExpansion: { viewModel.onRequestExpanded?() },
+                                        step: $catchStep, dismissed: $catchDismissed)
+                            .id(arrival.hash)
                             .frame(width: shellSize.width, height: shellSize.height)
                             .zIndex(6)
-                    } else if designPreviewID.hasPrefix("preview-cost-"), previewTutorialPopupsEnabled {
+                            .onAppear {
+                                guard arrivalHash != arrival.hash else { return }
+                                arrivalHash = arrival.hash
+                                catchStep = -1
+                                catchDismissed = arrival.seen
+                                guard !arrival.seen else { return }
+                                viewModel.markArrivalSeen(arrival.hash)
+                                if expandedLayoutRevision == nil { viewModel.onRequestExpanded?() }
+                                UIAccessibility.post(notification: .announcement, argument: arrival.summary)
+                            }
+                            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
+                                catchDismissed = true
+                            }
+                    }
+                    #if DEBUG
+                    if designPreviewID.hasPrefix("preview-cost-"), previewTutorialPopupsEnabled {
                         GamePurchaseCostPreviewView(
                             screen: designPreviewID == "preview-cost-build" ? .build : designPreviewID == "preview-cost-dev" ? .devAvailable : .devUnavailable,
                             onDisableTutorialPopups: { previewTutorialPopupsEnabled = false }

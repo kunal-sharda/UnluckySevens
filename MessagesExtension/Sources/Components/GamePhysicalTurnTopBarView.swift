@@ -36,7 +36,12 @@ struct GamePhysicalTurnTopBarView: View {
                 if let promptText {
                     GamePhysicalTurnPromptView(text: promptText)
                 } else if title != "Your turn" {
-                    Text(title)
+                    VStack(spacing: 1) {
+                        Text(title)
+                        if subtitle.hasPrefix("Roll: ") {
+                            Text(subtitle).font(.caption.bold()).monospacedDigit()
+                        }
+                    }
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(GamePhysicalTurnPalette.primaryText)
                         .lineLimit(1)
@@ -48,7 +53,7 @@ struct GamePhysicalTurnTopBarView: View {
                         die(rollValues[1])
                     }
 
-                    if !emphasizesEndTurn {
+                    if rollValues.count == 3 {
                         Text("= \(rollValues.last ?? 0)")
                             .font(.subheadline.bold())
                             .monospacedDigit()

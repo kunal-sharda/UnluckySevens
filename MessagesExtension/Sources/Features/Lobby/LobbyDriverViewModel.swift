@@ -759,6 +759,45 @@ final class LobbyDriverViewModel: ObservableObject {
         return actor == state.currentPlayer
     }
 
+    private var savedCatchUp: GameCatchUpHistory?
+
+    var catchUpHistory: GameCatchUpHistory? {
+        guard let state = selectedState, let viewer = localActorIdentifier() else { return nil }
+        #if DEBUG
+        if uxTestingIsActive {
+            guard uxTestingSelectedFixtureID.hasPrefix("catch-up-"), uxTestingChromeHiddenForScreenshot,
+                  viewer == UXTestFixtures.host, uxTestingHumanActorID == viewer else { return nil }
+            let fixture = uxTestingSelectedFixtureID == "catch-up-summary" ? UXTestFixtures.noProduction : UXTestFixtures.catchUp
+            guard state.stateHash == fixture.final.stateHash else { return nil }
+            if uxTestingSelectedFixtureID == "catch-up-missing" {
+                return .advance(nil, from: nil, to: state, viewer: viewer)
+            }
+            return fixture.history
+        }
+        #endif
+        guard let history = savedCatchUp, history.viewer == viewer, history.hash == state.stateHash else { return nil }
+        return history
+    }
+
+    var arrivalHistory: GameCatchUpHistory? {
+        guard let state = selectedState, let history = catchUpHistory, history.eligible(in: state) else { return nil }
+        return history
+    }
+
+    var personalGains: String? {
+        guard let state = selectedState else { return nil }
+        return catchUpHistory?.text(in: state)
+    }
+
+    func markArrivalSeen(_ hash: String) {
+        #if DEBUG
+        if uxTestingIsActive { return }
+        #endif
+        guard let state = selectedState, state.stateHash == hash, let viewer = localActorIdentifier() else { return }
+        gameLedgerStore.markCatchUpSeen(for: state, viewer: viewer)
+        savedCatchUp?.seen = true
+    }
+
     var isNormalPreRollActiveTurn: Bool {
         guard
             let state = selectedState,
@@ -2314,6 +2353,7 @@ final class LobbyDriverViewModel: ObservableObject {
             }
         }
         selectedState = state
+        savedCatchUp = localActorIdentifier(for: state).flatMap { gameLedgerStore.catchUp(for: state, viewer: $0) }
         activeSource = source
         gameLedgerStore.markActiveGame(state.gameId)
         refreshRecoveredGames()

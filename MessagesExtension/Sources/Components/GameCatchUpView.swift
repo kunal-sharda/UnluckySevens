@@ -1,116 +1,71 @@
-#if DEBUG
 import SwiftUI
 import SceneKit
 import ULS_CoreGame
 
-struct CatchUpRound {
-    struct Turn {
-        let name: String
-        let tint: GamePlayerTint
-        let color: Color
-        let dice: DiceRollV1
-        let gains: [ResourceV1]
-        let piece: GameTabletopPiecePropView.Kind
-        let action: String
-        let rolledBoard: GameBoardRenderModel?
-        let builtBoard: GameBoardRenderModel?
-
-        init(_ before: CoreGameStateV1, _ rolled: CoreGameStateV1, _ built: CoreGameStateV1,
-             _ piece: GameTabletopPiecePropView.Kind, _ action: String) {
-            let actor = before.currentPlayer
-            name = PlayerPseudonymResolver.tableName(for: actor, in: before)
-            tint = GameScreenModelBuilder.playerTint(for: actor, roster: before.roster)
-            color = Color(uiColor: GameBoardPalette.playerColor(owner: actor, playerOrder: before.roster))
-            self.piece = piece
-            self.action = action
-            dice = rolled.turnState!.lastRoll!
-            rolledBoard = GameBoardRenderModelBuilder.build(state: rolled)
-            builtBoard = GameBoardRenderModelBuilder.build(state: built)
-            let viewer = UXTestFixtures.host
-            func local(_ state: CoreGameStateV1) -> ResourceHandV1 {
-                state.visibleResourceHands(for: viewer).first { $0.player == viewer }!.revealedHand!
-            }
-            let old = local(before), new = local(rolled)
-            gains = ResourceV1.allCases.filter { $0 != .desert }.flatMap { resource in
-                Array(repeating: resource, count: new.count(for: resource) - old.count(for: resource))
-            }
-        }
-    }
-
-    let turns: [Turn]
-    let final: CoreGameStateV1
-    var gains: [ResourceV1] { turns.flatMap(\.gains) }
-
-    init(first: CoreGameStateV1, maya: CoreGameStateV1, road: CoreGameStateV1,
-         second: CoreGameStateV1, theo: CoreGameStateV1, city: CoreGameStateV1, final: CoreGameStateV1) {
-        turns = [Turn(first, maya, road, .road, "built a road"),
-                 Turn(second, theo, city, .city, "built a city")]
-        self.final = final
-    }
-
-    func overlay(at step: Int) -> GameBoardOverlayModel {
+extension GameCatchUpHistory {
+    func overlay(at step: Int, board: GameBoardRenderModel) -> GameBoardOverlayModel {
         var overlay = GameBoardOverlayModel.empty
         overlay.replayActive = true
-        guard step >= 0 else { return overlay }
-        let turn = turns[step / 2]
-        guard let rolled = turn.rolledBoard, let built = turn.builtBoard else { return .empty }
-        if step.isMultiple(of: 2) {
-            overlay.replayHighlights = rolled.tiles
-                .filter { !$0.hasRobber && $0.number == turn.dice.d1 + turn.dice.d2 }
-                .map { .tile($0.tileID) }
-            // The reducer supplies the receipt. Geometry only locates the visible source.
-            let localNodes = rolled.structures.filter { $0.owner == UXTestFixtures.host }.map(\.nodeID)
-            let sources = rolled.tiles.filter { tile in
-                overlay.replayHighlights.contains(.tile(tile.tileID)) &&
-                    turn.gains.contains(tile.resource) &&
-                    rolled.topology.tiles[tile.tileID].nodes.contains { localNodes.contains($0) }
+        guard frames.indices.contains(step) else { return overlay }
+        let frame = frames[step]
+        if let dice = frame.dice {
+            overlay.replayHighlights = board.tiles
+                .filter { !$0.hasRobber && $0.number == dice.d1 + dice.d2 }.map { .tile($0.tileID) }
+            let localNodes = board.structures.filter { $0.owner == viewer }.map(\.nodeID)
+            let sources = board.tiles.filter { tile in
+                overlay.replayHighlights.contains(.tile(tile.tileID)) && frame.gains.contains(tile.resource)
+                    && board.topology.tiles[tile.tileID].nodes.contains { localNodes.contains($0) }
             }
-            overlay.replayRoll = CatchUpRoll(dice: turn.dice, cards: turn.gains,
+            overlay.replayRoll = CatchUpRoll(revision: frame.action.rev, dice: dice, cards: frame.gains,
                                             source: sources.count == 1 ? sources[0].tileID : nil)
         } else {
-            let roads = built.roads.filter { !rolled.roads.contains($0) }
-            let buildings = built.structures.filter { !rolled.structures.contains($0) }
-            overlay.replayHighlights = roads.map { .edge($0.edgeID) } + buildings.map { .node($0.nodeID) }
+            overlay.replayHighlights = frame.addedEdges.map { .edge($0) } + frame.addedNodes.map { .node($0) }
         }
         return overlay
     }
-
-    func board(at step: Int) -> GameBoardRenderModel? {
-        let turn = turns[step / 2]
-        return step.isMultiple(of: 2) ? turn.rolledBoard : turn.builtBoard
-    }
 }
 
-struct GameCatchUpPreview: View {
-    let mode: String
+struct GameCatchUpView: View {
+    let round: GameCatchUpHistory
+    let board: GameBoardRenderModel
+    let holdForSkip: Bool
     let motion: GameMotionPolicy
-    let viewportSize: CGSize
+    let expanded: Bool
+    let requestExpansion: () -> Void
     @Binding var step: Int
     @Binding var dismissed: Bool
     @State private var rolling = false
-    private let round = UXTestFixtures.catchUp
     private let gold = GamePhysicalTurnPalette.selectedKeyline
     private let paper = GamePhysicalTurnPalette.primaryText
-    private var full: Bool { mode == "catch-up-summary" }
-    private var missing: Bool { mode == "catch-up-missing" }
-    private var plays: Bool {
-        !full && !missing && motion.animatesSpatialMotion && step < round.turns.count * 2
-    }
+    private var canPlay: Bool { !round.missing && !round.frames.isEmpty && motion.animatesSpatialMotion }
 
     var body: some View {
         Group {
             if dismissed {
-                Button { dismissed = false } label: {
-                    Label(full ? "Last turn" : "Your gains", systemImage: "rectangle.stack.fill")
-                        .font(.subheadline.bold()).padding(.horizontal, 18).frame(height: 44)
-
+                HStack(spacing: 10) {
+                    if canPlay {
+                        Button {
+                            if !expanded { requestExpansion() }
+                            step = -1
+                            dismissed = false
+                        } label: {
+                            Label("Replay", systemImage: "arrow.counterclockwise").frame(height: 44)
+                        }
+                        .accessibilityIdentifier("catch.replay")
+                    }
+                    Button {
+                        step = round.frames.count
+                        dismissed = false
+                    } label: {
+                        Label("Your gains", systemImage: "rectangle.stack.fill").frame(height: 44)
+                    }
+                    .accessibilityIdentifier("catch.lookup")
                 }
+                .font(.subheadline.bold())
                 .buttonStyle(GameTabletopActionButtonStyle(emphasis: .secondary, solidBackground: true))
-                .frame(width: 164)
-                .accessibilityIdentifier("catch.lookup")
-                .padding(.top, 16)
+                .frame(maxWidth: 320).padding(.horizontal, 12).padding(.top, 16)
                 .frame(maxHeight: .infinity, alignment: .top)
-            } else if plays {
+            } else if canPlay && step < round.frames.count {
                 replay.dynamicTypeSize(...(.large))
             } else {
                 summary
@@ -121,29 +76,21 @@ struct GameCatchUpPreview: View {
     }
 
     private func finish() {
-        step = round.turns.count * 2
+        step = round.frames.count
         dismissed = true
     }
 
-    private func dice(_ turn: CatchUpRound.Turn) -> some View {
-        HStack(spacing: 4) {
-            GamePhysicalDieView(value: turn.dice.d1, size: 35).rotationEffect(.degrees(-9))
-            GamePhysicalDieView(value: turn.dice.d2, size: 35).rotationEffect(.degrees(7))
-        }
-    }
-
-    private func piece(_ turn: CatchUpRound.Turn) -> some View {
-        GameTabletopPiecePropView(kind: turn.piece, color: turn.color, isSelected: false)
-            .frame(width: 76, height: 52)
-    }
-
     private var replay: some View {
-        let turn = round.turns[max(0, step) / 2]
-        let caption = rolling ? "rolling…" : (step.isMultiple(of: 2) ? "rolled \(turn.dice.d1 + turn.dice.d2)" : turn.action)
+        let frame = round.frames[max(0, step)]
+        let actor = frame.action.actor
+        let name = board.publicNames[actor] ?? "Player"
+        let tint = GameScreenModelBuilder.playerTint(for: actor, roster: board.playerOrder)
+        let caption = rolling ? "rolling…" : (frame.dice.map { "rolled \($0.d1 + $0.d2)" }
+            ?? GameScreenModelBuilder.actionLabel(frame.action.action))
         return VStack(spacing: 4) {
             HStack(spacing: 10) {
-                GamePlayerAvatarView(turn.name, tint: turn.tint, size: 34)
-                Text(turn.name).font(.title3.bold())
+                GamePlayerAvatarView(name, tint: tint, size: 34)
+                Text(name).font(.title3.bold()).lineLimit(1)
                 Text(caption)
                     .font(.subheadline).lineLimit(1).minimumScaleFactor(0.85)
                     .opacity(step < 0 ? 0 : 1)
@@ -155,7 +102,7 @@ struct GameCatchUpPreview: View {
                 .accessibilityIdentifier("catch.skip")
             }
             HStack(spacing: 6) {
-                ForEach(0..<(round.turns.count * 2), id: \.self) { index in
+                ForEach(round.frames.indices, id: \.self) { index in
                     Capsule().fill(index <= step ? gold : paper.opacity(0.25)).frame(height: 3)
                 }
             }
@@ -164,25 +111,26 @@ struct GameCatchUpPreview: View {
         .padding(.horizontal, 24).padding(.bottom, 14)
         .background(GameTheme.felt)
         .frame(maxHeight: .infinity, alignment: .bottom)
-        .task(id: viewportSize) {
+        .task(id: expanded) {
             // The first event must remain readable after the host finishes expanding.
             guard !dismissed else { return }
-            step = -1
-            guard viewportSize.height > 600 else { return }
+            guard step == -1 else { finish(); return }
             do {
+                // Messages can stay compact indefinitely. Skip remains live while waiting.
+                guard expanded else { return }
                 try await Task.sleep(for: .milliseconds(500))
                 let clock = ContinuousClock()
                 var deadline = clock.now
-                for index in 0..<(round.turns.count * 2) {
+                for index in round.frames.indices {
                     guard !dismissed, !Task.isCancelled else { return }
-                    rolling = index.isMultiple(of: 2)
+                    rolling = round.frames[index].dice != nil
                     step = index
-                    if mode == "catch-up-skip" && step == 1 { return }
+                    if holdForSkip && step == 1 { return }
                     if rolling {
                         deadline += .seconds(CatchUpTiming.throwTime)
                         try await clock.sleep(until: deadline)
                         rolling = false
-                        deadline += .seconds(round.turns[index / 2].gains.isEmpty ? 0.48 : CatchUpTiming.pickup)
+                        deadline += .seconds(round.frames[index].gains.isEmpty ? 0.48 : CatchUpTiming.pickup)
                     } else {
                         deadline += .seconds(1.05)
                     }
@@ -207,53 +155,38 @@ struct GameCatchUpPreview: View {
     }
 
     private var summary: some View {
-        let turn = round.turns.last!
+        let types = ResourceV1.allCases.filter { round.gains.contains($0) }
         return ZStack {
             GamePhysicalTurnPalette.focusVeil.ignoresSafeArea()
-            VStack(spacing: 24) {
-                if full {
-                    HStack(spacing: 10) {
-                        GamePlayerAvatarView(turn.name, tint: turn.tint, size: 38)
-                        Text("\(turn.name)’s turn").font(.title.bold())
-                    }
-                    HStack(spacing: 20) {
-                        VStack(spacing: 8) {
-                            dice(turn).frame(height: 54)
-                            Text("Rolled \(turn.dice.d1 + turn.dice.d2)")
-                        }
-                        VStack(spacing: 8) {
-                            piece(turn).frame(height: 54)
-                            Text("Built a city")
-                        }
-                    }
-                    .font(.headline)
-                    .accessibilityIdentifier("catch.history")
-                    Capsule().fill(gold).frame(width: 52, height: 3)
-                }
-                VStack(spacing: 5) {
-                    Text(missing ? "History unavailable" : "You collected")
-                        .font(full ? .title2.bold() : .largeTitle.bold())
-                    if !missing {
-                        Text("Since your last turn").font(.subheadline).foregroundStyle(paper.opacity(0.8))
-                    }
-                }
-                if missing {
-                    Text("Part of this round is missing. We can’t confirm what you collected.")
-                        .multilineTextAlignment(.center).font(.body)
-                        .accessibilityIdentifier("catch.missing")
-                } else {
-                    HStack(spacing: 26) {
-                        ForEach(ResourceV1.allCases.filter { round.gains.contains($0) }, id: \.self) { resource in
-                            let cards = round.gains.filter { $0 == resource }
+            VStack(spacing: 16) {
+                ScrollView {
+                    VStack(spacing: 20) {
+                        Text(round.missing ? "History unavailable" : "Your gains")
+                            .font(.title.bold())
+                        if round.missing {
+                            Text("Part of this round is missing. We can’t confirm what you collected.")
+                                .accessibilityIdentifier("catch.missing")
+                        } else {
                             VStack(spacing: 14) {
-                                fan(cards, width: full ? 65 : 78)
-                                Text("\(cards.count) \(resource.rawValue.capitalized)").font(.headline)
+                                Text("Since your last turn").font(.subheadline)
+                                if types.isEmpty { Text("No resources").font(.title2.bold()) }
+                                LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: min(3, max(1, types.count))), spacing: 18) {
+                                    ForEach(types, id: \.self) { resource in
+                                        let cards = round.gains.filter { $0 == resource }
+                                        VStack(spacing: 12) {
+                                            fan(Array(cards.prefix(3)), width: types.count > 2 ? 44 : 68)
+                                            Text("\(cards.count) \(resource.rawValue.capitalized)").font(.headline)
+                                        }
+                                    }
+                                }
+                                if !round.notes.isEmpty { Text(round.notes) }
                             }
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(round.summary)
+                            .accessibilityIdentifier("catch.gains")
                         }
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("catch.gains")
-                }
+                    }.frame(maxWidth: .infinity).padding(.vertical, 10)
+                }.scrollBounceBehavior(.basedOnSize).frame(maxHeight: types.count > 3 ? 400 : 284)
                 Button(action: finish) {
                     Label("Back to the table", systemImage: "chevron.down").font(.headline)
                 }
@@ -261,13 +194,14 @@ struct GameCatchUpPreview: View {
                 .frame(width: 216)
                 .accessibilityIdentifier("catch.close")
             }
-            .frame(maxWidth: 332)
+            .frame(maxWidth: 332).multilineTextAlignment(.center)
             .padding(.horizontal, 16)
         }
     }
 }
 
 struct CatchUpRoll: Equatable {
+    let revision: Int
     let dice: DiceRollV1
     let cards: [ResourceV1]
     let source: TileID?
@@ -288,14 +222,14 @@ struct CatchUpRollView: View {
     var body: some View {
         ZStack {
             // Keep one renderer mounted between turns, including the initial host expansion.
-            CatchUpDice(roll: roll?.dice)
-                .frame(width: 244, height: 244)
+            CatchUpDice(roll: roll?.dice, revision: roll?.revision)
+                .frame(width: 196, height: 196)
                 .shadow(color: .black.opacity(0.4), radius: 4, y: 5)
-                .position(x: viewport.width * 0.56, y: viewport.height * 0.49)
+                .position(x: viewport.width * 0.5, y: viewport.height - 63)
             if let roll, let source = roll.source,
                let origin = GameBoardCameraController.projectedLocation(for: .tile(source), state: camera,
                     renderModel: board, viewportSize: viewport, boardReferenceSize: reference) {
-                CatchUpCards(cards: roll.cards, origin: origin, viewport: viewport)
+                CatchUpCards(cards: roll.cards, origin: origin, viewport: viewport).id(roll.revision)
             }
         }
         .frame(width: viewport.width, height: viewport.height)
@@ -304,10 +238,11 @@ struct CatchUpRollView: View {
 
 private struct CatchUpDice: UIViewRepresentable {
     let roll: DiceRollV1?
+    let revision: Int?
 
     final class Coordinator {
         let dice = GameDiceBowlSceneController()
-        var lastRoll: DiceRollV1?
+        var lastRoll: Int?
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -319,8 +254,8 @@ private struct CatchUpDice: UIViewRepresentable {
     }
 
     func updateUIView(_ view: SCNView, context: Context) {
-        guard roll != context.coordinator.lastRoll else { return }
-        context.coordinator.lastRoll = roll
+        guard revision != context.coordinator.lastRoll else { return }
+        context.coordinator.lastRoll = revision
         view.layer.removeAllAnimations()
         context.coordinator.dice.replay(roll.map { GameDiceRollResult(first: $0.d1, second: $0.d2) },
                                         duration: CatchUpTiming.throwTime)
@@ -398,4 +333,3 @@ private struct CatchUpCards: UIViewRepresentable {
 
     func updateUIView(_ view: UIView, context: Context) {}
 }
-#endif

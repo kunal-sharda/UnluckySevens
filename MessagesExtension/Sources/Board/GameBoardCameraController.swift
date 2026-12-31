@@ -133,7 +133,6 @@ enum GameBoardCameraController {
         }?.target
     }
 
-#if DEBUG
     static func projectedLocation(
         for target: GameBoardTarget,
         state: GameBoardCameraState,
@@ -165,7 +164,6 @@ enum GameBoardCameraController {
                 + state.offset.height
         )
     }
-#endif
 
     private static func inverseTransformedPoint(
         _ point: CGPoint,

@@ -8,12 +8,10 @@ struct GameBoardOverlayModel: Equatable {
     let selectedTarget: GameBoardTarget?
     var pendingEdgeIDs: [EdgeID] = []
 
-    #if DEBUG
     // Read-only replay emphasis, never a selectable target.
     var replayActive = false
     var replayRoll: CatchUpRoll?
     var replayHighlights: [GameBoardTarget] = []
-    #endif
 
     var differentiatesTargets = false
 

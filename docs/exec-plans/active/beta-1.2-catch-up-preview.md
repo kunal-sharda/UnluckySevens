@@ -18,20 +18,20 @@ Canonical screenshot runner with generation, iPhone Messages journeys for A, uni
 <!-- verification-contract:start -->
 | ID | Class | Source | Acceptance | Verification | Evidence | Status | Rationale |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| RECAP-001 | mechanical | #18 and #59 | Local roll receipts only, no rules or protocol changes | Source and fixture inspection | report:catch-up-fixture-source | pass | Core roll snapshots and host-only revealedHand, both UX identities gated, no transport or engine diff |
+| RECAP-001 | mechanical | #18 and #59 | Local roll receipts only, no rules or protocol changes | Source and fixture inspection | report:catch-up-fixture-source | pass | Original fixture used host-only revealedHand. Live query verification below |
 | RECAP-002 | observable | owner | A and B, Skip, gains lookup and static fallbacks | Focused native journeys | report:catch-up-visual-journeys | pass | Six scoped journeys across attempts 2, 4 and 6 |
 | RECAP-003 | judgment | owner | Choose what remains available after replay | Visual approval | report:owner-approval | pass | Owner chose board replay and gains |
-| LIVE-001 | mechanical | #18 | Verified viewer production including suppression, zero and seven | Core tests and transcript inspection | pending | pending | Scoped proof |
-| LIVE-002 | mechanical | #59 | Bounded canonical history, deduplication, missing and expiry | History tests | pending | pending | Scoped proof |
-| LIVE-003 | observable | owner | Ocean dice, skip, replay, private lookup and motion policies | Messages catalog | pending | pending | Scoped proof |
+| LIVE-001 | mechanical | #18 | Verified viewer production including suppression, zero and seven | Core tests and transcript inspection | report:production-receipts | pass | Two methods in ProductionReceiptTests, public TranscriptBubbleCopy roll branch and private ledger |
+| LIVE-002 | mechanical | #59 | Bounded canonical history, deduplication, missing and expiry | History tests | report:ledger-recovery | pass | Three methods including upgrade in CatchUpHistoryTests |
+| LIVE-003 | observable | owner | Ocean dice, skip, replay, private lookup and motion policies | Messages catalog | report:live-catch-up | pass | Static journeys and zero in live59-1, corrected replay and skip in live59-4 |
 <!-- verification-contract:end -->
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
 | --- | --- | --- | --- |
-| constraint-auditor | yes | pending | pending |
-| product-ux | yes | pending | pending |
-| behavioral | yes | pending | pending |
-| architecture | yes | pending | pending |
+| constraint-auditor | yes | pass | report:constraint-audit |
+| product-ux | yes | pass | report:product-review |
+| behavioral | yes | pass | report:behavioral-review |
+| architecture | yes | pass | report:architecture-review |
 <!-- fresh-review:end -->
 
 ## Progress
@@ -90,3 +90,20 @@ Reduced attempt 1 stopped on lookup after the coordinate-based Close tap (4738 i
 Smooth attempt 2 reduced journey passed at verified Large with matching installed hash and live button dismissal. Each run matched its own install, with different builds across attempts. Task device restored to its prior text setting and shut down, Simulator confirmed closed. Active plan updated only. No change to production behavior, design, QA commands, decisions, Core, protocol or historical documentation. Await owner visual approval.
 
 Approved integration. ProductionReceiptTests passed both methods, including exact multi-structure output, suppression, no gain, seven, outsider, non-roll and a recovered path. No wire changes.
+
+Live attempt 1: installed/built hashes match at Large. Zero and uninterrupted replay passed. Inspected no-production slip and lookup. Native recording caught a partial throw during compact expansion before the expanded replay (the timing task used viewport height). The accepted once-only constraint requires using host expansion state, settling once and falling back to text on declined expansion. Attempt 2 repeats only the affected motion routes on the separate Beta12 Integration target. Scoped history tests passed both methods in /tmp/history59-1.xcresult, including real ledger persistence and an omitted-message path. Existing turn subtitle carries dice and total. Show this in the waiting header and retain the total in the local turn bar.
+
+Behavioral review identified a LIVE-001 upgrade defect. Schema 6 can have a trusted predecessor without catch-up data. Seed from that predecessor, retaining incomplete-round status as appropriate. Repeat CatchUpHistoryTests with this regression and refresh both source reviews.
+
+Motion attempt 2 zero passed. Replay failed at 4738. Runner, failed result, AX tree, still and clip show the gains slip before lookup, because a slow expansion took the compact fallback. Wait for the actual expanded host without a timer. Skip remains accessible throughout. Attempt 3 covers replay and held skip only.
+
+Motion attempt 3 failed at 4749 after replay finished. Inspected runner, result summary, hierarchy, still and video. The table shows Replay and Your gains throughout the end of the recording. The lookup coordinate tap did not open the sheet. Switch to the live hittable lookup button as with close and repeat only Replay and Skip. No product change. All three history tests passed in /tmp/unit59-2.xcresult.
+
+Fresh architecture and behavioral reviews passed after the upgrade correction. Both opened the history, Core queries, ledger and shell sources, tests, /tmp/unit59-2.log and /tmp/receipt1.log. Architecture checked local data ownership, authoritative attribution and unchanged protocol. Behavioral checked duplicate, stale, sibling, upgrade, viewer and expiry handling. Sibling replacement exercises the history boundary. Suspension uses dismissal and the persisted seen flag. Physical delivery and suspend/resume remain candidate checks.
+Live attempt 1 passed all six independent iPhone tests with original text size restored after the run. Retain the static routes and zero production. The corrected timing requires independent clean motion results. Reviewed the static gains recording and no-production attachment.
+
+Motion attempt 4 passed both journeys on matching hashes at verified Large. The native output/live59-4/catch-up.mp4 excerpt shows both ocean rolls, placements, Your Turn, Replay and lookup of two wood and two brick. Only the app controls playback. Skip fixture holds the first placement for reliable taps. A compact host can wait indefinitely for expansion with Skip still available. The failed diagnostic runs are excluded. Static evidence is in output/live59-1, including testCatchReduced and testCatchInstant with injected policy. No physical-device claim.
+
+Fresh product-ux and constraint-auditor reviews passed. Both inspected scoped changes since 653c970, the owner docs, receipt and history logs, run manifests, sampled native playback and UI assertions. Product review also inspected the missing and zero attachments and confirmed pre-roll Dev expiry in source. The auditor reconciled original approval with LIVE-001 through LIVE-003. Neither claims physical delivery. Both task simulators restored to their original text size, verified shut down and Simulator closed. Linked candidate checks are pending on #63. Updated architecture, UI flows and this plan. Existing design, QA, locked decisions and historical references remain current.
+
+Shared-tree completion gate passed the contract check, then stopped on four unrelated ignored iPad files under docs/design/workbench/ipad. Preserve the originals and run the same gate on a clean detached worktree of the scoped commit.

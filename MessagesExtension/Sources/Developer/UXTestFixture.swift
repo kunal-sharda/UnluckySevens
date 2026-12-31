@@ -126,7 +126,7 @@ enum UXTestFixtures {
         UXTestFixture(id: "preview-cost-build", title: "Preview Build costs", detail: "Visual checkpoint only", defaultActorID: host, state: turnAfterRoll.state),
         UXTestFixture(id: "preview-cost-dev", title: "Preview Dev purchase", detail: "Visual checkpoint only", defaultActorID: host, state: turnAfterRoll.state),
         UXTestFixture(id: "preview-cost-dev-unavailable", title: "Preview unavailable Dev", detail: "Visual checkpoint only", defaultActorID: host, state: turnAfterRoll.state),
-        UXTestFixture(id: "catch-up-summary", title: "Catch up summary", detail: "Local replay comparison", defaultActorID: host, state: catchUp.final),
+        UXTestFixture(id: "catch-up-summary", title: "Catch up summary", detail: "No production", defaultActorID: host, state: noProduction.final),
         UXTestFixture(id: "catch-up-replay", title: "Catch up replay", detail: "Local replay comparison", defaultActorID: host, state: catchUp.final),
         UXTestFixture(id: "catch-up-skip", title: "Catch up skip", detail: "Local skip comparison", defaultActorID: host, state: catchUp.final),
         UXTestFixture(id: "catch-up-missing", title: "Catch up missing", detail: "Local replay comparison", defaultActorID: host, state: catchUp.final),
@@ -321,7 +321,16 @@ enum UXTestFixtures {
 
     // Only adjacent before/after snapshots of a single Core roll supply a receipt.
     // The fixture never compares arbitrary messages or reads another player's cards.
-    static let catchUp: CatchUpRound = {
+    struct CatchFixture {
+        let states: [CoreGameStateV1]
+        let history: GameCatchUpHistory
+        var final: CoreGameStateV1 { states.last! }
+    }
+
+    static let catchUp = makeCatchUp(productive: true)
+    static let noProduction = makeCatchUp(productive: false)
+
+    private static func makeCatchUp(productive: Bool) -> CatchFixture {
         for seed in UInt64(1)...128 {
             var hands = defaultResources
             hands[ben] = ResourceHandV1(wheat: 2, ore: 3)
@@ -341,11 +350,17 @@ enum UXTestFixtures {
                   let city = try? apply(intent: .buildCity(nodeID: node), to: theo, actor: ben),
                   let final = try? apply(intent: .endTurn, to: city, actor: ben),
                   final.currentPlayer == host else { continue }
-            let round = CatchUpRound(first: first, maya: maya, road: road, second: second, theo: theo, city: city, final: final)
-            if Set(round.gains).count >= 2 { return round }
+            let states = [first, maya, road, second, theo, city, final]
+            var history = GameCatchUpHistory.advance(nil, from: nil, to: first, viewer: host)
+            for (before, after) in zip(states, states.dropFirst()) {
+                history = .advance(history, from: before, to: after, viewer: host)
+            }
+            if !history.missing && (productive ? Set(history.gains).count >= 2 : history.gains.isEmpty) {
+                return CatchFixture(states: states, history: history)
+            }
         }
-        preconditionFailure("Expected two productive turns for catch-up")
-    }()
+        preconditionFailure("Expected deterministic catch-up sequence")
+    }
 
     private static let roster = [host, alice, ben]
     private static let displayNames = [

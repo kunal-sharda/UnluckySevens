@@ -86,7 +86,6 @@ final class GameDiceBowlSceneController: NSObject {
         renderView?.isPlaying = false
     }
 
-    #if DEBUG
     // The replay uses the same rounded dice and contact poses on the board itself.
     private var isBoardReplay = false
 
@@ -121,7 +120,6 @@ final class GameDiceBowlSceneController: NSObject {
             self?.renderView?.rendersContinuously = false
         }
     }
-    #endif
 
     private func configureScene() {
         scene.background.contents = UIColor.clear
@@ -166,7 +164,6 @@ final class GameDiceBowlSceneController: NSObject {
         ambientNode.light = ambient
         scene.rootNode.addChildNode(ambientNode)
 
-        #if DEBUG
         if isBoardReplay {
             camera.orthographicScale = 3.65
             cameraNode.position = SCNVector3(0, 11, 4.2)
@@ -174,7 +171,6 @@ final class GameDiceBowlSceneController: NSObject {
             key.castsShadow = false
             return
         }
-        #endif
         scene.rootNode.addChildNode(makeBowl())
     }
 

@@ -274,16 +274,16 @@ Player Trade requirements:
 
 ### Required Flow
 
-- Game Information exposes public player names, scores, public card counts, awards, current-player state, and one short previous-turn recap when available. Tapping a player opens a shared read-only detail sheet with avatar/name, shown score, resource/held-Dev totals, Longest Road/Largest Army titles only when held (no progress counts or extra award text), public played Dev counts and a win rate from decided games saved on this device. Only the actual local owner sees total VP with shown/hidden breakdown. Closing returns to the roster; the wooden-tab comparison uses the same sheet and returns directly to the table. Selection resolves against the current roster and current local actor.
+- Game Information exposes public player names, scores, public card counts, awards, current-player state, and the viewer’s confirmed production when available. Tapping a player opens a shared read-only detail sheet with avatar/name, shown score, resource/held-Dev totals, Longest Road/Largest Army titles only when held (no progress counts or extra award text), public played Dev counts and a win rate from decided games saved on this device. Only the actual local owner sees total VP with shown/hidden breakdown. Closing returns to the roster; the wooden-tab comparison uses the same sheet and returns directly to the table. Selection resolves against the current roster and current local actor.
 - Game over preserves the final board, clearly identifies the winner, and shows a compact final score summary plus the last-turn recap when available.
 - Private hands and private Dev Card identities never enter these views.
 
 ### History Boundary
 
 - The product does not expose a full player-facing audit or dispute-history view.
-- Game Information keeps only the short previous-turn recap described above.
+- Game Information keeps **Your gains** for the round and the current roll result when available. Only the viewer’s verified production is shown. Zero resources, robber suppression, bank shortage and incomplete history have distinct feedback. Seven follows discard and robber play without a production receipt.
 - Canonical audit data may continue to support determinism, validation, and internal state interpretation without becoming a browsing surface.
-- A skippable animation that replays the immediately previous turn after a player opens a bubble on their turn is a deferred concept, not part of the current contract. If pursued, it requires a separate interaction, privacy, recovery, and animation specification.
+- At the next local turn, automatically replay confirmed public actions since the viewer ended their last turn once. Dice land near the lower shore. Skip immediately restores the live board. Replay is available until rolling or playing a pre-roll Dev. Later lookup shows personal gains only. Reduce Motion and Skip Animations go straight to the readable summary. Missing history disables playback and never implies zero production.
 
 The compact fresh-launch robber entrance replays on each fresh activation, subject to Skip Animations and Reduce Motion. A tap outside the Open Lobby control settles the entrance; Open Lobby immediately consumes the prepared token and opens the lobby even while motion is playing. It never consumes the first button tap solely to skip animation.
 

@@ -4729,20 +4729,34 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let lookup = messages.buttons["catch.lookup"].firstMatch
         let gains = messages.descendants(matching: .any)["catch.gains"].firstMatch
         let close = messages.buttons["catch.close"].firstMatch
-        if mode == "replay" || mode == "skip" {
+        let replay = messages.buttons["catch.replay"].firstMatch
+        if mode == "replay" || mode == "skip" || mode == "summary" {
             if mode == "skip" {
                 XCTAssertTrue(skip.waitForExistence(timeout: 5))
                 tapCurrentFrame(of: skip)
             }
             XCTAssertTrue(lookup.waitForExistence(timeout: 11))
             XCTAssertTrue(messages.buttons["uls.startTurn.roll"].firstMatch.exists)
-            tapCurrentFrame(of: lookup)
+            XCTAssertTrue(replay.exists)
+            if mode == "skip" {
+                tapCurrentFrame(of: replay)
+                XCTAssertTrue(skip.waitForExistence(timeout: 5))
+                tapCurrentFrame(of: skip)
+                XCTAssertTrue(lookup.waitForExistence(timeout: 5))
+            }
+            XCTAssertTrue(waitForHittable(lookup, timeout: 6))
+            lookup.tap()
         }
         XCTAssertTrue(close.waitForExistence(timeout: 4))
         XCTAssertFalse(skip.exists)
         XCTAssertEqual(gains.exists, mode != "missing")
-        XCTAssertEqual(messages.staticTexts["Theo’s turn"].exists, mode == "summary")
-        if mode == "summary" { attachScreenshot(named: "Previous turn") }
+        XCTAssertFalse(messages.staticTexts["Theo’s turn"].exists)
+        if mode == "summary" {
+            XCTAssertTrue(gains.label.contains("No resources"))
+            attachScreenshot(named: "No production")
+        } else if mode != "missing" {
+            XCTAssertTrue(gains.label.contains("2 wood") && gains.label.contains("2 brick"))
+        }
         if mode == "missing" {
             XCTAssertTrue(messages.staticTexts["catch.missing"].exists)
             attachScreenshot(named: "Unavailable history")
@@ -4754,6 +4768,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertFalse(skip.exists)
         XCTAssertTrue(messages.buttons["uls.startTurn.roll"].firstMatch.exists)
         XCTAssertEqual(gameplayActionEvidenceValue(), evidence)
+        XCTAssertEqual(replay.exists, ["replay", "skip", "summary"].contains(mode))
     }
 
     func testCatchSummary() { catchUp("summary") }

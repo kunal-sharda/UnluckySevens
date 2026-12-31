@@ -6,6 +6,7 @@ struct TranscriptGameLedgerEntry: Codable, Equatable {
 
     let schemaVersion: Int
     let gameId: String
+    var catchUp: GameCatchUpHistory?
     var latestStateData: Data?
     var localActor: String?
     var observedJoiners: [String]
@@ -219,6 +220,11 @@ struct TranscriptGameLedgerStore {
             }
         }
 
+        if state.phase == .turn, let viewer = updatedEntry.localActor, state.activePlayers.contains(viewer) {
+            updatedEntry.catchUp = .advance(updatedEntry.catchUp, from: existingState, to: state, viewer: viewer)
+        } else {
+            updatedEntry.catchUp = nil
+        }
         updatedEntry.latestStateData = data
         if let actor = updatedEntry.localActor, !state.roster.contains(actor) {
             updatedEntry.localActor = nil
@@ -226,6 +232,19 @@ struct TranscriptGameLedgerStore {
         updatedEntry.updatedAt = Date.now.timeIntervalSince1970
         save(updatedEntry)
         pruneFinishedGames()
+    }
+
+    func catchUp(for state: CoreGameStateV1, viewer: String) -> GameCatchUpHistory? {
+        guard let record = entry(for: state.gameId), record.localActor == viewer,
+              let history = record.catchUp, history.viewer == viewer, history.hash == state.stateHash else { return nil }
+        return history
+    }
+
+    func markCatchUpSeen(for state: CoreGameStateV1, viewer: String) {
+        guard var record = entry(for: state.gameId), record.localActor == viewer,
+              let history = record.catchUp, history.viewer == viewer, history.eligible(in: state), !history.seen else { return }
+        record.catchUp?.seen = true
+        save(record)
     }
 
     func recordJoin(actor: String, gameId: String) {

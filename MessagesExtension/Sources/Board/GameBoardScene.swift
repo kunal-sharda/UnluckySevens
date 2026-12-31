@@ -762,9 +762,7 @@ final class GameBoardScene: SKScene {
         showsOwnerMarks: Bool
     ) -> SKNode {
         let node = SKNode()
-        #if DEBUG
         node.name = "structure.\(structure.nodeID)"
-        #endif
         node.position = scenePoint(for: layout.nodePoint(for: structure.nodeID))
         node.zPosition = 60
 
@@ -800,7 +798,6 @@ final class GameBoardScene: SKScene {
         node.addChild(glyph)
     }
 
-    #if DEBUG
     private func landReplayPiece(_ piece: SKNode?, radius: CGFloat) {
         guard let piece else { return }
         let target = piece.position
@@ -813,7 +810,6 @@ final class GameBoardScene: SKScene {
         settle.timingMode = .easeIn
         piece.run(.sequence([drop, rebound, settle]))
     }
-    #endif
 
     private func makeOverlayNode(
         overlayModel: GameBoardOverlayModel,
@@ -822,7 +818,6 @@ final class GameBoardScene: SKScene {
     ) -> SKNode {
         let node = SKNode()
         node.zPosition = 90
-        #if DEBUG
         for highlight in overlayModel.replayHighlights {
             let point: CGPoint
             switch highlight {
@@ -855,7 +850,6 @@ final class GameBoardScene: SKScene {
             }
             node.addChild(ring)
         }
-        #endif
         let denseNodeHighlights = overlayModel.legalNodeIDs.count > 10
 
         if let anchorNodeID = overlayModel.anchorNodeID {
