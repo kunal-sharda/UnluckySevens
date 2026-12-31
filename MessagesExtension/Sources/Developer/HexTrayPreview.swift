@@ -12,10 +12,9 @@ struct HexTrayPreview: View {
     var body: some View {
         Canvas { ctx, size in
             ctx.scaleBy(x: size.width / 80, y: size.height / 70)
-            // Match merchant_ship_colored's ink, hull and sails.
+            // Match the merchant ship's ink and hull.
             let ink = Color(red: 36/255, green: 29/255, blue: 23/255)
             let wood = Color(red: 165/255, green: 102/255, blue: 50/255)
-            let cream = Color(red: 240/255, green: 232/255, blue: 216/255)
             func draw(_ path: Path, _ fill: Color, width: CGFloat = 2.7) {
                 ctx.fill(path, with: .color(fill))
                 ctx.stroke(path, with: .color(ink), style: StrokeStyle(lineWidth: width, lineJoin: .round))
@@ -28,27 +27,69 @@ struct HexTrayPreview: View {
             }
 
             // Low cut corners keep the wooden tray visible under the skyline.
-            piece([(5,51), (17,42), (62,42), (75,51), (63,63), (18,63)], wood)
-            piece([(33,48), (33,27), (46,16), (59,27), (59,36),
-                   (68,36), (68,51), (33,51)], cream)
-            piece([(12,51), (12,38), (24,28), (36,38), (36,51)], cream)
-            var mast = Path()
-            mast.move(to: CGPoint(x: 46, y: 16))
-            mast.addLine(to: CGPoint(x: 46, y: 4))
-            ctx.stroke(mast, with: .color(ink), lineWidth: 2.6)
-            var flag = Path()
-            flag.move(to: CGPoint(x: 46, y: 5))
-            flag.addCurve(to: CGPoint(x: 65, y: 7), control1: CGPoint(x: 54, y: 1), control2: CGPoint(x: 58, y: 10))
-            flag.addQuadCurve(to: CGPoint(x: 60, y: 13), control: CGPoint(x: 63, y: 11))
-            flag.addCurve(to: CGPoint(x: 46, y: 12), control1: CGPoint(x: 55, y: 14), control2: CGPoint(x: 52, y: 9))
-            flag.closeSubpath()
-            draw(flag, color, width: 2.2)
-            draw(Path(roundedRect: CGRect(x: 22, y: 50, width: 36, height: 7), cornerRadius: 2), color, width: 2.3)
+            piece([(5,49), (17,40), (62,40), (75,49), (63,61), (18,61)], wood)
+            piece([(33,49), (33,23), (46,11), (59,23), (59,33),
+                   (68,33), (68,49)], color)
+            piece([(12,49), (12,35), (24,25), (36,35), (36,49)], color)
+            draw(Path(roundedRect: CGRect(x: 22, y: 48, width: 36, height: 7), cornerRadius: 2), color, width: 2.5)
         }
         .frame(width: 41, height: 36)
-        .shadow(color: .black.opacity(0.20), radius: 1.5, y: 1)
+        .modifier(TrayIllustrationFinish())
         .frame(height: 40)
-        .accessibilityHidden(true)
+    }
+}
+
+private struct TrayIllustrationFinish: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .shadow(color: .black.opacity(0.20), radius: 1.5, x: 0, y: 1)
+            .accessibilityHidden(true)
+    }
+}
+
+struct BuildCostScrollPreview: View {
+    var body: some View {
+        Canvas { ctx, size in
+            ctx.scaleBy(x: size.width / 80, y: size.height / 70)
+            let ink = Color(red: 36/255, green: 29/255, blue: 23/255)
+            let paper = Color(red: 240/255, green: 232/255, blue: 216/255)
+            let wood = Color(red: 165/255, green: 102/255, blue: 50/255)
+            func outline(_ path: Path, _ fill: Color) {
+                ctx.fill(path, with: .color(fill))
+                ctx.stroke(path, with: .color(ink), style: StrokeStyle(lineWidth: 2.7, lineJoin: .round))
+            }
+
+            // Opposite curls keep the middle of the sheet clear for the price list.
+            outline(Path(roundedRect: CGRect(x: 10, y: 6, width: 30, height: 13), cornerRadius: 6), wood)
+            var sheet = Path()
+            sheet.move(to: CGPoint(x: 16, y: 6))
+            sheet.addLine(to: CGPoint(x: 55, y: 6))
+            sheet.addQuadCurve(to: CGPoint(x: 63, y: 14), control: CGPoint(x: 63, y: 6))
+            sheet.addLine(to: CGPoint(x: 61, y: 56))
+            sheet.addLine(to: CGPoint(x: 60, y: 64))
+            sheet.addLine(to: CGPoint(x: 19, y: 64))
+            sheet.addQuadCurve(to: CGPoint(x: 15, y: 57), control: CGPoint(x: 15, y: 64))
+            sheet.addLine(to: CGPoint(x: 19, y: 15))
+            sheet.addQuadCurve(to: CGPoint(x: 16, y: 6), control: CGPoint(x: 19, y: 8))
+            sheet.closeSubpath()
+            outline(sheet, paper)
+            var curl = Path()
+            curl.move(to: CGPoint(x: 19, y: 64))
+            curl.addQuadCurve(to: CGPoint(x: 26, y: 53), control: CGPoint(x: 27, y: 64))
+            curl.addLine(to: CGPoint(x: 69, y: 53))
+            curl.addQuadCurve(to: CGPoint(x: 61, y: 64), control: CGPoint(x: 70, y: 64))
+            curl.closeSubpath()
+            outline(curl, wood)
+            for row in 0..<3 {
+                let y = CGFloat(18 + row * 12)
+                let x = CGFloat(27 - row)
+                ctx.fill(Path(ellipseIn: CGRect(x: x-3, y: y-3, width: 6, height: 6)), with: .color(ink))
+                ctx.fill(Path(roundedRect: CGRect(x: x+7, y: y-1.8, width: row == 2 ? 15 : 21, height: 3.6),
+                              cornerRadius: 1.8), with: .color(ink))
+            }
+        }
+        .frame(width: 41, height: 36)
+        .modifier(TrayIllustrationFinish())
     }
 }
 

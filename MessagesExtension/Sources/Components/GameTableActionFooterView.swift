@@ -66,11 +66,24 @@ struct GameTableActionFooterView: View {
             .frame(width: 50, height: 40)
     }
 
+    @ViewBuilder private var costsIcon: some View {
+        #if DEBUG
+        if previewsHexTray { BuildCostScrollPreview() }
+        else { standardCostsIcon }
+        #else
+        standardCostsIcon
+        #endif
+    }
+
+    private var standardCostsIcon: some View {
+        Image(systemName: "list.bullet.rectangle.portrait")
+            .font(.system(size: 25, weight: .regular))
+    }
+
     private var costsButton: some View {
         Button(action: onCosts) {
             VStack(spacing: 3) {
-                Image(systemName: "list.bullet.rectangle.portrait")
-                    .font(.system(size: 25, weight: .regular))
+                costsIcon
                     .frame(height: 36)
                     .background {
                         GeometryReader { icon in
