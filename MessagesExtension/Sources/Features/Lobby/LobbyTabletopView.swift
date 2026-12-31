@@ -183,12 +183,11 @@ struct LobbyTabletopView: View {
                     .frame(maxWidth: max(76, side - 56))
                     .position(x: center.x, y: bottom + 6)
             }
-            .overlayPreferenceValue(LobbyNameBounds.self) { anchors in
+            .overlayPreferenceValue(LobbyTopNameBounds.self) { anchor in
                 GeometryReader { proxy in
                     let board = CGRect(x: center.x - side / 2, y: center.y - side / 2, width: side, height: side)
-                    let tags = anchors.mapValues { proxy[$0] }
                     LobbyHoppingRobber(
-                        route: LobbyRobberRoute(board: board, tags: tags),
+                        route: LobbyRobberRoute(board: board, topName: anchor.map { proxy[$0] }),
                         pausesMotion: ornamentsPaused
                     )
                     .opacity(hidesRobber ? 0 : 1)
@@ -226,7 +225,7 @@ struct LobbyTabletopView: View {
         if guests.indices.contains(index) {
             let guest = guests[index]
             nameplate(guest.displayName)
-                .anchorPreference(key: LobbyNameBounds.self, value: .bounds) { [index: $0] }
+                .anchorPreference(key: LobbyTopNameBounds.self, value: .bounds) { index == 0 ? $0 : nil }
                 .accessibilityIdentifier("uls.lobby.seat.\(index)")
                 .accessibilityLabel("\(guest.displayName), \(guest.detailText)")
         } else {
@@ -258,16 +257,11 @@ struct LobbyTabletopView: View {
                 .background(seatFace, in: RoundedRectangle(cornerRadius: 8))
                 .contentShape(Rectangle())
             }
-            .anchorPreference(key: LobbyNameBounds.self, value: .bounds) { anchor in
-                let hasDraft = !displayNameDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                return localParticipant != nil || hasDraft ? [3: anchor] : [:]
-            }
             .accessibilityLabel("\(localName), your name")
             .accessibilityHint("Edit your display name")
             .accessibilityIdentifier("uls.lobby.editName")
         } else if let localParticipant {
             nameplate(localParticipant.displayName)
-                .anchorPreference(key: LobbyNameBounds.self, value: .bounds) { [3: $0] }
         } else {
             guestSeat(at: 3)
         }

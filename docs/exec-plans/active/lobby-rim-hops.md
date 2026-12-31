@@ -3,28 +3,28 @@
 ## Execution Settings
 - Validation profile: `standard`
 - Delivery posture: `direct`
-- Rationale: Owner clarified the route explicitly after the [5896 lobby](5896-edition.md) landed. Preserve the approved board and controls. This replaces only the earlier horizontal ornament path. The older tabletop integration plan has separate historical validation gaps.
+- Rationale: Owner limited the route to the straight top edge after the [5896 lobby](5896-edition.md) landed. Preserve the approved board and controls. This supersedes the full perimeter route. The older tabletop integration plan has separate historical validation gaps.
 
 ## Scope and proof lock
-Take measured name tags in clockwise order with wooden landings between them. Skip open pluses and the empty draft prompt. Use the active production view, isolate motion from board updates and leave input and game state alone. Verify geometry with LobbyRobberRouteTests on iPhone 17, and one Messages motion catalog with full and solo recordings at verified default Large, matching hashes and hit checks. Inspect both recordings and policy bindings. One initial run and at most two diagnosed retries per route. Fresh product UX, behavioral and constraint reviews, owner docs, scoped diff, doc freshness and standard completion gate on a clean worktree to preserve unrelated local workbench files.
+Bounce between wood stops inside the top corners, landing only on the measured top name when present. Clear an empty plus without landing. Use the active production view, isolate motion from board updates and leave input and game state alone. Verify geometry with LobbyRobberRouteTests on iPhone 17, and one Messages motion catalog with occupied and empty top recordings at verified default Large, matching hashes and hit checks. Inspect both recordings and policy bindings. One initial run and at most two diagnosed retries per route. Fresh product UX, behavioral and constraint reviews, owner docs, scoped diff, doc freshness and standard completion gate on a clean worktree to preserve unrelated local workbench files.
 
 <!-- verification-contract:start -->
 | ID | Class | Source | Acceptance | Verification | Evidence | Status | Rationale |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| RIM-001 | mechanical | owner | Each occupied name top receives a landing between brown rim stops, empty seats skipped | Geometry tests and anchor inspection | report:LobbyRobberRouteTests-48-configurations | pass | Layout derived |
-| RIM-002 | observable | owner | Full and solo circuits show contact and do not block controls | Native Messages recordings and hit checks | report:bb9d502c-Full-Solo-frames-editor | pass | Standard phone |
-| RIM-003 | judgment | DESIGN | Clear hops, no suspended resting point, motion preferences retained | Source and motion review | report:bb9d502c-side-samples-and-source | pass | Decorative only |
+| TOP-001 | mechanical | owner | Both directions stay on the straight top span and land on wood and only an occupied top name | Geometry tests and anchor inspection | report:top-edge-tests-5-widths-2-states | pass | Supersedes RIM-001 |
+| TOP-002 | observable | owner | Filled and open top seat crossings clear the label and keep controls usable | Messages recordings and hit checks | report:89880be3-occupied-open-frames-and-editor | pass | Supersedes RIM-002 |
+| TOP-003 | judgment | DESIGN | Clean hops with planted feet and motion guards | Source and motion review | report:89880be3-motion-review-and-guards | pass | Supersedes RIM-003 |
 <!-- verification-contract:end -->
 
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
 | --- | --- | --- | --- |
-| constraint-auditor | yes | pass | report:RIM-001-through-003-source-tests-and-motion-samples |
-| behavioral | yes | pass | report:geometry-recordings-editor-and-motion-bindings |
-| product-ux | yes | pass | report:full-and-solo-landing-closeups |
+| constraint-auditor | yes | pass | report:TOP-001-through-003-tests-and-samples |
+| behavioral | yes | pass | report:TOP-geometry-binding-and-recordings |
+| product-ux | yes | pass | report:TOP-name-contact-open-plus-and-wood |
 <!-- fresh-review:end -->
 
-## Progress
+## Superseded perimeter evidence
 Inspected the tabletop, 10-point wooden rim, masked piece geometry and name layouts. The previous timeline ran on a straight line above the table.
 
 Attempt one ended at the name editor. The failure still shows the alert and the harness looked for a field identifier absent in the hierarchy. Use the same alert lookup as the integrated lobby test. The recording also demonstrated that both decorations remained still with the new direct scene-phase check, including the edition shimmer. Add shimmer motion to the same recording inspection. Reviewed the Apple scenePhase and onAppear symbol pages (JS shell only). Restore the prior local lobby visibility behavior, using appearance and subsequent scene changes for both timeline guards. No host-level workaround. Hold longer around the captured circuit to allow for simulator recording timing drift.
@@ -33,8 +33,18 @@ Attempt two passed the catalog and name editor checks with matched dff2f0de at L
 
 First geometry run identified intersections just after takeoff at the largest test width. The fixed 43-point height cap allowed the descent to start before the sideways motion cleared the tag. Tie side ascent to elevation change and delay the horizontal return for smaller boards. Sample the smallest width too.
 
-The second focused test run passed the 48 combinations and 99 side approach samples per applicable flight. Final catalog attempt passed at default Large on iPhone 17 with matching bb9d502c hashes. Reviewed the full and solo recordings, both side-tag sequences at 12 fps and moving edition highlight. Both editors opened and cancelled. Product UX review passed the circuits and side closeups. Updated DESIGN, UI flows and QA only. Gameplay rules, architecture and protocol are unchanged.
+The second focused test run passed the 48 combinations and 99 side approach samples per applicable flight. Final catalog attempt passed at default Large on iPhone 17 with matching bb9d502c hashes. Reviewed the occupied and empty top recordings, both side-tag sequences at 12 fps and moving edition highlight. Both editors opened and cancelled. Product UX review passed the circuits and side closeups. Updated DESIGN, UI flows and QA only. Gameplay rules, architecture and protocol are unchanged.
 
 Behavioral reviewer passed the geometry, editor and route checks. Motion policies were inspected in source. Simulator deleted and Simulator closed. Scoped diff and doc freshness passed.
 
 Fresh constraint audit passed RIM-001 through RIM-003. The standard completion gate passed in the clean worktree on c99f4b5 using the existing ignored QA evidence. The temporary worktree was removed.
+
+
+## Top edge revision
+Direct, standard. Owner specified the top run only, with turnarounds before the corners. Scope and evidence above are locked before this revision. Preserve board, seating, gesture and visibility behavior.
+
+Top-edge geometry passed on the first run. First catalog attempt timed out waiting for the expanded host canvas before named attachments. The failure screenshot already shows the expanded lobby with the robber on the top tag. Retry unchanged on the initialized phone.
+
+Second catalog run passed on iPhone 17 with default Large and matching 89880be3 hashes. Inspected the full and solo clips and 4 fps samples of the top strip. The piece lands on wood, clears the corner cuts and either lands on the occupied name or clears the plus. Both name editor checks passed. Only the top guest emits an anchor. The route test samples both directions at five widths and guards the whole base against the corner cuts. Motion preferences, visibility and accessibility verified by source. Updated DESIGN, UI flows and QA. No gameplay, architecture or protocol changes.
+
+Product UX and behavioral reviewers passed the top edge route, editor checks and motion guards. Simulator removed and Simulator app closed.

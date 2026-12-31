@@ -1423,11 +1423,11 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         assertLaunchFixtureLoaded(title: "Sparkle lobby")
         prepareExpandedScreenshot()
         hideUXLabChromeWithoutChangingFixture()
-        func recordCircuit(_ name: String) {
+        func recordTopHops(_ name: String) {
             let editor = messages.buttons["uls.lobby.editName"].firstMatch
             XCTAssertTrue(editor.waitForExistence(timeout: 5))
             XCTAssertTrue(editor.isHittable)
-            Thread.sleep(forTimeInterval: 19)
+            Thread.sleep(forTimeInterval: 12)
             attachScreenshot(named: "Rim - \(name)")
             XCTAssertTrue(editor.isHittable)
             editor.tap()
@@ -1435,11 +1435,11 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             messages.alerts.buttons["Cancel"].firstMatch.tap()
             XCTAssertTrue(messages.alerts.firstMatch.waitForNonExistence(timeout: 5))
         }
-        recordCircuit("Full")
+        recordTopHops("Full")
         restoreUXLabChrome()
         activateUXLabNestedQuickState(title: "Solo 5896", identifier: "uls.uxLab.cleanShot.solo5896")
         XCTAssertTrue(messages.staticTexts["uls.lobby.waitingStatus"].firstMatch.waitForExistence(timeout: 6))
-        recordCircuit("Solo")
+        recordTopHops("Solo")
     }
 
     func testLobbySparklePreview() throws {
