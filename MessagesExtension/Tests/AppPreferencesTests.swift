@@ -21,6 +21,25 @@ final class AppPreferencesTests: XCTestCase {
         super.tearDown()
     }
 
+    func testProductionLessonSharesManualReadAndSurvivesReopening() throws {
+        let prefs = AppPreferences(userDefaults: userDefaults)
+        let manual = try XCTUnwrap(GameHelpTopic.production.lesson)
+        XCTAssertEqual(manual, .production)
+        XCTAssertTrue(prefs.claimCue(GameHelpTopic.production.cueID))
+        XCTAssertTrue(prefs.hasUnreadLesson(.production))
+        prefs.tutorialPopupsEnabled = false
+        XCTAssertFalse(prefs.claimLesson(.production))
+        prefs.tutorialPopupsEnabled = true
+        XCTAssertTrue(prefs.hasUnreadLesson(.production))
+        prefs.markRead(manual)
+        XCTAssertFalse(AppPreferences(userDefaults: userDefaults).claimLesson(.production))
+        prefs.setTip(.production, enabled: false)
+        XCTAssertFalse(prefs.claimLesson(.production))
+        prefs.setTip(.production, enabled: true)
+        XCTAssertTrue(prefs.claimLesson(.production))
+        XCTAssertFalse(AppPreferences(userDefaults: userDefaults).hasUnreadLesson(manual))
+    }
+
     func testColorBlindModeIsOffByDefaultAndPersistsBothChoices() {
         let prefs = AppPreferences(userDefaults: userDefaults)
         XCTAssertFalse(prefs.colorBlindMode)

@@ -28,6 +28,8 @@ extension GameCatchUpHistory {
 struct GameCatchUpView: View {
     let round: GameCatchUpHistory
     let board: GameBoardRenderModel
+    let preferences: AppPreferences
+    let playerColor: Color
     let holdForSkip: Bool
     let motion: GameMotionPolicy
     let expanded: Bool
@@ -35,6 +37,12 @@ struct GameCatchUpView: View {
     @Binding var step: Int
     @Binding var dismissed: Bool
     @State private var rolling = false
+    @State private var manual = false
+    @State private var teaching = false
+    private var offersLesson: Bool {
+        !manual && round.hasOtherPlayerProduction && preferences.hasUnreadLesson(.production)
+    }
+
     private let gold = GamePhysicalTurnPalette.selectedKeyline
     private let paper = GamePhysicalTurnPalette.primaryText
     private var canPlay: Bool { !round.missing && !round.frames.isEmpty && motion.animatesSpatialMotion }
@@ -46,6 +54,8 @@ struct GameCatchUpView: View {
                     if canPlay {
                         Button {
                             if !expanded { requestExpansion() }
+                            manual = true
+                            teaching = false
                             step = -1
                             dismissed = false
                         } label: {
@@ -54,6 +64,8 @@ struct GameCatchUpView: View {
                         .accessibilityIdentifier("catch.replay")
                     }
                     Button {
+                        manual = true
+                        teaching = false
                         step = round.frames.count
                         dismissed = false
                     } label: {
@@ -77,6 +89,7 @@ struct GameCatchUpView: View {
 
     private func finish() {
         step = round.frames.count
+        teaching = false
         dismissed = true
     }
 
@@ -136,7 +149,12 @@ struct GameCatchUpView: View {
                     }
                     try await clock.sleep(until: deadline)
                 }
-                if !Task.isCancelled { finish() }
+                guard !Task.isCancelled, !dismissed else { return }
+                if offersLesson {
+                    step = round.frames.count
+                } else {
+                    finish()
+                }
             } catch { return }
         }
     }
@@ -184,14 +202,26 @@ struct GameCatchUpView: View {
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel(round.summary)
                             .accessibilityIdentifier("catch.gains")
+                            if teaching {
+                                Divider().overlay(paper.opacity(0.4))
+                                Text(GameHelpTopic.production.title).font(.title2.bold())
+                                    .accessibilityAddTraits(.isHeader)
+                                    .accessibilityIdentifier("catch.lesson")
+                                ProductionExample(playerColor: playerColor)
+                                Text(GameHelpTopic.production.text)
+                                Text(ProductionExample.robberNote).font(.subheadline)
+                            }
                         }
                     }.frame(maxWidth: .infinity).padding(.vertical, 10)
-                }.scrollBounceBehavior(.basedOnSize).frame(maxHeight: types.count > 3 ? 400 : 284)
+                }.scrollBounceBehavior(.basedOnSize).frame(maxHeight: teaching ? 620 : (types.count > 3 ? 400 : 284))
+                .onAppear {
+                    if offersLesson { teaching = preferences.claimLesson(.production) }
+                }
                 Button(action: finish) {
                     Label("Back to the table", systemImage: "chevron.down").font(.headline)
                 }
                 .buttonStyle(GameTabletopActionButtonStyle(emphasis: .primary, solidBackground: true))
-                .frame(width: 216)
+                .frame(maxWidth: teaching ? 332 : 216)
                 .accessibilityIdentifier("catch.close")
             }
             .frame(maxWidth: 332).multilineTextAlignment(.center)

@@ -4725,7 +4725,9 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let gains = messages.descendants(matching: .any)["catch.gains"].firstMatch
         let close = messages.buttons["catch.close"].firstMatch
         let replay = messages.buttons["catch.replay"].firstMatch
-        if mode == "replay" || mode == "skip" || mode == "summary" {
+        let lesson = messages.staticTexts["catch.lesson"].firstMatch
+        let teaches = ["replay", "instant", "reduced"].contains(mode)
+        if mode == "skip" || mode == "summary" {
             if mode == "skip" {
                 XCTAssertTrue(skip.waitForExistence(timeout: 5))
                 tapCurrentFrame(of: skip)
@@ -4742,8 +4744,16 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             XCTAssertTrue(waitForHittable(lookup, timeout: 6))
             lookup.tap()
         }
-        XCTAssertTrue(close.waitForExistence(timeout: 4))
+        XCTAssertTrue(close.waitForExistence(timeout: 14))
         XCTAssertFalse(skip.exists)
+        if teaches {
+            XCTAssertTrue(lesson.waitForExistence(timeout: 4))
+            XCTAssertEqual(lesson.label, "Collecting resources")
+            XCTAssertTrue(messages.descendants(matching: .any)["uls.setupHelp.production"].firstMatch.exists)
+            attachScreenshot(named: "Production lesson")
+        } else {
+            XCTAssertFalse(lesson.exists)
+        }
         XCTAssertEqual(gains.exists, mode != "missing")
         XCTAssertFalse(messages.staticTexts["Theo’s turn"].exists)
         if mode == "summary" {
@@ -4764,6 +4774,15 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(messages.buttons["uls.startTurn.roll"].firstMatch.exists)
         XCTAssertEqual(gameplayActionEvidenceValue(), evidence)
         XCTAssertEqual(replay.exists, ["replay", "skip", "summary"].contains(mode))
+        if teaches {
+            lookup.tap()
+            XCTAssertTrue(close.waitForExistence(timeout: 5))
+            XCTAssertTrue(gains.exists)
+            XCTAssertFalse(lesson.exists)
+            close.tap()
+            XCTAssertTrue(lookup.waitForExistence(timeout: 5))
+            XCTAssertEqual(gameplayActionEvidenceValue(), evidence)
+        }
     }
 
     func testCatchSummary() { catchUp("summary") }

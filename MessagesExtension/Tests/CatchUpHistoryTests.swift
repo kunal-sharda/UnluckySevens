@@ -5,6 +5,22 @@ import ULS_CoreGame
 final class CatchUpHistoryTests: XCTestCase {
     private let viewer = UXTestFixtures.host
 
+    func testOnlyAttributedOtherPlayerProductionQualifies() throws {
+        var round = UXTestFixtures.catchUp.history
+        XCTAssertTrue(round.hasOtherPlayerProduction)
+        XCTAssertFalse(UXTestFixtures.noProduction.history.hasOtherPlayerProduction)
+        round.missing = true
+        XCTAssertFalse(round.hasOtherPlayerProduction)
+        round.missing = false
+        let roll = try XCTUnwrap(round.frames.first)
+        let receipt = try XCTUnwrap(roll.receipt)
+        round.ownRoll = receipt
+        round.frames.removeAll { $0.action.action == .rollDice }
+        XCTAssertFalse(round.hasOtherPlayerProduction)
+        let own = GameCatchUpHistory(viewer: receipt.roller, hash: round.hash, frames: [roll])
+        XCTAssertFalse(own.hasOtherPlayerProduction)
+    }
+
     func testReopenDuplicateOldBubbleAndExpiry() throws {
         let suite = "catch." + UUID().uuidString
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

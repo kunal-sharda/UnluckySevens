@@ -46,6 +46,7 @@ enum GameHelpTopic: Hashable {
         case .secondSettlement: .secondSettlement
         case .discard: .discard
         case .moveRobber: .moveRobber
+        case .production: .production
         case .bank: .devPurchase
         default: nil
         }
@@ -55,7 +56,6 @@ enum GameHelpTopic: Hashable {
         if let lesson { return lesson.rawValue }
         switch self {
         case .road: return "setupRoad"
-        case .production: return "production"
         case .buildRoad: return "buildRoad"
         case .buildCity: return "buildCity"
         case .buildSettlement: return "buildSettlement"
@@ -74,7 +74,7 @@ enum GameHelpTopic: Hashable {
         case .settlement: "Your first settlement"
         case .road: "Your first road"
         case .secondSettlement: "Your second settlement"
-        case .production: "Collecting resources"
+        case .production: GameTutorialTip.production.title
         case .bank: "Bank and Development Cards"
         case .discard: "Discarding on a seven"
         case .moveRobber: "Moving the robber"
@@ -98,7 +98,7 @@ enum GameHelpTopic: Hashable {
         case .secondSettlement:
             "You start with one card from each resource tile touching this settlement."
         case .production:
-            "You collect resources whenever\nanyone rolls one of your numbers."
+            "When anyone rolls a tile’s number, you collect that resource for each settlement or city touching the tile."
         case .bank:
             "Tap the Bank to see how many\nresource and Dev cards are left."
         case .discard:
@@ -340,7 +340,7 @@ struct GameHelpPanel: View {
                     .font(.subheadline.weight(.medium))
                     .accessibilityIdentifier("uls.setupHelp.buildRule")
             } else if topic == .production {
-                Text("You can’t collect from the robber’s tile.")
+                Text(ProductionExample.robberNote)
                     .font(.subheadline.weight(.medium))
                     .multilineTextAlignment(.center)
                     .accessibilityIdentifier("uls.setupHelp.resourceNote")
@@ -710,7 +710,8 @@ private struct RoadCornerExample: View {
     }
 }
 
-private struct ProductionExample: View {
+struct ProductionExample: View {
+    static let robberNote = "You can’t collect from the robber’s tile."
     let playerColor: Color
     var showsPoints = false
 

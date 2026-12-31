@@ -84,6 +84,14 @@ struct GameCatchUpHistory: Codable, Equatable {
     }
 
     var gains: [ResourceV1] { frames.flatMap(\.gains) }
+    var hasOtherPlayerProduction: Bool {
+        !missing && frames.contains { frame in
+            guard frame.action.action == .rollDice, let receipt = frame.receipt else { return false }
+            return receipt.roller != viewer && receipt.roller == frame.action.actor
+                && receipt.revision == frame.action.rev && receipt.roll == frame.dice && !frame.gains.isEmpty
+        }
+    }
+
     var notes: String {
         let receipts = frames.compactMap(\.receipt)
         return [receipts.contains(where: \.blockedByRobber) ? "Robber blocked production." : "",

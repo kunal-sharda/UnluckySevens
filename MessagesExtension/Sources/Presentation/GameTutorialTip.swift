@@ -2,6 +2,7 @@
 enum GameTutorialTip: String, CaseIterable, Identifiable {
     case firstSettlement
     case secondSettlement
+    case production
     case discard
     case moveRobber
     case devPurchase
@@ -14,6 +15,7 @@ enum GameTutorialTip: String, CaseIterable, Identifiable {
         switch self {
         case .firstSettlement: "Your first settlement"
         case .secondSettlement: "Your second settlement"
+        case .production: "Collecting resources"
         case .discard: "Discarding on a seven"
         case .moveRobber: "Moving the robber"
         case .devPurchase: "Bank and Development Cards"

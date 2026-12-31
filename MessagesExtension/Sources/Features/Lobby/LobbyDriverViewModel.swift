@@ -80,6 +80,15 @@ final class LobbyDriverViewModel: ObservableObject {
         compactFreshLaunchState.visibleToken
     }
     #if DEBUG
+    lazy var catchFixturePreferences: AppPreferences = {
+        let suite = "uls.catchFixture"
+        let defaults = UserDefaults(suiteName: suite)!
+        defaults.removePersistentDomain(forName: suite)
+        let preferences = AppPreferences(userDefaults: defaults)
+        preferences.chooseTutorialTips(enabled: true)
+        return preferences
+    }()
+
     @Published var uxTestingSelectedFixtureID: String = UXTestFixtures.defaultFixtureID
     @Published var uxTestingActorID: String = UXTestFixtures.defaultActorID
     @Published var uxTestingHumanActorID: String = UXTestFixtures.defaultActorID

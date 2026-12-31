@@ -30,6 +30,13 @@ struct GameShellView: View {
     #if DEBUG
     @AppStorage("uls.preview.tutorialPopupsEnabled") private var previewTutorialPopupsEnabled = true
     #endif
+    private var catchPreferences: AppPreferences {
+        #if DEBUG
+        if designPreviewID.hasPrefix("catch-up-") { return viewModel.catchFixturePreferences }
+        #endif
+        return preferences
+    }
+
     @State private var catchStep = -1
     @State private var catchDismissed = true
     @State private var arrivalHash: String?
@@ -1474,7 +1481,8 @@ struct GameShellView: View {
                     }
 
                     if catchActive, let arrival, let board = screenModel.boardRenderModel {
-                        GameCatchUpView(round: arrival, board: board, holdForSkip: designPreviewID == "catch-up-skip",
+                        GameCatchUpView(round: arrival, board: board, preferences: catchPreferences,
+                                        playerColor: physicalPlayerColor, holdForSkip: designPreviewID == "catch-up-skip",
                                         motion: catchMotion, expanded: expandedLayoutRevision != nil,
                                         requestExpansion: { viewModel.onRequestExpanded?() },
                                         step: $catchStep, dismissed: $catchDismissed)
