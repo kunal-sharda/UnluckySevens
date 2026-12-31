@@ -66,11 +66,6 @@ struct LobbyTabletopView: View {
                             utility("Player Record", symbol: "chart.bar.xaxis", action: games)
                                 .accessibilityIdentifier("uls.lobby.games")
                             Spacer()
-                            #if DEBUG
-                            if sparklePreview && (editionChoice != nil || settingsSummary.is5896) {
-                                editionSplash
-                            }
-                            #endif
                         }
                     }
                     .frame(height: 100)
@@ -78,7 +73,17 @@ struct LobbyTabletopView: View {
                     Color.clear.frame(height: 32)
                     table
                         .frame(height: min(420, max(260, geometry.size.height - 308 - editionHeight)))
+                    #if DEBUG
+                    if sparklePreview && (editionChoice != nil || settingsSummary.is5896) {
+                        Spacer(minLength: 0)
+                        editionRow
+                        Spacer(minLength: 8)
+                    } else {
+                        Spacer(minLength: 16)
+                    }
+                    #else
                     Spacer(minLength: 16)
+                    #endif
 
                     VStack(spacing: 12) {
                         if !sparklePreview, let editionChoice {
@@ -119,6 +124,7 @@ struct LobbyTabletopView: View {
                             Text(model.title)
                                 .font(GameTheme.headingFont)
                                 .multilineTextAlignment(.center)
+                                .accessibilityIdentifier("uls.lobby.waitingStatus")
                             if !model.subtitle.isEmpty {
                                 Text(model.subtitle)
                                     .font(GameTheme.metaFont)
@@ -213,35 +219,42 @@ struct LobbyTabletopView: View {
     }
 
     #if DEBUG
-    private var editionSplash: some View {
+    private var editionRule: some View {
+        Rectangle()
+            .fill(GameTheme.surfaceRaised.opacity(0.36))
+            .frame(height: 1)
+            .accessibilityHidden(true)
+    }
+
+    private var editionRow: some View {
         let selected = settingsSummary.is5896
         let still = reduceMotion || pausesMotion || showsEditionRule
         return Button {
             showsEditionRule = true
         } label: {
-            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: still)) { time in
-                let pulse = still ? 1 : 1 + 0.045 * sin(time.date.timeIntervalSinceReferenceDate * 5)
-                Image(systemName: "sparkles")
-                    .font(.system(size: 26, weight: .medium))
-                    .foregroundStyle(selected ? Color.yellow : GamePhysicalTurnPalette.selectedKeyline)
-                    .scaleEffect(pulse)
-                    .frame(width: 48, height: 48)
-                    .overlay(alignment: .bottomTrailing) {
-                        if selected {
-                            Text("5896 Edition!")
-                                .font(.system(size: 18, weight: .heavy, design: .rounded))
-                                .fixedSize()
-                                .foregroundStyle(Color(red: 1, green: 0.92, blue: 0.18))
-                                .shadow(color: .black.opacity(0.85), radius: 0, x: 1.5, y: 2)
-                                .rotationEffect(.degrees(-17))
-                                .offset(x: -6, y: 18)
-                        }
-                    }
+            HStack(spacing: 10) {
+                editionRule
+                TimelineView(.animation(minimumInterval: 1.0 / 24, paused: still)) { time in
+                    let pulse = still ? 1 : 1 + 0.06 * sin(time.date.timeIntervalSinceReferenceDate * 4)
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 19, weight: .medium))
+                        .foregroundStyle(GamePhysicalTurnPalette.selectedKeyline)
+                        .scaleEffect(pulse)
+                }
+                .frame(width: 22, height: 24)
+                Text("5896 Edition")
+                    .font(GameTheme.bodyFont.weight(.semibold))
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .foregroundStyle(selected ? GameTheme.surface : GamePhysicalTurnPalette.primaryText.opacity(0.84))
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .font(GameTheme.bodyFont.weight(.medium))
+                    .foregroundStyle(selected ? GamePhysicalTurnPalette.selectedKeyline : GameTheme.surfaceRaised.opacity(0.72))
+                    .frame(width: 22)
+                editionRule
             }
-            .frame(width: selected ? 124 : 48, height: 48, alignment: .trailing)
-            .padding(.bottom, selected ? 26 : 0)
+            .frame(maxWidth: 252, minHeight: 44)
             .contentShape(Rectangle())
-            .offset(y: selected ? 13 : 0)
         }
         .disabled(isSendingInvite)
         .accessibilityLabel("5896 Edition")

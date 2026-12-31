@@ -1439,7 +1439,13 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             for other in seats.prefix(index) { XCTAssertFalse(seat.frame.intersects(other.frame)) }
         }
         let filled = seats.map(\.frame)
-        XCTAssertLessThan(star.frame.maxY, filled[0].minY)
+        func assertEditionGap(above action: XCUIElement) {
+            XCTAssertTrue(action.isHittable)
+            XCTAssertGreaterThanOrEqual(star.frame.minY, name.frame.maxY + 4)
+            XCTAssertLessThanOrEqual(star.frame.maxY, action.frame.minY - 4)
+            XCTAssertEqual(star.frame.midX, name.frame.midX, accuracy: 1)
+        }
+        assertEditionGap(above: messages.buttons["uls.lobby.action.Start Game"].firstMatch)
         attachScreenshot(named: "Sparkle - Four names")
         restoreUXLabChrome()
         activateUXLabNestedQuickState(title: "Invitation", identifier: "uls.uxLab.cleanShot.lobbyInvite")
@@ -1449,6 +1455,8 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let inviteFrame = invite.frame
         let nameFrame = name.frame
         XCTAssertEqual(star.value as? String, "Off")
+        assertEditionGap(above: invite)
+        let editionFrame = star.frame
         attachScreenshot(named: "Sparkle - Standard")
         star.tap()
         let enable = messages.buttons["Use 5896"].firstMatch
@@ -1458,6 +1466,9 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(star.value as? String, "On")
         XCTAssertEqual(inviteFrame, invite.frame)
         XCTAssertEqual(nameFrame, name.frame)
+        XCTAssertEqual(editionFrame, star.frame)
+        assertEditionGap(above: invite)
+        attachScreenshot(named: "Sparkle - Selected")
         XCTAssertTrue(star.isHittable)
         star.tap()
         let standard = messages.buttons["Use Standard"].firstMatch
@@ -1479,7 +1490,9 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             XCTAssertFalse(seats[index].exists)
         }
         XCTAssertFalse(messages.staticTexts["A newer update is available for this game."].firstMatch.exists)
-        attachScreenshot(named: "Sparkle - Solo")
+        let waiting = messages.staticTexts["uls.lobby.waitingStatus"].firstMatch
+        XCTAssertEqual(waiting.label, "Waiting for Players")
+        assertEditionGap(above: waiting)
     }
 
     func testEdition5896Invite() throws {
