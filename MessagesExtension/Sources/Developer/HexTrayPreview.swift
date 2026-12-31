@@ -12,37 +12,28 @@ struct HexTrayPreview: View {
     var body: some View {
         Canvas { ctx, size in
             ctx.scaleBy(x: size.width / 56, y: size.height / 40)
-            let ink = Color(red: 0.13, green: 0.075, blue: 0.04)
-            let maple = Color(red: 0.94, green: 0.71, blue: 0.43)
-            let walnut = Color(red: 0.49, green: 0.26, blue: 0.12)
-            func shape(_ points: [(CGFloat, CGFloat)], _ fill: Color, _ width: CGFloat = 1.3) {
-                var p = Path()
-                p.addLines(points.map { CGPoint(x: $0.0, y: $0.1) })
-                p.closeSubpath()
-                ctx.fill(p, with: .color(fill))
-                if width > 0 {
-                    ctx.stroke(p, with: .color(ink), style: StrokeStyle(lineWidth: width, lineJoin: .round))
-                }
+            let ink = Color(red: 0.15, green: 0.10, blue: 0.07)
+            let maple = Color(red: 0.87, green: 0.68, blue: 0.45)
+
+            func shape(_ points: [(CGFloat, CGFloat)], fill: Color, stroke: CGFloat) {
+                var path = Path()
+                path.addLines(points.map { CGPoint(x: $0.0, y: $0.1) })
+                path.closeSubpath()
+                ctx.fill(path, with: .color(fill))
+                ctx.stroke(path, with: .color(ink), style: StrokeStyle(lineWidth: stroke, lineJoin: .round))
             }
-            shape([(2,20),(54,20),(54,25),(42,37),(14,37),(2,25)], walnut, 2)
-            shape([(2,20),(14,8),(42,8),(54,20),(42,33),(14,33)], maple, 2)
-            shape([(6,20),(16,11),(40,11),(50,20),(40,30),(16,30)], walnut, 0.8)
-            shape([(8,22),(17,14),(39,14),(48,22),(40,30),(16,30)], maple.opacity(0.65), 0)
-            for x in [CGFloat(9), 15, 36, 42] {
-                let y: CGFloat = x == 9 || x == 42 ? 12 : 6
-                shape([(x,y),(x+5,y),(x+5,y+12),(x,y+12)], color)
-                shape([(x+1,y+1),(x+4,y+1),(x+4,y+3),(x+1,y+3)], .white.opacity(0.36), 0)
-            }
-            shape([(21,9),(27,3),(33,9),(33,13),(39,13),(39,22),(21,22)], color, 1.8)
-            shape([(22,9),(27,4),(32,9),(27,6)], .white.opacity(0.35), 0)
-            for x in [CGFloat(15), 29] {
-                shape([(x,21),(x+6,15),(x+12,21),(x+12,28),(x,28)], color, 1.6)
-                shape([(x+1,21),(x+6,16),(x+11,21),(x+6,18)], .white.opacity(0.35), 0)
-                shape([(x+1,25),(x+11,25),(x+11,27),(x+1,27)], .black.opacity(0.18), 0)
-            }
+
+            // A single plane of wood with the same silhouettes as the board.
+            shape([(3,20), (15,3), (41,3), (53,20), (41,37), (15,37)], fill: maple, stroke: 2.2)
+            shape([(12,17), (17.5,11.5), (23,17), (23,23), (12,23)], fill: color, stroke: 1.6)
+            shape([(26,14), (32,8.5), (38,14), (38,17), (44,17), (44,23), (26,23)],
+                  fill: color, stroke: 1.6)
+            let road = Path(roundedRect: CGRect(x: 17, y: 26, width: 22, height: 5), cornerRadius: 1.8)
+            ctx.fill(road, with: .color(color))
+            ctx.stroke(road, with: .color(ink), lineWidth: 1.5)
         }
-        .frame(width: 52, height: 40)
-        .shadow(color: .black.opacity(0.35), radius: 1, y: 1)
+        .frame(width: 48, height: 37)
+        .frame(height: 40)
         .accessibilityHidden(true)
     }
 }
