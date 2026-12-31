@@ -2,11 +2,14 @@ import SwiftUI
 
 struct GamePhysicalDiceRollOverlayView: View {
     let result: GameDiceRollResult?
-    let skipsAnimations: Bool
+    let motionPolicy: GameMotionPolicy
     let onComplete: () -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
-    @State private var phase = GamePhysicalDiceRollPhase.rolling
+    @State private var hasSettled = false
+
+    private var phase: GamePhysicalDiceRollPhase {
+        GamePhysicalDiceRollPhase(motionPolicy: motionPolicy, hasSettled: hasSettled)
+    }
 
     private var displayedResult: GameDiceRollResult {
         result ?? GameDiceRollResult(first: 1, second: 1)
@@ -20,25 +23,19 @@ struct GamePhysicalDiceRollOverlayView: View {
                     .ignoresSafeArea()
 
                 VStack(spacing: 18) {
-                    Text(phase == .settled ? "\(displayedResult.first) + \(displayedResult.second) = \(displayedResult.total)" : "Rolling")
+                    Text("\(displayedResult.first) + \(displayedResult.second) = \(displayedResult.total)")
                         .font(GameTheme.displayFont)
                         .foregroundStyle(GamePhysicalTurnPalette.primaryText)
-                        .contentTransition(.numericText())
-                        .opacity(result == nil ? 0 : 1)
+                        .opacity(phase == .settled ? 1 : 0)
 
                     GameDiceBowlSceneView(
                         result: displayedResult,
                         isActive: result != nil,
-                        isSettled: phase == .settled || skipsAnimations,
+                        isSettled: phase == .settled,
                         onAnimationFinished: finishRolling
                     )
                         .frame(maxWidth: 380)
                         .aspectRatio(1, contentMode: .fit)
-
-                    Text(phase.instruction)
-                        .font(.subheadline)
-                        .foregroundStyle(GamePhysicalTurnPalette.secondaryText)
-                        .opacity(result == nil ? 0 : 1)
                 }
                 .padding(.horizontal, 18)
             }
@@ -53,27 +50,18 @@ struct GamePhysicalDiceRollOverlayView: View {
         .accessibilityIdentifier("uls.startTurn.diceRoll")
         .accessibilityLabel(phase == .settled ? "Rolled \(displayedResult.first) and \(displayedResult.second)" : "Rolling dice")
         .accessibilityHint(phase.accessibilityHint)
-        .task {
-            if accessibilityReduceMotion || skipsAnimations {
-                phase = .settled
-            }
-        }
         .onChange(of: result) { _, newValue in
-            phase = newValue == nil || (!accessibilityReduceMotion && !skipsAnimations) ? .rolling : .settled
+            if newValue == nil { hasSettled = false }
         }
     }
 
     private func finishRolling() {
-        guard phase == .rolling else { return }
-        phase = .settled
+        guard result != nil else { return }
+        hasSettled = true
     }
 
     private func advanceAnimation() {
         guard result != nil else { return }
-        if phase == .settled {
-            onComplete()
-        } else {
-            phase = .settled
-        }
+        phase.handleTap(settle: finishRolling, dismiss: onComplete)
     }
 }

@@ -48,13 +48,13 @@ struct GamePlayerDetailsView: View {
                     .accessibilityIdentifier("uls.playerDetails.score")
                     .modifier(ScoreHelpLink(model: model))
                     HStack(spacing: 20) {
-                        Label("\(model.player.resourceCardCount) resources", systemImage: "rectangle.stack")
-                        Label("\(model.player.developmentCardCount) dev cards held", systemImage: "rectangle.portrait")
+                        Label(model.resourceCountText, systemImage: "rectangle.stack")
+                        Label(model.developmentCountText, systemImage: "rectangle.portrait")
                     }
                     .font(.caption.weight(.medium))
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("Cards held")
-                    .accessibilityValue("\(model.player.resourceCardCount) resource cards, \(model.player.developmentCardCount) development cards")
+                    .accessibilityValue(model.heldCardsDescription)
                     .accessibilityIdentifier("uls.playerDetails.heldCards")
                     ForEach(["Longest Road", "Largest Army"].filter(model.player.awardLabels.contains), id: \.self) { title in
                         Text(title)
@@ -62,7 +62,7 @@ struct GamePlayerDetailsView: View {
                             .accessibilityIdentifier("uls.playerDetails.\(title)")
                     }
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("Cards played").font(.headline)
+                        Text("Played or revealed").font(.headline)
                         let columns = typeSize.isAccessibilitySize ? 2 : (typeSize >= .xxLarge ? 3 : 5)
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4, alignment: .top), count: columns), spacing: 12) {
                             ForEach(GameDevCardVisualKind.allCases, id: \.self) { kind in
@@ -77,8 +77,7 @@ struct GamePlayerDetailsView: View {
                             Spacer()
                             Text(model.winRate).font(.headline).monospacedDigit()
                         }
-                        Text(model.savedDecidedGames == 0 ? "No finished games saved on this device"
-                             : "\(model.savedWins) wins · \(model.savedDecidedGames) games saved on this device")
+                        Text(model.savedRecordText)
                             .font(.caption)
                     }
                     .accessibilityElement(children: .combine)
@@ -107,15 +106,16 @@ struct GamePlayerDetailsView: View {
     }
 
     private func playedCard(_ kind: GameDevCardVisualKind) -> some View {
-        let count = model.playedCards.first(where: { $0.kind == kind })?.count ?? 0
+        let group = model.playedCards.first(where: { $0.kind == kind })
+            ?? GameEndDevelopmentCardGroup(kind: kind, count: 0)
         return VStack(spacing: 5) {
             GameTabletopPortraitCardView(face: .ownedDevelopment(kind), size: CGSize(width: 36, height: 48))
-            Text("×\(count)").font(.caption.weight(.semibold)).monospacedDigit()
+            Text("×\(group.count)").font(.caption.weight(.semibold)).monospacedDigit()
             Text(shortTitle(kind)).font(.caption2).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(kind.title): \(count) \(kind == .victoryPoint ? "revealed" : "played")")
+        .accessibilityLabel(group.actionDescription)
         .accessibilityIdentifier("uls.playerDetails.card.\(kind)")
     }
 

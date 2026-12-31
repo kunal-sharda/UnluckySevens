@@ -1,0 +1,7 @@
+testExpandedRollPlayback|turn-needs-roll-only|host
+testExpandedSkippedRollPlayback|turn-needs-roll-only|host
+testDevPurchasePromptAndEndTurn|end-turn-action|host
+testSevenHelpPreview|pending-discard-nine|host
+testWoodCornerTabsIncomingCounterReview|trade-offer|host
+testCaptureOpponentVictoryResult|game-over|alice
+testStandingsIdentityAndScoreFit|standings-stress|host

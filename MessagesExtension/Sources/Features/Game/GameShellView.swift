@@ -388,8 +388,13 @@ struct GameShellView: View {
         let isPhysicalStartTurn = isNormalPreRollTurn && (resolvedMode == .idle || resolvedMode == .playDevCard)
         let isPhysicalDiscard = resolvedMode == .discard
         let isPhysicalRobberFlow = resolvedMode == .robberMove || resolvedMode == .robberVictim
-        let isActionablePhysicalDiscard = isPhysicalDiscard
-            && projection.discardPanelModel?.action != nil
+        let requiredDiscardCount: Int? = if isPhysicalDiscard,
+            case let .publishDiscard(requiredCount, _) = projection.discardPanelModel?.action {
+            requiredCount
+        } else {
+            nil
+        }
+        let isActionablePhysicalDiscard = requiredDiscardCount != nil
         let hasForcedTableAction = isPhysicalDiscard || isPhysicalRobberFlow
             || notPrimaryPlayerContext?.isWaitingForDiscard == true
         let showsSharedTableHand = usesSharedTableLayout
@@ -415,7 +420,7 @@ struct GameShellView: View {
         let physicalHeaderTitle = isPhysicalGameOver
             ? "Game over"
             : isActionablePhysicalDiscard
-            ? "Discard cards"
+            ? "Discard Cards"
             : notPrimaryPlayerContext?.headerTitle(
                 fallback: headerModel.statusLine.title,
                 discardPanel: projection.discardPanelModel
@@ -563,13 +568,14 @@ struct GameShellView: View {
 
                 let inspecting = !isPhysicalStartTurn && ownedPanel != nil &&
                     (inspectingOwned || (shellRoute == .devCards && resolvedMode == .playDevCard))
-                let drawTitle: String? = deckIntent == nil ? nil : (viewModel.devPurchaseUnavailableReason() ?? "Double-tap to buy")
+                let drawTitle: String? = deckIntent == nil ? nil : (viewModel.devPurchaseUnavailableReason() ?? "Tap again to buy")
                 let focusPrompt = inspecting ? ownedPanel?.inspectionTitle : drawTitle
                 let actionHelp = focusPrompt == nil && !showsBuildReference && viewModel.stealPresentation == nil
                     ? GameHelpTopic(mode: resolvedMode, discard: projection.discardPanelModel) : nil
                 let turnBar = GamePhysicalTurnTopBarView(
                     title: physicalHeaderTitle,
                     subtitle: headerModel.statusLine.subtitle,
+                    discardInstruction: requiredDiscardCount.map { "Choose exactly \($0) cards" },
                     promptText: focusPrompt ?? physicalHeaderPrompt?.text,
                     onSettingsTap: onSettingsTap,
                     onEndTurn: showsTopEndTurn ? {
@@ -1351,7 +1357,7 @@ struct GameShellView: View {
                             )
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel("Resource hand")
-                            .accessibilityValue("Shown in the normal turn position")
+                            .accessibilityValue(screenModel.handTray.resourceSummary)
                             .accessibilityIdentifier(preservesTradeHand
                                 ? "uls.physicalTrade.persistentHandSpread"
                                 : "uls.physicalTrade.maritimeHandSpread")
@@ -1410,7 +1416,7 @@ struct GameShellView: View {
                     if isPhysicalStartTurn || physicalDiceRollResult != nil {
                         GamePhysicalDiceRollOverlayView(
                             result: physicalDiceRollResult,
-                            skipsAnimations: preferences.skipsAnimations,
+                            motionPolicy: motionPolicy,
                             onComplete: completePhysicalDiceRoll
                         )
                         .frame(width: shellSize.width, height: shellSize.height)
@@ -1992,9 +1998,6 @@ struct GameShellView: View {
                   viewModel.publishDiceRoll() == result else {
                 physicalDiceRollResult = nil
                 return
-            }
-            if preferences.skipsAnimations {
-                completePhysicalDiceRoll()
             }
         }
     }

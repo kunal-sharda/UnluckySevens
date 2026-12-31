@@ -103,6 +103,7 @@ final class GameScreenModelBuilderTests: XCTestCase {
             ]
         )
         XCTAssertEqual(model.handTray.totalCount, 11)
+        XCTAssertEqual(model.handTray.resourceSummary, "Wood 2, Brick 1, Sheep 3, Wheat 1, Ore 4")
     }
 
     func testBuildKeepsObserverReadOnlyAndSecrecySafe() {
@@ -126,6 +127,7 @@ final class GameScreenModelBuilderTests: XCTestCase {
         )
 
         XCTAssertTrue(model.handTray.chips.isEmpty)
+        XCTAssertEqual(model.handTray.resourceSummary, "Hand unavailable")
         XCTAssertEqual(model.opponents.map(\.handCount), [3, 3])
         XCTAssertEqual(model.actionDock.primaryItems.map(\.isEnabled), [false, false, false, false])
         XCTAssertTrue(model.actionDock.utilityItems.isEmpty)

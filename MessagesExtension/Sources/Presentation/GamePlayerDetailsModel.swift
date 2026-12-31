@@ -10,6 +10,22 @@ struct GamePlayerDetailsModel: Identifiable {
     let savedDecidedGames: Int
 
     var totalVictoryPoints: Int { player.victoryPoints + (hiddenVictoryPoints ?? 0) }
+    var resourceCountText: String { counted(player.resourceCardCount, "resource") }
+    var developmentCountText: String { counted(player.developmentCardCount, "Dev Card") + " held" }
+
+    var heldCardsDescription: String {
+        counted(player.resourceCardCount, "resource card") + ", " + counted(player.developmentCardCount, "development card")
+    }
+
+    var savedRecordText: String {
+        guard savedDecidedGames > 0 else { return "No finished games saved on this device" }
+        return "\(counted(savedWins, "win")) · \(counted(savedDecidedGames, "game")) saved on this device"
+    }
+
+    private func counted(_ count: Int, _ noun: String) -> String {
+        "\(count) \(noun)\(count == 1 ? "" : "s")"
+    }
+
     var winRate: String {
         guard savedDecidedGames > 0 else { return "—" }
         return "\(Int((Double(savedWins) / Double(savedDecidedGames) * 100).rounded()))%"

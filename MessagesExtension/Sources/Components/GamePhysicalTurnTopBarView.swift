@@ -3,6 +3,7 @@ import SwiftUI
 struct GamePhysicalTurnTopBarView: View {
     let title: String
     let subtitle: String
+    let discardInstruction: String?
     let promptText: String?
     let onSettingsTap: () -> Void
     let onEndTurn: (() -> Void)?
@@ -13,6 +14,7 @@ struct GamePhysicalTurnTopBarView: View {
     init(
         title: String,
         subtitle: String,
+        discardInstruction: String? = nil,
         promptText: String? = nil,
         onSettingsTap: @escaping () -> Void,
         onEndTurn: (() -> Void)? = nil,
@@ -22,6 +24,7 @@ struct GamePhysicalTurnTopBarView: View {
     ) {
         self.title = title
         self.subtitle = subtitle
+        self.discardInstruction = discardInstruction
         self.promptText = promptText
         self.onSettingsTap = onSettingsTap
         self.onEndTurn = onEndTurn
@@ -35,15 +38,16 @@ struct GamePhysicalTurnTopBarView: View {
             HStack(spacing: 4) {
                 iconButton(title: "Settings", systemImage: "gearshape.fill",
                            action: onSettingsTap)
+                    .accessibilityIdentifier("uls.tabletop.settings")
             }
             // Help already occupies trailing space beside the heading.
-            // Keep the leading reserve and let End turn use its intrinsic width there.
+            // Keep the leading reserve and let End Turn use its intrinsic width there.
             .frame(width: emphasizesEndTurn ? 92 : nil, alignment: .leading)
 
             HStack(spacing: 5) {
                 status
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(promptText ?? "\(title), \(subtitle)")
+                    .accessibilityLabel(promptText ?? "\(title), \(discardInstruction ?? subtitle)")
                     .accessibilityIdentifier("uls.turn.status")
                 if let help {
                     help.id(help.topic).buttonStyle(.plain)
@@ -53,7 +57,7 @@ struct GamePhysicalTurnTopBarView: View {
 
             if let onEndTurn {
                 Button(action: onEndTurn) {
-                    Text("End turn")
+                    Text("End Turn")
                         .lineLimit(1)
                         .fixedSize(horizontal: true, vertical: false)
                         .font(.caption.weight(.semibold))
@@ -92,7 +96,9 @@ struct GamePhysicalTurnTopBarView: View {
         } else if title != "Your turn" {
             VStack(spacing: 1) {
                 Text(title)
-                if subtitle.hasPrefix("Roll: ") {
+                if let discardInstruction {
+                    Text(discardInstruction).font(.caption.bold())
+                } else if subtitle.hasPrefix("Roll: ") {
                     Text(subtitle).font(.caption.bold()).monospacedDigit()
                 }
             }
@@ -101,6 +107,7 @@ struct GamePhysicalTurnTopBarView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.78)
                 .multilineTextAlignment(.center)
+                .dynamicTypeSize(...(discardInstruction == nil ? DynamicTypeSize.accessibility5 : .xLarge))
         } else if rollValues.count >= 2 {
             HStack(spacing: 3) {
                 die(rollValues[0])

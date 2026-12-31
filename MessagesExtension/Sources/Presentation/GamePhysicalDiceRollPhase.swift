@@ -1,15 +1,15 @@
-import Foundation
-
 enum GamePhysicalDiceRollPhase: Equatable {
     case rolling
     case settled
 
-    var instruction: String {
+    init(motionPolicy: GameMotionPolicy, hasSettled: Bool) {
+        self = motionPolicy.animatesSpatialMotion && !hasSettled ? .rolling : .settled
+    }
+
+    func handleTap(settle: () -> Void, dismiss: () -> Void) {
         switch self {
-        case .rolling:
-            "Tap to skip"
-        case .settled:
-            "Tap to continue"
+        case .rolling: settle()
+        case .settled: dismiss()
         }
     }
 

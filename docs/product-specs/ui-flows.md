@@ -128,7 +128,7 @@ Turn rules relevant to presentation:
 - Closing the Dev chooser returns without consuming a card.
 - Completing a pre-roll Dev action returns to Roll alone.
 - In compact Messages, tapping Roll Dice requests expansion. Roll only after Messages expands with the same current game state. A declined transition leaves the turn unplayed and the control available to retry.
-- Dice animation decorates the already-authoritative result. Skip, Reduce Motion, and Skip Animations all resolve to that same result and still require explicit continuation.
+- Tap moving dice to show the authoritative result immediately. Tap the settled bowl to dismiss it, with no time limit between taps. Natural completion, Reduce Motion and Skip Animations all leave the same result visible until dismissal. Only accessibility hints describe the taps.
 
 ### Normal Post-Roll Presentation
 
@@ -150,7 +150,7 @@ Behavioral requirements:
 - Build shows the local player’s remaining roads, settlements and cities, including unavailable pieces. Only legal builds are tappable. Each committed build consumes its piece, and a city upgrade also returns a settlement. Selecting or canceling a target leaves the counts unchanged. Build Costs is a separate read-only reference with all canonical costs, VP benefits, awards and original Dev-deck totals, including during discard/robber phases.
 - During ordinary post-roll planning, Build Costs shows a short note when Core identifies stock or placement as the blocker. Each blocked purchase exposes the local Core reason to accessibility, including resource shortages. Manual help returns to its originating info button if that topic is still active. The reference and contextual help support accessibility escape without a game action.
 - Trade is enabled only when a player/maritime route can begin or a live offer can be inspected; the stable action row otherwise keeps it disabled.
-- End appears only when ending is legal and opens Keep Playing / End Turn confirmation.
+- End Turn appears only when ending is legal and opens Keep Playing / End Turn confirmation.
 - Selecting the current route closes it and clears its local draft or board selection.
 - Selecting another route replaces the current action surface and clears incompatible local state.
 - Bank reveal is independent and does not replace the selected action.
@@ -275,7 +275,7 @@ Player Trade requirements:
 ### Required Flow
 
 - Game Information exposes public player names, scores, public card counts, awards, current-player state, and the viewer’s confirmed production when available. Tapping a player opens a shared read-only detail sheet with avatar/name, shown score, resource/held-Dev totals, Longest Road/Largest Army titles only when held (no progress counts or extra award text), public played Dev counts and a win rate from decided games saved on this device. Only the actual local owner sees total VP with shown/hidden breakdown. Closing returns to the roster; the wooden-tab comparison uses the same sheet and returns directly to the table. Selection resolves against the current roster and current local actor.
-- Game over preserves the final board, clearly identifies the winner, and shows a compact final score summary plus the last-turn recap when available.
+- Game over preserves the final board, clearly identifies the winner, and shows a compact final score summary plus the last-turn recap when available. The local Dev Card summary covers only cards played or revealed. An empty summary says nothing about cards still held.
 - Private hands and private Dev Card identities never enter these views.
 
 ### History Boundary
@@ -322,7 +322,7 @@ Approved behavior (2026-10-27): [#55](https://github.com/kunal-sharda/UnluckySev
 
 Road Building keeps both numbered road selections local until **Play**. Undo removes the last choice and can be tapped twice to clear both; Cancel discards the draft without consuming a card. Play stays disabled until both roads are ready. The header owns progress text; the compact Cancel / Undo / Play row has no repeated heading; it shares a shallow darker-felt panel with Knight cancellation. Sending locks the draft; a failed handoff leaves it available for retry. A received canonical update resets stale selections, and confirmation revalidates through Core before one atomic publication. The compact control rail replaces the ordinary lower props during this flow, without refitting or remounting the board.
 
-The first local post-roll opportunity introduces both piles even when a card is unaffordable. Each filled Bank bar segment represents roughly a third of the original supply. Tapping the public Dev pile shows the cost on the hand and a two-second purchase prompt or private blocker. A second tap within that window confirms one random hidden draw on the same game state. VoiceOver also offers Buy Dev Card. Only an accepted local successor can trigger the face-down flight to the hand. Reduce Motion and Skip Animations bypass the flight.
+The first local post-roll opportunity introduces both piles even when a card is unaffordable. Each filled Bank bar segment represents roughly a third of the original supply. Tapping the public Dev pile shows the cost on the hand and the prompt “Tap again to buy” for two seconds or a private blocker. A second tap within that window confirms one random hidden draw on the same game state. VoiceOver also offers Buy Dev Card. Only an accepted local successor can trigger the face-down flight to the hand. Reduce Motion and Skip Animations bypass the flight.
 
 The owned stack opens from the hand even on another player’s turn and during a discard or robber requirement. Back restores the previous hand or required choice without spending anything. Show totals by type, mark new action copies separately and expose only currently playable actions. A spent action, waiting turn or required step explains why play is blocked. Hidden VP scores automatically. Before rolling, show Play a Dev Card or Roll when both choices are legal.
 

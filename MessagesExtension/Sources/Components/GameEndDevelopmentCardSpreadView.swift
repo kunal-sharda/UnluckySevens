@@ -7,13 +7,13 @@ struct GameEndDevelopmentCardSpreadView: View {
 
     var body: some View {
         VStack(spacing: GameTheme.chipSpacing) {
-            Text("Your cards")
-                .font(.subheadline)
+            Text("Played or revealed")
+                .font(.caption)
                 .bold()
                 .foregroundStyle(GamePhysicalTurnPalette.primaryText)
 
             if groups.isEmpty {
-                Text("No development cards")
+                Text("None")
                     .font(.caption)
                     .foregroundStyle(GamePhysicalTurnPalette.secondaryText)
                     .frame(maxWidth: .infinity, minHeight: 47)
@@ -51,7 +51,7 @@ struct GameEndDevelopmentCardSpreadView: View {
         .frame(maxWidth: .infinity)
         .allowsHitTesting(false)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityLabel)
+        .accessibilityLabel(GameEndDevelopmentCardGroup.accessibilitySummary(for: groups))
         .accessibilityIdentifier("uls.endScreen.playedDevelopmentCards")
         .dynamicTypeSize(dynamicTypeSize.isAccessibilitySize ? .large : dynamicTypeSize)
     }
@@ -66,13 +66,5 @@ struct GameEndDevelopmentCardSpreadView: View {
         guard groups.count > 1 else { return 0 }
         let center = CGFloat(groups.count - 1) / 2
         return abs(CGFloat(index) - center) * 1.5
-    }
-
-    private var accessibilityLabel: String {
-        guard !groups.isEmpty else {
-            return "You had no development cards this game"
-        }
-        let descriptions = groups.map { "\($0.count) \($0.kind.title)" }
-        return "Your development cards: \(descriptions.joined(separator: ", "))"
     }
 }

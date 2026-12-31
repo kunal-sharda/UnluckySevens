@@ -12,6 +12,7 @@ struct GamePhysicalSetupTopBarView: View {
         HStack(spacing: 5) {
             Button("Settings", systemImage: "gearshape.fill", action: onSettingsTap)
                 .labelStyle(.iconOnly)
+                .accessibilityIdentifier("uls.tabletop.settings")
                 .font(.system(size: 20, weight: .semibold))
                 .frame(width: 44, height: 44)
 

@@ -37,6 +37,33 @@ final class GamePlayerDetailsTests: XCTestCase {
         XCTAssertEqual(counts[.victoryPoint], 1)
         let other = model(player: "B", viewer: "A", state: makeState())
         XCTAssertTrue(other.playedCards.isEmpty)
+        XCTAssertEqual(other.player.developmentCardCount, 5)
+        XCTAssertEqual(GameEndDevelopmentCardGroup.accessibilitySummary(for: other.playedCards),
+                       "No development cards played or revealed")
+        let summary = GameEndDevelopmentCardGroup.accessibilitySummary(for: result.playedCards)
+        XCTAssertTrue(summary.contains("Knight: 3 played"))
+        XCTAssertTrue(summary.contains("Victory Point: 1 revealed"))
+    }
+
+    func testHeldAndRecordCopyMatchesCounts() {
+        let zero = model(player: "B", viewer: "A", state: makeState(handB: .init(), cardsB: .init()))
+        XCTAssertEqual(zero.resourceCountText, "0 resources")
+        XCTAssertEqual(zero.developmentCountText, "0 Dev Cards held")
+        XCTAssertEqual(zero.heldCardsDescription, "0 resource cards, 0 development cards")
+        XCTAssertEqual(zero.savedRecordText, "No finished games saved on this device")
+
+        let win = makeState(reason: .victory, winner: "B")
+        let one = model(player: "B", viewer: "A", state: makeState(handB: .init(wood: 1), cardsB: .init(knight: 1)), saved: [win])
+        XCTAssertEqual(one.resourceCountText, "1 resource")
+        XCTAssertEqual(one.developmentCountText, "1 Dev Card held")
+        XCTAssertEqual(one.heldCardsDescription, "1 resource card, 1 development card")
+        XCTAssertEqual(one.savedRecordText, "1 win · 1 game saved on this device")
+
+        let many = model(player: "B", viewer: "A", state: makeState(), saved: [win, win])
+        XCTAssertEqual(many.resourceCountText, "4 resources")
+        XCTAssertEqual(many.developmentCountText, "5 Dev Cards held")
+        XCTAssertEqual(many.heldCardsDescription, "4 resource cards, 5 development cards")
+        XCTAssertEqual(many.savedRecordText, "2 wins · 2 games saved on this device")
     }
 
     func testWinRateCountsOnlySavedDecidedGamesContainingPlayer() {
@@ -77,13 +104,15 @@ final class GamePlayerDetailsTests: XCTestCase {
                       state: state, viewer: viewer, savedStates: saved)
     }
 
-    private func makeState(reason: GameEndReasonV1? = nil, winner: String? = nil) -> CoreGameStateV1 {
+    private func makeState(reason: GameEndReasonV1? = nil, winner: String? = nil,
+                           handB: ResourceHandV1 = .init(ore: 4),
+                           cardsB: DevCardInventoryV1 = .init(knight: 2, victoryPoint: 3)) -> CoreGameStateV1 {
         CoreGameStateV1(gameId: "details", rev: 10, prevHash: nil, stateHash: "", roster: ["A", "B"],
             currentPlayer: "A", phase: reason == nil ? .turn : .gameOver,
             seed: 1, diceRngState: 2,
-            resourcesByPlayer: ["A": ResourceHandV1(wood: 3, brick: 2), "B": ResourceHandV1(ore: 4)],
+            resourcesByPlayer: ["A": ResourceHandV1(wood: 3, brick: 2), "B": handB],
             devCardsByPlayer: ["A": DevCardInventoryV1(monopoly: 1, victoryPoint: 1),
-                               "B": DevCardInventoryV1(knight: 2, victoryPoint: 3)],
+                               "B": cardsB],
             newDevCardsByPlayer: ["A": DevCardInventoryV1(victoryPoint: 1)],
             revealedVictoryPointsByPlayer: ["A": 1], knightsPlayedByPlayer: ["A": 3],
             gameResult: reason.map { GameResultV1(reason: $0, winnerPlayers: winner.map { [$0] } ?? [],

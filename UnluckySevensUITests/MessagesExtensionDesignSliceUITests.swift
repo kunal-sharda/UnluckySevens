@@ -15,6 +15,31 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(status.label.contains(expected), status.label)
     }
 
+    func testDevPurchasePromptAndEndTurn() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "End turn action")
+        hideUXLabChromeWithoutChangingFixture()
+        let end = messages.buttons["uls.turnObject.endTurn"].firstMatch
+        let deck = messages.buttons["uls.tabletop.devDeck"].firstMatch
+        let status = messages.descendants(matching: .any)["uls.turn.status"].firstMatch
+        XCTAssertTrue(waitForHittable(end, timeout: 5))
+        XCTAssertEqual(end.label, "End Turn")
+        let initialStatus = status.label
+        let before = gameplayActionEvidenceValue()
+        let initialRevision = try XCTUnwrap(evidenceField("rev", in: before).flatMap(Int.init))
+        deck.tap()
+        XCTAssertEqual(status.label, "Tap again to buy")
+        attachScreenshot(named: "One more tap buys a Dev Card")
+        let restored = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", initialStatus), object: status)
+        wait(for: [restored], timeout: 5)
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        deck.doubleTap()
+        let after = waitForGameplayActionEvidenceChange(from: before, timeout: 6)
+        XCTAssertTrue(after.contains("status=Published dev-card purchase"), after)
+        XCTAssertEqual(evidenceField("rev", in: after), String(initialRevision + 1))
+        attachGameplayActionEvidence(name: "Dev purchase after timeout", before: before, after: after)
+    }
+
     func testDevInspectionBoundaries() {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Draw missing sheep")
@@ -128,6 +153,9 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Standings stress")
         hideUXLabChromeWithoutChangingFixture()
+        let settings = messages.buttons["uls.tabletop.settings"].firstMatch
+        XCTAssertTrue(settings.waitForExistence(timeout: 5))
+        XCTAssertEqual(settings.label, "Settings")
         let board = turnElement(identifier: "uls.tabletop.board", labels: [])
         let host = turnElement(identifier: "uls.tabletop.boardHost", labels: [])
         let frame = board.frame
@@ -160,7 +188,11 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
                 XCTAssertTrue(messages.staticTexts[name].firstMatch.exists)
                 XCTAssertEqual(score.value as? String, value + ", shown points")
             }
-            if id == "alice" { attachScreenshot(named: "Standings public detail") }
+            if id == "alice" {
+                let held = turnElement(identifier: "uls.playerDetails.heldCards", labels: [])
+                XCTAssertEqual(held.value as? String, "8 resource cards, 1 development card")
+                attachScreenshot(named: "Standings public detail")
+            }
             close.tap()
             XCTAssertTrue(waitForHittable(seat, timeout: 5))
             assertFrame(of: board, matches: frame, message: "Reading scores must preserve the board.")
@@ -385,7 +417,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         hideUXLabChromeWithoutChangingFixture()
         let end = messages.buttons["uls.turnObject.endTurn"].firstMatch
         XCTAssertTrue(end.waitForExistence(timeout: 5))
-        XCTAssertEqual(end.label, "End turn")
+        XCTAssertEqual(end.label, "End Turn")
         assertElement(end, isContainedIn: messages.frame, message: "End turn remains on screen")
         verifyPersonalScoreAndAwards(capture: false)
     }
@@ -828,10 +860,15 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         assertLaunchFixtureLoaded(title: "Nine-card discard")
         hideUXLabChromeWithoutChangingFixture()
         let progress = turnElement(identifier: "uls.discard.progress", labels: [])
+        let status = turnElement(identifier: "uls.turn.status", labels: [])
+        XCTAssertEqual(status.label, "Discard Cards, Choose exactly 4 cards")
+        XCTAssertEqual(progress.value as? String, "0 of 4 selected")
+        attachScreenshot(named: "Discard target before selection")
         messages.buttons["uls.discard.hand.wood"].firstMatch.tap()
         XCTAssertEqual(progress.value as? String, "1 of 4 selected")
         verifySevenHelp("discard", title: "Discarding on a seven")
         XCTAssertEqual(progress.value as? String, "1 of 4 selected")
+        XCTAssertEqual(status.label, "Discard Cards, Choose exactly 4 cards")
 
         restoreUXLabChrome()
         activateUXLabQuickState(title: "Robber Move", identifier: "uls.uxLab.cleanShot.robberMove")
@@ -933,7 +970,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(bank.value as? String, "Supply levels hidden")
         XCTAssertTrue(info.label.contains("Collecting resources"))
         dev.tap()
-        checkDeckHint("Double-tap to buy")
+        checkDeckHint("Tap again to buy")
         XCTAssertFalse(buy.exists)
         XCTAssertFalse(close.exists)
         assertFrame(of: board, matches: frame, message: "Checking public piles should preserve the board.")
@@ -2289,6 +2326,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let before = gameplayActionEvidenceValue()
         let progress = turnElement(identifier: "uls.discard.progress", labels: [])
         let submit = messages.buttons["uls.discard.submit"].firstMatch
+        XCTAssertEqual(turnElement(identifier: "uls.turn.status", labels: []).label, "Discard Cards, Choose exactly 5 cards")
         XCTAssertEqual(progress.value as? String, "0 of 5 selected")
         XCTAssertFalse(submit.isEnabled)
         let wood = messages.buttons["uls.discard.hand.wood"].firstMatch
@@ -2797,7 +2835,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         bank.tap()
         XCTAssertTrue((bank.value as? String ?? "").contains("hidden"))
         dev.tap()
-        checkDeckHint("Double-tap to buy")
+        checkDeckHint("Tap again to buy")
         let geometryProof = XCTAttachment(string: "device=\(messages.frame); ocean=\(board.frame); hand=\(wood.frame); bank=\(bank.frame); dev=\(dev.frame)")
         geometryProof.name = "Device-centered ocean geometry"
         geometryProof.lifetime = .keepAlways
@@ -3023,7 +3061,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let score = turnElement(identifier: "uls.playerDetails.score", labels: [])
         XCTAssertEqual(score.value as? String, local ? "5 VP, 3 shown, 2 hidden" : "2 VP, shown points")
         let held = turnElement(identifier: "uls.playerDetails.heldCards", labels: [])
-        XCTAssertEqual(held.value as? String, local ? "11 resource cards, 6 development cards" : "8 resource cards, 1 development cards")
+        XCTAssertEqual(held.value as? String, local ? "11 resource cards, 6 development cards" : "8 resource cards, 1 development card")
         for kind in ["knight", "monopoly", "yearOfPlenty", "roadBuilding", "victoryPoint"] {
             let card = turnElement(identifier: "uls.playerDetails.card.\(kind)", labels: [])
             XCTAssertTrue(card.exists)
@@ -3187,6 +3225,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let hand = turnElement(identifier: "uls.physicalTrade.persistentHandSpread", labels: [])
         XCTAssertTrue(hand.exists)
         let handFrame = hand.frame
+        XCTAssertEqual(hand.value as? String, "Wood 5, Brick 5, Sheep 5, Wheat 5, Ore 5")
         XCTAssertLessThanOrEqual(incoming.frame.maxY, handFrame.minY)
         attachScreenshot(named: "Incoming trade - You give and you get")
         messages.buttons["Counter"].firstMatch.tap()
@@ -5269,7 +5308,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             XCTAssertTrue(waitForHittable(deck, timeout: 4))
             if expectedRevision == 10 {
                 deck.tap()
-                checkDeckHint("Double-tap to buy")
+                checkDeckHint("Tap again to buy")
                 XCTAssertEqual(gameplayActionEvidenceValue(), before, "Deck inspection must not publish.")
                 XCTAssertEqual(board.frame, boardFrame)
                 attachScreenshot(named: "Dev cost in hand")
@@ -5449,7 +5488,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertFalse(messages.buttons["uls.setupHelp.close"].waitForExistence(timeout: 2))
         XCTAssertEqual(gameplayActionEvidenceValue(), before)
         messages.buttons["uls.tabletop.devDeck"].firstMatch.tap()
-        checkDeckHint("Double-tap to buy")
+        checkDeckHint("Tap again to buy")
         XCTAssertEqual(gameplayActionEvidenceValue(), before)
         Thread.sleep(forTimeInterval: 2.1)
         messages.buttons["uls.tabletop.devDeck"].firstMatch.doubleTap()
@@ -5505,7 +5544,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(toggle.value as? String, "0")
         messages.buttons["Done"].firstMatch.tap()
         messages.buttons["uls.tabletop.devDeck"].firstMatch.tap()
-        checkDeckHint("Double-tap to buy")
+        checkDeckHint("Tap again to buy")
         XCTAssertEqual(gameplayActionEvidenceValue(), before)
         assertFrame(of: board, matches: frame, message: "Tutorial preferences preserve board")
         XCTAssertEqual(boardMountIdentity(of: host), mount)
@@ -6119,27 +6158,42 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         verifyRollPlayback(compact: false)
     }
 
+    func testExpandedSkippedRollPlayback() throws {
+        verifyRollPlayback(compact: false, skipsAnimations: true)
+    }
+
     func testCompactRollPlayback() throws {
         verifyRollPlayback(compact: true)
     }
 
-    private func verifyRollPlayback(compact: Bool) {
+    private func verifyRollPlayback(compact: Bool, skipsAnimations: Bool = false) {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Turn needs roll only")
         hideUXLabChromeWithoutChangingFixture()
         let roll = turnElement(identifier: "uls.startTurn.roll", labels: ["Roll dice"])
         XCTAssertTrue(waitForHittable(roll, timeout: 8))
         let canvas = messages.descendants(matching: .any)["uls.host.usableCanvas"].firstMatch
-        XCTAssertTrue(String(describing: canvas.value).contains(compact ? "style=compact" : "style=expanded"))
+        let style = compact ? "style=compact" : "style=expanded"
+        let hostReady = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value CONTAINS %@", style), object: canvas)
+        XCTAssertEqual(XCTWaiter.wait(for: [hostReady], timeout: 8), .completed, String(describing: canvas.value))
         XCTAssertEqual(evidenceField("rev", in: gameplayActionEvidenceValue()), "8")
         attachScreenshot(named: compact ? "Compact before roll" : "Expanded before roll")
-        roll.tap()
+        let center = canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         let bowl = messages.buttons["uls.startTurn.diceRoll"].firstMatch
+        roll.tap()
+        if !compact && !skipsAnimations {
+            // Tap before waiting for the accessibility tree so the roll is still moving.
+            center.tap()
+        }
         XCTAssertTrue(bowl.waitForExistence(timeout: 8))
-        let settled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label BEGINSWITH 'Rolled '"), object: bowl)
-        XCTAssertEqual(XCTWaiter.wait(for: [settled], timeout: 10), .completed)
-        XCTAssertTrue(String(describing: canvas.value).contains("style=expanded"))
+        if compact {
+            // The compact journey lets the dice finish naturally after expansion.
+            let settled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label BEGINSWITH 'Rolled '"), object: bowl)
+            XCTAssertEqual(XCTWaiter.wait(for: [settled], timeout: 10), .completed)
+        }
         XCTAssertEqual(bowl.label, "Rolled 3 and 2")
+        XCTAssertTrue(String(describing: canvas.value).contains("style=expanded"))
+        XCTAssertEqual(evidenceField("rev", in: gameplayActionEvidenceValue()), "9")
         attachScreenshot(named: "Settled dice")
         bowl.tap()
         XCTAssertTrue(bowl.waitForNonExistence(timeout: 8))
@@ -7236,6 +7290,10 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         assertMinimumTarget(newGame, message: "New game retains its 44pt target.")
         XCTAssertGreaterThanOrEqual(rail.frame.minY - board.frame.maxY, 6)
         let localID = title == "Game over" ? "alice" : "host"
+        if localID == "alice" {
+            let history = turnElement(identifier: "uls.endScreen.playedDevelopmentCards", labels: [])
+            XCTAssertEqual(history.label, "Development cards you played or revealed. Knight: 1 played")
+        }
         let seat = turnElement(identifier: "uls.preview.cornerSeat.\(localID)", labels: [])
         let ledger = turnElement(identifier: "uls.endScreen.player.\(localID)", labels: [])
         let score = (seat.value as? String)?.components(separatedBy: " VP").first ?? "missing"
