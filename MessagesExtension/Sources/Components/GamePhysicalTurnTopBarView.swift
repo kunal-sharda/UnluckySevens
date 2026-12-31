@@ -7,6 +7,8 @@ struct GamePhysicalTurnTopBarView: View {
     let onSettingsTap: () -> Void
     let onEndTurn: (() -> Void)?
     let emphasizesEndTurn: Bool
+    let limitsPromptSize: Bool
+    let help: GameHelpButton?
 
     init(
         title: String,
@@ -14,7 +16,9 @@ struct GamePhysicalTurnTopBarView: View {
         promptText: String? = nil,
         onSettingsTap: @escaping () -> Void,
         onEndTurn: (() -> Void)? = nil,
-        emphasizesEndTurn: Bool = false
+        emphasizesEndTurn: Bool = false,
+        limitsPromptSize: Bool = false,
+        help: GameHelpButton? = nil
     ) {
         self.title = title
         self.subtitle = subtitle
@@ -22,6 +26,8 @@ struct GamePhysicalTurnTopBarView: View {
         self.onSettingsTap = onSettingsTap
         self.onEndTurn = onEndTurn
         self.emphasizesEndTurn = emphasizesEndTurn
+        self.limitsPromptSize = limitsPromptSize
+        self.help = help
     }
 
     var body: some View {
@@ -30,38 +36,20 @@ struct GamePhysicalTurnTopBarView: View {
                 iconButton(title: "Settings", systemImage: "gearshape.fill",
                            action: onSettingsTap)
             }
+            // Help already occupies trailing space beside the heading.
+            // Keep the leading reserve and let End turn use its intrinsic width there.
             .frame(width: emphasizesEndTurn ? 92 : nil, alignment: .leading)
 
-            HStack(spacing: 7) {
-                if let promptText {
-                    GamePhysicalTurnPromptView(text: promptText)
-                } else if title != "Your turn" {
-                    VStack(spacing: 1) {
-                        Text(title)
-                        if subtitle.hasPrefix("Roll: ") {
-                            Text(subtitle).font(.caption.bold()).monospacedDigit()
-                        }
-                    }
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(GamePhysicalTurnPalette.primaryText)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.78)
-                        .multilineTextAlignment(.center)
-                } else if rollValues.count >= 2 {
-                    HStack(spacing: 3) {
-                        die(rollValues[0])
-                        die(rollValues[1])
-                    }
-                } else {
-                    Text(subtitle)
-                        .font(.footnote)
-                        .foregroundStyle(GamePhysicalTurnPalette.secondaryText)
+            HStack(spacing: 5) {
+                status
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(promptText ?? "\(title), \(subtitle)")
+                    .accessibilityIdentifier("uls.turn.status")
+                if let help {
+                    help.id(help.topic).buttonStyle(.plain)
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 44)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(promptText ?? "\(title), \(subtitle)")
-            .accessibilityIdentifier("uls.turn.status")
 
             if let onEndTurn {
                 Button(action: onEndTurn) {
@@ -84,9 +72,9 @@ struct GamePhysicalTurnTopBarView: View {
                 .buttonStyle(.plain)
                 .accessibilityHint("Opens end-turn confirmation")
                 .accessibilityIdentifier("uls.turnObject.endTurn")
-                .frame(minWidth: emphasizesEndTurn ? 92 : nil, alignment: .trailing)
+                .frame(minWidth: emphasizesEndTurn && help == nil ? 92 : nil, alignment: .trailing)
                 .layoutPriority(1)
-            } else {
+            } else if help == nil {
                 Color.clear.frame(width: 44, height: 44)
                     .accessibilityHidden(true)
             }
@@ -94,6 +82,35 @@ struct GamePhysicalTurnTopBarView: View {
         .padding(.horizontal, 4)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("uls.turn.topBar")
+    }
+
+    @ViewBuilder
+    private var status: some View {
+        if let promptText {
+            GamePhysicalTurnPromptView(text: promptText)
+                .dynamicTypeSize(...(limitsPromptSize ? DynamicTypeSize.large : .accessibility5))
+        } else if title != "Your turn" {
+            VStack(spacing: 1) {
+                Text(title)
+                if subtitle.hasPrefix("Roll: ") {
+                    Text(subtitle).font(.caption.bold()).monospacedDigit()
+                }
+            }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(GamePhysicalTurnPalette.primaryText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.78)
+                .multilineTextAlignment(.center)
+        } else if rollValues.count >= 2 {
+            HStack(spacing: 3) {
+                die(rollValues[0])
+                die(rollValues[1])
+            }
+        } else {
+            Text(subtitle)
+                .font(.footnote)
+                .foregroundStyle(GamePhysicalTurnPalette.secondaryText)
+        }
     }
 
     private func iconButton(
@@ -146,13 +163,14 @@ struct GamePhysicalTurnPromptView: View {
             Text(text)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(GamePhysicalTurnPalette.primaryText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.82)
+                .lineLimit(2)
+                .minimumScaleFactor(0.74)
                 .multilineTextAlignment(.center)
 
             Capsule()
                 .fill(GamePhysicalTurnPalette.selectedKeyline)
                 .frame(width: 22, height: 2)
+                .accessibilityHidden(true)
         }
     }
 }

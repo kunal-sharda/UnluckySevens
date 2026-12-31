@@ -10,7 +10,7 @@ struct GameShellProjection: Equatable {
     let lastTurnRecapSummary: String
     let gameScreenModel: GameScreenModel
     let setupPlacementModel: GameSetupPlacementModel?
-    let setupGuidanceText: String?
+    var setupGuidanceText: String? { setupPlacementModel?.firstPairGuidance }
     let discardPanelModel: GameDiscardPanelModel?
     let robberVictimOptions: [GameRobberVictimOption]
     let tradePanelModel: GameTradePanelModel?
@@ -35,7 +35,6 @@ struct GameShellProjection: Equatable {
             )
         ),
         setupPlacementModel: nil,
-        setupGuidanceText: nil,
         discardPanelModel: nil,
         robberVictimOptions: [],
         tradePanelModel: nil
@@ -127,7 +126,6 @@ enum GameShellProjectionBuilder {
                 lastTurnRecapSummary: "-",
                 gameScreenModel: screenModel,
                 setupPlacementModel: nil,
-                setupGuidanceText: nil,
                 discardPanelModel: nil,
                 robberVictimOptions: [],
                 tradePanelModel: nil
@@ -147,10 +145,6 @@ enum GameShellProjectionBuilder {
                 state: state,
                 actingAs: actingAs,
                 players: screenModel.gameInfo.players
-            ),
-            setupGuidanceText: SetupInteractionResolver.guidanceText(
-                state: state,
-                actingAs: actingAs
             ),
             discardPanelModel: GameDiscardPanelModelBuilder.build(
                 state: state,

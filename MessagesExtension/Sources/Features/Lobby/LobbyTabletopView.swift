@@ -73,12 +73,20 @@ struct LobbyTabletopView: View {
                     }
                     .frame(height: 112)
 
-                    Color.clear.frame(height: 44)
+                    // Reclaim space for the warning without resizing the island or buttons.
+                    Color.clear.frame(height: model.warningText == nil ? 44 : 20)
                     table
                         .frame(height: min(420, max(260, geometry.size.height - 308)))
                     Spacer(minLength: 16)
 
                     VStack(spacing: 12) {
+                        if let warning = model.warningText {
+                            Text(warning)
+                                .font(GameTheme.metaFont)
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("uls.lobby.warning")
+                        }
                         if let action = primaryAction {
                             Button(action: action.perform) {
                                 HStack(spacing: 8) {
@@ -113,9 +121,6 @@ struct LobbyTabletopView: View {
                             .frame(width: 120)
                             .accessibilityLabel("Game Settings, \(settingsSummary.rules) rules, \(settingsSummary.board) board, \(settingsSummary.victory)")
                             .accessibilityIdentifier("uls.lobby.gameSettings")
-                        if let warning = model.warningText {
-                            Text(warning).font(GameTheme.metaFont).fixedSize(horizontal: false, vertical: true)
-                        }
                         if !model.helperText.isEmpty {
                             Text(model.helperText).font(GameTheme.metaFont).fixedSize(horizontal: false, vertical: true)
                         }

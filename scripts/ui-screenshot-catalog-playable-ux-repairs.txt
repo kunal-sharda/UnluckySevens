@@ -1,0 +1,6 @@
+testPreRollMonopolyResourceFlow|turn-needs-roll|host
+testPreRollYearOfPlentyResourceFlow|turn-needs-roll|host
+testGameplayActionSetupSettlementAndRoadCommitCanonicalState
+testCaptureProductionLobbyLifecycle
+testBuildHelpPreview
+testSevenHelpPreview|pending-discard-nine|host

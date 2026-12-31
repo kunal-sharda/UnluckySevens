@@ -204,6 +204,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let info = messages.buttons["uls.setupHelp.info"].firstMatch
         let end = messages.buttons["uls.turnObject.endTurn"].firstMatch
         XCTAssertTrue(info.isHittable && end.isHittable)
+        let originalEndFrame = end.frame
         XCTAssertFalse(info.frame.intersects(end.frame))
         attachScreenshot(named: "01 Long names and scores")
         info.tap()
@@ -256,6 +257,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(waitForHittable(deck, timeout: 5))
         deck.tap()
         checkDeckHint("Need 1 Sheep")
+        assertFrame(of: end, matches: originalEndFrame, message: "Purchase inspection must preserve End turn.")
         attachScreenshot(named: "04 Unavailable purchase")
         deck.doubleTap()
         checkDeckHint("Need 1 Sheep")
@@ -266,6 +268,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         owned.tap()
         let knight = turnElement(identifier: "uls.physicalProps.devCard.knight", labels: [])
         let vp = turnElement(identifier: "uls.physicalProps.devCard.victoryPoint", labels: [])
+        assertFrame(of: end, matches: originalEndFrame, message: "Owned cards must preserve End turn.")
         attachScreenshot(named: "05 Owned cards after blocked purchase")
         XCTAssertTrue(knight.isHittable)
         XCTAssertEqual(knight.value as? String, "1 ready")
@@ -641,6 +644,15 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             XCTAssertTrue(info.label.contains(title), info.label)
             XCTAssertGreaterThanOrEqual(info.frame.width, 44 - 0.001)
             XCTAssertGreaterThanOrEqual(info.frame.height, 44 - 0.001)
+            if choice == "buildRoad" {
+                let edge = try XCTUnwrap(boardTargetCoordinate(kind: target, timeout: 5))
+                tapBoardTarget(edge)
+                let prompt = turnElement(identifier: "uls.turn.status", labels: [])
+                XCTAssertEqual(prompt.label, "Tap Again to Build")
+                XCTAssertFalse(prompt.frame.intersects(info.frame))
+                XCTAssertEqual(prompt.frame.midX, board.frame.midX, accuracy: 12, "Keep the placement heading near the board center.")
+                attachScreenshot(named: "Selected road with placement prompt and help")
+            }
             let placement = gameplayActionEvidenceValue()
             let frame = board.frame
             info.tap()
@@ -1744,6 +1756,16 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
     }
 
     func testCaptureProductionLobbyLifecycle() throws {
+        func assertWarningPrecedesAction(_ action: XCUIElement) {
+            let warning = messages.staticTexts["uls.lobby.warning"].firstMatch
+            if warning.exists {
+                let settings = messages.buttons["uls.lobby.gameSettings"].firstMatch
+                XCTAssertTrue(settings.isHittable)
+                assertElement(settings, isContainedIn: messages.frame, message: "Settings should fit below the lobby action.")
+                XCTAssertLessThan(warning.frame.maxY, action.frame.minY)
+                assertElement(warning, isContainedIn: messages.frame, message: "Show the entire update warning above the action.")
+            }
+        }
         openUnluckySevensExtension()
         waitForUXLabChrome()
         activateUXLabNestedQuickState(
@@ -1777,6 +1799,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let joinGame = messages.buttons["uls.lobby.action.Join Game"].firstMatch
         revealLobbyActionIfNeeded(joinGame)
         assertVisibleLobbyAction(joinGame, title: "Join Game")
+        assertWarningPrecedesAction(joinGame)
         attachScreenshot(named: "Lobby Lifecycle 02 - Join")
 
         restoreUXLabChrome()
@@ -1792,6 +1815,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let startGame = messages.buttons["uls.lobby.action.Start Game"].firstMatch
         revealLobbyActionIfNeeded(startGame)
         assertVisibleLobbyAction(startGame, title: "Start Game")
+        assertWarningPrecedesAction(startGame)
         attachScreenshot(named: "Lobby Lifecycle 03 - Ready")
     }
 
@@ -4699,6 +4723,62 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         attachScreenshot(named: "Preview - Unavailable Dev Card")
     }
 
+    func testPreRollMonopolyResourceFlow() {
+        verifyPreRollResourceFlow(kind: "monopoly", status: "Published monopoly play")
+    }
+
+    func testPreRollYearOfPlentyResourceFlow() {
+        verifyPreRollResourceFlow(kind: "yearOfPlenty", status: "Published year-of-plenty play")
+    }
+
+    private func verifyPreRollResourceFlow(kind: String, status: String) {
+        openUnluckySevensExtension()
+        loadDirectGameplayActionFixture(
+            identifier: "uls.uxLab.cleanShot.preRollExpanded.direct",
+            label: "Clean expanded pre-roll with Dev Cards"
+        )
+        prepareExpandedScreenshot(expansionAlreadyRequested: true)
+        let dev = messages.buttons["uls.startTurn.devCards"].firstMatch
+        let roll = messages.buttons["uls.startTurn.roll"].firstMatch
+        let card = messages.buttons["uls.physicalProps.devCard.\(kind)"].firstMatch
+        let cancel = messages.buttons["uls.physicalProps.devResourceCancel"].firstMatch
+        let play = messages.buttons["uls.physicalProps.devResourceConfirm"].firstMatch
+        let picker = messages.descendants(matching: .any)["uls.physicalProps.devResourceSpread"].firstMatch
+        XCTAssertTrue(waitForHittable(dev, timeout: 8))
+        dev.tap()
+        XCTAssertTrue(waitForHittable(card, timeout: 8))
+        let before = gameplayActionEvidenceValue()
+        XCTAssertEqual(evidenceField("step", in: before), "needsRoll")
+        XCTAssertEqual(evidenceField("rev", in: before), "8")
+        card.tap()
+        XCTAssertTrue(waitForHittable(cancel, timeout: 5))
+        XCTAssertTrue(picker.exists && play.exists && !play.isEnabled)
+        XCTAssertFalse(roll.exists)
+        selectDevResource(prefix: "Wood,")
+        XCTAssertEqual(play.isEnabled, kind == "monopoly")
+        attachScreenshot(named: "Pre-roll \(kind) resource selection")
+        cancel.tap()
+        XCTAssertTrue(waitForHittable(card, timeout: 5))
+        XCTAssertTrue(roll.isHittable)
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        card.tap()
+        XCTAssertTrue(waitForHittable(cancel, timeout: 5))
+        XCTAssertFalse(play.isEnabled)
+        selectDevResource(prefix: "Wood,")
+        if kind == "yearOfPlenty" { selectDevResource(prefix: "Brick,") }
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        confirmDevResourceSelection()
+        let after = waitForGameplayActionEvidenceChange(from: before, timeout: 6)
+        XCTAssertEqual(evidenceField("rev", in: after), "9")
+        XCTAssertEqual(evidenceField("step", in: after), "needsRoll")
+        XCTAssertEqual(evidenceField("status", in: after), status + " rev9")
+        XCTAssertTrue(after.contains(kind == "monopoly" ? "m:0, yop:1" : "m:1, yop:0"), after)
+        XCTAssertTrue(waitForHittable(roll, timeout: 5))
+        XCTAssertFalse(picker.exists || dev.exists)
+        attachGameplayActionEvidence(name: "Pre-roll \(kind)", before: before, after: after)
+        attachScreenshot(named: "Roll after \(kind)")
+    }
+
     func testPreRollMapInspectionPreservesDevChoices() throws {
         try verifyProductionMapInspection(withDev: true, capturePrompt: true, captureMap: true)
     }
@@ -5439,16 +5519,31 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             label: "Clean setup action"
         )
 
+        func selectAndConfirm(_ kind: String, guidance: String) throws {
+            let instruction = messages.staticTexts["uls.setup.instruction"].firstMatch
+            XCTAssertTrue(instruction.waitForExistence(timeout: 5))
+            XCTAssertEqual(instruction.label, guidance)
+            let target = try XCTUnwrap(boardTargetCoordinate(kind: kind, timeout: 5))
+            let beforeSelection = gameplayActionEvidenceValue()
+            attachScreenshot(named: "Setup guidance for " + kind)
+            tapBoardTarget(target)
+            XCTAssertEqual(instruction.label, "Tap the same target again")
+            XCTAssertTrue(messages.buttons["uls.setupHelp.info"].firstMatch.isHittable)
+            XCTAssertEqual(gameplayActionEvidenceValue(), beforeSelection)
+            attachScreenshot(named: "Selected setup " + kind)
+            tapBoardTarget(target)
+        }
+
         let before = gameplayActionEvidenceValue()
         XCTAssertTrue(before.contains("rev=3"), before)
-        try tapFirstBoardTarget(kind: "node", requiresConfirmation: true)
+        try selectAndConfirm("node", guidance: "Choose a glowing corner.")
 
         let afterSettlement = waitForGameplayActionEvidenceChange(from: before, timeout: 6)
         XCTAssertTrue(afterSettlement.contains("rev=4"), afterSettlement)
         XCTAssertTrue(afterSettlement.contains("status=Published setup placement"), afterSettlement)
         XCTAssertTrue(afterSettlement.contains("host:R15/S4/C4"), afterSettlement)
 
-        try tapFirstBoardTarget(kind: "edge", requiresConfirmation: true)
+        try selectAndConfirm("edge", guidance: "Choose a glowing road beside your settlement.")
         let afterRoad = waitForGameplayActionEvidenceChange(from: afterSettlement, timeout: 6)
         XCTAssertTrue(afterRoad.contains("rev=5"), afterRoad)
         XCTAssertTrue(afterRoad.contains("status=Published setup placement"), afterRoad)

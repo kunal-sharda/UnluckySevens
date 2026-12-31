@@ -2,41 +2,52 @@ import SwiftUI
 
 struct GamePhysicalSetupTopBarView: View {
     let model: GameSetupPlacementModel
+    let draft: GameBoardCommitDraft?
     let onSettingsTap: () -> Void
+    let animates: Bool
+    let onHelp: (GameHelpTopic) -> Void
 
     var body: some View {
-        HStack(spacing: 8) {
+        let topic = GameHelpTopic(model: model)
+        HStack(spacing: 5) {
             Button("Settings", systemImage: "gearshape.fill", action: onSettingsTap)
                 .labelStyle(.iconOnly)
                 .font(.system(size: 20, weight: .semibold))
                 .frame(width: 44, height: 44)
 
-            VStack(spacing: 2) {
-                Text(model.title)
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(GamePhysicalTurnPalette.primaryText)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.76)
-
-                if !model.instruction.isEmpty {
-                    Text(model.instruction)
-                        .font(.caption)
-                        .foregroundStyle(GamePhysicalTurnPalette.secondaryText)
+            HStack(spacing: 5) {
+                VStack(spacing: 1) {
+                    Text(model.title)
+                        .font(.headline.bold())
                         .lineLimit(1)
-                        .minimumScaleFactor(0.72)
+                        .minimumScaleFactor(0.74)
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityIdentifier("uls.setup.status")
+
+                    if let instruction = model.instruction(for: draft) {
+                        Text(instruction)
+                            .font(.caption)
+                            .foregroundStyle(GamePhysicalTurnPalette.secondaryText)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.72)
+                            .accessibilityIdentifier("uls.setup.instruction")
+                    }
+                }
+                .multilineTextAlignment(.center)
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                if let topic {
+                    GameHelpButton(topic: topic, animates: animates) { onHelp(topic) }
+                        .id(topic)
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 44)
-            .multilineTextAlignment(.center)
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("uls.setup.status")
-
-            Color.clear.frame(width: 44, height: 44)
-                .accessibilityHidden(true)
+            if topic == nil {
+                Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
+            }
         }
+        .buttonStyle(.plain)
         .foregroundStyle(GamePhysicalTurnPalette.primaryText)
         .padding(.horizontal, 4)
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("uls.setup.topBar")
     }

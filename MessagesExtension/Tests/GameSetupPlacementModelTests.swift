@@ -14,7 +14,9 @@ final class GameSetupPlacementModelTests: XCTestCase {
         XCTAssertEqual(model.piece, .settlement)
         XCTAssertTrue(model.isLocalPlayerActive)
         XCTAssertEqual(model.title, "Place Your First Settlement")
-        XCTAssertEqual(model.instruction, "")
+        XCTAssertEqual(model.instruction(for: nil), "Choose a glowing corner.")
+        XCTAssertEqual(model.instruction(for: GameBoardCommitDraft(mode: .setup, target: .node(0))),
+                       "Tap the same target again")
         XCTAssertEqual(model.progressLabel, "Placement 1 of 6")
         XCTAssertEqual(model.order.map(\.displayName), ["A", "B", "C", "C", "B", "A"])
         XCTAssertEqual(model.visibleOrder.map(\.displayName), ["A", "B", "C"])
@@ -38,7 +40,9 @@ final class GameSetupPlacementModelTests: XCTestCase {
 
         XCTAssertEqual(model.piece, .road)
         XCTAssertEqual(model.title, "Connect Your Second Road")
-        XCTAssertEqual(model.instruction, "Choose a glowing road beside your new settlement.")
+        XCTAssertNil(model.instruction(for: nil))
+        XCTAssertEqual(model.instruction(for: GameBoardCommitDraft(mode: .setup, target: .edge(3))),
+                       "Tap the same target again")
         XCTAssertEqual(model.placementNumber, 3)
         XCTAssertEqual(model.pairNumber, 2)
         XCTAssertTrue(model.order[0].isComplete)
@@ -62,6 +66,9 @@ final class GameSetupPlacementModelTests: XCTestCase {
 
         let model = try XCTUnwrap(makeModel(state: state, actingAs: "A"))
 
+        XCTAssertNil(model.instruction(for: nil))
+        XCTAssertEqual(model.instruction(for: GameBoardCommitDraft(mode: .setup, target: .node(9))),
+                       "Tap the same target again")
         XCTAssertEqual(model.visibleOrder.map(\.displayName), ["A"])
         XCTAssertTrue(model.visibleOrder[0].isCurrent)
     }
@@ -76,7 +83,7 @@ final class GameSetupPlacementModelTests: XCTestCase {
 
         XCTAssertFalse(model.isLocalPlayerActive)
         XCTAssertEqual(model.title, "A Is Placing")
-        XCTAssertEqual(model.instruction, "Waiting for settlement and road placement.")
+        XCTAssertEqual(model.instruction(for: nil), "Waiting for settlement and road placement.")
     }
 
     private func makeModel(

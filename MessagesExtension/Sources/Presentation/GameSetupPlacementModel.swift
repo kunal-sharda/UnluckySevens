@@ -30,6 +30,7 @@ struct GameSetupPlacementModel: Equatable {
     let placementCount: Int
     let pairNumber: Int
     let order: [OrderEntry]
+    let firstPairGuidance: String?
 
     var title: String {
         if isLocalPlayerActive {
@@ -46,19 +47,13 @@ struct GameSetupPlacementModel: Equatable {
         return activePlayerDisplayName + " Is Placing"
     }
 
-    var instruction: String {
+    func instruction(for draft: GameBoardCommitDraft?) -> String? {
         guard isLocalPlayerActive else {
             return "Waiting for settlement and road placement."
         }
-
-        switch piece {
-        case .settlement:
-            return ""
-        case .road:
-            return "Choose a glowing road beside your new settlement."
-        case .done:
-            return "The first turn is ready."
-        }
+        if let draft, draft.mode == .setup { return draft.hintText }
+        if piece == .done { return "The first turn is ready." }
+        return firstPairGuidance
     }
 
     var progressLabel: String {
@@ -116,7 +111,8 @@ enum GameSetupPlacementModelBuilder {
                     isCurrent: index == setup.turnIndex,
                     isComplete: index < setup.turnIndex
                 )
-            }
+            },
+            firstPairGuidance: SetupInteractionResolver.guidanceText(state: state, actingAs: actingAs)
         )
     }
 

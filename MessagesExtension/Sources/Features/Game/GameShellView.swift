@@ -384,7 +384,8 @@ struct GameShellView: View {
         let isPhysicalSetup = isSetup
         let isBoardDevAction = resolvedMode == .devCardKnightMove || resolvedMode == .devCardKnightVictim
             || resolvedMode == .devCardRoadBuildingFirst || resolvedMode == .devCardRoadBuildingSecond
-        let isPhysicalStartTurn = isNormalPreRollTurn && !isBoardDevAction
+        // Only the initial Roll/Dev choice and its card chooser own the pre-roll layer.
+        let isPhysicalStartTurn = isNormalPreRollTurn && (resolvedMode == .idle || resolvedMode == .playDevCard)
         let isPhysicalDiscard = resolvedMode == .discard
         let isPhysicalRobberFlow = resolvedMode == .robberMove || resolvedMode == .robberVictim
         let isActionablePhysicalDiscard = isPhysicalDiscard
@@ -564,6 +565,8 @@ struct GameShellView: View {
                     (inspectingOwned || (shellRoute == .devCards && resolvedMode == .playDevCard))
                 let drawTitle: String? = deckIntent == nil ? nil : (viewModel.devPurchaseUnavailableReason() ?? "Double-tap to buy")
                 let focusPrompt = inspecting ? ownedPanel?.inspectionTitle : drawTitle
+                let actionHelp = focusPrompt == nil && !showsBuildReference && viewModel.stealPresentation == nil
+                    ? GameHelpTopic(mode: resolvedMode, discard: projection.discardPanelModel) : nil
                 let turnBar = GamePhysicalTurnTopBarView(
                     title: physicalHeaderTitle,
                     subtitle: headerModel.statusLine.subtitle,
@@ -573,9 +576,13 @@ struct GameShellView: View {
                         handleActionSelection(.endTurn, currentMode: resolvedMode,
                             availability: screenModel.modeAvailability, actionDock: screenModel.actionDock)
                     } : nil,
-                    emphasizesEndTurn: emphasizesTopEndTurn
+                    emphasizesEndTurn: emphasizesTopEndTurn,
+                    limitsPromptSize: focusPrompt != nil,
+                    help: actionHelp.map { topic in
+                        GameHelpButton(topic: topic, animates: motionPolicy.animatesSpatialMotion) { helpTopic = topic }
+                    }
                 )
-                let turnBarWithHelp = turnBar.dynamicTypeSize(...(focusPrompt == nil ? DynamicTypeSize.accessibility5 : .large)).overlay {
+                let turnBarWithHelp = turnBar.overlay {
                     if focusPrompt == nil, !showsBuildReference,
                        emphasizesTopEndTurn, physicalHeaderPrompt == nil,
                        physicalHeaderTitle == "Your turn", resolvedMode == .idle, shellRoute == .none {
@@ -610,33 +617,18 @@ struct GameShellView: View {
                                     // Reserve the same height while the inspection layer owns the header.
                                     Color.clear
                                 } else if let setupPlacementModel, isPhysicalSetup {
-                                    if let topic = GameHelpTopic(model: setupPlacementModel) {
-                                        GameHelpHeader(title: setupPlacementModel.title, topic: topic,
-                                            animates: motionPolicy.animatesSpatialMotion, settings: onSettingsTap,
-                                            open: { helpTopic = topic })
-                                            .id(topic)
-                                    } else {
-                                        GamePhysicalSetupTopBarView(
-                                            model: setupPlacementModel,
-                                            onSettingsTap: onSettingsTap
-                                        )
-                                    }
+                                    GamePhysicalSetupTopBarView(
+                                        model: setupPlacementModel,
+                                        draft: boardCommitDraft,
+                                        onSettingsTap: onSettingsTap,
+                                        animates: motionPolicy.animatesSpatialMotion,
+                                        onHelp: { helpTopic = $0 }
+                                    )
                                 } else if isPhysicalGameOver,
                                               let endScreen = screenModel.endScreen {
                                         GameEndTopTableauView(model: endScreen)
                                 } else {
-                                    Group {
-                                        if focusPrompt == nil, !showsBuildReference,
-                                           viewModel.stealPresentation == nil,
-                                           let topic = GameHelpTopic(mode: resolvedMode, discard: projection.discardPanelModel) {
-                                            GameHelpHeader(title: physicalHeaderPrompt?.text ?? physicalHeaderTitle,
-                                                isSetup: false, topic: topic, animates: motionPolicy.animatesSpatialMotion,
-                                                settings: onSettingsTap, open: { helpTopic = topic })
-                                                .id(topic)
-                                        } else {
-                                            turnBarWithHelp
-                                        }
-                                    }
+                                    turnBarWithHelp
                                 }
                             }
                             .frame(
@@ -1374,8 +1366,7 @@ struct GameShellView: View {
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
 
-                    if !showingCatchUp, designPreviewID != "preview-map-inspection", !isGameOver, isPhysicalStartTurn, physicalDiceRollResult == nil,
-                       resolvedMode == .idle || resolvedMode == .playDevCard {
+                    if !showingCatchUp, designPreviewID != "preview-map-inspection", !isGameOver, isPhysicalStartTurn, physicalDiceRollResult == nil {
                         GamePreRollInspectionView(
                             devCardPanel: ownedPanel?.executableSelectionOnly(),
                             canPlayDevCards: ownedPanel?.cards.contains { $0.playableAction != nil } == true && screenModel.modeAvailability.canPlayDevCard,

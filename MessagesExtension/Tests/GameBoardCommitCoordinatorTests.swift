@@ -82,6 +82,17 @@ final class GameBoardCommitCoordinatorTests: XCTestCase {
         XCTAssertEqual(decision, .confirm(draft))
     }
 
+    func testSetupRetargetingKeepsConfirmationOnTheNewPiece() {
+        for (first, next) in [(GameBoardTarget.node(1), GameBoardTarget.node(2)), (.edge(3), .edge(4))] {
+            let initial = GameBoardCommitDraft(mode: .setup, target: first)
+            let updated = GameBoardCommitDraft(mode: .setup, target: next)
+            XCTAssertEqual(GameBoardCommitCoordinator.decision(existingDraft: initial, normalizedTarget: next, mode: .setup),
+                           .selected(updated))
+            XCTAssertEqual(GameBoardCommitCoordinator.decision(existingDraft: updated, normalizedTarget: next, mode: .setup),
+                           .confirm(updated))
+        }
+    }
+
     func testSelectingDifferentTargetReplacesDraft() {
         let draft = GameBoardCommitDraft(mode: .buildCity, target: .node(3))
 

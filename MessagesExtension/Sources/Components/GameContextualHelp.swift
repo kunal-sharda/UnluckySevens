@@ -190,41 +190,6 @@ struct GameHelpButton: View {
     }
 }
 
-struct GameHelpHeader: View {
-    let title: String
-    var isSetup = true
-    let topic: GameHelpTopic
-    let animates: Bool
-    let settings: () -> Void
-    let open: () -> Void
-
-    var body: some View {
-        ZStack(alignment: .leading) {
-            Button("Settings", systemImage: "gearshape.fill", action: settings)
-                .labelStyle(.iconOnly)
-                .font(.system(size: 20, weight: .semibold))
-                .frame(width: 44, height: 44)
-            HStack(alignment: .firstTextBaseline, spacing: 5) {
-                Text(title)
-                    .font(isSetup ? .headline.bold() : .subheadline.weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.74)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityIdentifier(isSetup ? "uls.setup.status" : "uls.turn.status")
-                GameHelpButton(topic: topic, animates: animates, open: open)
-            }
-            .padding(.leading, 44)
-            .padding(.trailing, 20)
-            .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(GamePhysicalTurnPalette.primaryText)
-        .padding(.horizontal, 4)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier(isSetup ? "uls.setup.topBar" : "uls.turn.topBar")
-    }
-}
-
 struct GameHelpPanel: View {
     let topic: GameHelpTopic
     let playerColor: Color
