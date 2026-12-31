@@ -70,3 +70,5 @@ Xcode upload succeeded and Apple listed 1.0 (9) as Processing. No distribution a
 App Store Connect build record 3cbb81dc-6577-4d6d-ac98-5bc0408489f7 reached Ready to Submit. Verified Groups (0), Individual Testers (0) and no invitations. No beta review submission or tester notifications. Distribution stays on hold.
 
 Owner subsequently authorized Beta App Review only, without notifications. Created empty external group Beta Review Only and submitted 1.0 (9) with Automatically notify testers unchecked and build-specific What to Test notes. Apple shows Approved with manual Notify Testers available. Verified the sole assigned group has zero testers and the build has zero individual testers. First Friends and Internal Smoke untouched. Keep distribution on hold until authorized.
+
+Internal email check requested. Saved the owner-provided announcement verbatim in What to Test and verified it after reload. Started 1.0 (9) for Internal Smoke only, verified Testing with one tester. Beta Review Only remains empty and individual assignments remain zero. First Friends is excluded. External distribution remains on hold. Email delivery and contents are unverified.
