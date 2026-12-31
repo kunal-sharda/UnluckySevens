@@ -44,7 +44,6 @@ struct LobbyTabletopView: View {
 
     #if DEBUG
     private let sparklePreview = UserDefaults.standard.string(forKey: UXTestFixtures.launchFixtureIDDefaultsKey) == "lobby-sparkle"
-    @State private var letteringStyle = 0
     @State private var showsEditionRule = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     #else
@@ -63,28 +62,25 @@ struct LobbyTabletopView: View {
                     ZStack {
                         LobbyBrandTitle()
                             .accessibilityValue(model.title)
+                            .offset(y: sparklePreview ? -19 : 0)
+                        #if DEBUG
+                        if sparklePreview {
+                            editionRow
+                                .offset(x: min(78, max(0, geometry.size.width / 2 - 102)), y: 34)
+                        }
+                        #endif
                         HStack {
                             utility("Player Record", symbol: "chart.bar.xaxis", action: games)
                                 .accessibilityIdentifier("uls.lobby.games")
                             Spacer()
                         }
                     }
-                    .frame(height: 100)
+                    .frame(height: sparklePreview ? 112 : 100)
 
-                    Color.clear.frame(height: 32)
+                    Color.clear.frame(height: sparklePreview ? 60 : 32)
                     table
                         .frame(height: min(420, max(260, geometry.size.height - 308 - editionHeight)))
-                    #if DEBUG
-                    if sparklePreview && (editionChoice != nil || settingsSummary.is5896) {
-                        Spacer(minLength: 0)
-                        editionRow
-                        Spacer(minLength: 8)
-                    } else {
-                        Spacer(minLength: 16)
-                    }
-                    #else
                     Spacer(minLength: 16)
-                    #endif
 
                     VStack(spacing: 12) {
                         if !sparklePreview, let editionChoice {
@@ -223,29 +219,26 @@ struct LobbyTabletopView: View {
     private var editionRow: some View {
         let selected = settingsSummary.is5896
         let still = reduceMotion || pausesMotion || showsEditionRule
+        let title = selected ? "5896 Edition" : "Base Edition"
         return Button {
-            showsEditionRule = true
+            if let editionChoice {
+                editionChoice.wrappedValue.toggle()
+            } else {
+                showsEditionRule = true
+            }
         } label: {
-            LobbyEditionLetteringPreview(style: letteringStyle, selected: selected, still: still)
-                .frame(maxWidth: 252, minHeight: 44)
+            LobbyEditionLetteringPreview(selected: selected, still: still)
+                .frame(width: 164, height: 44)
                 .contentShape(Rectangle())
         }
         .disabled(isSendingInvite)
-        .accessibilityLabel("5896 Edition")
-        .accessibilityValue(selected ? "On" : "Off")
+        .accessibilityLabel(Text(title))
+        .accessibilityHint(editionChoice == nil ? "Show rules" : "Switch editions")
         .accessibilityIdentifier("uls.lobby.sparkle")
-        .alert("5896 Edition", isPresented: $showsEditionRule) {
-            if let editionChoice {
-                Button(selected ? "Use Standard" : "Use 5896") {
-                    editionChoice.wrappedValue.toggle()
-                }
-                Button("Cancel", role: .cancel) {}
-            } else {
-                Button("Next design") { letteringStyle = (letteringStyle + 1) % 3 }
-                Button("OK", role: .cancel) {}
-            }
+        .alert(title, isPresented: $showsEditionRule) {
+            Button("OK", role: .cancel) {}
         } message: {
-            Text(GameSettingsSummary.houseRule)
+            Text(selected ? GameSettingsSummary.houseRule : "Standard rules apply.")
         }
     }
     #endif
