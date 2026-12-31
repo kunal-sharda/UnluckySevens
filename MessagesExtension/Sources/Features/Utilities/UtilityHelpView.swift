@@ -60,6 +60,7 @@ struct UtilityHelpView: View {
         .accessibilityIdentifier("\(identifier).surface")
     }
 
+    @ViewBuilder
     private var helpContents: some View {
         VStack(spacing: 0) {
             Button(action: onGameUpdate) {
@@ -76,6 +77,40 @@ struct UtilityHelpView: View {
             .accessibilityIdentifier("uls.settings.reliability")
         }
         .buttonStyle(.plain)
+
+        VStack(alignment: .leading, spacing: 8) {
+            Rectangle().fill(UtilityStyle.divider).frame(height: 1)
+            Text("Artwork credits")
+                .font(GameTheme.bodyFont.weight(.semibold))
+                .accessibilityAddTraits(.isHeader)
+            artworkCredit("Factory by Ardhian Rama", source: AppWebLinks.factoryCredit)
+            artworkCredit("Ship by Rémy Médard", source: AppWebLinks.shipCredit)
+            Text("Both icons were cropped and recolored.")
+                .foregroundStyle(UtilityStyle.secondaryInk)
+                .fixedSize(horizontal: false, vertical: true)
+            Link(destination: AppWebLinks.attributionLicense) {
+                Label("CC BY 3.0 license", systemImage: "arrow.up.right")
+                    .frame(minHeight: 44)
+            }
+            .accessibilityHint("Opens in your browser")
+        }
+        .font(GameTheme.metaFont)
+        .foregroundStyle(UtilityStyle.ink)
+    }
+
+    private func artworkCredit(_ credit: String, source: URL) -> some View {
+        Link(destination: source) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(credit).foregroundStyle(UtilityStyle.ink)
+                Label("Noun Project", systemImage: "arrow.up.right")
+                    .foregroundStyle(UtilityStyle.accent)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(Text("\(credit), Noun Project"))
+        .accessibilityHint("Opens in your browser")
     }
 
     private var recoveryContents: some View {

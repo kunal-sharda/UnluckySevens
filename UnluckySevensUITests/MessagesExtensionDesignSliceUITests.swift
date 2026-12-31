@@ -1320,6 +1320,25 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(messages.buttons["uls.lobby.gameSettings"].firstMatch.waitForExistence(timeout: 4))
     }
 
+    func testHelpArtworkCredits() throws {
+        openCurrentUtilitySettings()
+        let help = messages.buttons["uls.settings.help"].firstMatch
+        XCTAssertTrue(help.waitForExistence(timeout: 4))
+        help.tap()
+        let recovery = messages.buttons["uls.settings.help.gameUpdate"].firstMatch
+        XCTAssertTrue(recovery.waitForExistence(timeout: 4))
+        XCTAssertTrue(recovery.isHittable)
+        XCTAssertTrue(messages.buttons["uls.settings.reliability"].firstMatch.isHittable)
+        for credit in ["Factory by Ardhian Rama, Noun Project", "Ship by Rémy Médard, Noun Project", "CC BY 3.0 license"] {
+            let link = messages.descendants(matching: .any).matching(NSPredicate(format: "label == %@", credit)).firstMatch
+            XCTAssertTrue(link.waitForExistence(timeout: 3), credit)
+            XCTAssertTrue(link.isHittable, credit)
+        }
+        attachScreenshot(named: "Help - Artwork credits")
+        messages.buttons["Back to Settings"].firstMatch.tap()
+        XCTAssertTrue(help.waitForExistence(timeout: 4))
+    }
+
     func testUtilitySettingsIntegration() throws {
         openCurrentUtilitySettings()
         XCTAssertFalse(messages.buttons["uls.settings.gameInformation"].firstMatch.exists)

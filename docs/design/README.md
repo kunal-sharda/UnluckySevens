@@ -11,7 +11,9 @@ Keep outcomes and decisions, not numbered iteration history.
 
 ## Artwork Credits
 
-- “Factory” by [Ardhian Rama](https://thenounproject.com/creator/ardhianrama777/), from the Noun Project.
-- “Ship” by [Rémy Médard](https://thenounproject.com/creator/catalarem/), from the Noun Project.
+- “Factory” by [Ardhian Rama](https://thenounproject.com/creator/ardhianrama777/), from [Noun Project](https://thenounproject.com/browse/icons/term/factory/).
+- “Ship” by [Rémy Médard](https://thenounproject.com/creator/catalarem/), from [Noun Project](https://thenounproject.com/browse/icons/term/ship/).
+
+Both icons are licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Both were cropped and recolored for the game. The app displays the credits under Settings → Help.
 
 All other artwork in Unlucky Sevens was created by Kunal Sharda.

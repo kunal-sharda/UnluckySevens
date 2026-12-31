@@ -97,7 +97,7 @@ struct AppSettingsView: View {
         if dynamicTypeSize.isAccessibilitySize { return 620 }
         return switch path.last {
         case nil: rowsHeight > 0 ? ceil(titleHeight + rowsHeight) : 642
-        case .help: 232
+        case .help: 488
         case .gameUpdateHelp: canResendUpdate ? 196 : 236
         case .rules, .tutorialTips, .reliability: 620
         }
