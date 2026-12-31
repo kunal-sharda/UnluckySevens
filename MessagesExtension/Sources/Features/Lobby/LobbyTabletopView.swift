@@ -45,6 +45,11 @@ struct LobbyTabletopView: View {
     @State private var showsLobbyRules = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
+    @State private var lobbyVisible = false
+
+    private var ornamentsPaused: Bool {
+        reduceMotion || pausesMotion || !lobbyVisible || showsLobbyRules || showsNameEditor || hidesRobber
+    }
 
     var body: some View {
         GeometryReader { geometry in
@@ -133,6 +138,9 @@ struct LobbyTabletopView: View {
         .background(GameTheme.appBackground.ignoresSafeArea())
         // Keep tabletop props fixed while Rules follows the system text size.
         .dynamicTypeSize(.large)
+        .onAppear { lobbyVisible = true }
+        .onDisappear { lobbyVisible = false }
+        .onChange(of: scenePhase) { _, phase in lobbyVisible = phase == .active }
         .allowsHitTesting(!showsLobbyRules)
         .accessibilityHidden(showsLobbyRules)
         .overlay {
@@ -162,12 +170,6 @@ struct LobbyTabletopView: View {
                     .frame(width: side, height: tableHeight)
                     .position(center)
 
-                LobbyHoppingRobber(travelDistance: side * 0.64, pausesMotion: pausesMotion || showsLobbyRules)
-                    .opacity(hidesRobber ? 0 : 1)
-                    .position(x: center.x - side * 0.32, y: center.y - tableHeight / 2 - 48)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-
                 let bottom = center.y + side / 2
                 let seatWidth = min(100, side * 0.30)
                 ForEach(0...2, id: \.self) { index in
@@ -181,6 +183,19 @@ struct LobbyTabletopView: View {
                     .frame(maxWidth: max(76, side - 56))
                     .position(x: center.x, y: bottom + 6)
             }
+            .overlayPreferenceValue(LobbyNameBounds.self) { anchors in
+                GeometryReader { proxy in
+                    let board = CGRect(x: center.x - side / 2, y: center.y - side / 2, width: side, height: side)
+                    let tags = anchors.mapValues { proxy[$0] }
+                    LobbyHoppingRobber(
+                        route: LobbyRobberRoute(board: board, tags: tags),
+                        pausesMotion: ornamentsPaused
+                    )
+                    .opacity(hidesRobber ? 0 : 1)
+                }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("uls.lobby.roster")
@@ -188,7 +203,6 @@ struct LobbyTabletopView: View {
 
     private var editionRow: some View {
         let selected = settingsSummary.is5896
-        let still = reduceMotion || pausesMotion || showsLobbyRules || scenePhase != .active
         let title = selected ? "5896 Edition" : "Base Edition"
         return Button {
             if let editionChoice {
@@ -197,7 +211,7 @@ struct LobbyTabletopView: View {
                 showsLobbyRules = true
             }
         } label: {
-            LobbyEditionLettering(selected: selected, still: still)
+            LobbyEditionLettering(selected: selected, still: ornamentsPaused)
                 .frame(width: 164, height: 44)
                 .contentShape(Rectangle())
         }
@@ -212,6 +226,7 @@ struct LobbyTabletopView: View {
         if guests.indices.contains(index) {
             let guest = guests[index]
             nameplate(guest.displayName)
+                .anchorPreference(key: LobbyNameBounds.self, value: .bounds) { [index: $0] }
                 .accessibilityIdentifier("uls.lobby.seat.\(index)")
                 .accessibilityLabel("\(guest.displayName), \(guest.detailText)")
         } else {
@@ -243,11 +258,16 @@ struct LobbyTabletopView: View {
                 .background(seatFace, in: RoundedRectangle(cornerRadius: 8))
                 .contentShape(Rectangle())
             }
+            .anchorPreference(key: LobbyNameBounds.self, value: .bounds) { anchor in
+                let hasDraft = !displayNameDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                return localParticipant != nil || hasDraft ? [3: anchor] : [:]
+            }
             .accessibilityLabel("\(localName), your name")
             .accessibilityHint("Edit your display name")
             .accessibilityIdentifier("uls.lobby.editName")
         } else if let localParticipant {
             nameplate(localParticipant.displayName)
+                .anchorPreference(key: LobbyNameBounds.self, value: .bounds) { [3: $0] }
         } else {
             guestSeat(at: 3)
         }

@@ -1418,6 +1418,30 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(turnElement(identifier: "uls.setup.pieceRail", labels: []).waitForExistence(timeout: 8))
     }
 
+    func testLobbyRimMotion() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Sparkle lobby")
+        prepareExpandedScreenshot()
+        hideUXLabChromeWithoutChangingFixture()
+        func recordCircuit(_ name: String) {
+            let editor = messages.buttons["uls.lobby.editName"].firstMatch
+            XCTAssertTrue(editor.waitForExistence(timeout: 5))
+            XCTAssertTrue(editor.isHittable)
+            Thread.sleep(forTimeInterval: 19)
+            attachScreenshot(named: "Rim - \(name)")
+            XCTAssertTrue(editor.isHittable)
+            editor.tap()
+            XCTAssertTrue(messages.alerts.textFields.firstMatch.waitForExistence(timeout: 5))
+            messages.alerts.buttons["Cancel"].firstMatch.tap()
+            XCTAssertTrue(messages.alerts.firstMatch.waitForNonExistence(timeout: 5))
+        }
+        recordCircuit("Full")
+        restoreUXLabChrome()
+        activateUXLabNestedQuickState(title: "Solo 5896", identifier: "uls.uxLab.cleanShot.solo5896")
+        XCTAssertTrue(messages.staticTexts["uls.lobby.waitingStatus"].firstMatch.waitForExistence(timeout: 6))
+        recordCircuit("Solo")
+    }
+
     func testLobbySparklePreview() throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Sparkle lobby")
