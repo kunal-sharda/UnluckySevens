@@ -1453,6 +1453,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
                 XCTAssertTrue(bonus.isHittable)
                 XCTAssertTrue(bonus.label.contains("one matching card"))
             }
+            Thread.sleep(forTimeInterval: selected ? 3 : 1)
             attachScreenshot(named: selected ? "Rules - Desert" : "Rules - Base")
             back.tap()
             XCTAssertTrue(rules.waitForExistence(timeout: 5))
@@ -1486,14 +1487,18 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(star.label, "Base Edition")
         assertEditionPosition(above: invite)
         let editionFrame = star.frame
+        attachScreenshot(named: "Lobby - Base")
         checkRules(selected: false)
+        Thread.sleep(forTimeInterval: 1)
         star.tap()
         XCTAssertEqual(star.label, "5896 Edition")
         XCTAssertEqual(inviteFrame, invite.frame)
         XCTAssertEqual(nameFrame, name.frame)
         XCTAssertEqual(editionFrame, star.frame)
         assertEditionPosition(above: invite)
+        attachScreenshot(named: "Lobby - 5896")
         checkRules(selected: true)
+        Thread.sleep(forTimeInterval: 2)
         XCTAssertTrue(star.isHittable)
         star.tap()
         XCTAssertEqual(star.label, "Base Edition")
@@ -1520,22 +1525,29 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         assertLaunchFixtureLoaded(title: "5896 invite")
         prepareExpandedScreenshot()
         hideUXLabChromeWithoutChangingFixture()
-        let toggle = messages.switches["uls.lobby.edition5896"].firstMatch
-        let rule = messages.staticTexts["uls.lobby.desertRule"].firstMatch
-        XCTAssertTrue(rule.waitForExistence(timeout: 5))
-        XCTAssertFalse(toggle.exists)
+        let edition = messages.buttons["uls.lobby.sparkle"].firstMatch
+        func checkLockedEdition() {
+            XCTAssertTrue(edition.waitForExistence(timeout: 5))
+            XCTAssertEqual(edition.label, "5896 Edition")
+            edition.tap()
+            XCTAssertTrue(messages.staticTexts["uls.rules.desertBonus"].firstMatch.waitForExistence(timeout: 5))
+            messages.buttons["Back to Lobby"].firstMatch.tap()
+            XCTAssertTrue(edition.waitForExistence(timeout: 5))
+            XCTAssertEqual(edition.label, "5896 Edition")
+        }
+        checkLockedEdition()
         let join = messages.buttons["uls.lobby.action.Join Game"].firstMatch
         XCTAssertTrue(join.isHittable)
         attachScreenshot(named: "5896 Edition - Guest")
         join.tap()
         _ = waitForGameplayActionEvidence(containing: "status=Joined lobby", timeout: 8)
-        XCTAssertTrue(rule.exists)
+        checkLockedEdition()
         restoreUXLabChrome()
         activateUXLabNestedQuickState(title: "Invitation", identifier: "uls.uxLab.cleanShot.lobbyInvite")
-        XCTAssertTrue(toggle.waitForExistence(timeout: 8))
-        XCTAssertEqual(toggle.value as? String, "0")
-        toggle.tap()
-        XCTAssertTrue(rule.waitForExistence(timeout: 5))
+        XCTAssertTrue(edition.waitForExistence(timeout: 8))
+        XCTAssertEqual(edition.label, "Base Edition")
+        edition.tap()
+        XCTAssertEqual(edition.label, "5896 Edition")
         let invite = messages.buttons["uls.lobby.action.Send Invite"].firstMatch
         XCTAssertTrue(invite.isHittable)
         attachScreenshot(named: "5896 Edition - New game")
@@ -1543,7 +1555,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         invite.tap()
         XCTAssertTrue(invite.waitForNonExistence(timeout: 8))
         // Successful host publication dismisses the extension.
-        XCTAssertFalse(toggle.exists)
+        XCTAssertFalse(edition.exists)
     }
 
     func testLobbyIntegratedJoinAndInvite() throws {

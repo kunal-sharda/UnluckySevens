@@ -9,7 +9,7 @@ Give friends the option to play their apartment rule in a new match. [Issue #45]
 - Validation profile: `standard`
 - Delivery posture: `checkpointed`
 - Rationale: Timing changes the economy and steal eligibility. Agree on the rule before changing canonical game state.
-- Approval gate: rule approved, lobby sparkle preview pending owner selection.
+- Approval gate: Owner approved compact B, stats and Rules. Integrate and deliver video.
 
 ## Context and Boundaries
 
@@ -38,16 +38,18 @@ Proposed immediate ordering: finish any discards, move on a seven or Knight, pay
 | ED-002 | mechanical | #45 | Each resource, desert, cities, multiple owners, shortages, seven and Knight conserve cards | Core reducer and transition tests | report:four-Edition5896Tests | pass | Immediate payout then theft |
 | ED-003 | mechanical | #45 | Immutable opt-in, legacy standard, unsupported clients and duplicate replay safe | Codec and session reconciliation tests | report:transport-nine-and-known-state-guard | pass | Two board strategies and skipped revisions |
 | ED-004 | observable | #45 | Participants see edition and accurate public feedback | Messages simulator catalog and multiplayer replay | report:catalog-4fe57ef7-and-27-extension-tests | pass | DEBUG publication only |
-| ED-005 | judgment | Owner lobby feedback | Approve sparkle position and readable rim names at default text | Owner review of native previews | pending | pending | Lobby approval gate |
+| ED-005 | judgment | Owner lobby feedback | Approve sparkle position and readable rim names at default text | Owner review of native previews | report:owner-approved-compact-B-with-rules | pass | Lobby approval gate |
+| ED-006 | observable | #65 | Regular lobby centers compact shimmering edition between aligned utilities and board, with stable seats, reversible draft and locked match | Messages catalog, frame assertions, video and production source | report:bce0dad1-testLobbySparklePreview-Large-video | pass | Approved B |
+| ED-007 | observable | #65 | Lobby Rules show the bonus only for 5896 and return unchanged, guest and host publication retain edition | Both Messages routes, screenshots, binding inspection and ED-003 evidence | report:bce0dad1-both-catalog-routes-and-invite-binding | pass | No live send |
 <!-- verification-contract:end -->
 
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
 | --- | --- | --- | --- |
-| constraint-auditor | yes | pass | report:ED-001-through-004-source-logs-and-screenshots |
+| constraint-auditor | yes | pass | report:ED-001-through-007-source-logs-xcresults-and-recordings |
 | architecture | yes | pass | report:review-of-legacy-decoder-core-replay-and-receipt |
-| behavioral | yes | pass | report:known-state-guard-recheck |
-| product-ux | yes | pass | report:guest-host-attachments-and-public-copy |
+| behavioral | yes | pass | report:known-state-guard-recheck-and-ED-006-007-guest-lock-and-draft |
+| product-ux | yes | pass | report:guest-host-attachments-and-public-copy-and-compact-B-review-bce0dad1 |
 <!-- fresh-review:end -->
 
 ## Living Record
@@ -159,3 +161,12 @@ Owner confirms a short, immediately visible 5896 description and ordinary rules 
 Compact attempt two passed including stats alignment at verified Large and matched hash 6c6083a9. Reviewed all three captures, waiting still and switch recording. Follow-up [Beta 1.2 #65](https://github.com/kunal-sharda/UnluckySevens/issues/65) tracks the lobby rollout separately from #45.
 
 Rules shortcut passed on attempt one in Messages on iPhone 17 with verified Large and matched installed and built hash 63fa05d6. Reviewed full roster, both Rules pages, motion and final waiting still. Stats and Rules align with title within one point. The regular objective and topics appear in Base. The 5896 bonus appears above the objective with expandable details. Both return to the same edition. Solo, full and reversible pre-invite assertions passed. Temporary device removed. Owner decision pending on moving #65 out of DEBUG. Only this active plan changes for documentation at the preview checkpoint. Production docs, reviews and completion gate await approval.
+
+
+### Approved integration and video
+
+Owner explicitly approved integrating compact B with Rules and requested video. Standard, checkpointed approval passed. Freeze ED-006/007 to production source readback, testLobbySparklePreview plus testEdition5896Invite through Messages at default Large, matched binaries, screenshot and recording inspection, scoped diff, doc freshness and standard completion gate. One initial attempt plus at most two diagnosed retries per route. Use isolated build worktree if unrelated workbench files still block audit. Reuse ED-001–004 evidence for unchanged engine and transport. Fresh product UX, behavioral and constraint audits for this UI delta. No change to architecture or game logic. Close #65 only after verification.
+
+Both integrated catalog routes passed on attempt one on iPhone 17 at verified default Large with matched hash bce0dad1. Reviewed full, solo, guest, draft, Rules and dismissal frames, plus the recording. UI assertions cover symmetry, 44-point targets, fixed frames, two-way selection, bonus visibility, returns and locked guest subtitle before and after joining. Host invitation dismissal used the DEBUG fixture. LobbyDriverViewModel passes draft5896 into the outgoing BoardRulesV1. No external message. Delivered video combines the clean edition and Rules sequence with a separate full lobby shot. Simulator removed. Product UX reviewer passed ED-005 through ED-007 after inspecting the captures, source and recordings.
+
+Fresh behavioral review passed ED-006 and ED-007 against both result bundles, binding, serialization and receipt. The fresh constraint auditor passed ED-001 through ED-007 with no blockers. Updated DESIGN, UI flows and QA. No engine, protocol, architectural, product scope or historical doc changes. Primary checkout harness audit reported the same four unrelated iPad workbench files as before. Preserve those files and run the full gate on a clean detached copy of the integration commit with the existing ignored output evidence linked.

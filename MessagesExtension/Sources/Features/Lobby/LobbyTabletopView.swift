@@ -42,19 +42,9 @@ struct LobbyTabletopView: View {
         return nil
     }
 
-    #if DEBUG
-    private let sparklePreview = UserDefaults.standard.string(forKey: UXTestFixtures.launchFixtureIDDefaultsKey) == "lobby-sparkle"
     @State private var showsLobbyRules = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    #else
-    private let sparklePreview = false
-    private let showsLobbyRules = false
-    #endif
-
-    private var editionHeight: CGFloat {
-        if sparklePreview { return 0 }
-        return (editionChoice == nil ? 0 : 56) + (settingsSummary.is5896 ? 108 : 0)
-    }
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         GeometryReader { geometry in
@@ -69,45 +59,21 @@ struct LobbyTabletopView: View {
                                 utility("Player Record", symbol: "chart.bar.xaxis", action: games)
                                     .accessibilityIdentifier("uls.lobby.games")
                                 Spacer()
-                                #if DEBUG
-                                if sparklePreview {
-                                    utility("Rules", symbol: "info.circle") { showsLobbyRules = true }
-                                        .accessibilityIdentifier("uls.lobby.rules")
-                                }
-                                #endif
+                                utility("Rules", symbol: "info.circle") { showsLobbyRules = true }
+                                    .accessibilityIdentifier("uls.lobby.rules")
                             }
                         }
-                        .offset(y: sparklePreview ? -18 : 0)
-                        #if DEBUG
-                        if sparklePreview {
-                            editionRow.offset(y: 32)
-                        }
-                        #endif
+                        .offset(y: -18)
+                        editionRow.offset(y: 32)
                     }
-                    .frame(height: sparklePreview ? 112 : 100)
+                    .frame(height: 112)
 
-                    Color.clear.frame(height: sparklePreview ? 44 : 32)
+                    Color.clear.frame(height: 44)
                     table
-                        .frame(height: min(420, max(260, geometry.size.height - 308 - editionHeight)))
+                        .frame(height: min(420, max(260, geometry.size.height - 308)))
                     Spacer(minLength: 16)
 
                     VStack(spacing: 12) {
-                        if !sparklePreview, let editionChoice {
-                            Toggle("5896 Edition", isOn: editionChoice)
-                                .font(GameTheme.bodyFont)
-                                .frame(minHeight: 44)
-                                .disabled(isSendingInvite)
-                                .accessibilityIdentifier("uls.lobby.edition5896")
-                        } else if !sparklePreview && settingsSummary.is5896 {
-                            Text(settingsSummary.rules).font(GameTheme.headingFont)
-                        }
-                        if !sparklePreview && settingsSummary.is5896 {
-                            Text(GameSettingsSummary.houseRule)
-                                .font(GameTheme.metaFont)
-                                .multilineTextAlignment(.center)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .accessibilityIdentifier("uls.lobby.desertRule")
-                        }
                         if let action = primaryAction {
                             Button(action: action.perform) {
                                 HStack(spacing: 8) {
@@ -165,7 +131,8 @@ struct LobbyTabletopView: View {
         .foregroundStyle(GamePhysicalTurnPalette.primaryText)
         .buttonStyle(.plain)
         .background(GameTheme.appBackground.ignoresSafeArea())
-        #if DEBUG
+        // Keep tabletop props fixed while Rules follows the system text size.
+        .dynamicTypeSize(.large)
         .allowsHitTesting(!showsLobbyRules)
         .accessibilityHidden(showsLobbyRules)
         .overlay {
@@ -173,7 +140,6 @@ struct LobbyTabletopView: View {
                 GameRulesReferenceView(is5896: settingsSummary.is5896, backToLobby: { showsLobbyRules = false })
             }
         }
-        #endif
         .alert("Your name", isPresented: $showsNameEditor) {
             TextField("Display Name", text: $displayNameDraft)
                 .textInputAutocapitalization(.words)
@@ -198,45 +164,31 @@ struct LobbyTabletopView: View {
 
                 LobbyHoppingRobber(travelDistance: side * 0.64, pausesMotion: pausesMotion || showsLobbyRules)
                     .opacity(hidesRobber ? 0 : 1)
-                    .position(x: center.x - side * 0.32, y: center.y - tableHeight / 2 - (sparklePreview ? 48 : 23))
+                    .position(x: center.x - side * 0.32, y: center.y - tableHeight / 2 - 48)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
 
-                if sparklePreview {
-                    #if DEBUG
-                    let bottom = center.y + side / 2
-                    let seatWidth = min(100, side * 0.30)
-                    ForEach(0...2, id: \.self) { index in
-                        let sideX = index == 1 ? seatWidth / 2 : geometry.size.width - seatWidth / 2
-                        guestSeat(at: index)
-                            .frame(width: index == 0 ? min(side * 0.52, 156) : seatWidth)
-                            .position(x: index == 0 ? center.x : sideX,
-                                      y: center.y - side * (index == 0 ? 0.5 : 0.29))
-                    }
-                    bottomSeat
-                        .frame(maxWidth: max(76, side - 56))
-                        .position(x: center.x, y: bottom + 6)
-                    #endif
-                } else {
-                    guestSeat(at: 0)
-                        .position(x: center.x, y: center.y - tableHeight / 2 + 22)
-                    guestSeat(at: 1)
-                        .position(x: max(58, center.x - side / 2 + 2), y: center.y)
-                    guestSeat(at: 2)
-                        .position(x: min(geometry.size.width - 58, center.x + side / 2 - 2), y: center.y)
-                    bottomSeat
-                        .position(x: center.x, y: center.y + tableHeight / 2 + 8)
+                let bottom = center.y + side / 2
+                let seatWidth = min(100, side * 0.30)
+                ForEach(0...2, id: \.self) { index in
+                    let sideX = index == 1 ? seatWidth / 2 : geometry.size.width - seatWidth / 2
+                    guestSeat(at: index)
+                        .frame(width: index == 0 ? min(side * 0.52, 156) : seatWidth)
+                        .position(x: index == 0 ? center.x : sideX,
+                                  y: center.y - side * (index == 0 ? 0.5 : 0.29))
                 }
+                bottomSeat
+                    .frame(maxWidth: max(76, side - 56))
+                    .position(x: center.x, y: bottom + 6)
             }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("uls.lobby.roster")
     }
 
-    #if DEBUG
     private var editionRow: some View {
         let selected = settingsSummary.is5896
-        let still = reduceMotion || pausesMotion || showsLobbyRules
+        let still = reduceMotion || pausesMotion || showsLobbyRules || scenePhase != .active
         let title = selected ? "5896 Edition" : "Base Edition"
         return Button {
             if let editionChoice {
@@ -245,7 +197,7 @@ struct LobbyTabletopView: View {
                 showsLobbyRules = true
             }
         } label: {
-            LobbyEditionLetteringPreview(selected: selected, still: still)
+            LobbyEditionLettering(selected: selected, still: still)
                 .frame(width: 164, height: 44)
                 .contentShape(Rectangle())
         }
@@ -254,7 +206,6 @@ struct LobbyTabletopView: View {
         .accessibilityHint(editionChoice == nil ? "Show rules" : "Switch editions")
         .accessibilityIdentifier("uls.lobby.sparkle")
     }
-    #endif
 
     @ViewBuilder
     private func guestSeat(at index: Int) -> some View {

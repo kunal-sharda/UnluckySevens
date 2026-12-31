@@ -1,1 +1,2 @@
+testLobbySparklePreview|lobby-sparkle|host
 testEdition5896Invite|lobby-5896|alice

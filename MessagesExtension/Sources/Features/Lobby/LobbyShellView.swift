@@ -70,8 +70,6 @@ struct LobbyShellView: View {
             start: viewModel.startGame
         )
         .id(lobbyCardIdentity(model))
-        // Keep the tabletop props fixed. Settings and Rules inherit the system text size.
-        .dynamicTypeSize(.large)
     }
 
     private var showsTipsOptIn: Bool {

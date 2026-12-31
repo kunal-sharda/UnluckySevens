@@ -1,7 +1,6 @@
-#if DEBUG
 import SwiftUI
 
-struct LobbyEditionLetteringPreview: View {
+struct LobbyEditionLettering: View {
     let selected: Bool
     let still: Bool
 
@@ -58,4 +57,3 @@ private struct PixelSplash: Shape {
         return path
     }
 }
-#endif
