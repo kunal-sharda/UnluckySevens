@@ -52,13 +52,6 @@ struct GamePhysicalTurnTopBarView: View {
                         die(rollValues[0])
                         die(rollValues[1])
                     }
-
-                    if rollValues.count == 3 {
-                        Text("= \(rollValues.last ?? 0)")
-                            .font(.subheadline.bold())
-                            .monospacedDigit()
-                            .foregroundStyle(GamePhysicalTurnPalette.primaryText)
-                    }
                 } else {
                     Text(subtitle)
                         .font(.footnote)

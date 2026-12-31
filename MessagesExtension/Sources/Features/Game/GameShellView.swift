@@ -132,8 +132,6 @@ struct GameShellView: View {
 
     private var usesCompactTableLayout: Bool { true }
 
-    private var usesPlayerDetails: Bool { true }
-
     private var usesCornerPlayerTabs: Bool { true }
 
     private var cornerFixtureSeatCount: Int {
@@ -226,7 +224,7 @@ struct GameShellView: View {
     @State private var showsSetupChooserPreview = true
     #endif
 
-    private static let displayCoordinateSpaceName = "uls.gameShell.display"
+    private static let displayCoordinateSpaceName = BuildCostsIconFrame.space
 
     let viewModel: LobbyDriverViewModel
     private let presentSettings: (_ inspectingBoard: Bool) -> Void
@@ -265,6 +263,7 @@ struct GameShellView: View {
     @State private var inspectingOwned = false
     @State private var deckIntent: DevDeckIntent?
     @State private var drawLaunch: Date?
+    @State private var buildCostsIconFrame: CGRect?
     @State private var showsBuildReference = false
     private let gameInfoRequest: Int
     private let isUtilityPresented: Bool
@@ -1439,15 +1438,14 @@ struct GameShellView: View {
                                     onClose: closeTableCard
                                 )
                                 .padding(.horizontal, 12)
-                                .padding(.top, physicalLayout.topBarHeight + publicRailHeight + 20
-                                    + (usesCompactTableLayout ? 16 : 0))
+                                .padding(.top, physicalLayout.topBarHeight + publicRailHeight + 36)
                                 .padding(.bottom, bottomTrayHeight + physicalLayout.bottomRailPadding + 12
-                                    + (usesAvailableBuildChooser && showsBuildReference ? actionSurfaceHeight + 12 : 0)
-                                    + (usesPlayerDetails ? (screenModel.gameInfo.players.count > 4 ? 124 : 94) : (usesCompactTableLayout ? (screenModel.gameInfo.players.count <= 3 ? 86 : 118) : (emphasizesTopEndTurn ? 24 : 0))))
-                                .transition(motionPolicy.animatesSpatialMotion ? .move(edge: .bottom).combined(with: .opacity) : .opacity)
+                                    + (usesAvailableBuildChooser ? actionSurfaceHeight + 12 : 0)
+                                    + (screenModel.gameInfo.players.count > 4 ? 124 : 94))
                             }
                             .frame(width: shellSize.width, height: shellSize.height)
-                            .transition(motionPolicy.animatesSpatialMotion ? .move(edge: .bottom).combined(with: .opacity) : .opacity)
+                            .transition(BuildCostsIconFrame.transition(from: buildCostsIconFrame,
+                                in: shellSize, policy: motionPolicy))
                             .zIndex(6)
                         }
                         if resolvedMode == .devCardKnightMove || resolvedMode == .devCardKnightVictim {
@@ -1583,6 +1581,7 @@ struct GameShellView: View {
                 }
                 #endif
                 .coordinateSpace(.named(Self.displayCoordinateSpaceName))
+                .onPreferenceChange(BuildCostsIconFrame.self) { buildCostsIconFrame = $0 }
         }
         let helpIsOpen = helpTopic != nil || purchasedDevKind != nil
         let nextLesson = automaticTopic(mode: resolvedMode)

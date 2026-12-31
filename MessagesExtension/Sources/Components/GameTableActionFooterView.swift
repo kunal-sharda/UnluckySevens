@@ -55,14 +55,41 @@ struct GameTableActionFooterView: View {
     }
     private var costsButton: some View {
         Button(action: onCosts) {
-                        VStack(spacing: 3) {
-                            Image(systemName: "list.bullet.rectangle.portrait")
-                                .font(.system(size: 25, weight: .regular))
-                                .frame(height: 36)
-                            Text("Build Costs").font(.caption.weight(.semibold))
-                                .lineLimit(1).minimumScaleFactor(0.5)
-                        }.frame(width: actionWidth, height: 58).contentShape(Rectangle())
+            VStack(spacing: 3) {
+                Image(systemName: "list.bullet.rectangle.portrait")
+                    .font(.system(size: 25, weight: .regular))
+                    .frame(height: 36)
+                    .background {
+                        GeometryReader { icon in
+                            Color.clear.preference(key: BuildCostsIconFrame.self,
+                                value: icon.frame(in: .named(BuildCostsIconFrame.space)))
+                        }
                     }
-                    .accessibilityIdentifier("uls.buildCosts.open")
+                Text("Build Costs").font(.caption.weight(.semibold))
+                    .lineLimit(1).minimumScaleFactor(0.5)
+            }
+            .frame(width: actionWidth, height: 58)
+            .contentShape(Rectangle())
+        }
+        .accessibilityIdentifier("uls.buildCosts.open")
+    }
+}
+
+struct BuildCostsIconFrame: PreferenceKey {
+    static let space = "uls.gameShell.display"
+    static var defaultValue: CGRect? { nil }
+
+    static func reduce(value: inout CGRect?, nextValue: () -> CGRect?) {
+        value = nextValue() ?? value
+    }
+
+    // Apply to the shell-sized layer so the anchor stays fixed as the paper resizes.
+    static func transition(from icon: CGRect?, in size: CGSize, policy: GameMotionPolicy) -> AnyTransition {
+        guard policy.animatesSpatialMotion else { return .opacity }
+        guard let icon, !icon.isEmpty, CGRect(origin: .zero, size: size).contains(icon) else {
+            return .move(edge: .bottom).combined(with: .opacity)
+        }
+        let anchor = UnitPoint(x: icon.midX / size.width, y: icon.midY / size.height)
+        return .scale(scale: 0.01, anchor: anchor).animation(.easeInOut(duration: 0.38))
     }
 }

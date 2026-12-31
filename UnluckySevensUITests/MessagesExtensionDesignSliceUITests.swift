@@ -199,7 +199,19 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             XCTAssertFalse(seats.contains { $0.intersects(seat.frame) })
             seats.append(seat.frame)
         }
+        let status = turnElement(identifier: "uls.turn.status", labels: [])
+        XCTAssertTrue(status.label.contains("3 + 5 = 8"), status.label)
+        let info = messages.buttons["uls.setupHelp.info"].firstMatch
+        let end = messages.buttons["uls.turnObject.endTurn"].firstMatch
+        XCTAssertTrue(info.isHittable && end.isHittable)
+        XCTAssertFalse(info.frame.intersects(end.frame))
         attachScreenshot(named: "01 Long names and scores")
+        info.tap()
+        let dismissHelp = messages.buttons["uls.setupHelp.close"].firstMatch
+        XCTAssertTrue(waitForHittable(dismissHelp, timeout: 5))
+        dismissHelp.tap()
+        XCTAssertTrue(dismissHelp.waitForNonExistence(timeout: 5))
+        checkTable()
         let costs = messages.buttons["uls.buildCosts.open"].firstMatch
         XCTAssertTrue(waitForHittable(costs, timeout: 4))
         costs.tap()
