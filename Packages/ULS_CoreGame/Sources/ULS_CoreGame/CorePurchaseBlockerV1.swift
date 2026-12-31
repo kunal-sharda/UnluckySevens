@@ -15,7 +15,23 @@ public enum CorePurchaseBlockerV1: Equatable {
     case noLegalPlacement
 }
 
+public struct CoreBuildSupplyV1: Equatable, Sendable {
+    public let roads: Int
+    public let settlements: Int
+    public let cities: Int
+}
+
 public extension CoreGameStateV1 {
+    /// Only committed pieces occupy stock. Upgrading a settlement frees it automatically.
+    func buildSupply(for player: String?) -> CoreBuildSupplyV1? {
+        guard let player, roster.contains(player) else { return nil }
+        return CoreBuildSupplyV1(
+            roads: max(0, 15 - roadsByEdge.values.count { $0 == player }),
+            settlements: max(0, 5 - settlementsByNode.values.count { $0 == player }),
+            cities: max(0, 4 - citiesByNode.values.count { $0 == player })
+        )
+    }
+
     func purchaseBlocker(for kind: CorePurchaseKindV1, viewer: String?) -> CorePurchaseBlockerV1? {
         guard let viewer, roster.contains(viewer) else { return .unknownViewer }
         guard phase == .turn else { return .wrongPhase }
@@ -44,13 +60,13 @@ public extension CoreGameStateV1 {
         if missing.totalCount > 0 { return .insufficientResources(missing) }
         switch kind {
         case .road:
-            if roadsByEdge.values.filter({ $0 == viewer }).count >= 15 { return .noPieces }
+            if buildSupply(for: viewer)?.roads == 0 { return .noPieces }
             return legalBuildRoadEdges(for: viewer).isEmpty ? .noLegalPlacement : nil
         case .settlement:
-            if settlementsByNode.values.filter({ $0 == viewer }).count >= 5 { return .noPieces }
+            if buildSupply(for: viewer)?.settlements == 0 { return .noPieces }
             return legalBuildSettlementNodes(for: viewer).isEmpty ? .noLegalPlacement : nil
         case .city:
-            if citiesByNode.values.filter({ $0 == viewer }).count >= 4 { return .noPieces }
+            if buildSupply(for: viewer)?.cities == 0 { return .noPieces }
             return legalBuildCityNodes(for: viewer).isEmpty ? .noLegalPlacement : nil
         case .developmentCard:
             return nil

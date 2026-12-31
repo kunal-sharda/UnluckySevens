@@ -4,6 +4,19 @@ import XCTest
 final class CoreGameViewQueriesV1Tests: XCTestCase {
     private let topology = StandardBoardTopologyV1.standard()
 
+    func testBuildSupplyIsPerPlayerAndIndependentOfAffordability() {
+        let state = makeState(
+            resourcesByPlayer: ["A": .zero, "B": .zero],
+            settlementsByNode: Dictionary(uniqueKeysWithValues: (0..<5).map { ($0, "A") }),
+            citiesByNode: Dictionary(uniqueKeysWithValues: (5..<9).map { ($0, "A") }),
+            roadsByEdge: Dictionary(uniqueKeysWithValues: (0..<15).map { ($0, "A") })
+        )
+        XCTAssertEqual(state.buildSupply(for: "A"), CoreBuildSupplyV1(roads: 0, settlements: 0, cities: 0))
+        XCTAssertEqual(state.buildSupply(for: "B"), CoreBuildSupplyV1(roads: 15, settlements: 5, cities: 4))
+        XCTAssertNil(state.buildSupply(for: "unknown"))
+        XCTAssertNil(state.buildSupply(for: nil))
+    }
+
     func testVisibleProjectionRevealsLocalDetailOnly() throws {
         let state = makeState(
             resourcesByPlayer: [

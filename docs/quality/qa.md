@@ -243,6 +243,8 @@ The approved lobby integration uses `scripts/ui-screenshot-catalog-lobby-integra
 
 `scripts/ui-screenshot-catalog-setup-chooser-preview.txt` opts into a DEBUG comparison of setup settlement, setup road and normal Build. It checks active/queued selection, dock toggle, stable setup board and shared chooser slot positions. It makes no placement/publication claim and stops for visual judgment before integration.
 
+`scripts/ui-screenshot-catalog-build-supply-live.txt` checks the production footer, read-only costs, available and blocked piece counts, and the supply shown after a city upgrade. The simulated publication uses UX Lab state.
+
 The grouped supply, A/B/C comparison, rack and shared tray drawings are retired. The A/B/C selector and both variant catalogs were removed. The remaining `scripts/ui-screenshot-catalog-build-supply-preview.txt`, `scripts/ui-screenshot-catalog-supply-rack.txt` and `scripts/ui-screenshot-catalog-shared-prop-tray.txt` exercise the ordinary fixture with tips off. Their names describe earlier designs. Check their interaction and geometry assertions against the running build before citing results.
 
 After owner rejection of A/B/C, `scripts/ui-screenshot-catalog-gathered-supply.txt` demonstrates full-size pieces gathered and spread in the action well above a three-control rail. It checks gather/close targets, stable board/Hand, no publication and returning from Hand. With `UI_SCREENSHOT_RECORD_VIDEO=1`, the same route records the native transition; a recording start timestamp enables attachment-aligned review clips. This default-off DEBUG comparison is not production or broad motion acceptance.

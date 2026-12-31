@@ -27,18 +27,16 @@ struct GameTableActionFooterView: View {
                     Button(action: onBuild) {
                         VStack(spacing: 0) {
                             GameBuildPiecesView(playerColor: playerColor)
-                                .scaleEffect(0.62)
-                                .frame(width: 50, height: 40)
                             Text("Build").font(.caption.weight(.semibold)).frame(height: 18)
                         }.frame(width: actionWidth, height: 58).contentShape(Rectangle())
                     }
                     .disabled(!canBuild)
                     .opacity(canBuild ? 1 : 0.45)
                     .accessibilityIdentifier("uls.turnObject.build")
-                    .accessibilityHint("Shows pieces you can build now")
+                    .accessibilityHint("Shows remaining pieces and available builds")
                     Button(action: onTrade) {
                         VStack(spacing: 3) {
-                            GameMerchantShipPropView(isSelected: false).frame(width: 44, height: 36)
+                            GameMerchantShipPropView(isSelected: false, castsShadow: false).frame(width: 44, height: 36)
                             Text("Trade").font(.caption.weight(.semibold))
                         }.frame(width: actionWidth, height: 58).contentShape(Rectangle())
                     }
@@ -56,9 +54,7 @@ struct GameTableActionFooterView: View {
     private var costsButton: some View {
         Button(action: onCosts) {
             VStack(spacing: 3) {
-                Image(systemName: "list.bullet.rectangle.portrait")
-                    .font(.system(size: 25, weight: .regular))
-                    .frame(height: 36)
+                GameBuildCostScrollView()
                     .background {
                         GeometryReader { icon in
                             Color.clear.preference(key: BuildCostsIconFrame.self,

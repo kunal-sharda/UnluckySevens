@@ -15,6 +15,7 @@ struct GameBuildShelfItem: Identifiable, Equatable {
     let cost: ResourceHandV1
     let placementInstruction: String
     let isEnabled: Bool
+    let remainingCount: Int?
     let blocker: CorePurchaseBlockerV1?
 
     var unavailableReason: String? {

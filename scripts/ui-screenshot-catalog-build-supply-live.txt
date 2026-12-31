@@ -1,0 +1,2 @@
+testMixedPurchaseAvailabilityAndStandings|long-username-players|host
+testBuildSupplyAfterCityUpgrade|end-turn-action|host

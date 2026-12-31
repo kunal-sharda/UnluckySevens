@@ -214,10 +214,43 @@ final class GameScreenModelBuilderTests: XCTestCase {
         )
     }
 
+    #if DEBUG
+    func testSupplyFollowsCommittedBuildsAndLocalActor() throws {
+        let fixture = UXTestFixtures.fixture(id: UXTestFixtures.endTurnActionID)
+        let actor = fixture.defaultActorID
+        let state = fixture.state
+        let other = try XCTUnwrap(state.roster.first { $0 != actor })
+        func counts(_ snapshot: CoreGameStateV1, _ player: String) -> [Int?] {
+            GameScreenModelBuilder.build(context: GameScreenContext(
+                selectedState: snapshot, actingAs: player, contextBanner: "", contextMeta: "",
+                actionAvailability: GameActionAvailability(canRoll: false, canBuild: true, canTrade: false,
+                                                           canBuyDevCard: false, canPlayDevCards: false, canEndTurn: true),
+                modeAvailability: .none
+            )).actionDock.buildShelfItems.map(\.remainingCount)
+        }
+        XCTAssertEqual(counts(state, actor), [12, 4, 3])
+        let edge = try XCTUnwrap(state.firstLegalRoadEdge(for: actor))
+        let road = try apply(intent: .buildRoad(edgeID: edge), to: state, actor: actor)
+        XCTAssertEqual(counts(road, actor), [11, 4, 3])
+        let node = try XCTUnwrap(road.firstLegalSettlementNode(for: actor))
+        let village = try apply(intent: .buildSettlement(nodeID: node), to: road, actor: actor)
+        XCTAssertEqual(counts(village, actor), [11, 3, 3])
+        let upgraded = try apply(intent: .buildCity(nodeID: node), to: village, actor: actor)
+        XCTAssertEqual(counts(upgraded, actor), [11, 4, 2])
+        XCTAssertEqual(counts(upgraded, other), [13, 3, 4])
+        XCTAssertEqual(counts(state, actor), [12, 4, 3])
+        let limit = UXTestFixtures.fixture(id: UXTestFixtures.cityAtSettlementLimitID).state
+        XCTAssertEqual(counts(limit, actor), [15, 0, 3])
+        let site = try XCTUnwrap(limit.firstUpgradeableCityNode(for: actor))
+        let freed = try apply(intent: .buildCity(nodeID: site), to: limit, actor: actor)
+        XCTAssertEqual(counts(freed, actor), [15, 1, 2])
+    }
+    #endif
+
     func testPlanningNotesOnlyAddInformationMissingFromTheHand() {
         func city(_ blocker: CorePurchaseBlockerV1?) -> GameBuildShelfItem {
             GameBuildShelfItem(kind: .buildCity, title: "City", systemImage: "", cost: CoreBuildCostsV1.city,
-                               placementInstruction: "", isEnabled: blocker == nil, blocker: blocker)
+                               placementInstruction: "", isEnabled: blocker == nil, remainingCount: 1, blocker: blocker)
         }
         let short = city(.insufficientResources(ResourceHandV1(ore: 2)))
         XCTAssertEqual(short.unavailableReason, "Need 2 Ore")

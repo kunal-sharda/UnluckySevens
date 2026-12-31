@@ -231,6 +231,7 @@ enum GameScreenModelBuilder {
             isEnabled: shouldShowTradeInPrimarySlot ? actionAvailability.canTrade : actionAvailability.canRoll
         )
 
+        let supply = context.selectedState?.buildSupply(for: context.actingAs)
         return GameActionDockModel(
             primaryItems: [
                 leadingPrimaryItem,
@@ -262,6 +263,7 @@ enum GameScreenModelBuilder {
                     cost: CoreBuildCostsV1.road,
                     placementInstruction: "Tap a highlighted edge, then tap it again to build.",
                     isEnabled: modeAvailability.canBuildRoad,
+                    remainingCount: supply?.roads,
                     blocker: context.selectedState?.purchaseBlocker(for: .road, viewer: context.actingAs)
                 ),
                 GameBuildShelfItem(
@@ -271,6 +273,7 @@ enum GameScreenModelBuilder {
                     cost: CoreBuildCostsV1.settlement,
                     placementInstruction: "Tap a highlighted corner, then tap it again to build.",
                     isEnabled: modeAvailability.canBuildSettlement,
+                    remainingCount: supply?.settlements,
                     blocker: context.selectedState?.purchaseBlocker(for: .settlement, viewer: context.actingAs)
                 ),
                 GameBuildShelfItem(
@@ -280,6 +283,7 @@ enum GameScreenModelBuilder {
                     cost: CoreBuildCostsV1.city,
                     placementInstruction: "Tap one of your highlighted settlements, then tap it again to upgrade.",
                     isEnabled: modeAvailability.canBuildCity,
+                    remainingCount: supply?.cities,
                     blocker: context.selectedState?.purchaseBlocker(for: .city, viewer: context.actingAs)
                 ),
             ].filter { $0.isEnabled || (!actionAvailability.canRoll && actionAvailability.canEndTurn) }

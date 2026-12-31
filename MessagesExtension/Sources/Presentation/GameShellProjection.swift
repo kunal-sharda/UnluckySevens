@@ -272,11 +272,9 @@ enum GameShellProjectionBuilder {
     }
 
     static func remainingPiecesSummary(for state: CoreGameStateV1) -> String {
-        state.roster.map { player in
-            let roadsUsed = state.roadsByEdge.values.filter { $0 == player }.count
-            let settlementsUsed = state.settlementsByNode.values.filter { $0 == player }.count
-            let citiesUsed = state.citiesByNode.values.filter { $0 == player }.count
-            return "\(player):R\(max(0, 15 - roadsUsed))/S\(max(0, 5 - settlementsUsed))/C\(max(0, 4 - citiesUsed))"
+        state.roster.compactMap { player -> String? in
+            guard let stock = state.buildSupply(for: player) else { return nil }
+            return "\(player):R\(stock.roads)/S\(stock.settlements)/C\(stock.cities)"
         }.joined(separator: " | ")
     }
 

@@ -243,8 +243,10 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(waitForHittable(road, timeout: 4))
         XCTAssertTrue(city.isHittable)
         XCTAssertFalse(messages.buttons["uls.preview.build.choice.buildSettlement"].firstMatch.exists)
-        XCTAssertEqual(road.value as? String, "1 Wood, 1 Brick")
-        XCTAssertEqual(city.value as? String, "2 Wheat, 3 Ore")
+        XCTAssertEqual(road.value as? String, "12 left, 1 Wood, 1 Brick")
+        XCTAssertEqual(city.value as? String, "3 left, 2 Wheat, 3 Ore")
+        let blocked = turnElement(identifier: "uls.build.stock.buildSettlement", labels: [])
+        XCTAssertEqual(blocked.value as? String, "4 left, Need 1 Sheep")
         attachScreenshot(named: "03 Only Road and City")
         messages.buttons["uls.preview.build.cancel"].firstMatch.tap()
         XCTAssertTrue(road.waitForNonExistence(timeout: 4))
@@ -5492,6 +5494,36 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(after.contains("status=Published city upgrade"), after)
         XCTAssertTrue(after.contains("rawError=-"), after)
         attachGameplayActionEvidence(name: "Build City", before: before, after: after)
+    }
+
+    func testBuildSupplyAfterCityUpgrade() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "End turn action")
+        hideUXLabChromeWithoutChangingFixture()
+        let build = messages.buttons["uls.turnObject.build"].firstMatch
+        let before = gameplayActionEvidenceValue()
+        XCTAssertTrue(waitForHittable(build, timeout: 5))
+        build.tap()
+        let city = messages.buttons["uls.preview.build.choice.buildCity"].firstMatch
+        let settlement = messages.buttons["uls.preview.build.choice.buildSettlement"].firstMatch
+        XCTAssertTrue(waitForHittable(city, timeout: 5))
+        XCTAssertTrue((city.value as? String ?? "").hasPrefix("3 left,"))
+        XCTAssertTrue((settlement.value as? String ?? "").hasPrefix("4 left,"))
+        attachScreenshot(named: "Before city upgrade")
+        city.tap()
+        try tapFirstBoardTarget(kind: "node", requiresConfirmation: true)
+        let after = waitForGameplayActionEvidenceChange(from: before, timeout: 6)
+        XCTAssertTrue(after.contains("rev=10"), after)
+        XCTAssertTrue(after.contains("status=Published city upgrade"), after)
+        XCTAssertTrue(waitForHittable(build, timeout: 5))
+        build.tap()
+        XCTAssertTrue(waitForHittable(settlement, timeout: 5))
+        XCTAssertTrue((settlement.value as? String ?? "").hasPrefix("5 left,"))
+        let spent = turnElement(identifier: "uls.build.stock.buildCity", labels: [])
+        XCTAssertTrue((spent.value as? String ?? "").hasPrefix("2 left,"))
+        XCTAssertFalse(city.exists)
+        XCTAssertEqual(gameplayActionEvidenceValue(), after)
+        attachScreenshot(named: "After city upgrade")
     }
 
     func testGameplayActionBuildCityRapidDoubleTapCommitsCanonicalState() throws {
