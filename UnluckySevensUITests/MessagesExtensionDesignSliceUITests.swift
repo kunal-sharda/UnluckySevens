@@ -1418,6 +1418,34 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(turnElement(identifier: "uls.setup.pieceRail", labels: []).waitForExistence(timeout: 8))
     }
 
+    func testLobbyShimmerChoices() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Sparkle lobby")
+        prepareExpandedScreenshot()
+        hideUXLabChromeWithoutChangingFixture()
+        let edition = messages.buttons["uls.lobby.sparkle"].firstMatch
+        let name = messages.buttons["uls.lobby.editName"].firstMatch
+        let start = messages.buttons["uls.lobby.action.Start Game"].firstMatch
+        XCTAssertTrue(edition.waitForExistence(timeout: 6))
+        let original = edition.frame
+        for design in ["Pixel", "Bounce", "Gilt"] {
+            if design != "Pixel" {
+                edition.tap()
+                let next = messages.buttons["Next design"].firstMatch
+                XCTAssertTrue(next.waitForExistence(timeout: 5))
+                next.tap()
+                XCTAssertTrue(next.waitForNonExistence(timeout: 5))
+            }
+            XCTAssertTrue(edition.isHittable && name.isHittable && start.isHittable)
+            XCTAssertEqual(edition.frame, original)
+            XCTAssertGreaterThanOrEqual(edition.frame.height, 44)
+            XCTAssertGreaterThanOrEqual(edition.frame.minY, name.frame.maxY + 4)
+            XCTAssertLessThanOrEqual(edition.frame.maxY, start.frame.minY - 4)
+            Thread.sleep(forTimeInterval: 4)
+            attachScreenshot(named: "Shimmer - \(design)")
+        }
+    }
+
     func testLobbySparklePreview() throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "Sparkle lobby")

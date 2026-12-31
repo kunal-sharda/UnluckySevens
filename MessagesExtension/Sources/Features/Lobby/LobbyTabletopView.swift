@@ -44,6 +44,7 @@ struct LobbyTabletopView: View {
 
     #if DEBUG
     private let sparklePreview = UserDefaults.standard.string(forKey: UXTestFixtures.launchFixtureIDDefaultsKey) == "lobby-sparkle"
+    @State private var letteringStyle = 0
     @State private var showsEditionRule = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     #else
@@ -219,42 +220,15 @@ struct LobbyTabletopView: View {
     }
 
     #if DEBUG
-    private var editionRule: some View {
-        Rectangle()
-            .fill(GameTheme.surfaceRaised.opacity(0.36))
-            .frame(height: 1)
-            .accessibilityHidden(true)
-    }
-
     private var editionRow: some View {
         let selected = settingsSummary.is5896
         let still = reduceMotion || pausesMotion || showsEditionRule
         return Button {
             showsEditionRule = true
         } label: {
-            HStack(spacing: 10) {
-                editionRule
-                TimelineView(.animation(minimumInterval: 1.0 / 24, paused: still)) { time in
-                    let pulse = still ? 1 : 1 + 0.06 * sin(time.date.timeIntervalSinceReferenceDate * 4)
-                    Image(systemName: "sparkles")
-                        .font(.system(size: 19, weight: .medium))
-                        .foregroundStyle(GamePhysicalTurnPalette.selectedKeyline)
-                        .scaleEffect(pulse)
-                }
-                .frame(width: 22, height: 24)
-                Text("5896 Edition")
-                    .font(GameTheme.bodyFont.weight(.semibold))
-                    .lineLimit(1)
-                    .fixedSize(horizontal: true, vertical: false)
-                    .foregroundStyle(selected ? GameTheme.surface : GamePhysicalTurnPalette.primaryText.opacity(0.84))
-                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .font(GameTheme.bodyFont.weight(.medium))
-                    .foregroundStyle(selected ? GamePhysicalTurnPalette.selectedKeyline : GameTheme.surfaceRaised.opacity(0.72))
-                    .frame(width: 22)
-                editionRule
-            }
-            .frame(maxWidth: 252, minHeight: 44)
-            .contentShape(Rectangle())
+            LobbyEditionLetteringPreview(style: letteringStyle, selected: selected, still: still)
+                .frame(maxWidth: 252, minHeight: 44)
+                .contentShape(Rectangle())
         }
         .disabled(isSendingInvite)
         .accessibilityLabel("5896 Edition")
@@ -267,6 +241,7 @@ struct LobbyTabletopView: View {
                 }
                 Button("Cancel", role: .cancel) {}
             } else {
+                Button("Next design") { letteringStyle = (letteringStyle + 1) % 3 }
                 Button("OK", role: .cancel) {}
             }
         } message: {
