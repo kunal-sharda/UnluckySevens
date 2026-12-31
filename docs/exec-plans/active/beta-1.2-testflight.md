@@ -63,3 +63,8 @@ Fresh auditor verified the 22 IPA payload files, signatures and test evidence. L
 The standard gate stopped at the harness audit because four ignored iPad design files exist in the local workbench. Preserve them in place and rerun the same gate on a clean detached checkout with this plan.
 The detached run requires existing ignored evidence such as beta12-production-models-final.xcresult. Link the original output directory for evidence resolution.
 Standard completion gate passed in the detached checkout with original evidence linked (/tmp/uls-tf9-gate-clean2.log). Main checkout retains the four ignored artwork files. Distribution-signed IPA remains local, unassigned and unsubmitted pending owner direction.
+
+Owner authorized upload for processing only. Use the verified archive with automatic version management disabled. Verify Apple processing, no group assignment and no testers. No beta review, Start Testing, notification or distribution authorized.
+
+Xcode upload succeeded and Apple listed 1.0 (9) as Processing. No distribution action. Upload warnings were nonblocking. Apple flagged the April 2027 iOS 27 SDK requirement (warning reported 26.4, local bundle metadata iphoneos26.5) and LSApplicationLaunchProhibited on Mac and Vision Pro, expected for this iMessage-only app as on build 8.
+App Store Connect build record 3cbb81dc-6577-4d6d-ac98-5bc0408489f7 reached Ready to Submit. Verified Groups (0), Individual Testers (0) and no invitations. No beta review submission or tester notifications. Distribution stays on hold.
