@@ -62,10 +62,18 @@ struct TranscriptPlayerName: View {
     let name: String
     let names: [String]
 
+    private var shortName: String {
+        if let first = name.split(separator: " ").first, first.count > 1,
+           names.filter({ $0.split(separator: " ").first == first }).count == 1 {
+            return String(first)
+        }
+        return GameInfoPlayerSummary.compactName(name, among: names)
+    }
+
     var body: some View {
         ViewThatFits(in: .horizontal) {
             Text(name).fixedSize()
-            Text(GameInfoPlayerSummary.compactName(name, among: names))
+            Text(shortName)
                 .minimumScaleFactor(0.8)
         }
         .lineLimit(1)

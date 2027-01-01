@@ -1,161 +1,36 @@
 import SwiftUI
 
+/// Shared Messages view. The host always sits at the bottom, regardless of viewer.
 struct LobbySeatTableView: View {
     let model: LobbyScreenModel
 
     var body: some View {
-        VStack(spacing: 10) {
-            HStack(spacing: 10) {
-                seat(slots[0])
-                seat(slots[1])
-            }
+        let host = model.participants.first(where: \.isHost)
+        let guests = model.participants.filter { !$0.isHost }
+        ZStack {
+            seat(host, width: 164).position(x: 180, y: 234)
+            seat(guests.first, width: 150).position(x: 180, y: 26)
+            seat(guests.dropFirst().first, width: 90).position(x: 52, y: 94)
+            seat(guests.dropFirst(2).first, width: 90).position(x: 308, y: 94)
+        }
+    }
 
-            HStack(spacing: 12) {
-                Rectangle()
-                    .fill(LobbyPalette.openSeatEdge)
-                    .frame(height: 1)
-
-                VStack(spacing: 2) {
-                    Text(tableCountLabel)
-                        .font(GameTheme.headingFont.monospacedDigit())
-                        .foregroundStyle(LobbyPalette.cream)
-
-                    Text("Standard board")
-                        .font(GameTheme.metaFont)
-                        .foregroundStyle(LobbyPalette.mutedCream)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.84)
+    private func seat(_ player: LobbyParticipantSummary?, width: CGFloat) -> some View {
+        HStack(spacing: 5) {
+            if let player {
+                if player.isHost {
+                    Image(systemName: "crown.fill").font(.subheadline).foregroundStyle(GamePhysicalTurnPalette.nameTileFill)
                 }
-                .fixedSize(horizontal: true, vertical: false)
-
-                Rectangle()
-                    .fill(LobbyPalette.openSeatEdge)
-                    .frame(height: 1)
-            }
-
-            HStack(spacing: 10) {
-                seat(slots[2])
-                seat(slots[3])
+                TranscriptPlayerName(name: player.displayName, names: model.participants.map(\.displayName))
+            } else {
+                Image(systemName: "plus").font(.title3.weight(.medium))
             }
         }
-        .accessibilityIdentifier("uls.lobby.roster")
+        .foregroundStyle(GameTheme.ink)
+        .padding(.horizontal, 9)
+        .frame(minWidth: 36, maxWidth: player == nil ? 36 : width, minHeight: 34)
+        .background(GamePhysicalTurnPalette.primaryText, in: RoundedRectangle(cornerRadius: 8))
+        .compositingGroup()
+        .shadow(color: .black.opacity(0.3), radius: 2, y: 2)
     }
-
-    private func seat(_ slot: Seat) -> some View {
-        HStack(spacing: 9) {
-            Image(systemName: slot.systemImage)
-                .font(.body.bold())
-                .foregroundStyle(slot.foreground)
-                .frame(width: 24)
-                .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(slot.title)
-                    .font(GameTheme.chipFont)
-                    .foregroundStyle(slot.foreground)
-                    .lineLimit(1)
-
-                Text(slot.detail)
-                    .font(GameTheme.metaFont)
-                    .foregroundStyle(slot.secondaryForeground)
-                    .lineLimit(1)
-            }
-
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 11)
-        .frame(maxWidth: .infinity, minHeight: 58)
-        .background(
-            RoundedRectangle(cornerRadius: 8)
-                .fill(slot.fill)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(
-                    slot.isOpen ? LobbyPalette.openSeatEdge : LobbyPalette.woodEdge.opacity(0.72),
-                    style: StrokeStyle(lineWidth: 1, dash: slot.isOpen ? [5, 4] : [])
-                )
-        )
-        .accessibilityElement(children: .combine)
-    }
-
-    private var tableCountLabel: String {
-        if model.showsInviteEntryHero {
-            return "1 player at the table"
-        }
-        let count = model.participants.count
-        return count == 1 ? "1 player at the table" : "\(count) players at the table"
-    }
-
-    private var slots: [Seat] {
-        var seats = model.participants.map { participant in
-            Seat(
-                title: participant.displayName,
-                detail: participant.isLocalActor ? "You · \(participant.detailText)" : participant.detailText,
-                systemImage: participant.isHost ? "crown.fill" : "checkmark.circle.fill",
-                fill: participant.isHost ? LobbyPalette.wood : LobbyPalette.harbor,
-                foreground: LobbyPalette.cream,
-                secondaryForeground: LobbyPalette.cream.opacity(0.76),
-                isOpen: false
-            )
-        }
-
-        if model.showsInviteEntryHero {
-            seats.append(hostSeat)
-        } else if model.joinButton != nil {
-            seats.append(pendingSeat)
-        }
-
-        while seats.count < 4 {
-            seats.append(openSeat)
-        }
-
-        return Array(seats.prefix(4))
-    }
-
-    private var hostSeat: Seat {
-        Seat(
-            title: "Your seat",
-            detail: "Host",
-            systemImage: "crown.fill",
-            fill: LobbyPalette.wood,
-            foreground: LobbyPalette.cream,
-            secondaryForeground: LobbyPalette.cream.opacity(0.76),
-            isOpen: false
-        )
-    }
-
-    private var pendingSeat: Seat {
-        Seat(
-            title: "Your seat",
-            detail: "Ready to join",
-            systemImage: "person.badge.plus",
-            fill: LobbyPalette.clay.opacity(0.72),
-            foreground: LobbyPalette.cream,
-            secondaryForeground: LobbyPalette.cream.opacity(0.78),
-            isOpen: false
-        )
-    }
-
-    private var openSeat: Seat {
-        Seat(
-            title: "Open seat",
-            detail: "Waiting",
-            systemImage: "plus",
-            fill: LobbyPalette.openSeat,
-            foreground: LobbyPalette.mutedCream,
-            secondaryForeground: LobbyPalette.mutedCream.opacity(0.78),
-            isOpen: true
-        )
-    }
-}
-
-private struct Seat {
-    let title: String
-    let detail: String
-    let systemImage: String
-    let fill: Color
-    let foreground: Color
-    let secondaryForeground: Color
-    let isOpen: Bool
 }

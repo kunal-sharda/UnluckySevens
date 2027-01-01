@@ -22,6 +22,18 @@ final class TranscriptBubbleImageRendererTests: XCTestCase {
         attach(joinedImage, name: "Transcript - Lobby with three players")
     }
 
+    func testFullLobbyUsesAnEmptyTable() throws {
+        let state = makeLobbyState(roster: ["host", "a", "b", "c"])
+        let copy = TranscriptBubbleCopyBuilder.lobbyJoin(to: state, joiningPlayer: "c")
+        guard case let .lobby(model) = copy.visual else { return XCTFail("Missing roster") }
+        XCTAssertEqual(model.participants.count, 4)
+        let board = TranscriptLobbySnapshotRenderer.emptyBoard(for: model)
+        XCTAssertEqual(board.tiles.count, 19)
+        XCTAssertTrue(board.tiles.allSatisfy { $0.number == nil && !$0.hasRobber })
+        XCTAssertTrue(board.ports.isEmpty && board.roads.isEmpty && board.structures.isEmpty)
+        attach(try render(copy: copy), name: "Transcript - Full lobby")
+    }
+
     func testSetupSnapshotUsesActualBoardWithoutNumberTokens() throws {
         let state = makeBoardState(phase: .setup)
         let copy = TranscriptBubbleCopyBuilder.startGame(
@@ -133,6 +145,17 @@ final class TranscriptBubbleImageRendererTests: XCTestCase {
         attach(gameOver, name: "Preview family 5 - Game over")
     }
 
+    func testCounterofferArtworkUsesPublicResponse() throws {
+        let state = makeTradeState(counter: true)
+        let copy = TranscriptBubbleCopyBuilder.turnIntent(
+            .counterTrade(counteringPlayer: "B", offerHash: "checkpoint-offer",
+                          give: ResourceHandV1(wood: 3), receive: ResourceHandV1(brick: 1)),
+            actor: "B", resultingState: state
+        )
+        XCTAssertEqual(copy.caption, "Avery’s turn to review")
+        attach(try render(copy: copy), name: "Trade - Counteroffer")
+    }
+
     func testSharedGameOverDesignComparison() throws {
         let shortVictory = makeBoardState(phase: .gameOver)
         attach(
@@ -157,7 +180,9 @@ final class TranscriptBubbleImageRendererTests: XCTestCase {
             "Alexandria Morgan", "Christopher James", "Samantha Williams", "Theodore Anderson",
         ])
         XCTAssertEqual(victoryVisual.scores.map(\.points), [10, 1, 0, 0])
-        attach(try render(copy: victoryCopy), name: "Shared result 2 - Production long-name victory")
+        let victoryImage = try render(copy: victoryCopy)
+        try assertUnscaledBoard(victoryVisual, image: victoryImage)
+        attach(victoryImage, name: "Shared result 2 - Production long-name victory")
 
         let draw = makeBoardState(phase: .gameOver, longNames: true, resultReason: .draw)
         let drawCopy = TranscriptBubbleCopyBuilder.drawVote(
@@ -167,10 +192,28 @@ final class TranscriptBubbleImageRendererTests: XCTestCase {
             return XCTFail("Expected draw artwork.")
         }
         XCTAssertTrue(drawVisual.winnerIDs.isEmpty)
+        XCTAssertEqual(drawVisual.standings, drawVisual.scores)
+        let reversed = TranscriptGameOverVisual(renderModel: victoryVisual.renderModel,
+            scores: Array(victoryVisual.scores.reversed()), winnerIDs: ["A"])
+        XCTAssertEqual(reversed.standings.map(\.id), ["A", "B", "D", "C"])
         XCTAssertEqual(drawCopy.caption, "It’s a draw!")
         XCTAssertEqual(drawVisual.scores.map(\.id), draw.roster)
         XCTAssertEqual(drawVisual.scores.map(\.points), [7, 1, 0, 0])
-        attach(try render(copy: drawCopy), name: "Shared result 3 - Production draw")
+        let drawImage = try render(copy: drawCopy)
+        try assertUnscaledBoard(drawVisual, image: drawImage)
+        attach(drawImage, name: "Shared result 3 - Production draw")
+    }
+
+    private func assertUnscaledBoard(_ visual: TranscriptGameOverVisual, image: UIImage) throws {
+        let board = try XCTUnwrap(GameBoardSnapshotRenderer.render(
+            renderModel: visual.renderModel, variant: .transcriptPreview
+        ))
+        func center(_ source: UIImage) throws -> VisualSample {
+            let cg = try XCTUnwrap(source.cgImage)
+            let rect = CGRect(x: 96 * source.scale, y: 0, width: 168 * source.scale, height: 260 * source.scale)
+            return try VisualSample(UIImage(cgImage: XCTUnwrap(cg.cropping(to: rect))))
+        }
+        XCTAssertLessThan(try center(image).changedPixels(from: center(board)), 100)
     }
 
     func testFinalResultVisualDoesNotExposePrivateResourcesOrDevCards() {
@@ -300,14 +343,14 @@ final class TranscriptBubbleImageRendererTests: XCTestCase {
         ).rehashed()
     }
 
-    private func makeTradeState() -> CoreGameStateV1 {
+    private func makeTradeState(counter: Bool = false) -> CoreGameStateV1 {
         let base = makeBoardState(phase: .turn)
         let offer = TradeOfferV1(
             offerHash: "checkpoint-offer",
             proposer: "A",
             give: ResourceHandV1(wheat: 2),
             receive: ResourceHandV1(ore: 1),
-            recipients: ["B", "C"],
+            recipients: counter ? ["B"] : ["B", "C"],
             createdRev: base.rev
         )
 
@@ -325,7 +368,10 @@ final class TranscriptBubbleImageRendererTests: XCTestCase {
             robberRngState: base.robberRngState,
             resourcesByPlayer: base.resourcesByPlayer,
             activeTradeOffer: offer,
-            tradeResponses: [],
+            tradeResponses: counter ? [TradeResponseV1(
+                respondingPlayer: "B", offerHash: offer.offerHash, kind: .counter, respondedAtRev: base.rev,
+                counterGive: ResourceHandV1(wood: 3), counterReceive: ResourceHandV1(brick: 1)
+            )] : [],
             settlementsByNode: base.settlementsByNode,
             citiesByNode: base.citiesByNode,
             roadsByEdge: base.roadsByEdge,

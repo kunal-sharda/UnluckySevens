@@ -28,6 +28,7 @@ final class TranscriptTradeSnapshotRendererTests: XCTestCase {
     }
 
     private func capture(_ title: String, give: [GameHandChip], receive: [GameHandChip], names: [String], proposer: String = "Kunal", mixedResponses: Bool = false, resolvedResponses: Bool = false) throws {
+        XCTAssertEqual(GameTradeReceiptView.cardSize, CGSize(width: 44, height: 55))
         let bundle = Bundle(for: Self.self)
         for chip in give + receive {
             XCTAssertNotNil(UIImage(named: chip.resource.tabletopStampAssetName, in: bundle, compatibleWith: nil), "Production resource illustration must be available")

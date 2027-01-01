@@ -335,9 +335,9 @@ The owned stack opens from the hand even on another player’s turn and during a
 
 - `MSMessage.url` remains the canonical payload. Caption, subcaption, summary, and image are presentation metadata and fail soft.
 - Updates for one game reuse the same per-game `MSSession`, allowing Messages to collapse earlier rich state.
-- Every illustrated update uses the common canvas described in [DESIGN](../../DESIGN.md). Live setup and turn captions address the next player (“Spedwin, place a settlement”), identify a required action or show whose turn it is. A normal handoff and the opening roll show “{Name}’s turn to roll”. The subcaption and collapsed summary use the identical public event text, including punctuation. For example, “Brickless placed a road.” stays behind when the next message arrives. The last setup placement also retains its specific action. The public accessibility label retains full names and the receipt.
+- Every illustrated update uses the common canvas described in [DESIGN](../../DESIGN.md). Live setup and turn captions identify the next player. Settlement setup reads “Spedwin’s turn to place” with the full settlement instruction in the accessibility label. Road setup names the road. After rolling, ordinary play reads “Spedwin’s turn to play”. A normal handoff and the opening roll show “{Name}’s turn to roll”. The subcaption and collapsed summary use the identical public event text, including punctuation. For example, “Brickless placed a road.” stays behind when the next message arrives. The last setup placement also retains its specific action. The public accessibility label retains full names and the receipt.
 - Roll receipts include both dice and their total when available. On seven, identify the first outstanding discarder or go directly to robber movement. After ordinary actions, name the player who continues without recommending a move.
-- Trade and draw updates identify outstanding respondents, using a count for a long group. “Waiting on” names remaining trade respondents. The draw caption names players whose votes are pending. A counter awaiting the proposer returns attention to that player. Open offers and votes do not take over the caption of an unrelated move. Terminal updates show the result without a next action. Victory names the winner and points, while an agreed draw and a host-ended game each carry a neutral result caption.
+- Trade and draw updates identify outstanding respondents, using a count for a long group. “Waiting on” names remaining trade respondents. The draw caption names players whose votes are pending. A counter awaiting the proposer returns attention to that player. Show the countering player’s terms when a single counter is ready for review. While other replies are pending or several counters exist, label the original terms and show each response. Open offers and votes do not take over the caption of an unrelated move. Terminal updates show the result without a next action. Victory names the winner and points, while an agreed draw and a host-ended game each carry a neutral result caption.
 - If image rendering fails, the same public text still publishes.
 - Preview art is non-interactive and never carries response controls or private information.
 
@@ -353,7 +353,7 @@ The upper amber column points to the canonical map above. A dash indicates anoth
 
 | Game condition | Upper amber instruction | Transcript outcomes | Preview |
 | --- | --- | --- | --- |
-| Lobby invitation or roster change | — | `Lobby Invite`, `<player> Joined`, `Name Updated` | Production player table |
+| Lobby invitation or roster change | — | `Lobby Invite`, `<player> Joined`, `Name Updated` | Shared four-seat table with the host at the bottom and an unoccupied sample board |
 | Initial setup | — | `Game Started`, `Settlement Placed`, `Road Placed`, `Setup Placed` | Numberless production board until setup ends, then numbered board |
 | Roll and turn handoff | — | `Rolled <total>`, fail-soft `Dice Rolled`, `Turn Ended` | Numbered production board |
 | Seven and robber | — | `Discard Submitted`, `Robber Moved`, `Card Stolen` | Numbered board with committed robber state |

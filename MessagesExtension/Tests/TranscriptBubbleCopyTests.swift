@@ -185,7 +185,7 @@ final class TranscriptBubbleCopyTests: XCTestCase {
             actor: "A"
         )
 
-        XCTAssertEqual(proposalCopy.caption, "Draw pending · Blake")
+        XCTAssertEqual(proposalCopy.caption, "Blake to vote on a draw")
         XCTAssertEqual(
             proposalCopy.summary,
             "Avery proposed a draw."
@@ -323,7 +323,8 @@ final class TranscriptBubbleCopyTests: XCTestCase {
         var state = makeSetupState()
         let first = TranscriptBubbleCopyBuilder.startGame(from: state, to: state)
         let session = MSSession()
-        XCTAssertEqual(first.caption, "Avery, place a settlement")
+        XCTAssertEqual(first.caption, "Avery’s turn to place")
+        XCTAssertTrue(first.accessibilityLabel.hasPrefix("Avery’s turn to place a settlement."))
         XCTAssertEqual(first.summary, "Game started with 2 players.")
         for (index, expected) in ["Blake", "Blake", "Avery", "Avery"].enumerated() {
             let actor = state.currentPlayer
@@ -332,7 +333,7 @@ final class TranscriptBubbleCopyTests: XCTestCase {
             let interim = try apply(intent: settlement, to: state, actor: actor)
             let roadPrompt = TranscriptBubbleCopyBuilder.setupIntent(settlement, resultingState: interim, actor: actor)
             let name = try XCTUnwrap(state.playerDisplayNamesByPlayer[actor])
-            XCTAssertEqual(roadPrompt.caption, "\(name), place a road")
+            XCTAssertEqual(roadPrompt.caption, "\(name)’s turn to place a road")
             XCTAssertEqual(roadPrompt.summary, "\(name) placed a settlement.")
             let edge = try XCTUnwrap(interim.legalSetupRoadEdges(for: actor).first)
             let road = SetupIntentV1.placeSetupRoad(edge: edge)
@@ -341,7 +342,7 @@ final class TranscriptBubbleCopyTests: XCTestCase {
             let pair = TranscriptBubbleCopyBuilder.setupIntent(
                 .placeSetupPair(settlementNode: node, roadEdge: edge), resultingState: state, actor: actor
             )
-            XCTAssertEqual(next.caption, index == 3 ? "Avery’s turn to roll" : "\(expected), place a settlement")
+            XCTAssertEqual(next.caption, index == 3 ? "Avery’s turn to roll" : "\(expected)’s turn to place")
             XCTAssertEqual(pair.caption, next.caption)
             for copy in [roadPrompt, next, pair] {
                 let built = try TranscriptTransportSupport.buildMessage(
@@ -370,22 +371,22 @@ final class TranscriptBubbleCopyTests: XCTestCase {
             return TranscriptBubbleCopyBuilder.turnIntent(intent, actor: actor, resultingState: state)
         }
         let roll = copy(.rollDice, .pendingDiscards)
-        XCTAssertEqual(roll.caption, "Avery must discard")
+        XCTAssertEqual(roll.caption, "Avery’s turn to discard")
         XCTAssertEqual(roll.summary, "Blake rolled 4 + 3 = 7.")
         let hand = ResourceHandV1(ore: 4)
         let first = copy(.submitDiscard(player: "A", discarded: hand), .pendingDiscards,
                          submitted: ["A": hand], actor: "A")
-        XCTAssertEqual(first.caption, "Blake must discard")
-        XCTAssertEqual(first.accessibilityLabel, "Blake must discard. Avery discarded.")
+        XCTAssertEqual(first.caption, "Blake’s turn to discard")
+        XCTAssertEqual(first.accessibilityLabel, "Blake’s turn to discard. Avery discarded.")
         XCTAssertEqual(first.summary, "Avery discarded.")
         let last = copy(.submitDiscard(player: "B", discarded: hand), .needsRobberMove)
         XCTAssertEqual(last.caption, "Blake must move the robber")
         XCTAssertEqual(copy(.rollDice, .needsRobberMove).caption, last.caption)
         let moved = copy(.moveRobber(tileID: 2), .needsRobberSteal)
-        XCTAssertEqual(moved.caption, "Blake, choose whom to rob")
+        XCTAssertEqual(moved.caption, "Blake to choose whom to rob")
         XCTAssertEqual(moved.summary, "Blake moved the robber.")
         let steal = copy(.selectStealVictim(victimPlayer: "A"), .afterRoll)
-        XCTAssertEqual(steal.accessibilityLabel, "Blake’s turn. Blake stole from Avery.")
+        XCTAssertEqual(steal.accessibilityLabel, "Blake’s turn to play. Blake stole from Avery.")
         XCTAssertEqual(copy(.selectStealVictim(victimPlayer: "A"), .needsRoll).caption, "Blake’s turn to roll")
     }
 
@@ -407,13 +408,13 @@ final class TranscriptBubbleCopyTests: XCTestCase {
         ]
         for (intent, receipt) in cases {
             let copy = TranscriptBubbleCopyBuilder.turnIntent(intent, actor: "A", resultingState: state)
-            XCTAssertEqual(copy.caption, "Avery’s turn")
+            XCTAssertEqual(copy.caption, "Avery’s turn to play")
             XCTAssertEqual(copy.subcaption, copy.summary)
             XCTAssertEqual(copy.summary, "Avery \(receipt).")
-            XCTAssertEqual(copy.accessibilityLabel, "Avery’s turn. Avery \(receipt).")
+            XCTAssertEqual(copy.accessibilityLabel, "Avery’s turn to play. Avery \(receipt).")
         }
         let resend = TranscriptBubbleCopyBuilder.resend(state)
-        XCTAssertEqual(resend.caption, "Avery’s turn")
+        XCTAssertEqual(resend.caption, "Avery’s turn to play")
         XCTAssertEqual(resend.summary, "Game update resent.")
         let missing = makeTurnState(currentPlayer: "A", customNames: ["A": "Avery"])
         XCTAssertEqual(TranscriptBubbleCopyBuilder.turnIntent(.rollDice, actor: "A", resultingState: missing).summary,
@@ -425,21 +426,42 @@ final class TranscriptBubbleCopyTests: XCTestCase {
         let build = TranscriptBubbleCopyBuilder.turnIntent(.buildRoad(edgeID: 0), actor: "A", resultingState: state)
         let rejected = TranscriptBubbleCopyBuilder.drawVote(resultingState: state, actor: "B", approved: false)
         for copy in [build, rejected] {
-            XCTAssertEqual(copy.caption, "Avery’s turn")
+            XCTAssertEqual(copy.caption, "Avery’s turn to play")
             XCTAssertNotNil(boardVisual(from: copy))
         }
     }
 
-    func testCounterReturnsToProposerOnceAllResponsesAreIn() {
-        let state = makeTradeState(recipients: ["B"], responses: [
-            TradeResponseV1(respondingPlayer: "B", offerHash: "offer", kind: .counter, respondedAtRev: 5)
-        ])
-        let copy = TranscriptBubbleCopyBuilder.turnIntent(
-            .counterTrade(counteringPlayer: "B", offerHash: "offer", give: .zero, receive: .zero),
-            actor: "B", resultingState: state)
-        XCTAssertEqual(copy.caption, "Avery, review the offer")
+    func testCounterShowsTheRespondersTermsOnlyWhenReadyForReview() throws {
+        let give = ResourceHandV1(wood: 3)
+        let receive = ResourceHandV1(brick: 1)
+        func counter(_ id: String) -> TradeResponseV1 {
+            TradeResponseV1(respondingPlayer: id, offerHash: "offer", kind: .counter,
+                            respondedAtRev: 5, counterGive: give, counterReceive: receive)
+        }
+        func message(_ recipients: [String], _ replies: [TradeResponseV1]) -> TranscriptBubbleCopy {
+            TranscriptBubbleCopyBuilder.turnIntent(
+                .counterTrade(counteringPlayer: "B", offerHash: "offer", give: give, receive: receive),
+                actor: "B", resultingState: makeTradeState(recipients: recipients, responses: replies))
+        }
+        let copy = message(["B"], [counter("B")])
+        XCTAssertEqual(copy.caption, "Avery’s turn to review")
         XCTAssertEqual(copy.summary, "Maya made a counteroffer.")
-        XCTAssertTrue(copy.accessibilityLabel.contains("Maya: Countered"))
+        XCTAssertTrue(copy.accessibilityLabel.contains("Maya: Countered with 3 Wood for 1 Brick"))
+        guard case let .trade(review) = copy.visual else { return XCTFail("Missing counter") }
+        XCTAssertEqual(review.title, "Maya’s counteroffer")
+        XCTAssertEqual(review.gives, [.init(resource: .wood, count: 3)])
+        XCTAssertEqual(review.wants, [.init(resource: .brick, count: 1)])
+        XCTAssertEqual(review.offer.proposerDisplay, "Avery")
+        let partial = message(["B", "C"], [counter("B")])
+        XCTAssertEqual(partial.caption, "Waiting on Theo")
+        let multiple = message(["B", "C"], [counter("C"), counter("B")])
+        XCTAssertEqual(multiple.caption, "Avery’s turn to review")
+        for update in [partial, multiple] {
+            guard case let .trade(original) = update.visual else { return XCTFail("Missing original offer") }
+            XCTAssertEqual(original.title, "Avery’s original offer")
+            XCTAssertEqual(original.gives, original.offer.give)
+            XCTAssertEqual(original.wants, original.offer.receive)
+        }
     }
 
     func testDrawVotesNameOutstandingPlayersAndLeaveRegularMovesAlone() throws {
@@ -452,7 +474,7 @@ final class TranscriptBubbleCopyTests: XCTestCase {
         XCTAssertTrue(proposal.accessibilityLabel.contains("Draw vote pending from Ben, Maya, and Theo"))
         let approved = try apply(intent: .voteDraw(approve: true, anchoredTo: vote), to: vote, actor: "B")
         let copy = TranscriptBubbleCopyBuilder.drawVote(resultingState: approved, actor: "B", approved: true)
-        XCTAssertEqual(copy.caption, "Draw pending · Maya & Theo")
+        XCTAssertEqual(copy.caption, "Maya & Theo to vote")
         XCTAssertEqual(copy.summary, "Ben voted for a draw.")
         let ordinary = TranscriptBubbleCopyBuilder.turnIntent(.endTurn, actor: "B", resultingState: approved)
         XCTAssertTrue(ordinary.caption.hasSuffix("…’s turn to roll"))

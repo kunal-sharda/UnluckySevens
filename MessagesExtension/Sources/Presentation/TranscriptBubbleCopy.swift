@@ -221,7 +221,7 @@ enum TranscriptBubbleCopyBuilder {
 
         let next = state.publicContinuation(for: kind)
         let visual = kind == .trade && state.activeTradeOffer != nil
-            ? liveTradeVisual(for: state)
+            ? liveTradeVisual(for: state, next: next)
             : boardVisual(for: state, showsNumberTokens: state.phase == .turn)
         let headline = next.map { continuation($0, in: state, compact: true) } ?? "Game update"
         let spoken = next.map { continuation($0, in: state, compact: false) } ?? headline
@@ -242,29 +242,38 @@ enum TranscriptBubbleCopyBuilder {
             let visible = compact ? compactName(name, alongside: suffix) : name
             return visible + suffix
         }
-        func pending(_ ids: [String], prefix: String, fallback: String) -> String {
+        func tradeReplies(_ ids: [String]) -> String {
+            let prefix = "Waiting on "
             let names = ids.map { displayName(for: $0, in: state) }
             if !compact { return prefix + englishList(names) }
             if names.count == 1 {
                 return prefix + compactName(names[0], alongside: prefix)
             }
             let text = prefix + names.joined(separator: " & ")
-            return text.count > captionLimit ? "\(ids.count) \(fallback)" : text
+            return text.count > captionLimit ? "\(ids.count) trade replies pending" : text
         }
         switch action {
-        case let .settlement(id): return player(id, ", place a settlement")
-        case let .road(id): return player(id, ", place a road")
+        case let .settlement(id):
+            return player(id, compact ? "’s turn to place" : "’s turn to place a settlement")
+        case let .road(id):
+            let full = "’s turn to place a road"
+            let short = compact && displayName(for: id, in: state).count + full.count > captionLimit
+            return player(id, short ? " to place a road" : full)
         case let .roll(id): return player(id, "’s turn to roll")
-        case let .discard(id): return player(id, " must discard")
+        case let .discard(id): return player(id, "’s turn to discard")
         case let .moveRobber(id): return player(id, " must move the robber")
-        case let .chooseVictim(id): return player(id, ", choose whom to rob")
-        case let .continueTurn(id): return player(id, "’s turn")
-        case let .reviewCounter(id): return player(id, ", review the offer")
+        case let .chooseVictim(id): return player(id, " to choose whom to rob")
+        case let .continueTurn(id): return player(id, "’s turn to play")
+        case let .reviewCounter(id): return player(id, "’s turn to review")
         case let .tradeReplies(ids):
-            return pending(ids, prefix: "Waiting on ", fallback: "trade replies pending")
+            return tradeReplies(ids)
         case let .drawVotes(ids):
-            return pending(ids, prefix: compact ? "Draw pending · " : "Draw vote pending from ",
-                           fallback: "draw votes pending")
+            if !compact { return "Draw vote pending from " + englishList(ids.map { displayName(for: $0, in: state) }) }
+            let voters = ids.map { displayName(for: $0, in: state) }.joined(separator: " & ")
+            let suffix = " to vote on a draw"
+            if ids.count == 1 { return player(ids[0], suffix) }
+            if ids.count == 2, voters.count + " to vote".count <= captionLimit { return voters + " to vote" }
+            return "\(ids.count) draw votes pending"
         }
     }
 
@@ -284,12 +293,24 @@ enum TranscriptBubbleCopyBuilder {
         .lobby(LobbyScreenModelBuilder.transcriptSnapshot(state: state))
     }
 
-    private static func liveTradeVisual(for state: CoreGameStateV1) -> TranscriptBubbleVisual {
+    private static func liveTradeVisual(for state: CoreGameStateV1, next: PublicContinuationV1?) -> TranscriptBubbleVisual {
         guard
             let panel = GameTradePanelModelBuilder.build(state: state, actingAs: nil),
             let offer = panel.activeOffer
         else {
             return boardVisual(for: state, showsNumberTokens: true)
+        }
+
+        let participants = panel.participantStatuses.filter(\.isTargeted)
+        let counters = participants.filter { $0.state == .countered }
+        // Pending respondents still act on the original offer. Once the proposer
+        // has a single reply to review, show that player's actual terms.
+        let review: GameTradeParticipantStatus?
+        if case .reviewCounter = next, counters.count == 1, let counter = counters.first,
+           !counter.counterGive.isEmpty, !counter.counterReceive.isEmpty {
+            review = counter
+        } else {
+            review = nil
         }
 
         let allEligibleRecipients = Set(state.roster.filter { $0 != offer.proposerPlayerID })
@@ -300,9 +321,10 @@ enum TranscriptBubbleCopyBuilder {
         return .trade(
             TranscriptTradeVisual(
                 offer: offer,
-                participantStatuses: panel.participantStatuses.filter(\.isTargeted),
+                participantStatuses: participants,
                 recipientScopeLabel: recipientScopeLabel,
-                playerOrder: state.roster
+                playerOrder: state.roster,
+                counterForReview: review
             )
         )
     }
@@ -316,7 +338,7 @@ enum TranscriptBubbleCopyBuilder {
             TranscriptGameOverScore(
                 id: player,
                 displayName: displayName(for: player, in: state),
-                points: victoryPoints(for: player, in: state)
+                points: state.gameResult?.finalScoresByPlayer[player] ?? victoryPoints(for: player, in: state)
             )
         }
         return .gameOver(
