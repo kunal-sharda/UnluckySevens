@@ -10,17 +10,17 @@ Run TranscriptBubbleCopyTests, TranscriptTradeSnapshotRendererTests, TranscriptB
 <!-- verification-contract:start -->
 | ID | Class | Source | Acceptance | Verification | Evidence | Status | Rationale |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| POL-001 | mechanical | owner | Public next actors and specific prior actions, correct counter terms, neutral endings | Focused tests and diff | report:pol-5-and-pol_behavior | pass | Clarity |
-| POL-002 | observable | owner | One card size, legible responses, full public scores on fixed canvas | Gallery tests and inspection | report:art-5 | pass | Fit |
-| POL-003 | judgment | owner | Consistent results and trade hierarchy with no stale previews | Fresh UX inspection | report:pol_ux | pass | Readability |
-| POL-004 | observable | QA | Native caption and art compose correctly in local drafts | Catalog screenshots | report:pol-drafts-final-and-type | pass | Host fit |
+| POL-001 | mechanical | owner | Public next actors and specific prior actions, correct counter terms, neutral endings | Focused tests and diff | report:pol-5-and-pol_behavior-and-results_review | pass | Clarity |
+| POL-002 | observable | owner | One card size, legible responses, full public scores on fixed canvas | Gallery tests and inspection | report:art-5-and-results_review | pass | Fit |
+| POL-003 | judgment | owner | Consistent results and trade hierarchy with no stale previews | Fresh UX inspection | report:pol_ux-and-results_review | pass | Readability |
+| POL-004 | observable | QA | Native caption and art compose correctly in local drafts | Catalog screenshots | report:pol-drafts-final-and-type-and-results_review | pass | Host fit |
 <!-- verification-contract:end -->
 <!-- fresh-review:start -->
 | Reviewer | Required | Verdict | Evidence |
 | --- | --- | --- | --- |
-| constraint-auditor | yes | pass | report:pol_audit |
-| product-ux | yes | pass | report:pol_ux |
-| behavioral | yes | pass | report:pol_behavior |
+| constraint-auditor | yes | pass | report:pol_audit-and-results_review |
+| product-ux | yes | pass | report:pol_ux-and-results_review |
+| behavioral | yes | pass | report:pol_behavior-and-results_review |
 <!-- fresh-review:end -->
 
 ## Findings
@@ -49,3 +49,13 @@ Final trade and victory drafts passed in output/pol-type-drafts with matching ha
 Final audit refresh passed all four constraints against the SF Pro changes, 47 tests and 18 gallery entries.
 
 Corrected standard completion gate passed the contract, harness audit, doc freshness and MessagesExtension build.
+
+## Victory caption follow-up
+Standard, direct. Owner requests “(name) wins” with points left on the artwork. Under POL-001 and POL-004 verify singular, plural, bounded names and retained summary via copy and image renderer suites, plus four affected unsent gallery drafts at Large on iPhone 16 Pro. Two diagnosed retries, fresh constraint review, diff, doc freshness and standard gate.
+
+Owner clarified the gallery must use selected Scorebook in actual result bubbles. Replace the superseded corner-tab design for victory and draw, distinguish host-ended results without a winner or draw mark. POL-002/003 now check the selected 6pt clear badge, compact board on the left and public scorebook on the right. Validate final production attachments for three and four players, draw and host end, native capture of those four instead of interim caption-only drafts, current gallery only. Same standard direct posture, review and gate.
+
+
+The scoped copy and image renderer run passed all 34 tests (output/wins-1.xcresult). Its four production attachments show the approved table, public standings, badge gap and neutral host ending. The earlier caption-only draft run is superseded. Build the four updated gallery entries from these new attachments. The score-1 native catalog passed on iPhone 16 Pro, Large, with matching install hash de6cd3f5. All four results match the expected captions and production artwork. The current 46-entry gallery and nine-page PDF reuse 42 unchanged drafts from native-1. No messages sent. Simulator shut down and cleanup verified. Fresh results_review passed POL-001 through POL-004 including source, behavioral tests, UX and gallery checks.
+
+Standard completion gate passed the verification contract, harness audit, diff, doc freshness and Messages extension build for this follow-up.

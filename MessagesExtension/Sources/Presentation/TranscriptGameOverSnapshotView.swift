@@ -4,52 +4,107 @@ struct TranscriptGameOverSnapshotView: View {
     let visual: TranscriptGameOverVisual
     let boardImage: UIImage
 
+    private let ink = Color(red: 0.065, green: 0.175, blue: 0.165)
+    private let paper = Color(red: 1, green: 0.958, blue: 0.825)
+    private let brass = Color(red: 0.975, green: 0.73, blue: 0.28)
+    private let sea = Color(red: 0.38, green: 0.80, blue: 0.76)
+    private let darkGold = Color(red: 0.30, green: 0.16, blue: 0.035)
+    private var metal: Color { visual.isDraw ? sea : brass }
+    private var names: [String] { visual.scores.map(\.displayName) }
+
     var body: some View {
-        let standings = visual.standings
         let canvas = TranscriptBubbleImageRenderer.imageSize
-        ZStack {
-            Image(uiImage: boardImage).accessibilityHidden(true)
-            ForEach(Array(standings.enumerated()), id: \.element.id) { index, score in
-                // The top outside corners belong to the Messages icon and close button.
-                let top = index == 1 || (standings.count == 4 && index == 2)
-                let left = index == 0 || (standings.count > 2 && index == 1)
-                plaque(score, top: top, left: left)
-                    .frame(width: canvas.width, height: canvas.height,
-                           alignment: Alignment(horizontal: left ? .leading : .trailing,
-                                                vertical: top ? .top : .bottom))
-            }
-        }
-        .frame(width: canvas.width, height: canvas.height)
-        .environment(\.colorScheme, .dark)
-        .environment(\.dynamicTypeSize, .large)
+        scorebook
+            .frame(width: canvas.width, height: canvas.height)
+            .clipped()
+            .environment(\.colorScheme, .dark)
+            .environment(\.dynamicTypeSize, .large)
     }
 
-    private func plaque(_ score: TranscriptGameOverScore, top: Bool, left: Bool) -> some View {
-        let won = visual.winnerIDs.contains(score.id)
-        let shape = UnevenRoundedRectangle(
-            topLeadingRadius: !top && !left ? 18 : 0, bottomLeadingRadius: top && !left ? 18 : 0,
-            bottomTrailingRadius: top && left ? 18 : 0, topTrailingRadius: !top && left ? 18 : 0
-        )
-        return VStack(spacing: 2) {
-            HStack(spacing: top ? 3 : 5) {
-                if won {
-                    Image(systemName: "crown.fill").font(.system(size: 15))
-                } else {
-                    GamePlayerAvatarView(score.displayName,
-                        tint: GameScreenModelBuilder.playerTint(for: score.id, roster: visual.renderModel.playerOrder),
-                        size: top ? 17 : 20)
-                }
-                Text(String(score.points))
-                    .font(.system(size: top ? 18 : 21, weight: .bold).monospacedDigit())
+    private var scorebook: some View {
+        ZStack {
+            RadialGradient(colors: [Color(red: 0.12, green: 0.34, blue: 0.28), ink],
+                           center: .leading, startRadius: 5, endRadius: 370)
+            HStack(spacing: 8) {
+                ledgerBoard
+                    .frame(width: 136, height: 192)
+                ledger
+                    .frame(width: 194, height: 196)
             }
-            .offset(x: top ? (left ? 23 : -23) : 0)
-            TranscriptPlayerName(name: score.displayName, names: visual.scores.map(\.displayName))
-                .padding(.horizontal, 6)
-                .offset(y: top ? 3 : 0)
+            .padding(.top, 20)
         }
-        .frame(width: 94, height: 57)
-        .foregroundStyle(won ? GamePhysicalTurnPalette.nameTileFill : GamePhysicalTurnPalette.primaryText)
-        .background(won ? Color(red: 1, green: 0.83, blue: 0.46) : GamePhysicalTurnPalette.nameTileFill, in: shape)
-        .overlay(shape.strokeBorder(.black.opacity(0.16), lineWidth: 1))
+    }
+
+    private var ledgerBoard: some View {
+        ZStack {
+            CocktailTableShape(cornerCut: 0.15).fill(Color.black.opacity(0.4)).offset(y: 5)
+            CocktailTableShape(cornerCut: 0.15).fill(GamePhysicalTurnPalette.nameTileFill)
+            CocktailTableShape(cornerCut: 0.15).stroke(brass.opacity(0.65), lineWidth: 1).padding(4)
+            Image(uiImage: boardImage)
+                .resizable()
+                .scaledToFill()
+                .frame(width: 120, height: 120)
+                .clipShape(CocktailTableShape(cornerCut: 0.12))
+            if visual.isDraw || !visual.winnerIDs.isEmpty {
+                ZStack {
+                    Circle().fill(ink)
+                    Circle().strokeBorder(metal, lineWidth: 2)
+                    Image(systemName: visual.isDraw ? "equal" : "crown.fill")
+                        .font(.system(size: 20, weight: .bold)).foregroundStyle(metal)
+                }
+                .frame(width: 42, height: 42)
+                .offset(y: -(68 + 21 + 6))
+            }
+        }
+        .frame(width: 136, height: 136)
+        .shadow(color: .black.opacity(0.26), radius: 4, y: 3)
+    }
+
+    private var ledger: some View {
+        VStack(spacing: 0) {
+            Text(visual.isDraw ? "AGREED DRAW" : "FINAL SCORES")
+                .font(.system(size: 13, weight: .bold)).tracking(1.35)
+                .frame(height: 33)
+            Rectangle().fill(ink.opacity(0.4)).frame(height: 1)
+            ForEach(visual.standings) { seat in
+                ledgerLine(seat)
+            }
+        }
+        .foregroundStyle(ink)
+        .padding(.horizontal, 9)
+        .padding(.vertical, 7)
+        .background(paper, in: RoundedRectangle(cornerRadius: 10))
+        .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(ink.opacity(0.21), lineWidth: 1).padding(4))
+        .shadow(color: .black.opacity(0.25), radius: 4, y: 4)
+    }
+
+    private func ledgerLine(_ seat: TranscriptGameOverScore) -> some View {
+        let won = visual.winnerIDs.contains(seat.id)
+        return HStack(spacing: 6) {
+            if won {
+                Image(systemName: "crown.fill").foregroundStyle(darkGold).frame(width: 21)
+            } else {
+                avatar(seat)
+            }
+            TranscriptPlayerName(name: seat.displayName, names: names)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(String(seat.points))
+                .font(.system(size: 19, weight: .bold).monospacedDigit())
+                .fixedSize()
+        }
+        .padding(.horizontal, 7)
+        .frame(maxHeight: .infinity)
+        .background(won ? brass.opacity(0.55) : .clear)
+        .overlay(alignment: .bottom) {
+            if seat.id != visual.standings.last?.id {
+                Rectangle().fill(ink.opacity(0.16)).frame(height: 1)
+            }
+        }
+    }
+
+    private func avatar(_ score: TranscriptGameOverScore) -> some View {
+        GamePlayerAvatarView(score.displayName,
+            tint: GameScreenModelBuilder.playerTint(for: score.id, roster: visual.renderModel.playerOrder),
+            size: 21)
     }
 }

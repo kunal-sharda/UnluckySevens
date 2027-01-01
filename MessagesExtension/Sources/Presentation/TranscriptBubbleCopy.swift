@@ -208,9 +208,9 @@ enum TranscriptBubbleCopyBuilder {
             case .victory, nil:
                 let winners = winnerNames(in: state)
                 let count = state.gameResult?.winnerPlayers.count ?? 1
-                let suffix = " \(count > 1 ? "win" : "wins") with \(state.winningVictoryPoints) points!"
+                let suffix = count > 1 ? " win" : " wins"
                 let caption = count > 1 && winners.count + suffix.count > captionLimit
-                    ? "\(count) winners · \(state.winningVictoryPoints) points"
+                    ? "\(count) winners"
                     : compactName(winners, alongside: suffix) + suffix
                 return TranscriptBubbleCopy(
                     caption: caption, summary: "\(winners) won with \(state.winningVictoryPoints) points.",
@@ -345,7 +345,8 @@ enum TranscriptBubbleCopyBuilder {
             TranscriptGameOverVisual(
                 renderModel: renderModel,
                 scores: scores,
-                winnerIDs: state.gameResult?.winnerPlayers ?? state.winnerPlayer.map { [$0] } ?? []
+                winnerIDs: state.gameResult?.winnerPlayers ?? state.winnerPlayer.map { [$0] } ?? [],
+                isDraw: state.gameResult?.reason == .draw
             )
         )
     }

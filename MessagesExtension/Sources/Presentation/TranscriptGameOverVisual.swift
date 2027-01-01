@@ -2,6 +2,7 @@ struct TranscriptGameOverVisual: Equatable {
     let renderModel: GameBoardRenderModel
     let scores: [TranscriptGameOverScore]
     let winnerIDs: [String]
+    let isDraw: Bool
 
     // Keep neutral endings in seat order. Only an explicit winner gets emphasis.
     var standings: [TranscriptGameOverScore] {

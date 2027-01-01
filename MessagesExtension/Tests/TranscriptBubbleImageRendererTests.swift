@@ -173,7 +173,7 @@ final class TranscriptBubbleImageRendererTests: XCTestCase {
             return XCTFail("Expected final-result artwork.")
         }
         XCTAssertEqual(victoryVisual.winnerIDs, ["A"])
-        XCTAssertLessThanOrEqual(victoryCopy.caption.count, 28)
+        XCTAssertEqual(victoryCopy.caption, "Alexandria Morgan wins")
         XCTAssertTrue(victoryCopy.accessibilityLabel.contains("Alexandria Morgan"))
         XCTAssertEqual(victoryVisual.scores.map(\.id), victory.roster)
         XCTAssertEqual(victoryVisual.scores.map(\.displayName), [
@@ -181,7 +181,7 @@ final class TranscriptBubbleImageRendererTests: XCTestCase {
         ])
         XCTAssertEqual(victoryVisual.scores.map(\.points), [10, 1, 0, 0])
         let victoryImage = try render(copy: victoryCopy)
-        try assertUnscaledBoard(victoryVisual, image: victoryImage)
+        XCTAssertFalse(victoryVisual.isDraw)
         attach(victoryImage, name: "Shared result 2 - Production long-name victory")
 
         let draw = makeBoardState(phase: .gameOver, longNames: true, resultReason: .draw)
@@ -194,26 +194,35 @@ final class TranscriptBubbleImageRendererTests: XCTestCase {
         XCTAssertTrue(drawVisual.winnerIDs.isEmpty)
         XCTAssertEqual(drawVisual.standings, drawVisual.scores)
         let reversed = TranscriptGameOverVisual(renderModel: victoryVisual.renderModel,
-            scores: Array(victoryVisual.scores.reversed()), winnerIDs: ["A"])
+            scores: Array(victoryVisual.scores.reversed()), winnerIDs: ["A"], isDraw: false)
         XCTAssertEqual(reversed.standings.map(\.id), ["A", "B", "D", "C"])
         XCTAssertEqual(drawCopy.caption, "It’s a draw!")
         XCTAssertEqual(drawVisual.scores.map(\.id), draw.roster)
         XCTAssertEqual(drawVisual.scores.map(\.points), [7, 1, 0, 0])
         let drawImage = try render(copy: drawCopy)
-        try assertUnscaledBoard(drawVisual, image: drawImage)
+        XCTAssertTrue(drawVisual.isDraw)
         attach(drawImage, name: "Shared result 3 - Production draw")
-    }
 
-    private func assertUnscaledBoard(_ visual: TranscriptGameOverVisual, image: UIImage) throws {
-        let board = try XCTUnwrap(GameBoardSnapshotRenderer.render(
-            renderModel: visual.renderModel, variant: .transcriptPreview
-        ))
-        func center(_ source: UIImage) throws -> VisualSample {
-            let cg = try XCTUnwrap(source.cgImage)
-            let rect = CGRect(x: 96 * source.scale, y: 0, width: 168 * source.scale, height: 260 * source.scale)
-            return try VisualSample(UIImage(cgImage: XCTUnwrap(cg.cropping(to: rect))))
+        let hostState = makeBoardState(phase: .gameOver, resultReason: .hostEnded)
+        let hostCopy = TranscriptBubbleCopyBuilder.hostEnded(resultingState: hostState, actor: "A")
+        guard case let .gameOver(host) = hostCopy.visual else { return XCTFail("Expected final scores") }
+        XCTAssertFalse(host.isDraw)
+        XCTAssertTrue(host.winnerIDs.isEmpty)
+        let hostImage = try render(copy: hostCopy)
+        attach(hostImage, name: "Shared result 4 - Host ended")
+
+        // Same final island, distinct outcome badges above the table.
+        func sample(_ image: UIImage, _ rect: CGRect) throws -> VisualSample {
+            let pixels = rect.applying(CGAffineTransform(scaleX: image.scale, y: image.scale))
+            let crop = try XCTUnwrap(image.cgImage?.cropping(to: pixels))
+            return try VisualSample(UIImage(cgImage: crop))
         }
-        XCTAssertLessThan(try center(image).changedPixels(from: center(board)), 100)
+        let island = CGRect(x: 24, y: 85, width: 110, height: 110)
+        let badge = CGRect(x: 58, y: 24, width: 42, height: 42)
+        XCTAssertLessThan(try sample(victoryImage, island).changedPixels(from: sample(drawImage, island)), 100)
+        for image in [victoryImage, hostImage] {
+            XCTAssertGreaterThan(try sample(image, badge).changedPixels(from: sample(drawImage, badge)), 100)
+        }
     }
 
     func testFinalResultVisualDoesNotExposePrivateResourcesOrDevCards() {

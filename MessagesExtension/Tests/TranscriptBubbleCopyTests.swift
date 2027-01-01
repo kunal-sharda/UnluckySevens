@@ -121,12 +121,27 @@ final class TranscriptBubbleCopyTests: XCTestCase {
 
         let copy = TranscriptBubbleCopyBuilder.turnIntent(.endTurn, actor: "A", resultingState: state)
 
-        XCTAssertEqual(copy.caption, "Avery wins with 10 points!")
+        XCTAssertEqual(copy.caption, "Avery wins")
+        XCTAssertEqual(copy.summary, "Avery won with 10 points.")
         guard case let .gameOver(visual) = copy.visual else {
             return XCTFail("Expected the final board and score visual.")
         }
         XCTAssertEqual(visual.winnerIDs, ["A"])
         XCTAssertTrue(visual.scoreLine.contains("Avery"))
+    }
+
+    func testSharedVictoryCaptionFitsWholeNamesOrUsesCount() {
+        for (name, expected) in [("Avery", "Avery and Blake win"), ("Alexandria Morgan", "2 winners")] {
+            let state = makeTurnState(
+                currentPlayer: "A", customNames: ["A": name, "B": "Blake"], phase: .gameOver,
+                winningVictoryPoints: 10,
+                gameResult: GameResultV1(reason: .victory, winnerPlayers: ["A", "B"],
+                                         finalScoresByPlayer: ["A": 10, "B": 10]), turnState: nil
+            )
+            let copy = TranscriptBubbleCopyBuilder.turnIntent(.endTurn, actor: "A", resultingState: state)
+            XCTAssertEqual(copy.caption, expected)
+            XCTAssertTrue(copy.accessibilityLabel.contains(name + " and Blake win"))
+        }
     }
 
     func testLifecycleReceiptsShowVictoryWhenActionEndsWinningGame() {
@@ -140,7 +155,7 @@ final class TranscriptBubbleCopyTests: XCTestCase {
             TranscriptBubbleCopyBuilder.hostEnded(resultingState: state, actor: "A"),
         ]
         for copy in copies {
-            XCTAssertEqual(copy.caption, "Avery wins with 10 points!")
+            XCTAssertEqual(copy.caption, "Avery wins")
             guard case .gameOver = copy.visual else { return XCTFail("Expected victory visual") }
         }
     }
@@ -523,6 +538,7 @@ final class TranscriptBubbleCopyTests: XCTestCase {
         phase: PhaseV1 = .turn,
         winnerPlayer: String? = nil,
         winningVictoryPoints: Int = 0,
+        gameResult: GameResultV1? = nil,
         withPieces: Bool = false,
         turnState: TurnStateV1? = TurnStateV1(step: .needsRoll, lastRoll: nil)
     ) -> CoreGameStateV1 {
@@ -541,6 +557,7 @@ final class TranscriptBubbleCopyTests: XCTestCase {
             resourcesByPlayer: Dictionary(uniqueKeysWithValues: roster.map { ($0, .zero) }),
             winnerPlayer: winnerPlayer,
             winningVictoryPoints: winningVictoryPoints,
+            gameResult: gameResult,
             settlementsByNode: withPieces ? [1: "A"] : [:],
             citiesByNode: withPieces ? [9: "B"] : [:],
             roadsByEdge: withPieces ? [2: "A", 3: "A"] : [:],
