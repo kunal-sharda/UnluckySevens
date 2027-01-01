@@ -37,3 +37,7 @@ The isolated iPhone 17 catalog passed three first-attempt routes at Large with m
 Independent constraint auditor passed BR-001 through BR-003 after checking the production diff, corrected test results, driver, manifest, three stills, design and flow docs. The composer uses a placeholder payload and fresh session. Shared-session field equality is tested separately.
 
 The selected contract passed. Local harness audit stopped on four existing iPad workbench files (two ZIPs, PNG and PDF) before build. Preserve those unrelated files and rerun the same gate on a clean checkout of the scoped commit. The temporary draft driver has been removed.
+
+The clean tree lacked the ignored October test bundles referenced by the Beta 1.2 approved integration plan. For the last gate attempt, copy those original referenced evidence directories unchanged from the main workspace into the isolated checkout.
+
+Final attempt passed the selected contract and failed the same historical evidence check. A shell variable shadowed PATH during staging, and the corrected copy arrived too late for the audit. Stopped at the locked retry ceiling. The global gate remains blocked before its generic build. The focused simulator build, 34 tests, three drafts, reviews, diff and doc checks passed. DESIGN and ui-flows updated. No changes to protocol, architecture, decisions, QA policy or historical plans.
