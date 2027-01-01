@@ -6,28 +6,27 @@ struct GameTradePendingBannerView: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(alignment: .center, spacing: GameTheme.inlineSpacing) {
-                VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 4) {
                     Text("Pending trade")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(GamePhysicalTurnPalette.selectedKeyline)
-
-                    Text(text)
-                        .font(GameTheme.metaFont.weight(.semibold))
-                        .foregroundStyle(GamePhysicalTurnPalette.primaryText)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
+                    Text("Review")
                 }
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(GamePhysicalTurnPalette.selectedKeyline)
+                .lineLimit(1)
 
-                Spacer(minLength: 0)
-
-                Text("Review")
-                    .font(GameTheme.metaFont.weight(.semibold))
-                    .foregroundStyle(GamePhysicalTurnPalette.selectedKeyline)
+                Text(text)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(GamePhysicalTurnPalette.primaryText)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.85)
+                    .multilineTextAlignment(.leading)
             }
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .padding(.horizontal, GameTheme.compactPadding)
-            .padding(.vertical, 9)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 5)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: GameTheme.mediumRadius)
                     .fill(GameTheme.feltRaised.opacity(0.98))

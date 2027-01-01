@@ -46,6 +46,10 @@ struct MessagesRootView: View {
     private func rootContent(rootInsets: EdgeInsets) -> some View {
         ZStack(alignment: .topLeading) {
             if let hostLayout = hostLayoutStore.snapshot {
+                // The hosting controller already positions SwiftUI inside its
+                // container safe area. Only add any remaining host inset.
+                let originX = max(hostLayout.safeAreaInsets.leading - rootInsets.leading, 0)
+                let originY = max(hostLayout.safeAreaInsets.top - rootInsets.top, 0)
                 #if DEBUG
                 Color.clear
                     .frame(
@@ -58,10 +62,7 @@ struct MessagesRootView: View {
                     .accessibilityIdentifier("uls.host.usableCanvas")
                     .accessibilityLabel("Messages host usable canvas")
                     .accessibilityValue(hostLayout.diagnosticValue)
-                    .offset(
-                        x: hostLayout.safeAreaInsets.leading,
-                        y: hostLayout.safeAreaInsets.top
-                    )
+                    .offset(x: originX, y: originY)
                 #endif
 
                 if hostLayout.presentationStyle == .transcript {
@@ -76,10 +77,7 @@ struct MessagesRootView: View {
                         width: hostLayout.usableSize.width,
                         height: min(hostLayout.usableSize.height, 260)
                     )
-                    .offset(
-                        x: hostLayout.safeAreaInsets.leading,
-                        y: hostLayout.safeAreaInsets.top
-                    )
+                    .offset(x: originX, y: originY)
                 } else if
                     hostLayout.presentationStyle == .compact,
                     let compactLaunchToken = viewModel.compactFreshLaunchToken
@@ -94,10 +92,7 @@ struct MessagesRootView: View {
                             height: hostLayout.usableSize.height
                         )
                         .clipped()
-                        .offset(
-                            x: hostLayout.safeAreaInsets.leading,
-                            y: hostLayout.safeAreaInsets.top
-                        )
+                        .offset(x: originX, y: originY)
                 } else {
                     ZStack {
                         switch viewModel.rootRoute {
@@ -186,12 +181,12 @@ struct MessagesRootView: View {
                                     && viewModel.gameplayShellProjection.gameScreenModel.endScreen == nil
                                     ? showGameInformation : nil,
                                 showsTutorialPopupPreviewSetting: showsTutorialPopupPreviewSetting,
-                                // The canvas starts inside both the hosting view and the game insets.
+                                // Center the panel in the controller, accounting for the canvas origin once.
                                 panelCenterOffset: CGSize(
                                     width: hostLayout.boundsSize.width / 2 - rootInsets.leading
-                                        - hostLayout.safeAreaInsets.leading - hostLayout.usableSize.width / 2,
+                                        - originX - hostLayout.usableSize.width / 2,
                                     height: hostLayout.boundsSize.height / 2 - rootInsets.top
-                                        - hostLayout.safeAreaInsets.top - hostLayout.usableSize.height / 2
+                                        - originY - hostLayout.usableSize.height / 2
                                 )
                             )
                             .transition(.opacity)
@@ -250,10 +245,7 @@ struct MessagesRootView: View {
                         height: hostLayout.usableSize.height
                     )
                     .clipped()
-                    .offset(
-                        x: hostLayout.safeAreaInsets.leading,
-                        y: hostLayout.safeAreaInsets.top
-                    )
+                    .offset(x: originX, y: originY)
                 }
 
             }

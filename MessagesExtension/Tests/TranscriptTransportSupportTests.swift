@@ -10,9 +10,10 @@ final class TranscriptTransportSupportTests: XCTestCase {
 
         let builtMessage = try TranscriptTransportSupport.buildMessage(
             encodedEnvelope: encodedEnvelope,
-            caption: "Alex… continues",
+            caption: "Alex…’s turn",
             summaryLabel: "Alex built a road.",
-            accessibilityLabel: "Alexandra continues. Alex built a road.",
+            subcaption: "Alex built a road.",
+            accessibilityLabel: "Alexandra’s turn. Alex built a road.",
             session: session,
             sessionPolicy: .state(gameId: "game-1")
         )
@@ -33,9 +34,9 @@ final class TranscriptTransportSupportTests: XCTestCase {
         XCTAssertEqual(builtMessage.summaryText, "Alex built a road.")
         let layout = try XCTUnwrap(builtMessage.message.layout as? MSMessageTemplateLayout)
         XCTAssertNil(layout.image)
-        XCTAssertEqual(layout.caption, "Alex… continues")
-        XCTAssertTrue(layout.subcaption?.isEmpty ?? true)
-        XCTAssertEqual(builtMessage.message.accessibilityLabel, "Alexandra continues. Alex built a road.")
+        XCTAssertEqual(layout.caption, "Alex…’s turn")
+        XCTAssertEqual(layout.subcaption, builtMessage.message.summaryText)
+        XCTAssertEqual(builtMessage.message.accessibilityLabel, "Alexandra’s turn. Alex built a road.")
         XCTAssertEqual(builtMessage.message.summaryText, "Alex built a road.")
         XCTAssertTrue(builtMessage.message.session === session)
     }

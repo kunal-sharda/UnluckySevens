@@ -211,6 +211,10 @@ while IFS='|' read -r TEST_NAME FIXTURE_ID FIXTURE_ACTOR; do
       /usr/libexec/PlistBuddy -c "Delete :$KEY" "$PREFERENCES_PATH"
     fi
   done
+  /usr/libexec/PlistBuddy -c 'Delete :uls.debug.tableSpacing' "$PREFERENCES_PATH" >/dev/null 2>&1 || true
+  if [[ "$TEST_NAME" == testCaptureDefaultTableSpacing ]]; then
+    /usr/libexec/PlistBuddy -c 'Add :uls.debug.tableSpacing bool true' "$PREFERENCES_PATH"
+  fi
   if [[ "$TEST_NAME" == testCompactRollPlayback || "$TEST_NAME" == testPreRollMapInspectionExpandsCompactRollOnly ]]; then
     /usr/libexec/PlistBuddy -c 'Add :uls.debug.compactLaunchFixture bool true' "$PREFERENCES_PATH"
   fi

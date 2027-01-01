@@ -16,7 +16,7 @@ struct GameDiscardSelectionView: View {
     private var selectedCount: Int { selectedCounts.values.reduce(0, +) }
 
     var body: some View {
-        VStack(spacing: 2) {
+        VStack(spacing: GameDiscardLayout.rowSpacing) {
             HStack(spacing: ownedPanel?.cards.isEmpty == false ? 5 : 10) {
                 ForEach(hand) { chip in
                     GameDiscardResourceSelectionView(chip: chip,
@@ -26,15 +26,15 @@ struct GameDiscardSelectionView: View {
                 }
                 if let ownedPanel, !ownedPanel.cards.isEmpty {
                     Button(action: onInspect) {
-                        GameTabletopPortraitCardView(face: .developmentBack, size: CGSize(width: 38, height: 48),
+                        GameTabletopPortraitCardView(face: .developmentBack, size: CGSize(width: 38, height: GameDiscardLayout.cardHeight),
                             count: ownedPanel.cards.reduce(0) { $0 + $1.count }, stackDepth: 2)
-                            .frame(width: 44, height: 48).contentShape(Rectangle())
+                            .frame(width: 44, height: GameDiscardLayout.cardHeight).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Owned Dev Cards")
                     .accessibilityValue(ownedPanel.ownedDescription)
                     .accessibilityIdentifier("uls.physicalProps.ownedDevCards")
-                    .frame(height: 92, alignment: .top)
+                    .frame(height: GameDiscardLayout.selectionHeight, alignment: .top)
                 }
             }
 
@@ -54,13 +54,13 @@ struct GameDiscardSelectionView: View {
                 Spacer(minLength: 0)
                 Button("Confirm", action: onSubmit)
                     .buttonStyle(GameTabletopActionButtonStyle(emphasis: .primary, solidBackground: true))
-                    .frame(width: 100, height: 44)
+                    .frame(width: 100, height: GameDiscardLayout.controlHeight)
                     .disabled(selectedCount != requiredCount)
                     .opacity(selectedCount == requiredCount ? 1 : 0.46)
                     .accessibilityIdentifier("uls.discard.submit")
                     .accessibilityHint(selectedCount == requiredCount ? "Submits this discard" : "Select exactly \(requiredCount) cards first")
             }
-            .frame(height: 44)
+            .frame(height: GameDiscardLayout.controlHeight)
         }
         .foregroundStyle(GamePhysicalTurnPalette.primaryText)
         .frame(maxWidth: 316, maxHeight: .infinity, alignment: .bottom)

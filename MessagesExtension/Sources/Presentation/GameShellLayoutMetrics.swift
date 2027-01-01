@@ -74,6 +74,15 @@ struct GameBoardViewportLayout: Equatable {
     }
 }
 
+enum GameDiscardLayout {
+    static let cardHeight: CGFloat = 48
+    static let controlHeight: CGFloat = 44
+    static let selectionHeight = cardHeight + controlHeight
+    static let rowSpacing: CGFloat = 2
+    static let extraBottomPadding: CGFloat = 2
+    static let contentHeight = selectionHeight + rowSpacing + controlHeight
+}
+
 struct GamePhysicalTurnLayout: Equatable {
     static let topBarHeight: CGFloat = 40
     static let portraitCardSize = CGSize(width: 38, height: 47)
@@ -130,6 +139,31 @@ struct GamePhysicalTurnLayout: Equatable {
             contentScale: profile.physicalContentScale,
             hostProfile: profile
         )
+    }
+
+    // The bank buttons and header controls have 44pt hit targets. The order
+    // row also needs a 26pt portrait, a 6pt gap and room for the outer ring.
+    var headerControlHeight: CGFloat { max(topBarHeight, 44) }
+    var bankControlHeight: CGFloat { 44 }
+    var bankSpacing: CGFloat { interZoneSpacing / 2 }
+
+    func orderHeight(captionHeight: CGFloat) -> CGFloat {
+        max(publicRailHeight, 26 + 6 + captionHeight + 5)
+    }
+
+    // Reserve the same lower boundary in every playing phase. The ocean
+    // below the fitted viewport is real occupied space even with negative padding.
+    func maximumTableViewportHeight(
+        canvasHeight: CGFloat, shellPadding: CGFloat, topOffset: CGFloat, oceanExtension: CGFloat
+    ) -> CGFloat {
+        let boardTop = shellPadding + topOffset + headerControlHeight + bankControlHeight
+            + 2 * bankSpacing + boardFrameVerticalInset + boardFrameVerticalOffset
+        // Discard includes a full row of remove targets below the cards.
+        // Reserve the taller footer even before a seven is rolled.
+        let handHeight = propRailHeight + bottomRailPadding + actionSpreadHeight
+        let discardHeight = GameDiscardLayout.contentHeight * contentScale + GameDiscardLayout.extraBottomPadding
+        let controlsTop = canvasHeight - shellPadding - max(handHeight, discardHeight)
+        return max(0, controlsTop - bankSpacing - boardTop - oceanExtension)
     }
 
     func boardCenteringCorrection(

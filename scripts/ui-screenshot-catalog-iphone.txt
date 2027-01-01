@@ -1,7 +1,7 @@
 # Complete canonical player-screen routes. Run serially in isolated XCTest processes.
 testCaptureProductionLobbyLifecycle
 testCaptureLobbyJoinSettingsRulesPolish
-testOpenMessagesExtensionAndCaptureCleanSetupGameplaySlice
+testCaptureDefaultTableSpacing
 testOpenMessagesExtensionAndCaptureStartOfTurnComparison
 testOpenMessagesExtensionAndCaptureTurnGameplaySlice
 testCaptureRobberPhysicalFlow

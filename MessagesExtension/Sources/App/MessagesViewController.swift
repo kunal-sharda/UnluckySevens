@@ -61,6 +61,7 @@ final class MessagesViewController: MSMessagesAppViewController {
         observeCurrentHostLayout()
         #if DEBUG
         if let child = debugHostingView {
+            debugGeometry.frame.origin.y = view.safeAreaInsets.top
             debugGeometry.accessibilityValue = "rootBounds=\(view.bounds); rootWindow=\(view.convert(view.bounds, to: nil)); rootSafe=\(view.safeAreaInsets); childBounds=\(child.bounds); childWindow=\(child.convert(child.bounds, to: nil)); childSafe=\(child.safeAreaInsets); center=\(child.center); transform=\(child.transform); window=\(String(describing: view.window)); constraints=\(view.constraints)"
         }
         #endif

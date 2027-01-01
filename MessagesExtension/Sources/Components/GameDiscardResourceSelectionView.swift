@@ -13,7 +13,7 @@ struct GameDiscardResourceSelectionView: View {
         VStack(spacing: 0) {
             Button(action: onAdd) {
                 GameTabletopPortraitCardView(face: .resource(chip.resource),
-                    size: CGSize(width: 38, height: 48), isFaded: chip.count == 0, stackDepth: 1)
+                    size: CGSize(width: 38, height: GameDiscardLayout.cardHeight), isFaded: chip.count == 0, stackDepth: 1)
                     .overlay {
                         RoundedRectangle(cornerRadius: 6)
                             .stroke(selected > 0 ? GamePhysicalTurnPalette.selectedKeyline : .clear, lineWidth: 2.5)
@@ -36,7 +36,7 @@ struct GameDiscardResourceSelectionView: View {
                             .background(GameTheme.felt, in: Circle())
                             .offset(x: -4, y: 4)
                     }
-                    .frame(width: 48, height: 48)
+                    .frame(width: 48, height: GameDiscardLayout.cardHeight)
                     .contentShape(Rectangle())
             }
             .buttonStyle(GameDiscardCardButtonStyle(isSelected: selected > 0))
@@ -53,7 +53,7 @@ struct GameDiscardResourceSelectionView: View {
                         .foregroundStyle(GamePhysicalTurnPalette.primaryText)
                         .frame(width: 28, height: 28)
                         .background(GamePhysicalTurnPalette.nameTileFill, in: Circle())
-                        .frame(width: 44, height: 44)
+                        .frame(width: 44, height: GameDiscardLayout.controlHeight)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -62,9 +62,9 @@ struct GameDiscardResourceSelectionView: View {
                 .accessibilityHint("Returns one card to your hand")
                 .accessibilityIdentifier("uls.discard.selection.\(resourceID)")
             } else {
-                Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
+                Color.clear.frame(width: 44, height: GameDiscardLayout.controlHeight).accessibilityHidden(true)
             }
         }
-        .frame(width: 48, height: 92, alignment: .top)
+        .frame(width: 48, height: GameDiscardLayout.selectionHeight, alignment: .top)
     }
 }

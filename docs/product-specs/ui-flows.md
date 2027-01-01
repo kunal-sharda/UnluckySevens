@@ -235,6 +235,8 @@ After choosing an eligible victim for seven or Knight, a private dimmed card fan
 
 ## Trade
 
+While waiting on a live offer, Review opens the pending trade from the footer beside Trade and Build Costs. The hand and scores stay visible.
+
 Trade overlays dim the board and the persistent hand; give controls show the owned resource counts. Counter review shows the current Give/Get exchange and the fixed original sender without a selectable checkbox. Editing preserves that counter draft; closing abandons it.
 
 ### Offer Flow
@@ -331,9 +333,9 @@ The owned stack opens from the hand even on another player’s turn and during a
 
 ### Invariants
 
-- `MSMessage.url` remains the canonical payload. Caption, summary, and image are presentation metadata and fail soft.
+- `MSMessage.url` remains the canonical payload. Caption, subcaption, summary, and image are presentation metadata and fail soft.
 - Updates for one game reuse the same per-game `MSSession`, allowing Messages to collapse earlier rich state.
-- Every illustrated update uses one native caption and the common canvas described in [DESIGN](../../DESIGN.md). Live setup and turn captions identify the next public actor and action. A normal handoff shows “{Name}’s turn to roll”. Earlier messages in the same session collapse to the past-tense event. The public accessibility label retains full names and the receipt.
+- Every illustrated update uses the common canvas described in [DESIGN](../../DESIGN.md). Live setup and turn captions address the next player (“Spedwin, place a settlement”), identify a required action or show whose turn it is. A normal handoff and the opening roll show “{Name}’s turn to roll”. The subcaption and collapsed summary use the identical public event text, including punctuation. For example, “Brickless placed a road.” stays behind when the next message arrives. The last setup placement also retains its specific action. The public accessibility label retains full names and the receipt.
 - Roll receipts include both dice and their total when available. On seven, identify the first outstanding discarder or go directly to robber movement. After ordinary actions, name the player who continues without recommending a move.
 - Trade and draw updates identify outstanding respondents, using a count for a long group. “Waiting on” names remaining trade respondents. The draw caption names players whose votes are pending. A counter awaiting the proposer returns attention to that player. Open offers and votes do not take over the caption of an unrelated move. Terminal updates show the result without a next action. Victory names the winner and points, while an agreed draw and a host-ended game each carry a neutral result caption.
 - If image rendering fails, the same public text still publishes.
@@ -352,7 +354,7 @@ The upper amber column points to the canonical map above. A dash indicates anoth
 | Game condition | Upper amber instruction | Transcript outcomes | Preview |
 | --- | --- | --- | --- |
 | Lobby invitation or roster change | — | `Lobby Invite`, `<player> Joined`, `Name Updated` | Production player table |
-| Initial setup | — | `Game Started`, `Settlement Placed`, `Road Placed`, `Setup Placed`, `Setup Complete` | Numberless production board until setup ends, then numbered board |
+| Initial setup | — | `Game Started`, `Settlement Placed`, `Road Placed`, `Setup Placed` | Numberless production board until setup ends, then numbered board |
 | Roll and turn handoff | — | `Rolled <total>`, fail-soft `Dice Rolled`, `Turn Ended` | Numbered production board |
 | Seven and robber | — | `Discard Submitted`, `Robber Moved`, `Card Stolen` | Numbered board with committed robber state |
 | Construction | `Choose a Piece` and placement variants | `Road Built`, `Settlement Built`, `City Built` | Numbered board with committed piece |

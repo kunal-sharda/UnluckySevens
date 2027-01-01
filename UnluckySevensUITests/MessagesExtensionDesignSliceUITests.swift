@@ -4115,6 +4115,79 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         attachScreenshot(named: "Chooser 3 - Normal Build")
     }
 
+    private func checkLocalPull(_ canvas: XCUIElement, name: String, start: CGFloat) {
+        let height = canvas.frame.height
+        XCTAssertGreaterThan(height, messages.frame.height * 0.65)
+        let point = messages.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: start))
+        point.press(forDuration: 0.08, thenDragTo: point.withOffset(CGVector(dx: 0, dy: 340)), withVelocity: 550, thenHoldForDuration: 1)
+        attachScreenshot(named: name + " after pull")
+        XCTAssertEqual(canvas.frame.height, height, accuracy: 2, name)
+    }
+
+    func testCaptureDefaultTableSpacing() throws {
+        try testOpenMessagesExtensionAndCaptureCleanSetupGameplaySlice()
+        var turnBoardFrame: CGRect?
+        for (title, fixture) in [
+            ("Turn", "turn-after-roll"), ("Wait", "waiting-on-alice"),
+            ("Offer", "trade-offer"), ("Discard Wait", "waiting-on-discard"),
+            ("Discard Now", "pending-discard"), ("Robber Move", "robber-move"),
+            ("Robber Victim", "robber-victim"), ("End", "game-over")
+        ] {
+            restoreUXLabChrome()
+            let next = messages.buttons["uls.uxLab.nextTable.\(fixture)"].firstMatch
+            XCTAssertTrue(waitForHittable(next, timeout: 5), title)
+            next.tap()
+            XCTAssertTrue(messages.buttons["uls.uxLab.toggle"].firstMatch.waitForNonExistence(timeout: 4))
+            attachScreenshot(named: "Table spacing - \(title)")
+            let canvas = turnElement(identifier: "uls.host.usableCanvas", labels: [])
+            let board = turnElement(identifier: "uls.tabletop.boardHost", labels: [])
+            XCTAssertTrue(board.waitForExistence(timeout: 4))
+            let frame = board.frame
+            assertElement(board, isContainedIn: canvas.frame, message: title)
+            if fixture == "game-over" { continue }
+            if let turnBoardFrame {
+                assertFrame(of: board, matches: turnBoardFrame, message: "Keep the regular board fit in \(title)")
+            } else {
+                turnBoardFrame = frame
+            }
+            let bank = messages.buttons["uls.tabletop.bankRack"].firstMatch
+            let settings = messages.buttons["uls.tabletop.settings"].firstMatch
+            XCTAssertTrue(bank.exists && settings.exists)
+            XCTAssertLessThanOrEqual(settings.frame.maxY, bank.frame.minY + 1, title)
+            XCTAssertLessThanOrEqual(bank.frame.maxY, frame.minY + 1, title)
+            if fixture == "pending-discard" {
+                let discard = messages.buttons["uls.discard.hand.wood"].firstMatch
+                XCTAssertTrue(discard.exists)
+                XCTAssertGreaterThanOrEqual(discard.frame.minY - frame.maxY, 4, title)
+                continue
+            }
+            let wood = turnElement(identifier: "uls.physicalProps.handCard.wood", labels: [])
+            XCTAssertTrue(wood.exists)
+            XCTAssertGreaterThanOrEqual(wood.frame.minY - frame.maxY, 2, title)
+            if fixture == "waiting-on-alice" {
+                checkLocalPull(canvas, name: "Board", start: 0.4)
+                board.pinch(withScale: 1.2, velocity: 0.6)
+                assertFrame(of: board, matches: frame, message: "Local gestures preserve board fit")
+            } else if fixture == "trade-offer" {
+                let banner = messages.buttons["uls.trade.pendingBanner"].firstMatch
+                XCTAssertTrue(waitForHittable(banner, timeout: 5))
+                assertMinimumTarget(banner, message: "Offer review is tappable")
+                assertElement(banner, isContainedIn: canvas.frame, message: "Offer inside Messages")
+                XCTAssertGreaterThanOrEqual(banner.frame.minY - wood.frame.maxY, 2)
+                let trade = messages.buttons["uls.turnObject.trade"].firstMatch
+                XCTAssertTrue(trade.isHittable && trade.isEnabled)
+                XCTAssertLessThanOrEqual(banner.frame.maxX, trade.frame.minX + 1)
+                let mount = boardMountIdentity(of: board)
+                banner.tap()
+                XCTAssertTrue(messages.buttons["Accept"].firstMatch.waitForExistence(timeout: 5))
+                assertFrame(of: board, matches: frame, message: "Review preserves the board")
+                messages.buttons["uls.preview.incoming.close"].firstMatch.tap()
+                XCTAssertTrue(banner.waitForExistence(timeout: 5))
+                XCTAssertEqual(boardMountIdentity(of: board), mount)
+            }
+        }
+    }
+
     func testOpenMessagesExtensionAndCaptureCleanSetupGameplaySlice() throws {
         openUnluckySevensExtension()
         waitForUXLabChrome()
@@ -4127,6 +4200,12 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             ).waitForExistence(timeout: 8),
             "Expected the setup gameplay fixture to render."
         )
+        let heading = turnElement(identifier: "uls.setup.status", labels: [])
+        let info = messages.buttons["uls.setupHelp.info"].firstMatch
+        XCTAssertTrue(info.isHittable)
+        assertMinimumTarget(info, message: "Keep the setup help target")
+        XCTAssertEqual(info.frame.midY, heading.frame.midY, accuracy: 2)
+        XCTAssertGreaterThanOrEqual(info.frame.minX - heading.frame.maxX, 3)
         let orderRail = turnElement(identifier: "uls.setup.orderRail", labels: [])
         XCTAssertTrue(
             orderRail.waitForExistence(timeout: 4),
@@ -4143,12 +4222,19 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             "Expected settlement and road setup steps to render."
         )
         XCTAssertEqual(pieceRail.value as? String, "1 settlement and 1 road")
+        let instruction = turnElement(identifier: "uls.setup.instruction", labels: [])
+        XCTAssertTrue(instruction.waitForExistence(timeout: 4))
+        XCTAssertGreaterThanOrEqual(orderRail.frame.minY - instruction.frame.maxY, 6)
+        let shell = turnElement(identifier: "uls.tabletop.shell", labels: [])
+        XCTAssertGreaterThanOrEqual(shell.frame.maxY - pieceRail.frame.maxY, 20)
         let setupBoard = turnElement(identifier: "uls.tabletop.board", labels: [])
+        XCTAssertGreaterThanOrEqual(setupBoard.frame.minY - orderRail.frame.maxY, 6)
         let settlement = turnElement(identifier: "uls.setup.piece.settlement", labels: [])
         let road = turnElement(identifier: "uls.setup.piece.road", labels: [])
         _ = assertTabletopLayoutContract(
             board: setupBoard,
             bottomRegion: pieceRail,
+            cornerOceanExtension: 48,
             interactiveElements: [settlement, road]
         )
         XCTAssertFalse(
@@ -4173,6 +4259,9 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             turnElement(identifier: "uls.setup.piece.road", labels: []).value as? String,
             "Place now"
         )
+        XCTAssertEqual(info.frame.midY, heading.frame.midY, accuracy: 2)
+        XCTAssertGreaterThanOrEqual(info.frame.minX - heading.frame.maxX, 3)
+        XCTAssertGreaterThanOrEqual(orderRail.frame.minY - instruction.frame.maxY, 6)
         attachScreenshot(named: "Setup Flow 2 - Connect Road")
 
         restoreUXLabChrome()
@@ -4649,7 +4738,9 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertGreaterThanOrEqual(compactTop.frame.minY, uiMarker.frame.minY - 2, "SwiftUI top must stay inside independently measured UIKit host.")
         messages.buttons["uls.host.probeExpand"].firstMatch.tap()
         let canvasState = messages.descendants(matching: .any)["uls.host.usableCanvas"].firstMatch
-        let expanded = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value CONTAINS %@", "style=expanded"), object: canvasState)
+        let expanded = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            canvasState.frame.height > self.messages.frame.height * 0.65
+        }, object: canvasState)
         XCTAssertEqual(XCTWaiter.wait(for: [expanded], timeout: 8), .completed)
         let top = messages.staticTexts["uls.host.probeTop"].firstMatch
         XCTAssertTrue(top.waitForExistence(timeout: 8))
@@ -4660,7 +4751,11 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         attachment.lifetime = .keepAlways
         add(attachment)
         attachScreenshot(named: "Minimal host markers")
-        XCTAssertGreaterThan(top.frame.minY, 100)
+        XCTAssertEqual(canvas.frame.minY, geometry.frame.minY, accuracy: 2)
+        XCTAssertEqual(top.frame.minY, canvas.frame.minY, accuracy: 2)
+        let bottom = messages.staticTexts["uls.host.probeBottom"].firstMatch
+        XCTAssertEqual(bottom.frame.maxY, canvas.frame.maxY, accuracy: 2)
+        assertElement(canvas, isContainedIn: messages.frame, message: "Host markers stay inside Messages")
     }
 
     func testPreviewNewKnightTiming() throws {
@@ -8841,6 +8936,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
     private func assertTabletopLayoutContract(
         board: XCUIElement,
         bottomRegion: XCUIElement,
+        cornerOceanExtension: CGFloat = 0,
         interactiveElements: [XCUIElement],
         protectedOverlays: [XCUIElement] = []
     ) -> String {
@@ -8874,10 +8970,10 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             message: "The mounted canonical board viewport must remain inside the tabletop shell."
         )
         XCTAssertEqual(
-            boardHost.frame.width / boardHost.frame.height,
+            boardHost.frame.width / (boardHost.frame.height - cornerOceanExtension),
             430.0 / 520.0,
             accuracy: 0.01,
-            "The mounted board and ocean must preserve their canonical aspect ratio."
+            "The fitted viewport must preserve its aspect ratio before adding water for player tabs."
         )
         XCTAssertEqual(
             boardHost.frame.midX,
