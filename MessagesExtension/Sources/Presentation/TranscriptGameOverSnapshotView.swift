@@ -37,7 +37,6 @@ struct TranscriptGameOverSnapshotView: View {
 
     private var ledgerBoard: some View {
         ZStack {
-            CocktailTableShape(cornerCut: 0.15).fill(Color.black.opacity(0.4)).offset(y: 5)
             CocktailTableShape(cornerCut: 0.15).fill(GamePhysicalTurnPalette.nameTileFill)
             CocktailTableShape(cornerCut: 0.15).stroke(brass.opacity(0.65), lineWidth: 1).padding(4)
             Image(uiImage: boardImage)
@@ -57,7 +56,6 @@ struct TranscriptGameOverSnapshotView: View {
             }
         }
         .frame(width: 136, height: 136)
-        .shadow(color: .black.opacity(0.26), radius: 4, y: 3)
     }
 
     private var ledger: some View {
@@ -75,7 +73,6 @@ struct TranscriptGameOverSnapshotView: View {
         .padding(.vertical, 7)
         .background(paper, in: RoundedRectangle(cornerRadius: 10))
         .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(ink.opacity(0.21), lineWidth: 1).padding(4))
-        .shadow(color: .black.opacity(0.25), radius: 4, y: 4)
     }
 
     private func ledgerLine(_ seat: TranscriptGameOverScore) -> some View {
@@ -86,7 +83,10 @@ struct TranscriptGameOverSnapshotView: View {
             } else {
                 avatar(seat)
             }
-            TranscriptPlayerName(name: seat.displayName, names: names)
+            Text(TranscriptGameOverScore.shortName(seat.displayName, among: names))
+                .font(.subheadline.weight(.medium))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text(String(seat.points))
                 .font(.system(size: 19, weight: .bold).monospacedDigit())

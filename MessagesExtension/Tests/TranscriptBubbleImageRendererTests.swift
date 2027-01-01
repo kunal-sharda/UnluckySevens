@@ -173,7 +173,7 @@ final class TranscriptBubbleImageRendererTests: XCTestCase {
             return XCTFail("Expected final-result artwork.")
         }
         XCTAssertEqual(victoryVisual.winnerIDs, ["A"])
-        XCTAssertEqual(victoryCopy.caption, "Alexandria Morgan wins")
+        XCTAssertEqual(victoryCopy.caption, "Alexandria wins")
         XCTAssertTrue(victoryCopy.accessibilityLabel.contains("Alexandria Morgan"))
         XCTAssertEqual(victoryVisual.scores.map(\.id), victory.roster)
         XCTAssertEqual(victoryVisual.scores.map(\.displayName), [

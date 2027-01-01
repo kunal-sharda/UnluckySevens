@@ -59,3 +59,12 @@ Owner clarified the gallery must use selected Scorebook in actual result bubbles
 The scoped copy and image renderer run passed all 34 tests (output/wins-1.xcresult). Its four production attachments show the approved table, public standings, badge gap and neutral host ending. The earlier caption-only draft run is superseded. Build the four updated gallery entries from these new attachments. The score-1 native catalog passed on iPhone 16 Pro, Large, with matching install hash de6cd3f5. All four results match the expected captions and production artwork. The current 46-entry gallery and nine-page PDF reuse 42 unchanged drafts from native-1. No messages sent. Simulator shut down and cleanup verified. Fresh results_review passed POL-001 through POL-004 including source, behavioral tests, UX and gallery checks.
 
 Standard completion gate passed the verification contract, harness audit, diff, doc freshness and Messages extension build for this follow-up.
+
+## Short winner names and flat scorebook
+Standard, direct. Under POL-001 to POL-004 use the scorebook name for the visible winner, retain full accessibility names and points in summaries, remove cast shadows within result artwork. Lock proof to both bubble copy and image renderer suites, four production attachments and unsent Large iPhone 16 Pro drafts, fresh review, diff, doc freshness and standard gate. Two diagnosed retries per journey.
+
+Fresh review identified that identical names use numbered seat prefixes. Preserve the prefix and first name together and verify multiword and single-character duplicates in the locked copy suite before capture.
+
+All 35 tests passed in wins-flat2. The four production renders in wins-art-flat2 match the resources used for flat-1. The native iPhone 16 Pro drafts passed at Large with matching build and install hash ae842af3. Confirmed “Alexandria wins”, “Avery wins”, neutral draw and host endings, and no cast shadows. The fresh results_review audit passed POL-001 through POL-004 including the current 46-entry gallery, copy, UX, duplicate-name and public score checks. No sends. Simulator shutdown verified.
+
+The standard completion gate passed including doc freshness, verification contract, diff, harness audit and Messages extension build.

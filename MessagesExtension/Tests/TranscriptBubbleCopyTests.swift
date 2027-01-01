@@ -130,8 +130,27 @@ final class TranscriptBubbleCopyTests: XCTestCase {
         XCTAssertTrue(visual.scoreLine.contains("Avery"))
     }
 
+    func testWinnerUsesFirstNameOrUsernameAndDisambiguatesMatchingNames() {
+        for (name, other, expected) in [
+            ("Alexandria Morgan", "Blake", "Alexandria"),
+            ("Brick_runner7", "Blake", "Brick_runner7"),
+            ("Sam Park", "Sam Park", "1 · Sam"),
+            ("葵", "葵", "1 · 葵"),
+            ("Sam Park", "Sam Lee", "Sam P"),
+            ("Sam Park", "Sam Price", "Sam Pa"),
+        ] {
+            let state = makeTurnState(currentPlayer: "A", customNames: ["A": name, "B": other],
+                                      phase: .gameOver, winnerPlayer: "A", winningVictoryPoints: 10, turnState: nil)
+            let copy = TranscriptBubbleCopyBuilder.turnIntent(.endTurn, actor: "A", resultingState: state)
+            XCTAssertEqual(copy.caption, expected + " wins")
+            XCTAssertEqual(copy.summary, expected + " won with 10 points.")
+            XCTAssertTrue(copy.accessibilityLabel.contains(name))
+        }
+    }
+
     func testSharedVictoryCaptionFitsWholeNamesOrUsesCount() {
-        for (name, expected) in [("Avery", "Avery and Blake win"), ("Alexandria Morgan", "2 winners")] {
+        for (name, expected) in [("Avery", "Avery and Blake win"), ("Alexandria Morgan", "Alexandria and Blake win"),
+                                 ("LongUsernameForTesting", "2 winners")] {
             let state = makeTurnState(
                 currentPlayer: "A", customNames: ["A": name, "B": "Blake"], phase: .gameOver,
                 winningVictoryPoints: 10,

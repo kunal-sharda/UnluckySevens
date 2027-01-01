@@ -206,15 +206,17 @@ enum TranscriptBubbleCopyBuilder {
                 return titled("Game Ended", summary: "\(host) ended the game as host. No winner was declared.",
                               visual: visual)
             case .victory, nil:
-                let winners = winnerNames(in: state)
-                let count = state.gameResult?.winnerPlayers.count ?? 1
+                let names = winnerNames(in: state)
+                let roster = state.roster.map { displayName(for: $0, in: state) }
+                let winners = englishList(names.map { TranscriptGameOverScore.shortName($0, among: roster) })
+                let count = names.count
                 let suffix = count > 1 ? " win" : " wins"
                 let caption = count > 1 && winners.count + suffix.count > captionLimit
                     ? "\(count) winners"
                     : compactName(winners, alongside: suffix) + suffix
                 return TranscriptBubbleCopy(
                     caption: caption, summary: "\(winners) won with \(state.winningVictoryPoints) points.",
-                    visual: visual, spokenCaption: winners + suffix
+                    visual: visual, spokenCaption: englishList(names) + suffix
                 )
             }
         }
@@ -371,11 +373,10 @@ enum TranscriptBubbleCopyBuilder {
         PlayerPseudonymResolver.tableName(for: playerID, in: state)
     }
 
-    private static func winnerNames(in state: CoreGameStateV1) -> String {
-        let names = state.gameResult?.winnerPlayers.map {
+    private static func winnerNames(in state: CoreGameStateV1) -> [String] {
+        state.gameResult?.winnerPlayers.map {
             displayName(for: $0, in: state)
         } ?? state.winnerPlayer.map { [displayName(for: $0, in: state)] } ?? []
-        return englishList(names)
     }
 
     private static func englishList(_ values: [String]) -> String {
