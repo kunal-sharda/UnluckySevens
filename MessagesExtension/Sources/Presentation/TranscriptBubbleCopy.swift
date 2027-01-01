@@ -3,13 +3,16 @@ import ULS_CoreGame
 struct TranscriptBubbleCopy: Equatable {
     let caption: String
     let summary: String
+    let showsAction: Bool
+    var subcaption: String? { showsAction ? summary : nil }
     let visual: TranscriptBubbleVisual
     let accessibilityLabel: String
 
     init(caption: String, summary: String, visual: TranscriptBubbleVisual,
-         spokenCaption: String? = nil) {
+         spokenCaption: String? = nil, showsAction: Bool = false) {
         self.caption = caption
         self.summary = summary
+        self.showsAction = showsAction
         self.visual = visual
         let headline = spokenCaption ?? caption
         let separator = headline.hasSuffix("!") ? " " : ". "
@@ -117,7 +120,7 @@ enum TranscriptBubbleCopyBuilder {
         case .placeSetupRoad: "\(name) placed a road."
         case .placeSetupPair: "\(name) placed a settlement and road."
         }
-        return update(state, receipt: state.phase == .turn ? "\(name) finished setup." : receipt)
+        return update(state, receipt: receipt)
     }
 
     static func turnIntent(
@@ -157,7 +160,7 @@ enum TranscriptBubbleCopyBuilder {
         case .playYearOfPlenty: receipt = "\(name) played Year of Plenty."
         case .playRoadBuilding: receipt = "\(name) played Road Building."
         case .revealVictoryPoint: receipt = "\(name) revealed a victory point."
-        case .endTurn: return update(state, receipt: "\(name) ended the turn.", endedTurn: true)
+        case .endTurn: return update(state, receipt: "\(name) ended the turn.")
         }
         return update(state, receipt: receipt + (bonus.map { " " + $0.publicDescription } ?? ""))
     }
@@ -189,8 +192,7 @@ enum TranscriptBubbleCopyBuilder {
     }
 
     private static func update(
-        _ state: CoreGameStateV1, receipt: String, kind: PublicUpdateKindV1 = .gameplay,
-        endedTurn: Bool = false
+        _ state: CoreGameStateV1, receipt: String, kind: PublicUpdateKindV1 = .gameplay
     ) -> TranscriptBubbleCopy {
         if state.phase == .gameOver {
             let visual = gameOverVisual(for: state)
@@ -223,14 +225,8 @@ enum TranscriptBubbleCopyBuilder {
             : boardVisual(for: state, showsNumberTokens: state.phase == .turn)
         let headline = next.map { continuation($0, in: state, compact: true) } ?? "Game update"
         let spoken = next.map { continuation($0, in: state, compact: false) } ?? headline
-        if endedTurn, case let .roll(id) = next {
-            let suffix = "’s turn to roll"
-            let name = compactName(displayName(for: id, in: state), alongside: suffix)
-            return TranscriptBubbleCopy(caption: name + suffix, summary: receipt, visual: visual,
-                                        spokenCaption: spoken)
-        }
         return TranscriptBubbleCopy(caption: headline, summary: receipt, visual: visual,
-                                    spokenCaption: spoken)
+                                    spokenCaption: spoken, showsAction: state.phase == .setup || state.phase == .turn)
     }
 
     private static func compactName(_ name: String, alongside text: String) -> String {
@@ -241,10 +237,10 @@ enum TranscriptBubbleCopyBuilder {
     private static func continuation(
         _ action: PublicContinuationV1, in state: CoreGameStateV1, compact: Bool
     ) -> String {
-        func player(_ id: String, _ verb: String) -> String {
+        func player(_ id: String, _ suffix: String) -> String {
             let name = displayName(for: id, in: state)
-            let visible = compact ? compactName(name, alongside: " " + verb) : name
-            return "\(visible) \(verb)"
+            let visible = compact ? compactName(name, alongside: suffix) : name
+            return visible + suffix
         }
         func pending(_ ids: [String], prefix: String, fallback: String) -> String {
             let names = ids.map { displayName(for: $0, in: state) }
@@ -256,14 +252,14 @@ enum TranscriptBubbleCopyBuilder {
             return text.count > captionLimit ? "\(ids.count) \(fallback)" : text
         }
         switch action {
-        case let .settlement(id): return player(id, "places a settlement")
-        case let .road(id): return player(id, "places a road")
-        case let .roll(id): return player(id, "rolls next")
-        case let .discard(id): return player(id, "must discard")
-        case let .moveRobber(id): return player(id, "moves the robber")
-        case let .chooseVictim(id): return player(id, "chooses whom to rob")
-        case let .continueTurn(id): return player(id, "continues")
-        case let .reviewCounter(id): return player(id, "reviews the offer")
+        case let .settlement(id): return player(id, ", place a settlement")
+        case let .road(id): return player(id, ", place a road")
+        case let .roll(id): return player(id, "’s turn to roll")
+        case let .discard(id): return player(id, " must discard")
+        case let .moveRobber(id): return player(id, " must move the robber")
+        case let .chooseVictim(id): return player(id, ", choose whom to rob")
+        case let .continueTurn(id): return player(id, "’s turn")
+        case let .reviewCounter(id): return player(id, ", review the offer")
         case let .tradeReplies(ids):
             return pending(ids, prefix: "Waiting on ", fallback: "trade replies pending")
         case let .drawVotes(ids):
