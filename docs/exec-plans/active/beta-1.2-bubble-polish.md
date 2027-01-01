@@ -68,3 +68,15 @@ Fresh review identified that identical names use numbered seat prefixes. Preserv
 All 35 tests passed in wins-flat2. The four production renders in wins-art-flat2 match the resources used for flat-1. The native iPhone 16 Pro drafts passed at Large with matching build and install hash ae842af3. Confirmed “Alexandria wins”, “Avery wins”, neutral draw and host endings, and no cast shadows. The fresh results_review audit passed POL-001 through POL-004 including the current 46-entry gallery, copy, UX, duplicate-name and public score checks. No sends. Simulator shutdown verified.
 
 The standard completion gate passed including doc freshness, verification contract, diff, harness audit and Messages extension build.
+
+## Robber caption
+Standard, direct. POL-001 and POL-004 cover a copy-only change to “Avery’s turn to steal” after the robber moves, retaining the movement receipt. Lock proof to TranscriptBubbleCopyTests, one native unsent draft on iPhone 16 Pro at Large, independent review, diff, doc freshness and standard gate. Two diagnosed retries per failing journey.
+
+The native catalog reset the same simulator while XCTest bootstrapped. No unit assertions ran. Serialize the focused retry after the catalog exits. Owner also requests an action audit and existing iPhone screen evidence. Compare all setup and turn enum cases plus continuation routes against production copy, tests and gallery. Verify prior HOT-001 captures and hashes for all ten sizes, check layout source drift, and publish local proof without new device coverage claims.
+The concurrent native runner also exited at launch (Mach -308). With the isolated copy retry passing 26 tests, retry the native capture on its own after the runner shutdown.
+
+The isolated retry (wins-steal2) passed all 26 copy tests. Audited the 3 SetupIntentV1, 19 TurnIntentV1 and 4 GameLifecycleIntentV1 cases against the builder and fixtures. Lifecycle handlers route to resignation, drawProposed, drawVote and hostEnded in LobbyDriverViewModel. All ten PublicContinuationV1 cases have prompt checks through resulting state. Gallery coverage includes lobby, start, resend, shared trade states and result variants. This checks public messaging, not exhaustive action sequences or delivery.
+
+Reverified HOT-001 from 183e023. All 110 gallery PNGs matched their respective attachments byte for byte. Ten manifests show passing Large runs and matching built/installed hashes. Changes since that run affect transcript rendering, not in-game layout. Compared all ten original setup headers at default text. No collision in the subtitle, help control or order row. An iOS notification obscures part of the iPhone 14 offer heading only. Local 12-page proof includes the header detail and all 11 full-screen comparisons. No new physical device, alternate text size or orientation claim.
+
+The serialized native retry passed at Large on iPhone 16 Pro with matching build and installation hash 7064ad88. Fresh results_review passed POL-001/004 and confirmed both lines in the unsent draft and refreshed gallery. Simulator shutdown verified. No sends.

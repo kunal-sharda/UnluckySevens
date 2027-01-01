@@ -264,7 +264,7 @@ enum TranscriptBubbleCopyBuilder {
         case let .roll(id): return player(id, "’s turn to roll")
         case let .discard(id): return player(id, "’s turn to discard")
         case let .moveRobber(id): return player(id, " must move the robber")
-        case let .chooseVictim(id): return player(id, " to choose whom to rob")
+        case let .chooseVictim(id): return player(id, "’s turn to steal")
         case let .continueTurn(id): return player(id, "’s turn to play")
         case let .reviewCounter(id): return player(id, "’s turn to review")
         case let .tradeReplies(ids):
