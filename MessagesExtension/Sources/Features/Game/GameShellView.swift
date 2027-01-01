@@ -529,13 +529,16 @@ struct GameShellView: View {
                         - endBoardContractCorrection,
                     0
                 )
+                // Only the compact bank can give up space. Setup needs the full row
+                // for the current-player ring and the names beneath it.
+                let bankHeightReduction: CGFloat = usesCompactTableLayout && !isPhysicalSetup ? 28 : 0
                 let publicRailHeight: CGFloat = showsPhysicalPublicRail
-                    ? physicalLayout.publicRailHeight - (usesCompactTableLayout ? 28 : 0)
+                    ? physicalLayout.publicRailHeight - bankHeightReduction
                     : 0
                 let boardCanvasPresentationHeight = max(
                     boardPresentationHeight
                         - publicRailHeight
-                        - (usesCompactTableLayout ? 28 : 0)
+                        - bankHeightReduction
                         - (showsPhysicalPublicRail ? tabletopSectionSpacing : 0),
                     0
                 )
@@ -868,6 +871,7 @@ struct GameShellView: View {
                             .padding(
                                 .bottom,
                                 physicalLayout.bottomRailPadding
+                                    + (isPhysicalSetup ? actionSurfaceHeight / 3 : 0)
                             )
                             .opacity(isChoosingDevResources ? 0 : 1)
                             .allowsHitTesting(!showsBuildReference && !isChoosingDevResources)

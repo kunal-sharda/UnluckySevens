@@ -4222,12 +4222,19 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             "Expected settlement and road setup steps to render."
         )
         XCTAssertEqual(pieceRail.value as? String, "1 settlement and 1 road")
+        let instruction = turnElement(identifier: "uls.setup.instruction", labels: [])
+        XCTAssertTrue(instruction.waitForExistence(timeout: 4))
+        XCTAssertGreaterThanOrEqual(orderRail.frame.height, 52, "Setup needs room for the ring and names.")
+        XCTAssertGreaterThanOrEqual(orderRail.frame.minY - instruction.frame.maxY, 6)
+        let shell = turnElement(identifier: "uls.tabletop.shell", labels: [])
+        XCTAssertGreaterThanOrEqual(shell.frame.maxY - pieceRail.frame.maxY, 20)
         let setupBoard = turnElement(identifier: "uls.tabletop.board", labels: [])
         let settlement = turnElement(identifier: "uls.setup.piece.settlement", labels: [])
         let road = turnElement(identifier: "uls.setup.piece.road", labels: [])
         _ = assertTabletopLayoutContract(
             board: setupBoard,
             bottomRegion: pieceRail,
+            cornerOceanExtension: 48,
             interactiveElements: [settlement, road]
         )
         XCTAssertFalse(
@@ -8920,6 +8927,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
     private func assertTabletopLayoutContract(
         board: XCUIElement,
         bottomRegion: XCUIElement,
+        cornerOceanExtension: CGFloat = 0,
         interactiveElements: [XCUIElement],
         protectedOverlays: [XCUIElement] = []
     ) -> String {
@@ -8953,10 +8961,10 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             message: "The mounted canonical board viewport must remain inside the tabletop shell."
         )
         XCTAssertEqual(
-            boardHost.frame.width / boardHost.frame.height,
+            boardHost.frame.width / (boardHost.frame.height - cornerOceanExtension),
             430.0 / 520.0,
             accuracy: 0.01,
-            "The mounted board and ocean must preserve their canonical aspect ratio."
+            "The fitted viewport must preserve its aspect ratio before adding water for player tabs."
         )
         XCTAssertEqual(
             boardHost.frame.midX,
