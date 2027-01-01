@@ -30,6 +30,7 @@ Quick UI features:
   recovery    Relaunch, archive/restore, resignation, and recovered games
   match       Setup and production-wired victory bookends
   trade-previews  Pending-strip, incoming, and outgoing Trade visuals
+  table-fit   Default-text setup, turn, trade, forced actions and local gestures
   host        Stable Messages-host layout checkpoints
   roll        Roll Dice affordance visual
   gameplay    Every production-control gameplay action
@@ -52,6 +53,7 @@ case "$MODE" in
       recovery) run_gameplay_catalog "ui-gameplay-recovery-catalog-iphone.txt" ;;
       match) run_gameplay_catalog "ui-gameplay-complete-match-catalog-iphone.txt" ;;
       trade-previews) run_visual_catalog "ui-screenshot-catalog-trade-previews.txt" ;;
+      table-fit) run_visual_catalog "ui-screenshot-catalog-table-fit.txt" ;;
       host) run_visual_catalog "ui-screenshot-catalog-stable-host.txt" ;;
       roll) run_visual_catalog "ui-screenshot-catalog-roll.txt" ;;
       gameplay) run_gameplay_catalog "ui-gameplay-action-catalog-iphone.txt" ;;

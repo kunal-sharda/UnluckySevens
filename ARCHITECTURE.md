@@ -96,7 +96,7 @@ The shipping controller reaches support code through one narrow SPI host runtime
 
 The compact canonical-state codec is likewise an implementation SPI between Transport and extension support, not an ordinary public product API. Transport remains the codec owner while Core remains the canonical schema and rules owner.
 
-The controller is the sole authority for host geometry. SwiftUI consumes one settled
+The controller is the sole authority for host geometry. The SwiftUI root accounts for container insets already applied by the hosting view so each safe margin is reserved once. SwiftUI consumes one settled
 `MessagesHostLayoutSnapshot`; product routes cannot publish layout revisions. UIKit
 transition callbacks suppress intermediate geometry and commit once after a genuine
 Messages presentation or window-size transition settles. SpriteKit keeps its mounted

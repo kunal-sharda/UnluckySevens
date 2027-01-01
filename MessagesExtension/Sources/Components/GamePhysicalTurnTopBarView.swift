@@ -1,5 +1,9 @@
 import SwiftUI
 
+private enum TurnHeadingCenter: AlignmentID {
+    static func defaultValue(in context: ViewDimensions) -> CGFloat { context[VerticalAlignment.center] }
+}
+
 struct GamePhysicalTurnTopBarView: View {
     let title: String
     let subtitle: String
@@ -44,7 +48,7 @@ struct GamePhysicalTurnTopBarView: View {
             // Keep the leading reserve and let End Turn use its intrinsic width there.
             .frame(width: emphasizesEndTurn ? 92 : nil, alignment: .leading)
 
-            HStack(spacing: 5) {
+            HStack(alignment: VerticalAlignment(TurnHeadingCenter.self), spacing: 5) {
                 status
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(promptText ?? "\(title), \(discardInstruction ?? subtitle)")
@@ -96,6 +100,7 @@ struct GamePhysicalTurnTopBarView: View {
         } else if title != "Your turn" {
             VStack(spacing: 1) {
                 Text(title)
+                    .alignmentGuide(VerticalAlignment(TurnHeadingCenter.self)) { $0[VerticalAlignment.center] }
                 if let discardInstruction {
                     Text(discardInstruction).font(.caption.bold())
                 } else if subtitle.hasPrefix("Roll: ") {

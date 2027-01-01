@@ -25,7 +25,14 @@ struct UXTestingControlsView: View {
                     }
                 }
                 quickStateMenu
-                startTurnDevChooserButton
+                if UserDefaults.standard.bool(forKey: "uls.debug.tableSpacing"), let next = nextTableFixture {
+                    cleanShotButton(systemImage: "forward.frame", accessibilityLabel: "Next table scenario",
+                                    accessibilityIdentifier: "uls.uxLab.nextTable.\(next)") {
+                        activateCleanFixture(id: next, actingAs: UXTestFixtures.host)
+                    }
+                } else {
+                    startTurnDevChooserButton
+                }
                 hideChromeButton
                 expandScreenshotButton
                 toggleButton
@@ -44,6 +51,16 @@ struct UXTestingControlsView: View {
     private var nextCardFixture: String? {
         let order = ["dev-short", "dev-empty", "dev-spent", UXTestFixtures.waitingOnAliceID,
                      "robber-move", "pending-discard", UXTestFixtures.turnNeedsRollID]
+        guard let index = order.firstIndex(of: viewModel.uxTestingSelectedFixtureID) else { return nil }
+        return order.dropFirst(index + 1).first
+    }
+
+    // A short Messages window can hide the last entries in the system menu.
+    private var nextTableFixture: String? {
+        let order = [UXTestFixtures.setupHandoffID, UXTestFixtures.defaultFixtureID,
+                     UXTestFixtures.waitingOnAliceID, UXTestFixtures.tradeOfferID,
+                     UXTestFixtures.waitingOnDiscardID, "pending-discard", "robber-move",
+                     UXTestFixtures.robberVictimID, "game-over"]
         guard let index = order.firstIndex(of: viewModel.uxTestingSelectedFixtureID) else { return nil }
         return order.dropFirst(index + 1).first
     }

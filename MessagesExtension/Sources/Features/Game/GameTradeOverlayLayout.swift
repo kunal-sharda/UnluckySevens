@@ -18,6 +18,5 @@ enum GameTradeOverlayLayout {
         }
     }
 
-    static let bannerHeight: CGFloat = 44
     static let verticalSpacing: CGFloat = 10
 }

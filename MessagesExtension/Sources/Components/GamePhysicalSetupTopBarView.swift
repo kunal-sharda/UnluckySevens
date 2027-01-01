@@ -16,35 +16,37 @@ struct GamePhysicalSetupTopBarView: View {
                 .font(.system(size: 20, weight: .semibold))
                 .frame(width: 44, height: 44)
 
-            HStack(spacing: 5) {
-                VStack(spacing: 1) {
-                    Text(model.title)
-                        .font(.headline.bold())
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.74)
-                        .accessibilityAddTraits(.isHeader)
-                        .accessibilityIdentifier("uls.setup.status")
-
-                    if let instruction = model.instruction(for: draft) {
-                        Text(instruction)
-                            .font(.caption)
-                            .foregroundStyle(GamePhysicalTurnPalette.secondaryText)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.72)
-                            .accessibilityIdentifier("uls.setup.instruction")
+            VStack(spacing: 1) {
+                Text(model.title)
+                    .font(.headline.bold())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.74)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("uls.setup.status")
+                    .overlay(alignment: .trailing) {
+                        if let topic {
+                            GameHelpButton(topic: topic, animates: animates, symbolSize: 16) { onHelp(topic) }
+                                .id(topic)
+                                .offset(x: 44 + 5)
+                        }
                     }
-                }
-                .multilineTextAlignment(.center)
-                .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                if let topic {
-                    GameHelpButton(topic: topic, animates: animates) { onHelp(topic) }
-                        .id(topic)
+
+                if let instruction = model.instruction(for: draft) {
+                    Text(instruction)
+                        .font(.caption)
+                        .foregroundStyle(GamePhysicalTurnPalette.secondaryText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.72)
+                        .accessibilityIdentifier("uls.setup.instruction")
                 }
             }
+            .multilineTextAlignment(.center)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .frame(maxWidth: .infinity, minHeight: 44)
-            if topic == nil {
-                Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
-            }
+
+            // Mirror Settings. The help target starts at the actual title edge,
+            // independent of the width of the instruction below it.
+            Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
         }
         .buttonStyle(.plain)
         .foregroundStyle(GamePhysicalTurnPalette.primaryText)

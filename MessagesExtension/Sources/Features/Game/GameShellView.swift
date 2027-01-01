@@ -240,6 +240,7 @@ struct GameShellView: View {
 
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .caption) private var orderCaptionHeight: CGFloat = 15
     @Environment(\.messagesHostAdditionalBottomClearance) private var hostBottomClearance
     @State private var shellProjection: GameShellProjection
     @State private var currentMode: GameMode = .idle
@@ -452,6 +453,9 @@ struct GameShellView: View {
                     additionalBottomClearance: hostBottomClearance
                 )
                 let tabletopSectionSpacing = physicalLayout.interZoneSpacing
+                let tableTopOffset: CGFloat = usesCompactTableLayout ? -4 : 0
+                let headerSpacing = isPhysicalSetup || isPhysicalGameOver
+                    ? tabletopSectionSpacing : physicalLayout.bankSpacing
                 let shellLayout = GameShellLayoutMetrics.resolve(
                     availableSize: shellSize,
                     spacing: GameTheme.sectionSpacing,
@@ -472,9 +476,8 @@ struct GameShellView: View {
                     && (resolvedMode == .devCardMonopoly || resolvedMode == .devCardYearOfPlenty)
                 let isTradePanelPresented = projection.tradePanelModel != nil
                     && activeTradeRoute != nil
-                let shouldShowPendingTradeBanner = !isTradePanelPresented
-                    && !isNormalPostRollTurn
-                    && projection.tradePanelModel?.pendingBannerText != nil
+                let pendingTrade = !isTradePanelPresented && !isNormalPostRollTurn
+                    ? projection.tradePanelModel?.pendingBannerText : nil
                 let endScreenHeight = GameShellLayoutMetrics.endResultRailHeight(
                     availableHeight: shellSize.height,
                     isAccessibilitySize: dynamicTypeSize.isAccessibilitySize
@@ -487,7 +490,7 @@ struct GameShellView: View {
                 let previewActionSurfaceHeight = actionSurfaceHeight + recoveredToolMatHeight
                 let previewReservedTrayHeight = reservedTrayHeight - recoveredToolMatHeight
                 let physicalDiscardSurfaceHeight = usesSharedTableLayout
-                    ? max(actionSurfaceHeight + reservedTrayHeight, 144 * physicalLayout.contentScale)
+                    ? max(actionSurfaceHeight + reservedTrayHeight, GameDiscardLayout.contentHeight * physicalLayout.contentScale)
                     : actionSurfaceHeight + reservedTrayHeight
                 let physicalTradeSurfaceHeight = notPrimaryPlayerContext == .incomingTrade
                     ? max(actionSurfaceHeight, GamePhysicalIncomingTradeView.minimumHeight)
@@ -529,24 +532,23 @@ struct GameShellView: View {
                         - endBoardContractCorrection,
                     0
                 )
-                // Only the compact bank can give up space. Setup needs the full row
-                // for the current-player ring and the names beneath it.
-                let bankHeightReduction: CGFloat = usesCompactTableLayout && !isPhysicalSetup ? 28 : 0
-                let publicRailHeight: CGFloat = showsPhysicalPublicRail
-                    ? physicalLayout.publicRailHeight - bankHeightReduction
-                    : 0
-                let boardCanvasPresentationHeight = max(
-                    boardPresentationHeight
-                        - publicRailHeight
-                        - bankHeightReduction
-                        - (showsPhysicalPublicRail ? tabletopSectionSpacing : 0),
-                    0
+                let publicRailHeight = isPhysicalSetup
+                    ? physicalLayout.orderHeight(captionHeight: min(orderCaptionHeight, 24))
+                    : (isPhysicalGameOver ? physicalLayout.publicRailHeight - 28 : physicalLayout.bankControlHeight)
+                // A single viewport budget keeps the board fit independent of
+                // the active prompt, hand contents and temporary panels.
+                let preferredBoardHeight = max(0, boardPresentationHeight
+                    - physicalLayout.publicRailHeight - tabletopSectionSpacing
+                    - 2 * physicalLayout.boardFrameVerticalInset)
+                let boardHostPresentationHeight = isPhysicalGameOver ? preferredBoardHeight : min(
+                    preferredBoardHeight,
+                    physicalLayout.maximumTableViewportHeight(
+                        canvasHeight: shellSize.height, shellPadding: GameTheme.shellPadding,
+                        topOffset: tableTopOffset, oceanExtension: cornerOceanExtension
+                    )
                 )
-                let boardHostPresentationHeight = max(
-                    boardCanvasPresentationHeight
-                        - (physicalLayout.boardFrameVerticalInset * 2),
-                    0
-                )
+                let boardCanvasPresentationHeight = boardHostPresentationHeight
+                    + 2 * physicalLayout.boardFrameVerticalInset
                 let boardViewportLayout = GameBoardViewportLayout.fit(
                     availableSize: CGSize(
                         width: max(
@@ -564,7 +566,6 @@ struct GameShellView: View {
                 let boardHintBottomInset = resolvedBoardHintBottomInset(
                     isShelfPresented: isShelfPresented,
                     isTradePanelPresented: isTradePanelPresented,
-                    shouldShowPendingTradeBanner: shouldShowPendingTradeBanner,
                     shellLayout: shellLayout,
                     tradePanelHeight: tradePanelHeight
                 )
@@ -588,7 +589,7 @@ struct GameShellView: View {
                     emphasizesEndTurn: emphasizesTopEndTurn,
                     limitsPromptSize: focusPrompt != nil,
                     help: actionHelp.map { topic in
-                        GameHelpButton(topic: topic, animates: motionPolicy.animatesSpatialMotion) { helpTopic = topic }
+                        GameHelpButton(topic: topic, animates: motionPolicy.animatesSpatialMotion, symbolSize: 16) { helpTopic = topic }
                     }
                 )
                 let turnBarWithHelp = turnBar.overlay {
@@ -596,7 +597,7 @@ struct GameShellView: View {
                        emphasizesTopEndTurn, physicalHeaderPrompt == nil,
                        physicalHeaderTitle == "Your turn", resolvedMode == .idle, shellRoute == .none {
                         let topic: GameHelpTopic = physicalBankCountsRevealed ? .bank : .production
-                        GameHelpButton(topic: topic, animates: motionPolicy.animatesSpatialMotion) {
+                        GameHelpButton(topic: topic, animates: motionPolicy.animatesSpatialMotion, symbolSize: 16) {
                             helpTopic = topic
                         }
                         .id(topic)
@@ -620,7 +621,7 @@ struct GameShellView: View {
                     #endif
 
                     ZStack(alignment: .bottom) {
-                        VStack(alignment: .leading, spacing: tabletopSectionSpacing) {
+                        VStack(alignment: .leading, spacing: headerSpacing) {
                             Group {
                                 if isPhysicalStartTurn && isInspectingPreRollBoard {
                                     // Reserve the same height while the inspection layer owns the header.
@@ -649,7 +650,7 @@ struct GameShellView: View {
                                     )
                                         + tabletopSectionSpacing
                                         + publicRailHeight
-                                    : (usesPlayerMatPreview ? 84 : physicalLayout.topBarHeight),
+                                    : (usesPlayerMatPreview ? 84 : physicalLayout.headerControlHeight),
                                 alignment: .center
                             )
                             .allowsHitTesting(!isPhysicalStartTurn)
@@ -801,7 +802,7 @@ struct GameShellView: View {
                             alignment: .topLeading
                         )
                         .padding(GameTheme.shellPadding)
-                        .offset(y: usesCompactTableLayout ? -4 : 0)
+                        .offset(y: tableTopOffset)
                         .frame(
                             width: shellSize.width,
                             height: shellSize.height,
@@ -857,7 +858,10 @@ struct GameShellView: View {
                                                 },
                                                 onCancel: cancelBuildSelection,
                                                 canTrade: screenModel.actionDock.primaryItems.contains { $0.kind == .trade && $0.isEnabled }
-                                                    || screenModel.actionDock.utilityItems.contains { $0.kind == .trade && $0.isEnabled }
+                                                    || screenModel.actionDock.utilityItems.contains { $0.kind == .trade && $0.isEnabled },
+                                                pendingTrade: pendingTrade.map { text in
+                                                    GameTradePendingBannerView(text: text, action: openTradePanel)
+                                                }
                                             )
                                     }
                                 }
@@ -988,11 +992,11 @@ struct GameShellView: View {
                                     onOpenBuildCosts: openBuildReference,
                                     ownedPanel: ownedPanel, onInspect: openOwnedCards
                                 )
-                                .scaleEffect(physicalLayout.contentScale)
+                                .scaleEffect(physicalLayout.contentScale, anchor: .bottom)
                                 .frame(height: physicalDiscardSurfaceHeight)
                                 .frame(maxWidth: lowerRailWidth)
                                 .padding(.horizontal, GameTheme.shellPadding)
-                                .padding(.bottom, GameTheme.shellPadding + (usesSharedTableLayout ? 2 : 0))
+                                .padding(.bottom, GameTheme.shellPadding + (usesSharedTableLayout ? GameDiscardLayout.extraBottomPadding : 0))
                                 .transition(.opacity)
                                 .allowsHitTesting(!showsBuildReference)
                                 .accessibilityHidden(showsBuildReference)
@@ -1194,8 +1198,8 @@ struct GameShellView: View {
                             }
                             .padding(.horizontal, GameTheme.shellPadding)
                             .padding(.top, GameTheme.shellPadding
-                                + physicalLayout.topBarHeight + tabletopSectionSpacing
-                                + (usesCompactTableLayout ? -4 : 0))
+                                + physicalLayout.headerControlHeight + headerSpacing
+                                + tableTopOffset)
                             .frame(width: shellSize.width, height: shellSize.height)
                             .allowsHitTesting(false)
                             .zIndex(3)
@@ -1234,22 +1238,6 @@ struct GameShellView: View {
                                 .ignoresSafeArea(edges: .bottom)
                                 .accessibilityHidden(true)
                                 .zIndex(2.5)
-                        }
-
-                        if !isGameOver, let pendingBannerText = projection.tradePanelModel?.pendingBannerText, shouldShowPendingTradeBanner {
-                            GameTradePendingBannerView(text: pendingBannerText) {
-                                openTradePanel()
-                            }
-                            .frame(maxWidth: lowerRailWidth)
-                            .padding(.horizontal, GameTheme.shellPadding)
-                            .padding(
-                                .bottom,
-                                tradePanelBottomPadding(
-                                    isShelfPresented: isShelfPresented,
-                                    shellLayout: shellLayout
-                                )
-                            )
-                            .zIndex(2)
                         }
 
                         if !isGameOver,
@@ -1408,9 +1396,9 @@ struct GameShellView: View {
                         .overlay(alignment: .top) {
                             if isInspectingPreRollBoard {
                                 turnBar
-                                    .frame(height: physicalLayout.topBarHeight)
+                                    .frame(height: physicalLayout.headerControlHeight)
                                     .padding(GameTheme.shellPadding)
-                                    .offset(y: usesCompactTableLayout ? -4 : 0)
+                                    .offset(y: tableTopOffset)
                             }
                         }
                         .transition(.opacity)
@@ -2432,7 +2420,6 @@ struct GameShellView: View {
     private func resolvedBoardHintBottomInset(
         isShelfPresented: Bool,
         isTradePanelPresented: Bool,
-        shouldShowPendingTradeBanner: Bool,
         shellLayout: GameShellLayoutMetrics,
         tradePanelHeight: CGFloat
     ) -> CGFloat {
@@ -2441,13 +2428,6 @@ struct GameShellView: View {
                 ? shellLayout.overlayShelf.overlapIntoBoardHeight
                 : 0
             return baseInset + tradePanelHeight + GameTradeOverlayLayout.verticalSpacing + 12
-        }
-
-        if shouldShowPendingTradeBanner {
-            let baseInset = isShelfPresented
-                ? shellLayout.overlayShelf.overlapIntoBoardHeight
-                : 0
-            return max(baseInset + GameTradeOverlayLayout.bannerHeight + GameTradeOverlayLayout.verticalSpacing + 8, 18)
         }
 
         return isShelfPresented
@@ -2461,16 +2441,6 @@ struct GameShellView: View {
     ) -> CGFloat {
         let additionalTrayHeight = max(bottomTrayHeight - layout.trayHeight, 0)
         return max(layout.boardHeight - additionalTrayHeight, 0)
-    }
-
-    private func tradePanelBottomPadding(
-        isShelfPresented: Bool,
-        shellLayout: GameShellLayoutMetrics
-    ) -> CGFloat {
-        let shelfOffset = isShelfPresented
-            ? shellLayout.trayHeight + shellLayout.overlayShelf.overlapIntoBoardHeight
-            : shellLayout.trayHeight
-        return GameTheme.shellPadding + shelfOffset + GameTradeOverlayLayout.verticalSpacing
     }
 
     private func handleBuildShelfSelection(_ buildKind: GameBuildShelfItem.Kind) {

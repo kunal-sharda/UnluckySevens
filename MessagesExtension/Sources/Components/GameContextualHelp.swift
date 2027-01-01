@@ -141,6 +141,7 @@ struct GameHelpButton: View {
     let topic: GameHelpTopic
     let animates: Bool
     var onPaper = false
+    var symbolSize: CGFloat = 18
     private var restingColor: Color { onPaper ? GameTheme.felt : GameTheme.surface }
     private var cueColor: Color {
         onPaper ? Color(red: 0.62, green: 0.36, blue: 0.08) : GameTheme.accent
@@ -162,7 +163,7 @@ struct GameHelpButton: View {
             open()
         } label: {
             Text(Image(systemName: "info.circle"))
-                .font(.system(size: 18, weight: .semibold))
+                .font(.system(size: symbolSize, weight: .semibold))
                 .foregroundStyle(seen ? restingColor : cueColor)
                 .shadow(color: GameTheme.accent.opacity(glow && !seen ? 0.72 : 0), radius: 5)
                 .frame(width: 44, height: 44, alignment: .leading)

@@ -235,6 +235,8 @@ After choosing an eligible victim for seven or Knight, a private dimmed card fan
 
 ## Trade
 
+While waiting on a live offer, Review opens the pending trade from the footer beside Trade and Build Costs. The hand and scores stay visible.
+
 Trade overlays dim the board and the persistent hand; give controls show the owned resource counts. Counter review shows the current Give/Get exchange and the fixed original sender without a selectable checkbox. Editing preserves that counter draft; closing abandons it.
 
 ### Offer Flow

@@ -10,6 +10,7 @@ struct GameTableActionFooterView: View {
     let onCancel: () -> Void
 
     var canTrade = true
+    var pendingTrade: GameTradePendingBannerView?
 
     private var actionWidth: CGFloat { 316 / 3 }
 
@@ -24,21 +25,25 @@ struct GameTableActionFooterView: View {
                     .accessibilityIdentifier("uls.preview.build.cancel")
             } else {
                 HStack(alignment: .bottom, spacing: 0) {
-                    Button(action: onBuild) {
-                        VStack(spacing: 0) {
-                            GameBuildPiecesView(playerColor: playerColor)
-                            Text("Build").font(.caption.weight(.semibold)).frame(height: 18)
-                        }.frame(width: actionWidth, height: 58).contentShape(Rectangle())
+                    if let pendingTrade {
+                        pendingTrade
+                    } else {
+                        Button(action: onBuild) {
+                            VStack(spacing: 0) {
+                                GameBuildPiecesView(playerColor: playerColor)
+                                Text("Build").font(.caption.weight(.semibold)).frame(height: 18)
+                            }.frame(width: actionWidth, height: 58).contentShape(Rectangle())
+                        }
+                        .disabled(!canBuild)
+                        .opacity(canBuild ? 1 : 0.45)
+                        .accessibilityIdentifier("uls.turnObject.build")
+                        .accessibilityHint("Shows remaining pieces and available builds")
                     }
-                    .disabled(!canBuild)
-                    .opacity(canBuild ? 1 : 0.45)
-                    .accessibilityIdentifier("uls.turnObject.build")
-                    .accessibilityHint("Shows remaining pieces and available builds")
                     Button(action: onTrade) {
                         VStack(spacing: 3) {
                             GameMerchantShipPropView(isSelected: false, castsShadow: false).frame(width: 44, height: 36)
                             Text("Trade").font(.caption.weight(.semibold))
-                        }.frame(width: actionWidth, height: 58).contentShape(Rectangle())
+                        }.frame(width: pendingTrade == nil ? actionWidth : 60, height: 58).contentShape(Rectangle())
                     }
                     .disabled(!canTrade)
                     .opacity(canTrade ? 1 : 0.45)
@@ -49,7 +54,7 @@ struct GameTableActionFooterView: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(GamePhysicalTurnPalette.primaryText)
-        .frame(width: 316, height: 58)
+        .frame(maxWidth: pendingTrade == nil ? 316 : .infinity, minHeight: 58)
     }
     private var costsButton: some View {
         Button(action: onCosts) {
@@ -64,7 +69,7 @@ struct GameTableActionFooterView: View {
                 Text("Build Costs").font(.caption.weight(.semibold))
                     .lineLimit(1).minimumScaleFactor(0.5)
             }
-            .frame(width: actionWidth, height: 58)
+            .frame(width: pendingTrade == nil ? actionWidth : 76, height: 58)
             .contentShape(Rectangle())
         }
         .accessibilityIdentifier("uls.buildCosts.open")

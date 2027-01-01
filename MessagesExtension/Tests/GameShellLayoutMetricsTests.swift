@@ -2,6 +2,30 @@ import XCTest
 @testable import MessagesExtensionSupport
 
 final class GameShellLayoutMetricsTests: XCTestCase {
+    func testTableClearanceAcrossSettledPhoneCanvases() {
+        for width in [375, 390, 393, 402, 414, 430, 440] {
+            for height in stride(from: 480, through: 900, by: 5) {
+                let size = CGSize(width: width, height: height)
+                for inset: CGFloat in [0, 13] {
+                    let layout = GamePhysicalTurnLayout.resolve(availableSize: size, additionalBottomClearance: inset)
+                    let cap = layout.maximumTableViewportHeight(
+                        canvasHeight: size.height, shellPadding: 12, topOffset: -4, oceanExtension: 48
+                    )
+                    let viewport = GameBoardViewportLayout.fit(availableSize: CGSize(width: size.width, height: cap))
+                    let top = 8 + layout.headerControlHeight + layout.bankControlHeight + 2 * layout.bankSpacing + 8
+                    let handTop = size.height - 12 - inset - layout.propRailHeight - layout.actionSpreadHeight
+                    let discardTop = size.height - 14 - (48 + 44 + 2 + 44) * layout.contentScale
+                    XCTAssertGreaterThanOrEqual(discardTop - top - viewport.size.height - 48, 4)
+                    XCTAssertGreaterThan(viewport.size.height, 0)
+                    XCTAssertGreaterThanOrEqual(handTop - top - viewport.size.height - 48, 5.99)
+                    XCTAssertGreaterThanOrEqual(layout.headerControlHeight, 44)
+                    XCTAssertGreaterThanOrEqual(layout.bankControlHeight, 44)
+                    XCTAssertGreaterThanOrEqual(layout.orderHeight(captionHeight: 21), 26 + 6 + 21 + 5)
+                }
+            }
+        }
+    }
+
     func testBoardViewportFitsCanonicalAspectByWidth() {
         let layout = GameBoardViewportLayout.fit(
             availableSize: CGSize(width: 430, height: 700)
