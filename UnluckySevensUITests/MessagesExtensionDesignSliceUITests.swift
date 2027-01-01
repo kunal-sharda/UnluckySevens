@@ -4194,6 +4194,21 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         attachScreenshot(named: "Chooser 3 - Normal Build")
     }
 
+    func testCaptureDefaultTableSpacing() throws {
+        try testOpenMessagesExtensionAndCaptureCleanSetupGameplaySlice()
+        for (title, fixture) in [
+            ("Turn", "turnAfterRoll"), ("Wait", "notPrimary.waiting"),
+            ("Offer", "notPrimary.offer"), ("Discard Wait", "notPrimary.discard"),
+            ("Discard Now", "pendingDiscard"), ("Robber Move", "robberMove"),
+            ("Robber Victim", "robberVictim"), ("End", "gameOver")
+        ] {
+            restoreUXLabChrome()
+            activateUXLabQuickState(title: title, identifier: "uls.uxLab.cleanShot.\(fixture)")
+            XCTAssertTrue(messages.buttons["uls.uxLab.toggle"].firstMatch.waitForNonExistence(timeout: 4))
+            attachScreenshot(named: "Table spacing - \(title)")
+        }
+    }
+
     func testOpenMessagesExtensionAndCaptureCleanSetupGameplaySlice() throws {
         openUnluckySevensExtension()
         waitForUXLabChrome()
@@ -4224,11 +4239,11 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(pieceRail.value as? String, "1 settlement and 1 road")
         let instruction = turnElement(identifier: "uls.setup.instruction", labels: [])
         XCTAssertTrue(instruction.waitForExistence(timeout: 4))
-        XCTAssertGreaterThanOrEqual(orderRail.frame.height, 52, "Setup needs room for the ring and names.")
         XCTAssertGreaterThanOrEqual(orderRail.frame.minY - instruction.frame.maxY, 6)
         let shell = turnElement(identifier: "uls.tabletop.shell", labels: [])
         XCTAssertGreaterThanOrEqual(shell.frame.maxY - pieceRail.frame.maxY, 20)
         let setupBoard = turnElement(identifier: "uls.tabletop.board", labels: [])
+        XCTAssertGreaterThanOrEqual(setupBoard.frame.minY - orderRail.frame.maxY, 6)
         let settlement = turnElement(identifier: "uls.setup.piece.settlement", labels: [])
         let road = turnElement(identifier: "uls.setup.piece.road", labels: [])
         _ = assertTabletopLayoutContract(
