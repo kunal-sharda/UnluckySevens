@@ -97,7 +97,7 @@ final class TranscriptBubbleCopyTests: XCTestCase {
         XCTAssertFalse(visual.showsNumberTokens)
     }
 
-    func testTurnEndSeparatesNextPlayerFromHistory() {
+    func testTurnEndKeepsReceiptFirstInMessageSummary() throws {
         let state = makeTurnState(currentPlayer: "B", customNames: ["A": "Avery", "B": "Kunal"])
         let intent = TurnIntentV1.endTurn
 
@@ -105,7 +105,12 @@ final class TranscriptBubbleCopyTests: XCTestCase {
 
         XCTAssertEqual(copy.caption, "Kunal’s turn to roll")
         XCTAssertEqual(copy.accessibilityLabel, "Kunal’s turn to roll. Avery ended the turn.")
-        XCTAssertEqual(copy.summary, "Avery ended the turn.")
+        let built = try TranscriptTransportSupport.buildMessage(
+            encodedEnvelope: "fixture", caption: copy.caption, summaryLabel: copy.messageSummary,
+            subcaption: copy.subcaption, session: MSSession(), sessionPolicy: .state(gameId: state.gameId)
+        )
+        XCTAssertEqual(built.message.summaryText, "Avery ended the turn. Kunal’s turn to roll.")
+        XCTAssertEqual((built.message.layout as? MSMessageTemplateLayout)?.subcaption, "Avery ended the turn.")
         XCTAssertEqual(boardVisual(from: copy)?.showsNumberTokens, true)
     }
 
@@ -122,7 +127,7 @@ final class TranscriptBubbleCopyTests: XCTestCase {
         let copy = TranscriptBubbleCopyBuilder.turnIntent(.endTurn, actor: "A", resultingState: state)
 
         XCTAssertEqual(copy.caption, "Avery wins")
-        XCTAssertEqual(copy.summary, "Avery won with 10 points.")
+        XCTAssertEqual(copy.messageSummary, "Avery won with 10 points.")
         guard case let .gameOver(visual) = copy.visual else {
             return XCTFail("Expected the final board and score visual.")
         }
@@ -380,13 +385,13 @@ final class TranscriptBubbleCopyTests: XCTestCase {
             XCTAssertEqual(pair.caption, next.caption)
             for copy in [roadPrompt, next, pair] {
                 let built = try TranscriptTransportSupport.buildMessage(
-                    encodedEnvelope: "fixture", caption: copy.caption, summaryLabel: copy.summary,
+                    encodedEnvelope: "fixture", caption: copy.caption, summaryLabel: copy.messageSummary,
                     subcaption: copy.subcaption, session: session, sessionPolicy: .state(gameId: state.gameId)
                 )
                 let layout = try XCTUnwrap(built.message.layout as? MSMessageTemplateLayout)
                 XCTAssertEqual(layout.caption, copy.caption)
                 XCTAssertEqual(layout.subcaption, copy.summary)
-                XCTAssertEqual(built.message.summaryText, layout.subcaption)
+                XCTAssertEqual(built.message.summaryText, "\(copy.summary) \(copy.caption).")
                 XCTAssertTrue(built.message.session === session)
             }
             XCTAssertEqual(next.summary, "\(name) placed a road.")
@@ -420,6 +425,7 @@ final class TranscriptBubbleCopyTests: XCTestCase {
         XCTAssertEqual(moved.caption, "Blake’s turn to steal")
         XCTAssertEqual(moved.accessibilityLabel, "Blake’s turn to steal. Blake moved the robber.")
         XCTAssertEqual(moved.summary, "Blake moved the robber.")
+        XCTAssertEqual(moved.messageSummary, "Blake moved the robber. Blake’s turn to steal.")
         let steal = copy(.selectStealVictim(victimPlayer: "A"), .afterRoll)
         XCTAssertEqual(steal.accessibilityLabel, "Blake’s turn to play. Blake stole from Avery.")
         XCTAssertEqual(copy(.selectStealVictim(victimPlayer: "A"), .needsRoll).caption, "Blake’s turn to roll")

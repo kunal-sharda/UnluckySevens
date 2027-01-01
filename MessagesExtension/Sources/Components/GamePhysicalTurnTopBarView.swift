@@ -12,6 +12,12 @@ struct GamePhysicalTurnTopBarView: View {
     let onSettingsTap: () -> Void
     let onEndTurn: (() -> Void)?
     let emphasizesEndTurn: Bool
+    let reminder: EndTurnReminder
+    let animatesReminder: Bool
+    @State private var elapsedReminder: EndTurnReminder = .off
+    private var highlightsEndTurn: Bool {
+        reminder == .immediate || (reminder != .off && elapsedReminder == reminder)
+    }
     let limitsPromptSize: Bool
     let help: GameHelpButton?
 
@@ -23,6 +29,8 @@ struct GamePhysicalTurnTopBarView: View {
         onSettingsTap: @escaping () -> Void,
         onEndTurn: (() -> Void)? = nil,
         emphasizesEndTurn: Bool = false,
+        reminder: EndTurnReminder = .off,
+        animatesReminder: Bool = true,
         limitsPromptSize: Bool = false,
         help: GameHelpButton? = nil
     ) {
@@ -33,6 +41,8 @@ struct GamePhysicalTurnTopBarView: View {
         self.onSettingsTap = onSettingsTap
         self.onEndTurn = onEndTurn
         self.emphasizesEndTurn = emphasizesEndTurn
+        self.reminder = reminder
+        self.animatesReminder = animatesReminder
         self.limitsPromptSize = limitsPromptSize
         self.help = help
     }
@@ -74,11 +84,34 @@ struct GamePhysicalTurnTopBarView: View {
                                     .fill(Color(red: 0.57, green: 0.24, blue: 0.22))
                             }
                         }
+                        .overlay {
+                            if highlightsEndTurn {
+                                let ring = RoundedRectangle(cornerRadius: 9)
+                                    .strokeBorder(GamePhysicalTurnPalette.primaryText, lineWidth: 2)
+                                if animatesReminder {
+                                    ring.phaseAnimator([false, true]) { shape, bright in
+                                        shape.opacity(bright ? 1 : 0.22)
+                                    } animation: { _ in .easeInOut(duration: 1.15) }
+                                } else {
+                                    ring
+                                }
+                            }
+                        }
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint("Opens end-turn confirmation")
+                .accessibilityValue(highlightsEndTurn ? "Ready to end turn" : "")
+                .task(id: reminder) {
+                    elapsedReminder = .off
+                    guard case .afterIdle = reminder else { return }
+                    do {
+                        try await Task.sleep(for: EndTurnReminder.delay)
+                        try Task.checkCancellation()
+                        elapsedReminder = reminder
+                    } catch { return }
+                }
                 .accessibilityIdentifier("uls.turnObject.endTurn")
                 .frame(minWidth: emphasizesEndTurn && help == nil ? 92 : nil, alignment: .trailing)
                 .layoutPriority(1)

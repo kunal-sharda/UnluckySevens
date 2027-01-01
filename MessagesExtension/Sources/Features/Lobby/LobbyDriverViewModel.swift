@@ -2908,7 +2908,7 @@ final class LobbyDriverViewModel: ObservableObject {
                 try TranscriptTransportSupport.buildMessage(
                     encodedEnvelope: encoded.0,
                     caption: bubbleCopy.caption,
-                    summaryLabel: bubbleCopy.summary,
+                    summaryLabel: bubbleCopy.messageSummary,
                     subcaption: bubbleCopy.subcaption,
                     accessibilityLabel: bubbleCopy.accessibilityLabel,
                     image: encoded.1,

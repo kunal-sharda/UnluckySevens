@@ -9,6 +9,7 @@ struct GameScreenModel: Equatable {
     let endScreen: GameEndScreenModel?
     let devDeckCount: Int
     let canBuyDevCard: Bool
+    let endTurnReminder: EndTurnReminder
     let actionDock: GameActionDockModel
     let modeAvailability: GameModeAvailability
 }

@@ -3,6 +3,25 @@ import XCTest
 @testable import MessagesExtensionSupport
 
 final class GameScreenModelBuilderTests: XCTestCase {
+    func testEndTurnReminderUsesRealActionsAndOnlyRunsAfterRoll() {
+        XCTAssertEqual(EndTurnReminder.resolve(.none, gameId: "a"), .off)
+        XCTAssertEqual(EndTurnReminder.delay, .seconds(60))
+        for mask in 0..<64 {
+            let actions = GameActionAvailability(
+                canRoll: mask & 1 != 0, canBuild: mask & 2 != 0, canTrade: mask & 4 != 0,
+                canBuyDevCard: mask & 8 != 0, canPlayDevCards: mask & 16 != 0, canEndTurn: mask & 32 != 0
+            )
+            let expected: EndTurnReminder = if !actions.canEndTurn || actions.canRoll {
+                .off
+            } else if mask == 32 {
+                .immediate
+            } else {
+                .afterIdle(gameId: "a")
+            }
+            XCTAssertEqual(EndTurnReminder.resolve(actions, gameId: "a"), expected, "mask \(mask)")
+        }
+    }
+
     func testBuildWithoutStateReturnsSafeEmptyModel() {
         let model = GameScreenModelBuilder.build(
             context: GameScreenContext(

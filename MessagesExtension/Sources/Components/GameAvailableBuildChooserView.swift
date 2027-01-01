@@ -7,17 +7,14 @@ struct GameAvailableBuildChooserView: View {
     let onSelect: (GameBuildShelfItem.Kind) -> Void
 
     var body: some View {
-        ZStack {
-            Color.black.opacity(0.48)
-            ViewThatFits(in: .vertical) {
-                choices.fixedSize(horizontal: false, vertical: true)
-                ScrollView { choices }
-            }
-            .padding(14)
-            .background(GameTheme.felt, in: RoundedRectangle(cornerRadius: 19))
-            .overlay(RoundedRectangle(cornerRadius: 19).stroke(.brown, lineWidth: 3))
-            .padding(12)
+        ViewThatFits(in: .vertical) {
+            choices.fixedSize(horizontal: false, vertical: true)
+            ScrollView { choices }
         }
+        .padding(10)
+        .background(GameTheme.felt, in: RoundedRectangle(cornerRadius: 19))
+        .overlay(RoundedRectangle(cornerRadius: 19).stroke(.brown, lineWidth: 3))
+        .padding(.vertical, 6)
         .foregroundStyle(GamePhysicalTurnPalette.primaryText)
         .buttonStyle(.plain)
         .accessibilityElement(children: .contain)
@@ -27,18 +24,13 @@ struct GameAvailableBuildChooserView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var choices: some View {
-        VStack(spacing: 16) {
-            HStack(spacing: 9) {
-                GameBuildPiecesView(playerColor: playerColor)
-                Text("Build").font(.title2.bold())
-            }
+        VStack(spacing: 8) {
+            Text("Build").font(.headline)
             if typeSize.isAccessibilitySize {
                 VStack(spacing: 8) { columns }
             } else {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 4) { columns }
-                    VStack(spacing: 8) { columns }
-                }
+                // Measure three equal slots. A longer blocker must never change the axis.
+                HStack(alignment: .top, spacing: 4) { columns }
             }
         }
     }
@@ -69,23 +61,24 @@ struct GameAvailableBuildChooserView: View {
     }
 
     private func column(_ item: GameBuildShelfItem) -> some View {
-        VStack(spacing: 7) {
+        VStack(spacing: 4) {
             GameTabletopPiecePropView(kind: piece(item.kind), color: playerColor, isSelected: false)
                 .frame(width: 44, height: 38)
                 .opacity(item.isEnabled ? 1 : 0.5)
-            Text(item.title).font(.subheadline.bold())
+            Text(item.title).font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.8)
             if let count = item.remainingCount {
                 Text("\(count) left").font(.caption.weight(.medium)).monospacedDigit()
             }
             if item.isEnabled {
-                GameBuildCostRow(cost: item.cost).frame(minHeight: 28)
+                GameBuildCostRow(cost: item.cost).frame(minHeight: 30)
             } else {
                 Text(item.unavailableReason ?? "Unavailable")
-                    .font(.caption).multilineTextAlignment(.center).frame(minHeight: 28)
+                    .font(.caption).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true).frame(minHeight: 30)
             }
         }
-        .frame(minWidth: 90, maxWidth: .infinity)
-        .padding(.vertical, 10)
+        .frame(minWidth: 0, maxWidth: .infinity)
+        .padding(.vertical, 6)
         .background(.white.opacity(item.isEnabled ? 0.08 : 0), in: RoundedRectangle(cornerRadius: 12))
         .contentShape(Rectangle())
     }

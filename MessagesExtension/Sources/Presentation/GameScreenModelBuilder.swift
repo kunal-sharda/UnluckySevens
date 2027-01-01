@@ -31,6 +31,9 @@ enum GameScreenModelBuilder {
             ),
             devDeckCount: context.selectedState?.devDeck.count ?? 0,
             canBuyDevCard: actionAvailability.canBuyDevCard,
+            endTurnReminder: context.selectedState.map {
+                EndTurnReminder.resolve(actionAvailability, gameId: $0.gameId)
+            } ?? .off,
             actionDock: makeActionDockModel(
                 context: context,
                 actionAvailability: actionAvailability,

@@ -128,6 +128,15 @@ struct GameShellView: View {
 
     private var usesIncomingTradePanel: Bool { viewModel.physicalNotPrimaryPlayerContext == .incomingTrade }
 
+    private func endTurnReminder(mode: GameMode, inspecting: Bool) -> EndTurnReminder {
+        guard showsTopEndTurn, mode == .idle, shellRoute == .none, !inspecting,
+              !isUtilityPresented, !isSendingGameUpdate, !showsBuildReference,
+              helpTopic == nil, selectedPlayerID == nil, purchasedDevKind == nil,
+              deckIntent == nil, pendingDrawToken == nil, physicalDiceRollResult == nil,
+              viewModel.stealPresentation == nil else { return .off }
+        return shellProjection.gameScreenModel.endTurnReminder
+    }
+
     private var emphasizesTopEndTurn: Bool { showsTopEndTurn }
 
     private var usesCompactTableLayout: Bool { true }
@@ -587,6 +596,8 @@ struct GameShellView: View {
                             availability: screenModel.modeAvailability, actionDock: screenModel.actionDock)
                     } : nil,
                     emphasizesEndTurn: emphasizesTopEndTurn,
+                    reminder: endTurnReminder(mode: resolvedMode, inspecting: inspecting),
+                    animatesReminder: motionPolicy.animatesSpatialMotion,
                     limitsPromptSize: focusPrompt != nil,
                     help: actionHelp.map { topic in
                         GameHelpButton(topic: topic, animates: motionPolicy.animatesSpatialMotion, symbolSize: 16) { helpTopic = topic }
@@ -728,12 +739,14 @@ struct GameShellView: View {
                             }
                             .overlay {
                                 if usesAvailableBuildChooser, shellRoute == .build, resolvedMode == .idle {
+                                    Color.black.opacity(0.48)
+                                        .clipShape(RoundedRectangle(cornerRadius: GameTheme.largeRadius + 8))
                                     GameAvailableBuildChooserView(
                                         items: screenModel.actionDock.buildShelfItems,
                                         playerColor: physicalPlayerColor,
                                         onSelect: handleBuildShelfSelection
                                     )
-                                    .clipShape(RoundedRectangle(cornerRadius: GameTheme.largeRadius + 8))
+                                    .frame(width: min(350, max(0, shellSize.width - 32)))
                                 }
                             }
                             .allowsHitTesting(!inspecting && !isGameInfoOpen && !showsBuildReference)

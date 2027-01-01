@@ -5,6 +5,8 @@ struct TranscriptBubbleCopy: Equatable {
     let summary: String
     let showsAction: Bool
     var subcaption: String? { showsAction ? summary : nil }
+    // Messages can also show this text in a collapsed session. Keep the receipt first.
+    var messageSummary: String { showsAction ? "\(summary) \(caption)." : summary }
     let visual: TranscriptBubbleVisual
     let accessibilityLabel: String
 

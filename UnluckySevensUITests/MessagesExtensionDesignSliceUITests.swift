@@ -5744,6 +5744,69 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         attachGameplayActionEvidence(name: "Build City", before: before, after: after)
     }
 
+    func testApprovedTableBuildAndEndReminder() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "End turn action")
+        hideUXLabChromeWithoutChangingFixture()
+        let end = messages.buttons["uls.turnObject.endTurn"].firstMatch
+        let build = messages.buttons["uls.turnObject.build"].firstMatch
+        let cancel = messages.buttons["uls.preview.build.cancel"].firstMatch
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        let before = gameplayActionEvidenceValue()
+        XCTAssertTrue(waitForHittable(end, timeout: 6))
+        let boardFrame = board.frame
+        let endFrame = end.frame
+        XCTAssertNotEqual(end.value as? String, "Ready to end turn")
+        func checkRow(_ name: String) {
+            XCTAssertTrue(waitForHittable(build, timeout: 5))
+            build.tap()
+            let chooser = turnElement(identifier: "uls.preview.build.chooser", labels: [])
+            XCTAssertTrue(chooser.waitForExistence(timeout: 5))
+            attachScreenshot(named: name)
+            let tiles = ["buildRoad", "buildSettlement", "buildCity"].map { key in
+                let button = messages.buttons["uls.preview.build.choice." + key].firstMatch
+                if button.exists {
+                    XCTAssertTrue(button.isHittable)
+                    return button
+                }
+                return turnElement(identifier: "uls.build.stock." + key, labels: [])
+            }
+            for tile in tiles {
+                XCTAssertTrue(tile.exists)
+                XCTAssertGreaterThanOrEqual(tile.frame.width, 44)
+                XCTAssertGreaterThanOrEqual(tile.frame.height, 44)
+                XCTAssertEqual(tile.frame.minY, tiles[0].frame.minY, accuracy: 2)
+                assertElement(tile, isContainedIn: messages.frame, message: "Build stays on screen")
+            }
+            XCTAssertLessThanOrEqual(tiles[0].frame.maxX, tiles[1].frame.minX + 1)
+            XCTAssertLessThanOrEqual(tiles[1].frame.maxX, tiles[2].frame.minX + 1)
+            XCTAssertLessThanOrEqual(chooser.frame.height, 225)
+            XCTAssertTrue(cancel.isHittable)
+            assertFrame(of: board, matches: boardFrame, message: "Opening Build preserves the table")
+        }
+        checkRow("Build choices")
+        cancel.tap()
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: 5))
+        let cue = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "Ready to end turn"), object: end)
+        wait(for: [cue], timeout: 70)
+        assertFrame(of: end, matches: endFrame, message: "Reminder preserves End Turn target")
+        attachScreenshot(named: "End turn reminder")
+        end.tap()
+        let keep = messages.buttons["uls.turn.endConfirmation.cancel"].firstMatch
+        XCTAssertTrue(waitForHittable(keep, timeout: 5))
+        XCTAssertNotEqual(end.value as? String, "Ready to end turn")
+        keep.tap()
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        checkRow("Build reopened")
+        messages.buttons["uls.preview.build.choice.buildCity"].firstMatch.tap()
+        try tapFirstBoardTarget(kind: "node", requiresConfirmation: true)
+        let after = waitForGameplayActionEvidenceChange(from: before, timeout: 6)
+        XCTAssertTrue(after.contains("status=Published city upgrade"), after)
+        checkRow("Build after spending")
+        XCTAssertTrue(turnElement(identifier: "uls.build.stock.buildCity", labels: []).exists)
+        XCTAssertEqual(gameplayActionEvidenceValue(), after)
+    }
+
     func testBuildSupplyAfterCityUpgrade() throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "End turn action")
