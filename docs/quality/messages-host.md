@@ -141,7 +141,8 @@ What we learned:
 
 Current repo answer:
 
-- The app reserves a narrow top-only host-resize strip.
+- The root shield excludes the top grabber strip. Its recognition alone does not guarantee that the panel stays expanded. A native scroll pan at the top of a list can still hand movement to Messages.
+- The lobby uses fixed content when it fits. If the lobby overflows, its local vertical pan moves the scroll view within its bounds so an upward swipe can reach the actions in compact Messages. Rules claims only downward pulls at the upper scroll limit and otherwise uses native scrolling. See the [QA catalog](qa.md) for the installed-host check.
 - Board, shelf, and dock drags are meant to stay local to the game.
 - The board now uses a dedicated `SKView` host with UIKit recognizers rather than a SwiftUI gesture overlay.
 

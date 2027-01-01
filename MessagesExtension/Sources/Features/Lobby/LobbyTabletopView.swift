@@ -53,88 +53,14 @@ struct LobbyTabletopView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            ScrollView(.vertical, showsIndicators: true) {
-                VStack(spacing: 0) {
-                    ZStack {
-                        ZStack(alignment: .leading) {
-                            LobbyBrandTitle()
-                                .accessibilityValue(model.title)
-                                .frame(maxWidth: .infinity)
-                            HStack {
-                                utility("Player Record", symbol: "chart.bar.xaxis", action: games)
-                                    .accessibilityIdentifier("uls.lobby.games")
-                                Spacer()
-                                utility("Rules", symbol: "info.circle") { showsLobbyRules = true }
-                                    .accessibilityIdentifier("uls.lobby.rules")
-                            }
-                        }
-                        .offset(y: -18)
-                        editionRow.offset(y: 32)
-                    }
-                    .frame(height: 112)
-
-                    // Reclaim space for the warning without resizing the island or buttons.
-                    Color.clear.frame(height: model.warningText == nil ? 44 : 20)
-                    table
-                        .frame(height: min(420, max(260, geometry.size.height - 308)))
-                    Spacer(minLength: 16)
-
-                    VStack(spacing: 12) {
-                        if let warning = model.warningText {
-                            Text(warning)
-                                .font(GameTheme.metaFont)
-                                .multilineTextAlignment(.center)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .accessibilityIdentifier("uls.lobby.warning")
-                        }
-                        if let action = primaryAction {
-                            Button(action: action.perform) {
-                                HStack(spacing: 8) {
-                                    if isSendingInvite { ProgressView() }
-                                    Text(isSendingInvite ? "Sending…" : action.model.title)
-                                }
-                                .font(GameTheme.headingFont)
-                                .frame(maxWidth: .infinity, minHeight: 52)
-                                .contentShape(Rectangle())
-                                .background(GamePhysicalTurnPalette.nameTileFill, in: RoundedRectangle(cornerRadius: 10))
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .stroke(GameTheme.surface.opacity(0.25), lineWidth: 1)
-                                }
-                            }
-                            .disabled(!action.model.isEnabled || isSendingInvite)
-                            .opacity(action.model.isEnabled ? 1 : 0.5)
-                            .accessibilityIdentifier("uls.lobby.action.\(action.model.title)")
-                        } else {
-                            Text(model.title)
-                                .font(GameTheme.headingFont)
-                                .multilineTextAlignment(.center)
-                                .accessibilityIdentifier("uls.lobby.waitingStatus")
-                            if !model.subtitle.isEmpty {
-                                Text(model.subtitle)
-                                    .font(GameTheme.metaFont)
-                                    .multilineTextAlignment(.center)
-                            }
-                        }
-
-                        settingsButton
-                            .frame(width: 120)
-                            .accessibilityLabel("Game Settings, \(settingsSummary.rules) rules, \(settingsSummary.board) board, \(settingsSummary.victory)")
-                            .accessibilityIdentifier("uls.lobby.gameSettings")
-                        if !model.helperText.isEmpty {
-                            Text(model.helperText).font(GameTheme.metaFont).fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                    .frame(maxWidth: 252)
-                    .padding(.bottom, 24)
+            ViewThatFits(in: .vertical) {
+                lobbyContent(height: geometry.size.height)
+                ScrollView {
+                    lobbyContent(height: geometry.size.height)
+                        .background { MessagesScrollBoundary(handlesOverflow: true) }
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
-                .frame(maxWidth: 520)
-                .frame(minHeight: geometry.size.height, alignment: .top)
-                .frame(maxWidth: .infinity)
+                .scrollBounceBehavior(.basedOnSize)
             }
-            .scrollBounceBehavior(.basedOnSize)
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("uls.lobby.tableSurface")
@@ -163,6 +89,88 @@ struct LobbyTabletopView: View {
             .disabled(model.nameEditor?.saveButton != nil && !canSaveDisplayName)
             Button("Cancel", role: .cancel) { displayNameDraft = originalNameDraft }
         }
+    }
+
+    private func lobbyContent(height: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            ZStack {
+                ZStack(alignment: .leading) {
+                    LobbyBrandTitle()
+                        .accessibilityValue(model.title)
+                        .frame(maxWidth: .infinity)
+                    HStack {
+                        utility("Player Record", symbol: "chart.bar.xaxis", action: games)
+                            .accessibilityIdentifier("uls.lobby.games")
+                        Spacer()
+                        utility("Rules", symbol: "info.circle") { showsLobbyRules = true }
+                            .accessibilityIdentifier("uls.lobby.rules")
+                    }
+                }
+                .offset(y: -18)
+                editionRow.offset(y: 32)
+            }
+            .frame(height: 112)
+
+            // Reclaim space for the warning without resizing the island or buttons.
+            Color.clear.frame(height: model.warningText == nil ? 44 : 20)
+            table
+                .frame(height: min(420, max(260, height - 308)))
+            Spacer(minLength: 16)
+
+            VStack(spacing: 12) {
+                if let warning = model.warningText {
+                    Text(warning)
+                        .font(GameTheme.metaFont)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("uls.lobby.warning")
+                }
+                if let action = primaryAction {
+                    Button(action: action.perform) {
+                        HStack(spacing: 8) {
+                            if isSendingInvite { ProgressView() }
+                            Text(isSendingInvite ? "Sending…" : action.model.title)
+                        }
+                        .font(GameTheme.headingFont)
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .contentShape(Rectangle())
+                        .background(GamePhysicalTurnPalette.nameTileFill, in: RoundedRectangle(cornerRadius: 10))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 10)
+                                .stroke(GameTheme.surface.opacity(0.25), lineWidth: 1)
+                        }
+                    }
+                    .disabled(!action.model.isEnabled || isSendingInvite)
+                    .opacity(action.model.isEnabled ? 1 : 0.5)
+                    .accessibilityIdentifier("uls.lobby.action.\(action.model.title)")
+                } else {
+                    Text(model.title)
+                        .font(GameTheme.headingFont)
+                        .multilineTextAlignment(.center)
+                        .accessibilityIdentifier("uls.lobby.waitingStatus")
+                    if !model.subtitle.isEmpty {
+                        Text(model.subtitle)
+                            .font(GameTheme.metaFont)
+                            .multilineTextAlignment(.center)
+                    }
+                }
+
+                settingsButton
+                    .frame(width: 120)
+                    .accessibilityLabel("Game Settings, \(settingsSummary.rules) rules, \(settingsSummary.board) board, \(settingsSummary.victory)")
+                    .accessibilityIdentifier("uls.lobby.gameSettings")
+                if !model.helperText.isEmpty {
+                    Text(model.helperText).font(GameTheme.metaFont).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: 252)
+            .padding(.bottom, 24)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .frame(maxWidth: 520)
+        .frame(minHeight: height, alignment: .top)
+        .frame(maxWidth: .infinity)
     }
 
     private var table: some View {

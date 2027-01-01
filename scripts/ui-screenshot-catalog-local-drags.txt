@@ -1,0 +1,2 @@
+testLobbyAndRulesLocalDrags|lobby-ready|host
+testBoardLocalDrag|waiting-on-alice|host

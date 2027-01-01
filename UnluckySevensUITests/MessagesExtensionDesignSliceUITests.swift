@@ -1272,6 +1272,95 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertEqual(board.frame, frame)
     }
 
+    func testLobbyAndRulesLocalDrags() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Lobby ready")
+        let canvas = messages.descendants(matching: .any)["uls.host.usableCanvas"].firstMatch
+        prepareExpandedScreenshot(minimumCanvasHeight: messages.frame.height * 0.65)
+        hideUXLabChromeWithoutChangingFixture()
+        let settings = messages.buttons["uls.lobby.gameSettings"].firstMatch
+        XCTAssertTrue(waitForHittable(settings, timeout: 6))
+        checkLocalPull(canvas, name: "Lobby")
+        settings.tap()
+        let panel = messages.descendants(matching: .any)["uls.settings.surface"].firstMatch
+        XCTAssertTrue(panel.waitForExistence(timeout: 5))
+        let rules = messages.buttons["uls.settings.showRules"].firstMatch
+        for _ in 0..<5 where !rules.isHittable { panel.scrollViews.firstMatch.swipeUp() }
+        rules.tap()
+        let surface = messages.descendants(matching: .any)["uls.rules.surface"].firstMatch
+        XCTAssertTrue(surface.waitForExistence(timeout: 5))
+        checkLocalPull(canvas, name: "Rules")
+        for topic in ["Setup", "Turn sequence", "Production"] {
+            let heading = messages.buttons["uls.rules.topic.\(topic)"].firstMatch
+            for _ in 0..<4 where !heading.isHittable { surface.swipeUp() }
+            tapSettledRulesHeading(heading, in: surface)
+            XCTAssertEqual(heading.value as? String, "Expanded")
+        }
+        surface.swipeDown()
+        checkLocalPull(canvas, name: "Expanded topics")
+        let last = messages.buttons["uls.rules.topic.Awards and winning"].firstMatch
+        for _ in 0..<6 where !last.isHittable { surface.swipeUp() }
+        XCTAssertTrue(last.isHittable)
+        attachScreenshot(named: "Last topic")
+        let lastY = last.frame.minY
+        checkLocalPull(canvas, name: "Scrolled Rules")
+        XCTAssertGreaterThan(last.frame.minY, lastY + 10, "The downward pull must scroll the list back.")
+        messages.buttons["Back to Settings"].firstMatch.tap()
+        XCTAssertTrue(panel.waitForExistence(timeout: 5))
+        messages.buttons["Done"].firstMatch.tap()
+        XCTAssertTrue(waitForHittable(settings, timeout: 5))
+        let top = messages.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.091))
+        let height = canvas.frame.height
+        top.press(forDuration: 0.08, thenDragTo: top.withOffset(CGVector(dx: 0, dy: 340)), withVelocity: 550, thenHoldForDuration: 1)
+        XCTAssertLessThan(canvas.frame.height, height - 150)
+        attachScreenshot(named: "Intentional collapse")
+        let compactHeight = canvas.frame.height
+        let lobby = messages.descendants(matching: .any)["uls.lobby.tableSurface"].firstMatch
+        for _ in 0..<4 where !settings.isHittable { lobby.swipeUp() }
+        XCTAssertTrue(settings.isHittable)
+        XCTAssertEqual(canvas.frame.height, compactHeight, accuracy: 2)
+        attachScreenshot(named: "Compact lobby actions")
+        let info = messages.buttons["uls.lobby.rules"].firstMatch
+        for _ in 0..<4 where !info.isHittable { lobby.swipeDown() }
+        XCTAssertTrue(info.isHittable)
+        XCTAssertEqual(canvas.frame.height, compactHeight, accuracy: 2)
+    }
+
+    private func checkLocalPull(_ canvas: XCUIElement, name: String, start: CGFloat = 0.34) {
+        let height = canvas.frame.height
+        XCTAssertGreaterThan(height, messages.frame.height * 0.65)
+        let point = messages.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: start))
+        point.press(forDuration: 0.08, thenDragTo: point.withOffset(CGVector(dx: 0, dy: 340)), withVelocity: 550, thenHoldForDuration: 1)
+        attachScreenshot(named: name + " after pull")
+        XCTAssertEqual(canvas.frame.height, height, accuracy: 2, name)
+    }
+
+    func testBoardLocalDrag() throws {
+        openUnluckySevensExtension()
+        assertLaunchFixtureLoaded(title: "Waiting on another player")
+        hideUXLabChromeWithoutChangingFixture()
+        let board = turnElement(identifier: "uls.tabletop.boardHost", labels: [])
+        XCTAssertTrue(board.waitForExistence(timeout: 6))
+        let canvas = messages.descendants(matching: .any)["uls.host.usableCanvas"].firstMatch
+        checkLocalPull(canvas, name: "Board", start: 0.4)
+        board.pinch(withScale: 1.2, velocity: 0.6)
+        XCTAssertTrue(board.exists)
+    }
+
+    private func tapSettledRulesHeading(_ heading: XCUIElement, in surface: XCUIElement) {
+        // At larger text sizes the row can be hittable while the list still scrolls.
+        let deadline = Date().addingTimeInterval(5)
+        var previousFrame: CGRect?
+        while Date() < deadline {
+            let frame = heading.frame
+            if frame == previousFrame && heading.isHittable && surface.frame.contains(frame) { break }
+            previousFrame = frame
+            RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+        }
+        XCTAssertTrue(heading.isHittable)
+        heading.tap()
+    }
+
     func testLobbySettingsAndRules() throws {
         openCurrentUtilitySettings(captureLobby: true)
         let settings = messages.descendants(matching: .any)["uls.settings.surface"].firstMatch
@@ -1289,17 +1378,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         ] {
             let heading = messages.buttons["uls.rules.topic.\(topic)"].firstMatch
             for _ in 0..<4 where !heading.isHittable { surface.swipeUp() }
-            // At larger text sizes the row can be hittable while the list still scrolls.
-            let deadline = Date().addingTimeInterval(5)
-            var previousFrame: CGRect?
-            while Date() < deadline {
-                let frame = heading.frame
-                if frame == previousFrame && heading.isHittable && surface.frame.contains(frame) { break }
-                previousFrame = frame
-                RunLoop.current.run(until: Date().addingTimeInterval(0.25))
-            }
-            XCTAssertTrue(heading.isHittable)
-            heading.tap()
+            tapSettledRulesHeading(heading, in: surface)
             let paragraph = messages.staticTexts.matching(NSPredicate(format: "label == %@", expected)).firstMatch
             XCTAssertTrue(paragraph.waitForExistence(timeout: 4))
             if !paragraph.isHittable || paragraph.frame.maxY > surface.frame.maxY {
@@ -8494,7 +8573,7 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         )
     }
 
-    private func prepareExpandedScreenshot(expansionAlreadyRequested: Bool = false) {
+    private func prepareExpandedScreenshot(expansionAlreadyRequested: Bool = false, minimumCanvasHeight: CGFloat? = nil) {
         let canvas = messages.descendants(matching: .any)["uls.host.usableCanvas"].firstMatch
         XCTAssertTrue(canvas.waitForExistence(timeout: 4))
         if expansionAlreadyRequested {
@@ -8523,10 +8602,10 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertTrue(expand.waitForExistence(timeout: 4))
         XCTAssertTrue(waitForHittable(expand, timeout: 4))
         tapCurrentFrame(of: expand)
-        let expanded = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "value CONTAINS %@", "style=expanded"),
-            object: canvas
-        )
+        let predicate = minimumCanvasHeight.map { minimum in
+            NSPredicate { object, _ in ((object as? XCUIElement)?.frame.height ?? 0) > minimum }
+        } ?? NSPredicate(format: "value CONTAINS %@", "style=expanded")
+        let expanded = XCTNSPredicateExpectation(predicate: predicate, object: canvas)
         XCTAssertEqual(XCTWaiter.wait(for: [expanded], timeout: 8), .completed)
         XCTAssertTrue(messages.descendants(matching: .any)["uls.uxLab.panel"].firstMatch.waitForNonExistence(timeout: 4))
     }

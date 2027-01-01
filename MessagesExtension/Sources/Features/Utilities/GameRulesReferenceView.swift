@@ -40,6 +40,8 @@ struct GameRulesReferenceView: View {
                 rule("Awards and winning", text: "Settlements score 1 VP and cities score 2. Longest Road and Largest Army add 2 VP each. First to 10 wins.")
             }
             .padding(20)
+            .contentShape(Rectangle())
+            .background { MessagesScrollBoundary() }
         }
         .scrollIndicators(.visible)
         .safeAreaInset(edge: .top, spacing: 0) { titleBar }
