@@ -1,6 +1,6 @@
 import XCTest
-@testable import ULS_CoreGame
-@testable import ULS_Transport
+@_spi(CompactState) @testable import ULS_CoreGame
+@_spi(CompactState) @testable import ULS_Transport
 
 final class CanonicalStatePayloadBudgetTests: XCTestCase {
     func testStressStateEnvelopeStaysUnder64KB() throws {
@@ -31,7 +31,52 @@ final class CanonicalStatePayloadBudgetTests: XCTestCase {
         XCTAssertEqual(decodedState, state)
     }
 
-    private func makeStressState() -> CoreGameStateV1 {
+    func testRollingReplayBudgetAndLegacyReader() throws {
+        let baseline = makeStressState()
+        let detailed = makeStressState(includeReplay: true)
+        XCTAssertEqual(detailed.stateHash, baseline.stateHash)
+        let legacyPayload = try CompactStateTransport.encode(baseline)
+        let payload = try CompactStateTransport.encode(detailed)
+        let oldSize = try encodedByteCount(of: .init(kind: .state, body: .state(payload: legacyPayload)))
+        let wire = try encode(.init(kind: .state, body: .state(payload: payload)))
+        print("240-action compact envelope: legacy \(oldSize) bytes, 64 maximum-width details \(wire.utf8.count) bytes")
+        XCTAssertLessThanOrEqual(wire.utf8.count, 64 * 1024)
+        guard case let .state(received) = try decode(wire).body else { return XCTFail() }
+        let restored = try CompactStateTransport.decode(received)
+        XCTAssertEqual(restored.auditLog.map(\.replayV1), detailed.auditLog.map(\.replayV1))
+        XCTAssertEqual(restored.auditLog.compactMap(\.replayV1).count, 64)
+        XCTAssertEqual(restored, baseline)
+
+        // The pre-replay V4 decoder reads exactly these four fields.
+        struct LegacyEvent: Decodable {
+            let rev: Int
+            init(from decoder: Decoder) throws {
+                var row = try decoder.unkeyedContainer()
+                rev = try row.decode(Int.self)
+                _ = try row.decode(Int.self)
+                _ = try row.decode(Int.self)
+                _ = try row.decodeIfPresent(Int.self)
+            }
+        }
+        struct LegacyPayload: Decodable { let a: [LegacyEvent] }
+        let legacy = try JSONDecoder().decode(LegacyPayload.self, from: Data(payload.utf8))
+        XCTAssertEqual(legacy.a.map(\.rev), baseline.auditLog.map(\.rev))
+        let raw = try jsonString(detailed)
+        let rawRestored = try CompactStateTransport.decode(raw)
+        XCTAssertEqual(rawRestored.auditLog.map(\.replayV1), detailed.auditLog.map(\.replayV1))
+    }
+
+    func testBudgetDropsOptionalDetailBeforeRejectingOversizedState() throws {
+        let detailed = makeStressState(includeReplay: true)
+        let fallback = try CompactStateTransport.encode(detailed, envelopeBudget: 2500)
+        let delivered = try CompactStateTransport.decode(fallback)
+        XCTAssertEqual(delivered, detailed)
+        XCTAssertTrue(delivered.auditLog.allSatisfy { $0.replayV1 == nil })
+        XCTAssertLessThanOrEqual(try encodedByteCount(of: .init(kind: .state, body: .state(payload: fallback))), 2500)
+        XCTAssertThrowsError(try CompactStateTransport.encode(detailed, envelopeBudget: 100))
+    }
+
+    private func makeStressState(includeReplay: Bool = false) -> CoreGameStateV1 {
         let roster = ["A", "B", "C", "D"]
         let masterSeed: UInt64 = 0xD00DFEED
         let gameId = "payload-budget-stress"
@@ -103,7 +148,13 @@ final class CanonicalStatePayloadBudgetTests: XCTestCase {
             }
         }
 
-        let auditLog = makeAuditLog(roster: roster, endRev: rev)
+        var auditLog = makeAuditLog(roster: roster, endRev: rev)
+        if includeReplay {
+            var rng = DeterministicRNG(seed: 72)
+            for index in auditLog.indices.suffix(64) {
+                auditLog[index].replayV1 = (0..<13).map { _ in UInt8(truncatingIfNeeded: rng.next()) }
+            }
+        }
         let offerHash = deterministicTradeOfferHash(
             gameId: gameId,
             proposer: "A",

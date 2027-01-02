@@ -1,9 +1,52 @@
 import XCTest
 import ULS_CoreGame
+@_spi(CompactState) import ULS_Transport
 @testable import MessagesExtensionSupport
 
 final class CatchUpHistoryTests: XCTestCase {
     private let viewer = UXTestFixtures.host
+
+    func testLatestMessageRecoversTradeAndTwoTurnsWithoutPrivateFrameData() throws {
+        let states = UXTestFixtures.catchUp.states
+        let anchor = states[0]
+        let roll = states[1]
+        let offer = try apply(intent: .proposeTrade(give: .init(sheep: 1), receive: .init(wood: 1),
+            recipients: [viewer]), to: roll, actor: roll.currentPlayer)
+        let hash = try XCTUnwrap(offer.activeTradeOffer?.offerHash)
+        let reply = try apply(intent: .counterTrade(counteringPlayer: viewer, offerHash: hash,
+            give: .init(brick: 1), receive: .init(wheat: 1)), to: offer, actor: viewer)
+        let next = try apply(intent: .endTurn, to: reply, actor: roll.currentPlayer)
+        let secondRoll = try apply(intent: .rollDice, to: next, actor: next.currentPlayer)
+        let end = try apply(intent: .endTurn, to: secondRoll, actor: next.currentPlayer)
+        let payload = try CompactStateTransport.encode(end)
+        let wire = try ULS_Transport.encode(.init(kind: .state, body: .state(payload: payload)))
+        guard case let .state(received) = try ULS_Transport.decode(wire).body else { return XCTFail() }
+        let delivered = try CompactStateTransport.decode(received)
+        try validateCanonicalSnapshot(delivered)
+
+        let suite = "round." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = TranscriptGameLedgerStore(userDefaults: defaults)
+        store.record(state: anchor, localActor: viewer)
+        let reopened = TranscriptGameLedgerStore(userDefaults: defaults)
+        reopened.record(state: delivered, localActor: viewer)
+        let result = try XCTUnwrap(reopened.catchUp(for: delivered, viewer: viewer))
+        var expected = GameCatchUpHistory.advance(nil, from: nil, to: anchor, viewer: viewer)
+        let sequence = [anchor, roll, offer, reply, next, secondRoll, end]
+        for (before, after) in zip(sequence, sequence.dropFirst()) {
+            expected = .advance(expected, from: before, to: after, viewer: viewer)
+        }
+        XCTAssertEqual(result, expected)
+        XCTAssertTrue(result.eligible(in: delivered))
+        XCTAssertFalse(result.missing)
+        XCTAssertEqual(result.frames.map(\.action.action), [.rollDice, .proposeTrade, .counterTrade, .rollDice])
+        XCTAssertEqual(result.gains, UXTestFixtures.catchUp.history.gains)
+        XCTAssertNil(reopened.catchUp(for: delivered, viewer: roll.currentPlayer))
+        let frameJSON = String(decoding: try JSONEncoder().encode(result), as: UTF8.self)
+        XCTAssertFalse(frameJSON.contains("replayV1"))
+        XCTAssertFalse(frameJSON.contains(hash))
+    }
 
     func testOnlyAttributedOtherPlayerProductionQualifies() throws {
         var round = UXTestFixtures.catchUp.history

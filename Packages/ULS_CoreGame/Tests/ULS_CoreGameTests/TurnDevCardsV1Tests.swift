@@ -241,6 +241,8 @@ final class TurnDevCardsV1Tests: XCTestCase {
             actor: "A"
         )
 
+        let ended = try apply(intent: .endTurn, to: played, actor: "A")
+        XCTAssertEqual(ended.catchUpPath(from: state), [played, ended])
         XCTAssertEqual(played.roadsByEdge[firstEdge], "A")
         XCTAssertEqual(played.roadsByEdge[secondEdge], "A")
         XCTAssertEqual(played.resourcesByPlayer, state.resourcesByPlayer)

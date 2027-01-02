@@ -66,7 +66,7 @@ struct GameCatchUpHistory: Codable, Equatable {
                 let dice = event.action == .rollDice ? next.turnState?.lastRoll : nil
                 let receipt = dice == nil ? nil : next.productionReceipt(from: cursor, for: viewer)
                 guard event.action != .rollDice || (dice != nil && (event.rollTotal == 7 || receipt != nil)) else { return fallback }
-                history.frames.append(Frame(action: event, dice: dice, receipt: receipt,
+                history.frames.append(Frame(action: event.publicEvent, dice: dice, receipt: receipt,
                     roads: next.roadsByEdge, settlements: next.settlementsByNode, cities: next.citiesByNode,
                     robber: next.board?.robberTile,
                     addedEdges: next.roadsByEdge.keys.filter { cursor.roadsByEdge[$0] == nil },

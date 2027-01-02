@@ -1280,7 +1280,7 @@ private func stateByAppendingAuditEntry(
         action: action,
         rollTotal: rollTotal
     )
-    let updatedAuditLog = previous.auditLog + [entry]
+    let updatedAuditLog = previous.appendingReplayEvent(entry, intent: intent)
     let recap = computeLastTurnRecap(from: updatedAuditLog)
 
     return CoreGameStateV1(

@@ -110,6 +110,7 @@ final class TurnTradeOffersV1Tests: XCTestCase {
             actor: "C"
         )
 
+        XCTAssertEqual(declinedByAll.catchUpPath(from: state), [proposed, declinedByB, declinedByAll])
         XCTAssertNil(declinedByAll.activeTradeOffer)
         XCTAssertEqual(declinedByAll.tradeResponses.map(\.kind), [.decline, .decline])
         XCTAssertNoThrow(try validateTransition(from: declinedByB, to: declinedByAll, actor: "C"))
@@ -141,6 +142,7 @@ final class TurnTradeOffersV1Tests: XCTestCase {
 
         let ended = try apply(intent: .endTurn, to: countered, actor: "A")
 
+        XCTAssertEqual(ended.catchUpPath(from: state), [proposed, countered, ended])
         XCTAssertEqual(ended.currentPlayer, "B")
         XCTAssertEqual(ended.turnState?.step, .needsRoll)
         XCTAssertNil(ended.activeTradeOffer)

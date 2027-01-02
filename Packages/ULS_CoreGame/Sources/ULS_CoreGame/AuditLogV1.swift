@@ -28,11 +28,33 @@ public struct AuditEntryV1: Codable, Equatable {
     public let action: AuditActionV1
     public let rollTotal: Int?
 
+    // Optional replay evidence never participates in canonical identity or audit validation.
+    @_spi(CompactState) public var replayV1: [UInt8]?
+
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.rev == rhs.rev && lhs.actor == rhs.actor && lhs.action == rhs.action && lhs.rollTotal == rhs.rollTotal
+    }
+
+    public var publicEvent: Self {
+        Self(rev: rev, actor: actor, action: action, rollTotal: rollTotal)
+    }
+
     public init(rev: Int, actor: String, action: AuditActionV1, rollTotal: Int? = nil) {
         self.rev = rev
         self.actor = actor
         self.action = action
         self.rollTotal = rollTotal
+    }
+
+    public init(from decoder: Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        rev = try fields.decode(Int.self, forKey: .rev)
+        actor = try fields.decode(String.self, forKey: .actor)
+        action = try fields.decode(AuditActionV1.self, forKey: .action)
+        rollTotal = try fields.decodeIfPresent(Int.self, forKey: .rollTotal)
+        if let bytes = try? fields.decode([UInt8].self, forKey: .replayV1), bytes.count <= 13 {
+            replayV1 = bytes
+        }
     }
 
     internal func canonicalJSONValue() -> [String: Any] {

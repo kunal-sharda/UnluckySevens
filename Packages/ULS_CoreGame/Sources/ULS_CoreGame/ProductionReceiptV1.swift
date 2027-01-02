@@ -82,6 +82,7 @@ public extension CoreGameStateV1 {
     }
 
     private func catchUpIntents(for entry: AuditEntryV1, from cursor: Self) -> [TurnIntentV1] {
+        if let intent = entry.replayIntent(in: cursor) { return [intent] }
         func additions(_ old: [Int: String], _ new: [Int: String]) -> [Int] {
             new.keys.filter { new[$0] == entry.actor && old[$0] == nil }.sorted()
         }

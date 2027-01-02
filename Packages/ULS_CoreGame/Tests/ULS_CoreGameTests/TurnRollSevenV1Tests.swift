@@ -179,6 +179,7 @@ final class TurnRollSevenV1Tests: XCTestCase {
             to: afterFirstDiscard,
             actor: "B"
         )
+        XCTAssertEqual(afterSecondDiscard.catchUpPath(from: initial), [rolled, afterFirstDiscard, afterSecondDiscard])
         XCTAssertEqual(afterSecondDiscard.turnState?.step, .needsRobberMove)
         XCTAssertNoThrow(try validateTransition(from: afterFirstDiscard, to: afterSecondDiscard, actor: "B"))
     }

@@ -1,5 +1,5 @@
 import Foundation
-import ULS_CoreGame
+@_spi(CompactState) import ULS_CoreGame
 
 @_spi(CompactState)
 public enum CompactStateTransportError: Error {
@@ -274,21 +274,25 @@ private struct CompactAuditEntryTransportV1: Codable, Equatable {
     let actorIndex: Int
     let actionCode: Int
     let rollTotal: Int?
+    let replayV1: [UInt8]?
 
     init(entry: AuditEntryV1, rosterIndexMap: [String: Int]) throws {
         rev = entry.rev
         actorIndex = try CompactStateCodec.index(for: entry.actor, in: rosterIndexMap)
         actionCode = CompactStateCodec.encodeAuditAction(entry.action)
         rollTotal = entry.rollTotal
+        replayV1 = entry.replayV1
     }
 
     func rehydrated(roster: [String]) throws -> AuditEntryV1 {
-        AuditEntryV1(
+        var entry = AuditEntryV1(
             rev: rev,
             actor: try CompactStateCodec.player(at: actorIndex, in: roster),
             action: try CompactStateCodec.decodeAuditAction(actionCode),
             rollTotal: rollTotal
         )
+        entry.replayV1 = replayV1
+        return entry
     }
 
     init(from decoder: Decoder) throws {
@@ -297,6 +301,9 @@ private struct CompactAuditEntryTransportV1: Codable, Equatable {
         actorIndex = try container.decode(Int.self)
         actionCode = try container.decode(Int.self)
         rollTotal = try container.decodeIfPresent(Int.self)
+        // Older V4 readers stop after the fourth field.
+        let detail = container.isAtEnd ? nil : try? container.decode([UInt8].self)
+        replayV1 = detail.flatMap { $0.count <= 13 ? $0 : nil }
     }
 
     func encode(to encoder: Encoder) throws {
@@ -309,6 +316,7 @@ private struct CompactAuditEntryTransportV1: Codable, Equatable {
         } else {
             try container.encodeNil()
         }
+        if let replayV1 { try container.encode(replayV1) }
     }
 }
 
@@ -682,7 +690,7 @@ private struct CompactStateTransportV1: Codable, Equatable {
     let setupState: CompactSetupStateTransportV1?
     let turnState: CompactTurnStateTransportV1?
 
-    init(state: CoreGameStateV1) throws {
+    init(state: CoreGameStateV1, includeReplay: Bool = true) throws {
         let rosterIndexMap = CompactStateCodec.rosterIndexMap(state.roster)
         transportForm = CompactStateCodec.transportForm
         gameId = state.gameId
@@ -737,7 +745,9 @@ private struct CompactStateTransportV1: Codable, Equatable {
             try CompactStateCodec.index(for: $0, in: rosterIndexMap)
         }
         hasAttemptedDrawVote = state.hasAttemptedDrawVote
-        auditLog = try state.auditLog.map { try CompactAuditEntryTransportV1(entry: $0, rosterIndexMap: rosterIndexMap) }
+        auditLog = try state.auditLog.map {
+            try CompactAuditEntryTransportV1(entry: includeReplay ? $0 : $0.publicEvent, rosterIndexMap: rosterIndexMap)
+        }
         lastTurnRecap = try state.lastTurnRecap.map { try CompactTurnRecapTransportV1(recap: $0, rosterIndexMap: rosterIndexMap) }
         activeTradeOffer = try state.activeTradeOffer.map { try CompactTradeOfferTransportV1(offer: $0, rosterIndexMap: rosterIndexMap) }
         tradeResponses = try state.tradeResponses.map { try CompactTradeResponseTransportV1(response: $0, rosterIndexMap: rosterIndexMap) }
@@ -1016,6 +1026,10 @@ private struct CompactStateTransportV1: Codable, Equatable {
 @_spi(CompactState)
 public enum CompactStateTransport {
     public static func encode(_ state: CoreGameStateV1) throws -> String {
+        try encode(state, envelopeBudget: 64 * 1024)
+    }
+
+    static func encode(_ state: CoreGameStateV1, envelopeBudget: Int) throws -> String {
         let encoder = JSONEncoder()
         let rawData = try encoder.encode(state)
         let compactData = try encoder.encode(CompactStateTransportV1(state: state))
@@ -1023,6 +1037,17 @@ public enum CompactStateTransport {
         let selectedData = state.boardRules?.edition != nil || compactData.count < rawData.count ? compactData : rawData
         guard let jsonString = String(data: selectedData, encoding: .utf8) else {
             throw CompactStateTransportError.invalidPayload
+        }
+        // Two framing bytes plus base64 expansion. Only compress a second time
+        // when even the uncompressed upper bound could exceed the payload budget.
+        if selectedData.count + 2 > envelopeBudget / 4 * 3,
+           try encodedByteCount(of: .init(kind: .state, body: .state(payload: jsonString))) > envelopeBudget {
+            let stripped = try encoder.encode(CompactStateTransportV1(state: state, includeReplay: false))
+            let fallback = String(decoding: stripped, as: UTF8.self)
+            guard try encodedByteCount(of: .init(kind: .state, body: .state(payload: fallback))) <= envelopeBudget else {
+                throw CompactStateTransportError.invalidPayload
+            }
+            return fallback
         }
         return jsonString
     }
