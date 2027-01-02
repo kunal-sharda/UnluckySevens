@@ -88,3 +88,8 @@ Cloud export retry succeeded from the original build 12 archive. Verified the di
 
 Both fitb12-pro-1 and fitb12-se-1 passed at Large. The extension hashes matched their build 12 device runs and installations. The live host identity and settled frames survived the pull from the hand, cancellation, reopening and spending within one point. Fresh results_review passed behavior, UX and constraints with 62 tests, two native journeys and six images matching earlier evidence outside the status bar. This checks settled geometry, not continuous animation or physical devices. Simulator shutdown and closure verified. Updated QA only for the new harness checks. DESIGN and product behavior unchanged.
 Scaling audit standard gate passed including doc freshness, contract, harness audit and simulator build.
+
+## Build 12 TestFlight delivery
+Owner authorized upload with the previously supplied exact What to Test message and notification for the existing beta audience. Standard/direct diagnostic contract above applies to the frozen archive. Use build 12 with automatic version changes disabled, retaining build 9. Verify Apple upload acceptance, processing, live metadata, the previous First Friends group and notification state. No public links, new invitations or production release. The last recorded internal group is manual. Browser session needs reauthentication for the live record.
+
+Apple accepted the 1.0 (12) upload from the verified archive. Xcode reported Uploaded UnluckySevens and EXPORT SUCCEEDED. Same nonblocking Mac, Vision Pro and future SDK warnings as build 9. Do not upload again. Live processing, notes, any required beta review and tester notification remain pending verification.
