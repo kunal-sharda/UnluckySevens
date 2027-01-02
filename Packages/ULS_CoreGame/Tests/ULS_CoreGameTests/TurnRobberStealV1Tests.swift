@@ -52,6 +52,8 @@ final class TurnRobberStealV1Tests: XCTestCase {
         XCTAssertEqual(stolen.resourcesByPlayer["A"], ResourceHandV1().addingOne(for: expectedResource))
         XCTAssertEqual(stolen.resourcesByPlayer["B"], victimHand.subtracting(1, for: expectedResource))
         XCTAssertNoThrow(try validateTransition(from: state, to: stolen, actor: "A"))
+        let end = try apply(intent: .endTurn, to: stolen, actor: "A")
+        XCTAssertEqual(end.catchUpPath(from: state), [stolen, end])
     }
 
     func testOnlyCurrentPlayerCanSelectStealVictim() throws {

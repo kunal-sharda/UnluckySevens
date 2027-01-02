@@ -34,6 +34,8 @@ final class TurnMaritimeTradeV1Tests: XCTestCase {
             state.bankResources.adding(2, for: .wood).subtracting(1, for: .brick)
         )
         XCTAssertNoThrow(try validateTransition(from: state, to: traded, actor: "A"))
+        let end = try apply(intent: .endTurn, to: traded, actor: "A")
+        XCTAssertEqual(end.catchUpPath(from: state), [traded, end])
     }
 
     func testMaritimeTradeRejectsWhenBestRatioIsNotUsed() throws {

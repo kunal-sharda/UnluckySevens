@@ -204,6 +204,20 @@ final class TurnDevCardsV1Tests: XCTestCase {
         XCTAssertNoThrow(try validateTransition(from: state, to: played, actor: "A"))
     }
 
+    func testCatchUpRecoversTwoRoadsInPublishedOrder() throws {
+        let node = topology.tiles[0].nodes[0]
+        let edges = topology.edges(incidentTo: node).sorted()
+        let state = makeState(
+            resourcesByPlayer: ["A": ResourceHandV1(wood: 2, brick: 2), "B": .zero],
+            devCardsByPlayer: ["A": .zero, "B": .zero],
+            settlementsByNode: [node: "A"]
+        )
+        let first = try apply(intent: .buildRoad(edgeID: edges[1]), to: state, actor: "A")
+        let second = try apply(intent: .buildRoad(edgeID: edges[0]), to: first, actor: "A")
+        let end = try apply(intent: .endTurn, to: second, actor: "A")
+        XCTAssertEqual(end.catchUpPath(from: state), [first, second, end])
+    }
+
     func testRoadBuildingPlacesTwoRoadsWithoutResourceCost() throws {
         let node = topology.tiles[0].nodes[0]
         let incidentEdges = topology.edges(incidentTo: node)

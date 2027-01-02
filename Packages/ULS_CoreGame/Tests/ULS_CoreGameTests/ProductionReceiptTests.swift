@@ -35,6 +35,8 @@ final class ProductionReceiptTests: XCTestCase {
         XCTAssertNil(end.productionReceipt(from: rolled, for: "B"))
         XCTAssertNil(end.productionReceipt(from: start, for: "B"))
         XCTAssertEqual(end.catchUpPath(from: start), [rolled, end])
+        let (differentStart, _) = try pair(empty: true)
+        XCTAssertNil(end.catchUpPath(from: differentStart))
     }
 
     func testProductionReceiptExceptions() throws {

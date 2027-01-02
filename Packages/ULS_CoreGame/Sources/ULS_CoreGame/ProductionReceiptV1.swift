@@ -52,44 +52,57 @@ public extension CoreGameStateV1 {
 }
 
 public extension CoreGameStateV1 {
-    /// Recover omitted messages only when the public audit has a unique interpretation
-    /// and the reducer reproduces the entire delivered snapshot.
+    /// Recover omitted messages only when the reducer reproduces the entire
+    /// delivered snapshot, including its chain of predecessor hashes.
     func catchUpPath(from previous: Self) -> [Self]? {
         guard previous.gameId == gameId, rev > previous.rev, rev - previous.rev <= 64 else { return nil }
         if previous.rev + 1 == rev, prevHash == previous.stateHash { return [self] }
         let entries = auditLog.filter { $0.rev > previous.rev }
         guard entries.count == rev - previous.rev else { return nil }
+        // Bound total reducer work across all branches, including unsuccessful ones.
+        var remainingAttempts = 128
         var path: [Self] = []
-        var cursor = previous
-        for entry in entries {
-            guard entry.rev == cursor.rev + 1 else { return nil }
-            func uniqueAddition(_ old: [Int: String], _ new: [Int: String]) -> Int? {
-                let added = new.filter { $0.value == entry.actor && old[$0.key] == nil }
-                return added.count == 1 ? added.first?.key : nil
+        func recover(from cursor: Self) -> Bool {
+            guard path.count < entries.count else { return cursor == self }
+            let entry = entries[path.count]
+            guard entry.rev == cursor.rev + 1 else { return false }
+            if entry.rev == rev, cursor.stateHash != prevHash { return false }
+            for intent in catchUpIntents(for: entry, from: cursor) {
+                guard remainingAttempts > 0 else { return false }
+                remainingAttempts -= 1
+                guard let next = try? apply(intent: intent, to: cursor, actor: entry.actor),
+                      next.auditLog.last == entry else { continue }
+                path.append(next)
+                if recover(from: next) { return true }
+                path.removeLast()
             }
-            let intent: TurnIntentV1
-            switch entry.action {
-            case .rollDice: intent = .rollDice
-            case .endTurn: intent = .endTurn
-            case .buyDevCard: intent = .buyDevCard
-            case .buildRoad:
-                guard let id = uniqueAddition(cursor.roadsByEdge, roadsByEdge) else { return nil }
-                intent = .buildRoad(edgeID: id)
-            case .buildSettlement:
-                guard let id = uniqueAddition(cursor.settlementsByNode, settlementsByNode) else { return nil }
-                intent = .buildSettlement(nodeID: id)
-            case .buildCity:
-                guard let id = uniqueAddition(cursor.citiesByNode, citiesByNode) else { return nil }
-                intent = .buildCity(nodeID: id)
-            case .moveRobber:
-                guard let tile = board?.robberTile else { return nil }
-                intent = .moveRobber(tileID: tile)
-            default: return nil
-            }
-            guard let next = try? apply(intent: intent, to: cursor, actor: entry.actor) else { return nil }
-            path.append(next)
-            cursor = next
+            return false
         }
-        return cursor == self ? path : nil
+        return recover(from: previous) ? path : nil
+    }
+
+    private func catchUpIntents(for entry: AuditEntryV1, from cursor: Self) -> [TurnIntentV1] {
+        func additions(_ old: [Int: String], _ new: [Int: String]) -> [Int] {
+            new.keys.filter { new[$0] == entry.actor && old[$0] == nil }.sorted()
+        }
+        switch entry.action {
+        case .rollDice: return [.rollDice]
+        case .endTurn: return [.endTurn]
+        case .buyDevCard: return [.buyDevCard]
+        case .buildRoad:
+            return additions(cursor.roadsByEdge, roadsByEdge).map { .buildRoad(edgeID: $0) }
+        case .buildSettlement:
+            return additions(cursor.settlementsByNode, settlementsByNode).map { .buildSettlement(nodeID: $0) }
+        case .buildCity:
+            return additions(cursor.citiesByNode, citiesByNode).map { .buildCity(nodeID: $0) }
+        case .moveRobber:
+            guard let tile = board?.robberTile else { return [] }
+            return [.moveRobber(tileID: tile)]
+        case .selectStealVictim:
+            return (cursor.turnState?.eligibleStealVictims ?? []).map { .selectStealVictim(victimPlayer: $0) }
+        case .maritimeTrade:
+            return cursor.maritimeTradeQuotes(for: entry.actor).map { .maritimeTrade(give: $0.give, receive: $0.receive) }
+        default: return []
+        }
     }
 }
