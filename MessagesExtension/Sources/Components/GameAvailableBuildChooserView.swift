@@ -11,7 +11,7 @@ struct GameAvailableBuildChooserView: View {
             choices.fixedSize(horizontal: false, vertical: true)
             ScrollView { choices }
         }
-        .padding(10)
+        .padding(7)
         .background(GameTheme.felt, in: RoundedRectangle(cornerRadius: 19))
         .overlay(RoundedRectangle(cornerRadius: 19).stroke(.brown, lineWidth: 3))
         .padding(.vertical, 6)
@@ -23,15 +23,12 @@ struct GameAvailableBuildChooserView: View {
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var choices: some View {
-        VStack(spacing: 8) {
-            Text("Build").font(.headline)
-            if typeSize.isAccessibilitySize {
-                VStack(spacing: 8) { columns }
-            } else {
-                // Measure three equal slots. A longer blocker must never change the axis.
-                HStack(alignment: .top, spacing: 4) { columns }
-            }
+    @ViewBuilder private var choices: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(spacing: 8) { columns }
+        } else {
+            // A longer blocker must never change the axis.
+            HStack(alignment: .top, spacing: 4) { columns }
         }
     }
 
@@ -61,9 +58,9 @@ struct GameAvailableBuildChooserView: View {
     }
 
     private func column(_ item: GameBuildShelfItem) -> some View {
-        VStack(spacing: 4) {
+        VStack(spacing: 3) {
             GameTabletopPiecePropView(kind: piece(item.kind), color: playerColor, isSelected: false)
-                .frame(width: 44, height: 38)
+                .frame(width: 40, height: 32)
                 .opacity(item.isEnabled ? 1 : 0.5)
             Text(item.title).font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.8)
             if let count = item.remainingCount {
@@ -78,7 +75,7 @@ struct GameAvailableBuildChooserView: View {
             }
         }
         .frame(minWidth: 0, maxWidth: .infinity)
-        .padding(.vertical, 6)
+        .padding(.vertical, 4)
         .background(.white.opacity(item.isEnabled ? 0.08 : 0), in: RoundedRectangle(cornerRadius: 12))
         .contentShape(Rectangle())
     }

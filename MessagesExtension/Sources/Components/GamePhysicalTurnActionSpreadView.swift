@@ -68,7 +68,7 @@ struct GamePhysicalTurnActionSpreadView: View {
                 .accessibilityHint(
                     canOpenDevCards
                         ? "Opens your owned Dev Cards and their timing"
-                        : "No owned Dev Cards to inspect now"
+                        : "Dev Cards are unavailable during this action."
                 )
             }
         }
@@ -109,7 +109,7 @@ struct GamePhysicalTurnActionSpreadView: View {
                 .offset(x: 7)
             }
 
-            if devCardPanel?.cards.contains(where: { $0.playableAction != nil }) == true {
+            if canOpenDevCards, devCardPanel?.cards.contains(where: { $0.playableAction != nil }) == true {
                 Text("Play")
                     .font(.caption2.bold())
                     .foregroundStyle(GamePhysicalTurnPalette.cardCountInk)
@@ -138,7 +138,10 @@ struct GamePhysicalTurnActionSpreadView: View {
     }
 
     private var ownedDevAccessibilityValue: String {
-        devCardPanel?.ownedDescription ?? "Inspect your cards"
+        guard canOpenDevCards else {
+            return "\(ownedDevelopmentCards.reduce(0) { $0 + $1.totalCount }) owned"
+        }
+        return devCardPanel?.ownedDescription ?? "Inspect your cards"
     }
 
     private var devCardSpread: some View {

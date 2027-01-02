@@ -9,7 +9,7 @@ GameScreenModelBuilderTests for raw capability and cue policy. One production Me
 <!-- verification-contract:start -->
 | ID | Class | Source | Acceptance | Verification | Evidence | Status | Rationale |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| CUE-001 | observable | owner | Build stays compact and horizontal | Native frames and captures | report:c11final-se-1-and-pro-1 | pass | Predictable geometry |
+| CUE-001 | observable | owner | Build stays compact with hand visible at default text | Native frames and captures | report:b12-ten-phones | pass | Predictable geometry |
 | CUE-002 | mechanical | owner | No other action or prolonged local turn, respect motion and confirmation | Unit tests and UI | report:hotfix11-2-and-native | pass | No automatic action |
 | CUE-003 | judgment | owner | Clear and readable | Independent screenshot review | report:results_review | pass | Legibility |
 | CUE-004 | mechanical | owner | Message summary orders receipt then next prompt, bubble subcaption remains receipt | Copy and transport suites | report:wins-cue1 | pass | Public preview |
@@ -65,3 +65,14 @@ Fresh results_review passed CUE-001 through CUE-004 across constraints, behavior
 Standard gate passed, including doc freshness, harness audit, verification contract and simulator build.
 
 Build 11 frozen at 2a858b1 on clean beta-1.2. Release archive and local automatic cloud-signed export passed. Verified app and extension identifiers, 1.0 (11), beta-1.2-2a858b1, iOS 17 minimum, strict signatures, valid provisioning, beta reporting and disabled debugging in the distribution package. Verified CA92.1, no tracking, encryption declaration and DEBUG marker exclusions. IPA SHA-256 253aca6434cf7df3c1cf182aaa21e89b67388984f19929e221aaa86e9d15dbe8. The proposed copy above is the owner's exact wording. No upload or notification. Live App Store Connect checks and real group smoke remain pending.
+
+## Persistent hand and compact chooser, diagnostic build 12
+Standard, direct. Owner approved the hand remaining visible while choosing, removal of the redundant title, less padding and the horizontal chooser. CUE-001 and CUE-003 require default Large native Build evidence on SE3, 13 mini, 14, 15, 16 Pro, 11, Air, 13 Pro Max, 15 Pro Max and 16 Pro Max. Lock one focused journey per phone covering initial Build, cancellation and reopening, city upgrade and unaffordable city, unchanged hand and board frames on open, three aligned targets and height <= 155pt. Use the existing end-turn-action journey with the separately tested 60-second wait omitted for this matrix. Reuse CUE-002/004 evidence for unchanged behavior. Initial plus two diagnosed retries per failed journey. Repeat build 11's ten suites, independent UX, behavior and constraint audit and standard gate. Same local archive and export-only inspection for build 12, preserve prior artifacts and owner copy. No distribution or upload.
+
+Scope correction before final matrix. Review found the newly visible disabled Dev Card stack could still show Play and announce an inspection prompt. Suppress the action badge and use an inventory-only value with an unavailable hint while disabled. Add the fixture stack disabled assertion to the same native proof. Keep the first SE exploratory run separate.
+
+First seven final runs through iPhone Air passed at Large with matching installed and built extension hashes. Captures show updated counts after spending with the same one-row geometry. The new regression route checks the disabled stack and all five resource card frames during each opening.
+
+Final native acceptance passed 10/10 on iOS 26.5 at Large. The b12-<device>-1 manifests record matching hashes per run, including 13 Pro Max, 15 Pro Max and 16 Pro Max. All 30 attachments reviewed across first opening, reopening and spending. The first and second images were byte-identical on every phone. The smaller chooser leaves all five resources visible and the disabled Dev stack has no Play badge. Spending updates the hand and unavailable city reason. No physical device or accessibility-size claim. DESIGN, UI flows and QA own the new behavior and regression route. Protocol and rules remain unchanged.
+All 109 tests passed in hotfix12-1. Fresh results_review passed CUE-001 through CUE-004 across behavior, UX and constraints with the 30 native captures, ten matched extension hashes and ten suites. Simulators and Simulator app verified closed.
+Build 12 standard gate passed including contract, harness, doc freshness and simulator build.

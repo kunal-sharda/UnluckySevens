@@ -414,10 +414,11 @@ struct GameShellView: View {
         let isActionablePhysicalDiscard = requiredDiscardCount != nil
         let hasForcedTableAction = isPhysicalDiscard || isPhysicalRobberFlow
             || notPrimaryPlayerContext?.isWaitingForDiscard == true
+        let choosingBuildPiece = usesAvailableBuildChooser && shellRoute == .build && resolvedMode == .idle
         let showsSharedTableHand = usesSharedTableLayout
             && !isSetup && !isGameOver && !isPhysicalStartTurn && !isActionablePhysicalDiscard
             && (resolvedMode == .idle || isPhysicalRobberFlow || isBoardDevAction || notPrimaryPlayerContext?.isWaitingForDiscard == true)
-            && (shellRoute == .none || shellRoute == .gameInfo || isBoardDevAction)
+            && (shellRoute == .none || shellRoute == .gameInfo || isBoardDevAction || choosingBuildPiece)
         let isPhysicalGameOver = isGameOver && screenModel.endScreen != nil
         // Every production game phase uses the canonical physical-tabletop shell.
         let isPhysicalGameplayTurn = true
@@ -746,7 +747,7 @@ struct GameShellView: View {
                                     fixtureSeatCount: cornerFixtureSeatCount, onSelect: { openPlayerDetails($0) })
                             }
                             .overlay {
-                                if usesAvailableBuildChooser, shellRoute == .build, resolvedMode == .idle {
+                                if choosingBuildPiece {
                                     Color.black.opacity(0.48)
                                         .clipShape(RoundedRectangle(cornerRadius: GameTheme.largeRadius + 8))
                                     GameAvailableBuildChooserView(
@@ -1029,7 +1030,7 @@ struct GameShellView: View {
                                     ownedDevelopmentCards: screenModel.ownedDevCards,
                                     buildItems: screenModel.actionDock.buildShelfItems,
                                     devCardPanel: ownedPanel,
-                                    canOpenDevCards: !isBoardDevAction && ownedPanel != nil,
+                                    canOpenDevCards: !choosingBuildPiece && !isBoardDevAction && ownedPanel != nil,
                                     playerColor: physicalPlayerColor,
                                     onSelectBuild: handleBuildShelfSelection,
                                     onOpenDevCards: openOwnedCards,

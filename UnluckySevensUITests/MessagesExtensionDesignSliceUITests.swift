@@ -5794,6 +5794,14 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
     }
 
     func testApprovedTableBuildAndEndReminder() throws {
+        try checkBuildChooser(checkTimedReminder: true)
+    }
+
+    func testCompactBuildWithHand() throws {
+        try checkBuildChooser(checkTimedReminder: false)
+    }
+
+    private func checkBuildChooser(checkTimedReminder: Bool) throws {
         openUnluckySevensExtension()
         assertLaunchFixtureLoaded(title: "End turn action")
         hideUXLabChromeWithoutChangingFixture()
@@ -5808,6 +5816,9 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         XCTAssertNotEqual(end.value as? String, "Ready to end turn")
         func checkRow(_ name: String) {
             XCTAssertTrue(waitForHittable(build, timeout: 5))
+            let hand = turnElement(identifier: "uls.preview.tableHand", labels: [])
+            XCTAssertTrue(hand.exists)
+            let handFrame = hand.frame
             build.tap()
             let chooser = turnElement(identifier: "uls.preview.build.chooser", labels: [])
             XCTAssertTrue(chooser.waitForExistence(timeout: 5))
@@ -5829,22 +5840,37 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
             }
             XCTAssertLessThanOrEqual(tiles[0].frame.maxX, tiles[1].frame.minX + 1)
             XCTAssertLessThanOrEqual(tiles[1].frame.maxX, tiles[2].frame.minX + 1)
-            XCTAssertLessThanOrEqual(chooser.frame.height, 225)
+            XCTAssertLessThanOrEqual(chooser.frame.height, 155)
+            assertFrame(of: hand, matches: handFrame, message: "Build keeps the hand in place")
+            let stack = messages.buttons["uls.physicalProps.ownedDevCards"].firstMatch
+            XCTAssertTrue(stack.exists)
+            XCTAssertFalse(stack.isEnabled)
+            let cards = ["wood", "brick", "sheep", "wheat", "ore"].map {
+                turnElement(identifier: "uls.physicalProps.handCard." + $0, labels: [])
+            }
+            for card in cards {
+                XCTAssertTrue(card.exists)
+                let frame = card.frame
+                XCTAssertGreaterThan(frame.minY, chooser.frame.maxY)
+                XCTAssertLessThanOrEqual(frame.maxY, cancel.frame.minY + 1)
+            }
             XCTAssertTrue(cancel.isHittable)
             assertFrame(of: board, matches: boardFrame, message: "Opening Build preserves the table")
         }
         checkRow("Build choices")
         cancel.tap()
         XCTAssertTrue(cancel.waitForNonExistence(timeout: 5))
-        let cue = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "Ready to end turn"), object: end)
-        wait(for: [cue], timeout: 70)
-        assertFrame(of: end, matches: endFrame, message: "Reminder preserves End Turn target")
-        attachScreenshot(named: "End turn reminder")
-        end.tap()
-        let keep = messages.buttons["uls.turn.endConfirmation.cancel"].firstMatch
-        XCTAssertTrue(waitForHittable(keep, timeout: 5))
-        XCTAssertNotEqual(end.value as? String, "Ready to end turn")
-        keep.tap()
+        if checkTimedReminder {
+            let cue = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "Ready to end turn"), object: end)
+            wait(for: [cue], timeout: 70)
+            assertFrame(of: end, matches: endFrame, message: "Reminder preserves End Turn target")
+            attachScreenshot(named: "End turn reminder")
+            end.tap()
+            let keep = messages.buttons["uls.turn.endConfirmation.cancel"].firstMatch
+            XCTAssertTrue(waitForHittable(keep, timeout: 5))
+            XCTAssertNotEqual(end.value as? String, "Ready to end turn")
+            keep.tap()
+        }
         XCTAssertEqual(gameplayActionEvidenceValue(), before)
         checkRow("Build reopened")
         messages.buttons["uls.preview.build.choice.buildCity"].firstMatch.tap()
