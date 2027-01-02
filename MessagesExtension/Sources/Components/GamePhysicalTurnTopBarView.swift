@@ -79,28 +79,14 @@ struct GamePhysicalTurnTopBarView: View {
                         .lineLimit(1)
                         .fixedSize(horizontal: true, vertical: false)
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(GamePhysicalTurnPalette.primaryText)
+                        .foregroundStyle(highlightsEndTurn ? Color.white : GamePhysicalTurnPalette.primaryText)
                         .padding(.horizontal, emphasizesEndTurn ? 6 : 0)
                         .frame(minWidth: 58, minHeight: 34)
-                        .background {
-                            if emphasizesEndTurn {
-                                RoundedRectangle(cornerRadius: 9)
-                                    .fill(Color(red: 0.57, green: 0.24, blue: 0.22))
-                            }
-                        }
-                        .overlay {
-                            if highlightsEndTurn {
-                                let ring = RoundedRectangle(cornerRadius: 9)
-                                    .strokeBorder(GamePhysicalTurnPalette.primaryText, lineWidth: 2)
-                                if animatesReminder {
-                                    ring.phaseAnimator([false, true]) { shape, bright in
-                                        shape.opacity(bright ? 1 : 0.22)
-                                    } animation: { _ in .easeInOut(duration: 1.15) }
-                                } else {
-                                    ring
-                                }
-                            }
-                        }
+                        .modifier(EndTurnHighlight(
+                            emphasized: emphasizesEndTurn,
+                            reminder: highlightsEndTurn ? reminder : .off,
+                            animate: animatesReminder
+                        ))
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
@@ -273,5 +259,63 @@ private struct WaitingNudgeButton: View {
                 ? "Messages hasn’t confirmed the reminder. Check the text field before trying again."
                 : "Open the latest game update and try again.")
         }
+    }
+}
+
+private struct EndTurnHighlight: ViewModifier {
+    let emphasized: Bool
+    let reminder: EndTurnReminder
+    let animate: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if let duration = reminder.pulseHalfDuration, animate {
+            content.phaseAnimator([false, true]) { label, bright in
+                styled(label, bright: bright)
+            } animation: { _ in .easeInOut(duration: duration) }
+        } else {
+            styled(content, bright: false)
+        }
+    }
+
+    private func styled(_ label: some View, bright: Bool) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 9)
+        let fill = reminder == .immediate
+            ? Color(red: 0.808, green: 0.224, blue: 0.173)
+            : Color(red: 0.714, green: 0.259, blue: 0.208)
+        return label
+            .background {
+                if emphasized {
+                    shape.fill(bright ? fill : Color(red: 0.57, green: 0.24, blue: 0.22))
+                }
+            }
+            .overlay {
+                if reminder != .off {
+                    shape.strokeBorder(Color(red: 1, green: 0.792, blue: 0.322), lineWidth: 2.33)
+                        .opacity(reminder.ringOpacity(animate: animate, bright: bright))
+                }
+            }
+            .scaleEffect(reminder.visualScale(animate: animate, bright: bright))
+    }
+}
+
+extension EndTurnReminder {
+    var pulseHalfDuration: Double? {
+        switch self {
+        case .off: nil
+        case .immediate: 0.8
+        case .afterIdle: 1
+        }
+    }
+
+    func visualScale(animate: Bool, bright: Bool) -> CGFloat {
+        guard animate, bright, self != .off else { return 1 }
+        return self == .immediate ? 1.05 : 1.025
+    }
+
+    func ringOpacity(animate: Bool, bright: Bool) -> Double {
+        guard self != .off else { return 0 }
+        guard animate else { return 1 }
+        return bright ? (self == .immediate ? 1 : 0.72) : 0.22
     }
 }

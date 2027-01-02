@@ -9,8 +9,8 @@ GameScreenModelBuilderTests for raw capability and cue policy. One production Me
 <!-- verification-contract:start -->
 | ID | Class | Source | Acceptance | Verification | Evidence | Status | Rationale |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| CUE-001 | observable | owner | Build stays compact and horizontal | Native frames and captures | report:cue-se-1-and-pro-1 | pass | Predictable geometry |
-| CUE-002 | mechanical | owner | No other action or prolonged local turn, respect motion and confirmation | Unit tests and UI | report:wins-cue1-and-native | pass | No automatic action |
+| CUE-001 | observable | owner | Build stays compact and horizontal | Native frames and captures | report:c11final-se-1-and-pro-1 | pass | Predictable geometry |
+| CUE-002 | mechanical | owner | No other action or prolonged local turn, respect motion and confirmation | Unit tests and UI | report:hotfix11-2-and-native | pass | No automatic action |
 | CUE-003 | judgment | owner | Clear and readable | Independent screenshot review | report:results_review | pass | Legibility |
 | CUE-004 | mechanical | owner | Message summary orders receipt then next prompt, bubble subcaption remains receipt | Copy and transport suites | report:wins-cue1 | pass | Public preview |
 <!-- verification-contract:end -->
@@ -34,3 +34,32 @@ No dedicated remote Nudge exists on either beta branch. Settings → Help → Ga
 The initial gate rejected a missing plan rationale. Added the scoped validation rationale before retry.
 
 The corrected standard completion gate passed the contract, harness audit, diff, doc freshness and Messages extension build.
+
+## Option C and diagnostic build 11
+Standard, direct. Owner selected C for both reminders. Lock the existing CUE contract for this follow-up with a brighter red fill, gold stroke and visual scale only. Test the 2.5% timed and 5% immediate peaks, cadence, off and reduced motion plus the existing capability masks. Run the same SE3 and 16 Pro native timed journeys at Large, including stable hit frames and confirmation. Immediate styling uses the same renderer with unit-tested parameters. Run the ten build 10 focused suites, fresh behavioral, UX and constraint audit and standard gate. Reuse earlier unchanged phone, Nudge and transcript evidence. Initial attempt plus two diagnosed retries per journey.
+
+Local diagnostic candidate only. Freeze the validated commit before archiving 1.0 (11) with its revision tag. Preserve build 10. Verify archive and export-only IPA identity, signatures, profiles, privacy manifest, encryption, debug exclusions and policy URL. Retain build 9 as fallback. No upload, tester assignment or notifications. Confirm live availability, metadata and group settings before upload.
+
+Product review identified low contrast at the immediate red crest with the original cream text. Use the approved white reminder text for both cues and retain cream at rest. The first Pro run started before this revision. Use fresh native runs and focused suites for acceptance.
+
+109/109 passed on the final source in hotfix11-2 including reminder policy, both peak settings, motion suppression and static behavior. The earlier pre-contrast Pro setup was stopped before its test to free simulator resources. A sample during simultaneous boots showed the test process waiting for UIKit display initialization. Final native journeys run sequentially. The public policy URL returned 200 with the expected title.
+
+## Proposed TestFlight notes
+**Beta 1.2 Hotfix (at the start of new years oops)**
+
+Please update before your next game!
+
+- Fixed clipping on iPhone screens and made the Build menu more compact.
+- Refreshed game bubbles, victory screens, and standings.
+- Added Nudge so you can send a friend a turn reminder.
+- Added the next player’s name to turn previews in Messages.
+- Made End Turn easier to spot with a gold pulse.
+
+If anything still looks cut off, please send a screenshot and your iPhone model.
+
+## Diagnostic scope
+For First Friends after authorization. Keep the previously recorded build 9 DEBUG fixture failure outside this scoped evidence. Reuse the unchanged build 10 Nudge, other phone, bubble and diagnostics checks. On real phones, start with a group game and verify the reminder, Keep Playing, the confirmed handoff, actual chat preview, Nudge draft, cooldown and continued play before broader notification. Stop distribution on failure and retain the prior build.
+
+Native final journeys passed at Large on SE3 (608ba963) and 16 Pro (28ea49a7) with installed hashes matching the corresponding builds. Test coverage includes one row, target sizes, chooser height at most 225 points, board and End Turn frames, timed cue, cancellation, spending and confirmation. Both screenshots show the existing hidden hand. Build sets isHandOpen false and the persistent hand excludes the Build route. The chooser caps width at 350 points and leaves the area above Cancel Build empty. This is separate from the default-size axis fix and remains unchanged for the pulse revision. Simulators and Simulator app verified closed. DESIGN owns the pulse styling. UI flow, rules, protocol and QA routes unchanged.
+Fresh results_review passed CUE-001 through CUE-004 across constraints, behavior and UX after reviewing eight native captures, matching binaries and 109 focused tests. Immediate and reduced motion verified by parameter tests and source review.
+Standard gate passed, including doc freshness, harness audit, verification contract and simulator build.

@@ -3,6 +3,25 @@ import XCTest
 @testable import MessagesExtensionSupport
 
 final class GameScreenModelBuilderTests: XCTestCase {
+    func testEndTurnHighlightIntensityAndReducedMotion() {
+        let timed = EndTurnReminder.afterIdle(gameId: "a")
+        XCTAssertNil(EndTurnReminder.off.pulseHalfDuration)
+        XCTAssertEqual(timed.pulseHalfDuration, 1)
+        XCTAssertEqual(EndTurnReminder.immediate.pulseHalfDuration, 0.8)
+        for cue in [timed, .immediate] {
+            XCTAssertEqual(cue.visualScale(animate: true, bright: true), cue == timed ? 1.025 : 1.05)
+            XCTAssertEqual(cue.visualScale(animate: true, bright: false), 1)
+            XCTAssertEqual(cue.ringOpacity(animate: true, bright: true), cue == timed ? 0.72 : 1)
+            XCTAssertEqual(cue.ringOpacity(animate: true, bright: false), 0.22)
+            for bright in [true, false] {
+                XCTAssertEqual(cue.visualScale(animate: false, bright: bright), 1)
+                XCTAssertEqual(cue.ringOpacity(animate: false, bright: bright), 1)
+            }
+        }
+        XCTAssertEqual(EndTurnReminder.off.visualScale(animate: true, bright: true), 1)
+        XCTAssertEqual(EndTurnReminder.off.ringOpacity(animate: true, bright: true), 0)
+    }
+
     func testEndTurnReminderUsesRealActionsAndOnlyRunsAfterRoll() {
         XCTAssertEqual(EndTurnReminder.resolve(.none, gameId: "a"), .off)
         XCTAssertEqual(EndTurnReminder.delay, .seconds(60))
