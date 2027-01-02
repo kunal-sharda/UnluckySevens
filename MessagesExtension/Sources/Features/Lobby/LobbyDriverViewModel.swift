@@ -2759,6 +2759,42 @@ final class LobbyDriverViewModel: ObservableObject {
         TranscriptTransportSupport.decodePayload(from: message.url)
     }
 
+    private var preparingNudge = false
+
+    var waitingNudge: WaitingNudge? {
+        guard let state = selectedState, let actor = localActorIdentifier(for: state),
+              activeConversation != nil, isCompatibleWithActiveConversation(state)
+        else { return nil }
+        return WaitingNudge(state: state, viewer: actor)
+    }
+
+    func nudgeAvailableAt(_ nudge: WaitingNudge) -> Date? {
+        nudge.availableAt(in: userDefaults)
+    }
+
+    func prepareNudge(_ nudge: WaitingNudge, completion: @escaping (Bool) -> Void) {
+        guard !preparingNudge, !isSendingGameUpdate, !isReconcilingLobby,
+              let conversation = activeConversation, waitingNudge == nudge,
+              let latest = actionAuthoringStateResolution().state,
+              latest.stateHash == selectedState?.stateHash,
+              (nudgeAvailableAt(nudge) ?? .distantPast) <= Date() else {
+            completion(false)
+            return
+        }
+        preparingNudge = true
+        conversation.insertText(nudge.text) { [weak self, weak conversation] error in
+            let inserted = error == nil
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.preparingNudge = false
+                if inserted { nudge.recordInsertion(in: self.userDefaults) }
+                guard let conversation, self.activeConversation === conversation else { return }
+                completion(inserted)
+                if inserted { self.requestExtensionDismissal() }
+            }
+        }
+    }
+
     func canResendCurrentGameUpdate() -> Bool {
         guard !isSendingGameUpdate, !isSendingInvite, !isReconcilingLobby,
               let state = actionAuthoringStateResolution().state,

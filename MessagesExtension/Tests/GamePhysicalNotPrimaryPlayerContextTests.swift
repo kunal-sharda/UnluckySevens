@@ -121,6 +121,43 @@ final class GamePhysicalNotPrimaryPlayerContextTests: XCTestCase {
         )
     }
 
+    func testNudgeUsesOnlyPublicNextStepAndNeverTargetsViewer() throws {
+        let roll = makeState(currentPlayer: "alice", turnState: TurnStateV1(step: .needsRoll, lastRoll: nil))
+        let name = PlayerPseudonymResolver.tableName(for: "alice", in: roll)
+        let draft = try XCTUnwrap(WaitingNudge(state: roll, viewer: "host"))
+        XCTAssertEqual(draft.text, "🎲 \(name), it’s your turn to roll!")
+        XCTAssertNil(WaitingNudge(state: roll, viewer: "alice"))
+        XCTAssertNil(WaitingNudge(state: roll, viewer: "spectator"))
+        let discard = makeState(currentPlayer: "alice", turnState: TurnStateV1(
+            step: .pendingDiscards, lastRoll: DiceRollV1(d1: 4, d2: 3), discardRequirementsByPlayer: ["ben": 3]
+        ))
+        let next = PlayerPseudonymResolver.tableName(for: "ben", in: discard)
+        XCTAssertEqual(WaitingNudge(state: discard, viewer: "host")?.text, "🎲 \(next), it’s your turn to discard!")
+        XCTAssertNil(WaitingNudge(state: discard, viewer: "ben"))
+        let robber = makeState(currentPlayer: "alice", turnState: TurnStateV1(step: .needsRobberMove, lastRoll: nil))
+        XCTAssertNil(WaitingNudge(state: robber, viewer: "host"))
+    }
+
+    func testNudgeCooldownIsLocalToGameSeatAndAction() throws {
+        let suite = UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let step = TurnStateV1(step: .needsRoll, lastRoll: nil)
+        let roll = makeState(currentPlayer: "alice", turnState: step)
+        let draft = try XCTUnwrap(WaitingNudge(state: roll, viewer: "host"))
+        let now = Date(timeIntervalSince1970: 1000)
+        XCTAssertNil(draft.availableAt(in: defaults))
+        draft.recordInsertion(in: defaults, now: now)
+        XCTAssertEqual(WaitingNudge(state: roll, viewer: "host")?.availableAt(in: defaults),
+                       now.addingTimeInterval(900))
+        let other = makeState(currentPlayer: "ben", turnState: step)
+        XCTAssertNil(try XCTUnwrap(WaitingNudge(state: other, viewer: "host")).availableAt(in: defaults))
+        let play = makeState(currentPlayer: "alice", turnState: TurnStateV1(step: .afterRoll, lastRoll: nil))
+        let next = try XCTUnwrap(WaitingNudge(state: play, viewer: "host"))
+        XCTAssertTrue(next.text.hasSuffix("it’s your turn to play!"))
+        XCTAssertNil(next.availableAt(in: defaults))
+    }
+
     private func makeState(
         currentPlayer: String,
         turnState: TurnStateV1

@@ -12,6 +12,7 @@ struct GamePhysicalTurnTopBarView: View {
     let onSettingsTap: () -> Void
     let onEndTurn: (() -> Void)?
     let emphasizesEndTurn: Bool
+    let nudgeDriver: LobbyDriverViewModel?
     let reminder: EndTurnReminder
     let animatesReminder: Bool
     @State private var elapsedReminder: EndTurnReminder = .off
@@ -29,6 +30,7 @@ struct GamePhysicalTurnTopBarView: View {
         onSettingsTap: @escaping () -> Void,
         onEndTurn: (() -> Void)? = nil,
         emphasizesEndTurn: Bool = false,
+        nudgeDriver: LobbyDriverViewModel? = nil,
         reminder: EndTurnReminder = .off,
         animatesReminder: Bool = true,
         limitsPromptSize: Bool = false,
@@ -41,6 +43,7 @@ struct GamePhysicalTurnTopBarView: View {
         self.onSettingsTap = onSettingsTap
         self.onEndTurn = onEndTurn
         self.emphasizesEndTurn = emphasizesEndTurn
+        self.nudgeDriver = nudgeDriver
         self.reminder = reminder
         self.animatesReminder = animatesReminder
         self.limitsPromptSize = limitsPromptSize
@@ -48,6 +51,7 @@ struct GamePhysicalTurnTopBarView: View {
     }
 
     var body: some View {
+        let nudge = nudgeDriver?.waitingNudge
         HStack(spacing: 8) {
             HStack(spacing: 4) {
                 iconButton(title: "Settings", systemImage: "gearshape.fill",
@@ -56,7 +60,7 @@ struct GamePhysicalTurnTopBarView: View {
             }
             // Help already occupies trailing space beside the heading.
             // Keep the leading reserve and let End Turn use its intrinsic width there.
-            .frame(width: emphasizesEndTurn ? 92 : nil, alignment: .leading)
+            .frame(width: emphasizesEndTurn ? 92 : (nudge == nil ? nil : 82), alignment: .leading)
 
             HStack(alignment: VerticalAlignment(TurnHeadingCenter.self), spacing: 5) {
                 status
@@ -115,6 +119,10 @@ struct GamePhysicalTurnTopBarView: View {
                 .accessibilityIdentifier("uls.turnObject.endTurn")
                 .frame(minWidth: emphasizesEndTurn && help == nil ? 92 : nil, alignment: .trailing)
                 .layoutPriority(1)
+            } else if let nudge, let nudgeDriver {
+                WaitingNudgeButton(nudge: nudge, driver: nudgeDriver)
+                    .id(nudge.text)
+                    .frame(width: 82, alignment: .trailing)
             } else if help == nil {
                 Color.clear.frame(width: 44, height: 44)
                     .accessibilityHidden(true)
@@ -216,6 +224,50 @@ struct GamePhysicalTurnPromptView: View {
                 .fill(GamePhysicalTurnPalette.selectedKeyline)
                 .frame(width: 22, height: 2)
                 .accessibilityHidden(true)
+        }
+    }
+}
+
+private struct WaitingNudgeButton: View {
+    let nudge: WaitingNudge
+    let driver: LobbyDriverViewModel
+    @State private var preparing = false
+    @State private var failed = false
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 60)) { context in
+            let remaining = driver.nudgeAvailableAt(nudge)?.timeIntervalSince(context.date) ?? 0
+            let cooling = remaining > 0
+            let minutes = Int(ceil(max(remaining, 0) / 60))
+            Button {
+                preparing = true
+                driver.prepareNudge(nudge) { inserted in
+                    preparing = false
+                    failed = !inserted
+                }
+            } label: {
+                Label(cooling ? "\(minutes)m" : "Nudge", systemImage: cooling ? "hourglass" : "bell")
+                    .font(.caption.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .foregroundStyle(GamePhysicalTurnPalette.primaryText)
+                    .padding(.horizontal, 8)
+                    .frame(minHeight: 32)
+                    .background(.white.opacity(0.1), in: Capsule())
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(preparing || cooling)
+            .accessibilityIdentifier("uls.turn.nudge")
+            .accessibilityLabel("Nudge")
+            .accessibilityValue(cooling ? "Available in \(minutes) minutes" : "")
+            .accessibilityHint("Prepares an editable reminder in this conversation")
+        }
+        .alert("Couldn’t prepare reminder", isPresented: $failed) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Open the latest game update and try again.")
         }
     }
 }

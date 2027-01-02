@@ -128,6 +128,13 @@ struct GameShellView: View {
 
     private var usesIncomingTradePanel: Bool { viewModel.physicalNotPrimaryPlayerContext == .incomingTrade }
 
+    private func waitingNudgeDriver(_ context: GamePhysicalNotPrimaryPlayerContext?) -> LobbyDriverViewModel? {
+        guard context == .ordinaryWaiting || context == .waitingForDiscard,
+              shellRoute == .none, !isUtilityPresented, !isSendingGameUpdate,
+              helpTopic == nil, !showsBuildReference, selectedPlayerID == nil else { return nil }
+        return viewModel
+    }
+
     private func endTurnReminder(mode: GameMode, inspecting: Bool) -> EndTurnReminder {
         guard showsTopEndTurn, mode == .idle, shellRoute == .none, !inspecting,
               !isUtilityPresented, !isSendingGameUpdate, !showsBuildReference,
@@ -596,6 +603,7 @@ struct GameShellView: View {
                             availability: screenModel.modeAvailability, actionDock: screenModel.actionDock)
                     } : nil,
                     emphasizesEndTurn: emphasizesTopEndTurn,
+                    nudgeDriver: waitingNudgeDriver(notPrimaryPlayerContext),
                     reminder: endTurnReminder(mode: resolvedMode, inspecting: inspecting),
                     animatesReminder: motionPolicy.animatesSpatialMotion,
                     limitsPromptSize: focusPrompt != nil,

@@ -338,6 +338,55 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
     }
 
     func testPreRollRulesReturn() throws { verifyRulesReturn("Turn needs roll") }
+    func testApprovedTableNudgeDraft() throws {
+        let draft = "🎲 Maya, it’s your turn to roll!"
+        let field = messages.textFields["messageBodyField"].firstMatch
+        func clearFixtureDraft() throws {
+            guard (field.value as? String) == draft else {
+                throw NSError(domain: "Unexpected composer text", code: 1)
+            }
+            field.tap()
+            let delete = messages.keys["delete"].firstMatch
+            XCTAssertTrue(delete.waitForExistence(timeout: 5))
+            field.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: 0.5)).tap()
+            delete.press(forDuration: 5)
+            let empty = XCTNSPredicateExpectation(
+                predicate: NSPredicate(format: "value == nil OR value == '' OR value == 'iMessage'"), object: field)
+            wait(for: [empty], timeout: 5)
+        }
+        messages.launch()
+        handleFirstRunPrompts()
+        openExistingConversation()
+        if field.exists, (field.value as? String) == draft { try clearFixtureDraft() }
+        openMessagesAppDrawer()
+        openUnluckySevensFromDrawer()
+        assertLaunchFixtureLoaded(title: "Waiting on another player")
+        hideUXLabChromeWithoutChangingFixture()
+        let nudge = messages.buttons["uls.turn.nudge"].firstMatch
+        let heading = turnElement(identifier: "uls.turn.status", labels: [])
+        let board = turnElement(identifier: "uls.tabletop.board", labels: [])
+        XCTAssertTrue(waitForHittable(nudge, timeout: 8))
+        assertMinimumTarget(nudge, message: "Nudge must have a full tap target")
+        XCTAssertTrue(heading.label.contains("Maya"))
+        XCTAssertFalse(heading.frame.intersects(nudge.frame))
+        XCTAssertLessThanOrEqual(nudge.frame.maxY, board.frame.minY)
+        XCTAssertFalse(messages.buttons["uls.turnObject.endTurn"].firstMatch.exists)
+        let before = gameplayActionEvidenceValue()
+        attachScreenshot(named: "Waiting with Nudge")
+        nudge.tap()
+        let composed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", draft), object: field)
+        wait(for: [composed], timeout: 10)
+        attachScreenshot(named: "Editable group reminder")
+        try clearFixtureDraft()
+        attachScreenshot(named: "Cancelled group reminder")
+        openMessagesAppDrawer()
+        openUnluckySevensFromDrawer()
+        XCTAssertTrue(nudge.waitForExistence(timeout: 10))
+        XCTAssertFalse(nudge.isEnabled)
+        XCTAssertEqual(gameplayActionEvidenceValue(), before)
+        attachScreenshot(named: "Cooldown after cancellation")
+    }
+
     func testWaitingRulesReturn() throws { verifyRulesReturn("Waiting on another player") }
     func testTerminalRulesReturn() throws { verifyRulesReturn("Game over") }
 

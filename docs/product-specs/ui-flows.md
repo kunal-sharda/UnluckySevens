@@ -23,7 +23,7 @@ When code and this document disagree, code/tests establish what the app currentl
 | Start of turn | Mounted table beneath a focused roll choice | Play an eligible Dev Card or Roll | Yes |
 | Action turn | Current board, hand, legal actions, and public table state | Build, trade, buy/play Dev Cards, or End Turn | Yes |
 | Seven flow | Blocking discard/robber sequence | Discard, move robber, then choose a victim if required | Yes, one authoritative step at a time |
-| Waiting | Current public table and reason for waiting | Inspect only, or answer a targeted trade/discard prompt | Only when the local player owns the required action |
+| Waiting | Current public table and reason for waiting | Inspect, draft a Nudge, or answer a targeted trade/discard prompt | Only when the local player owns the required action |
 | Game over | Final board, winner, score summary, and recap | Inspect result | No further gameplay state |
 | Reopen | Latest recoverable state for the selected game | Continue from the latest known revision | No, until a new action is taken |
 
@@ -109,7 +109,7 @@ Placement is selection-first:
 | Seven | Complete the blocking discard/robber flow | Do not expose ordinary optional actions |
 | Action phase | Hand, Build, Trade, Buy/Play Dev Card, Game Information, or End | Show only executable actions and preserve local drafts only while their route stays open |
 | End confirmation | Keep Playing or End Turn | Publish the handoff only after confirmation |
-| Waiting | Inspect current table and wait reason | Do not show active-player actions |
+| Waiting | Inspect current table and wait reason or prepare a Nudge | Do not show active-player actions |
 
 Turn rules relevant to presentation:
 
@@ -210,6 +210,12 @@ The current UI does not use the upper amber instruction in these states:
 - Settings, Game Information, Bank reveal, and End confirmation.
 
 This records current behavior, not yet an approved universal boundary. Ordinary robber movement and victim choice use the upper amber instruction; the active discard composer remains the forced-seven exception.
+
+### Manual Nudge
+
+On the waiting screen, Nudge prepares a plain text reminder in the current conversation, such as “🎲 Maya, it’s your turn to roll!” Messages lets the player edit, send or delete the draft. This does not republish a game, consume a turn or change the board. Settings recovery remains separate. A name in the draft does not create a native mention or guarantee an alert.
+
+Use the public next action for another player's roll, ordinary play or next required discard. Hide the button during an open trade or vote and whenever the viewer is ineligible or the next player is unclear. A successful draft insertion starts a 15-minute local cooldown for that game, seat and action, including when the sender later deletes the text. A failed insertion leaves the action available.
 
 ## Forced Seven, Discard, and Robber
 
