@@ -36,3 +36,41 @@ struct WaitingNudge: Equatable {
         defaults.set(now.addingTimeInterval(Self.cooldown), forKey: cooldownKey)
     }
 }
+
+/// Only the currently visible request may finish the waiting screen. Messages
+/// can still confirm an insertion after that screen has gone away.
+@MainActor
+final class NudgeDraftTransaction {
+    enum Outcome { case inserted, failed, cancelled, timedOut }
+
+    private var pending: (id: UUID, completion: (Outcome) -> Void)?
+    private var deadline: Task<Void, Never>?
+
+    func begin(_ nudge: WaitingNudge, defaults: UserDefaults,
+               timeout: Duration = .seconds(10), completion: @escaping (Outcome) -> Void) -> UUID? {
+        guard pending == nil, (nudge.availableAt(in: defaults) ?? .distantPast) <= Date() else {
+            return nil
+        }
+        let id = UUID()
+        pending = (id, completion)
+        deadline = Task { [weak self] in
+            do { try await Task.sleep(for: timeout) } catch { return }
+            self?.finish(id, outcome: .timedOut)
+        }
+        return id
+    }
+
+    func invalidate() {
+        if let id = pending?.id { finish(id, outcome: .cancelled) }
+    }
+
+    @discardableResult
+    func finish(_ id: UUID, outcome: Outcome) -> Bool {
+        guard let attempt = pending, attempt.id == id else { return false }
+        pending = nil
+        deadline?.cancel()
+        deadline = nil
+        attempt.completion(outcome)
+        return true
+    }
+}

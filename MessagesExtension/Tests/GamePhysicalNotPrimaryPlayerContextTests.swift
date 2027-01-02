@@ -158,6 +158,50 @@ final class GamePhysicalNotPrimaryPlayerContextTests: XCTestCase {
         XCTAssertNil(next.availableAt(in: defaults))
     }
 
+    @MainActor
+    func testNudgeRejectsDoubleTapsAndIgnoresCallbacksFromAnOldGame() throws {
+        let suite = UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let state = makeState(currentPlayer: "alice", turnState: TurnStateV1(step: .needsRoll, lastRoll: nil))
+        let draft = try XCTUnwrap(WaitingNudge(state: state, viewer: "host"))
+        let request = NudgeDraftTransaction()
+        var events: [NudgeDraftTransaction.Outcome] = []
+        let old = try XCTUnwrap(request.begin(draft, defaults: defaults) { events.append($0) })
+        XCTAssertNil(request.begin(draft, defaults: defaults) { _ in XCTFail("Duplicate tap") })
+        request.invalidate()
+        let current = try XCTUnwrap(request.begin(draft, defaults: defaults) { events.append($0) })
+        XCTAssertFalse(request.finish(old, outcome: .inserted))
+        XCTAssertTrue(request.finish(current, outcome: .failed))
+        XCTAssertNil(draft.availableAt(in: defaults))
+        let retry = try XCTUnwrap(request.begin(draft, defaults: defaults) { events.append($0) })
+        draft.recordInsertion(in: defaults)
+        XCTAssertTrue(request.finish(retry, outcome: .inserted))
+        XCTAssertFalse(request.finish(retry, outcome: .inserted))
+        XCTAssertNil(request.begin(draft, defaults: defaults) { _ in XCTFail("Cooldown bypassed") })
+        XCTAssertEqual(events, [.cancelled, .failed, .inserted])
+    }
+
+    @MainActor
+    func testMissingNudgeCallbackReleasesButtonWithoutAutomaticRetry() async throws {
+        let suite = UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let state = makeState(currentPlayer: "alice", turnState: TurnStateV1(step: .needsRoll, lastRoll: nil))
+        let draft = try XCTUnwrap(WaitingNudge(state: state, viewer: "host"))
+        let request = NudgeDraftTransaction()
+        let timeout = expectation(description: "Manual recovery")
+        let old = try XCTUnwrap(request.begin(draft, defaults: defaults, timeout: .milliseconds(5)) {
+            XCTAssertEqual($0, .timedOut)
+            timeout.fulfill()
+        })
+        await fulfillment(of: [timeout], timeout: 2)
+        XCTAssertNil(draft.availableAt(in: defaults))
+        XCTAssertFalse(request.finish(old, outcome: .inserted))
+        XCTAssertNotNil(request.begin(draft, defaults: defaults) { _ in })
+        request.invalidate()
+    }
+
     private func makeState(
         currentPlayer: String,
         turnState: TurnStateV1

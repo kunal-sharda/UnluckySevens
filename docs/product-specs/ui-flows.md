@@ -215,7 +215,7 @@ This records current behavior, not yet an approved universal boundary. Ordinary 
 
 On the waiting screen, Nudge prepares a plain text reminder in the current conversation, such as “🎲 Maya, it’s your turn to roll!” Messages lets the player edit, send or delete the draft. This does not republish a game, consume a turn or change the board. Settings recovery remains separate. A name in the draft does not create a native mention or guarantee an alert.
 
-Use the public next action for another player's roll, ordinary play or next required discard. Hide the button during an open trade or vote and whenever the viewer is ineligible or the next player is unclear. A successful draft insertion starts a 15-minute local cooldown for that game, seat and action, including when the sender later deletes the text. A failed insertion leaves the action available.
+Use the public next action for another player's roll, ordinary play or next required discard. Hide the button during an open trade or vote and whenever the viewer is ineligible or the next player is unclear. A successful draft insertion starts a 15-minute local cooldown for that game, seat and action, including when the sender later deletes the text. A failed insertion leaves the action available. If Messages has not confirmed insertion after 10 seconds, ask the player to check the draft before retrying. Never retry automatically. Switching games or leaving the extension cancels the pending UI response. A late success still starts the cooldown without closing the new screen.
 
 ## Forced Seven, Discard, and Robber
 

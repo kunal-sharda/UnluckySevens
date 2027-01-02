@@ -1028,6 +1028,7 @@ final class LobbyDriverViewModel: ObservableObject {
     ) -> Bool {
         _ = adoptActiveConversation(conversation)
         if trigger == .didSelect {
+            nudgeDraft.invalidate()
             invalidateInvitePublication()
         }
         if selectedMessage != nil {
@@ -1055,6 +1056,7 @@ final class LobbyDriverViewModel: ObservableObject {
     }
 
     func clearActiveContext() {
+        nudgeDraft.invalidate()
         clearStealPresentation()
         pendingLobbyReceipts.removeAll()
         draft5896 = false
@@ -1105,6 +1107,7 @@ final class LobbyDriverViewModel: ObservableObject {
     }
 
     func endFreshLobbyActivation() {
+        nudgeDraft.invalidate()
         clearStealPresentation()
         invalidateInvitePublication()
         compactFreshLaunchState.endActivation()
@@ -1118,6 +1121,7 @@ final class LobbyDriverViewModel: ObservableObject {
         )
         if conversationChanged {
             clearStealPresentation()
+            nudgeDraft.invalidate()
             invalidateInvitePublication()
             statePublicationTransaction.invalidate()
             lobbyReconciliationPublication.invalidate()
@@ -2342,6 +2346,9 @@ final class LobbyDriverViewModel: ObservableObject {
     }
 
     private func setActiveContext(_ state: CoreGameStateV1, source: ActiveContextSource) {
+        if selectedState?.gameId != state.gameId || selectedState?.stateHash != state.stateHash {
+            nudgeDraft.invalidate()
+        }
         if let draft = pendingStealDraft,
            draft.actor != localActorIdentifier(for: state)
             || draft.anchorGameId != state.gameId
@@ -2759,7 +2766,7 @@ final class LobbyDriverViewModel: ObservableObject {
         TranscriptTransportSupport.decodePayload(from: message.url)
     }
 
-    private var preparingNudge = false
+    private let nudgeDraft = NudgeDraftTransaction()
 
     var waitingNudge: WaitingNudge? {
         guard let state = selectedState, let actor = localActorIdentifier(for: state),
@@ -2772,25 +2779,35 @@ final class LobbyDriverViewModel: ObservableObject {
         nudge.availableAt(in: userDefaults)
     }
 
-    func prepareNudge(_ nudge: WaitingNudge, completion: @escaping (Bool) -> Void) {
-        guard !preparingNudge, !isSendingGameUpdate, !isReconcilingLobby,
+    func prepareNudge(_ nudge: WaitingNudge, completion: @escaping (NudgeDraftTransaction.Outcome) -> Void) {
+        guard !isSendingGameUpdate, !isSendingInvite, !isReconcilingLobby,
               let conversation = activeConversation, waitingNudge == nudge,
               let latest = actionAuthoringStateResolution().state,
-              latest.stateHash == selectedState?.stateHash,
-              (nudgeAvailableAt(nudge) ?? .distantPast) <= Date() else {
-            completion(false)
+              latest.gameId == selectedState?.gameId, latest.stateHash == selectedState?.stateHash else {
+            completion(.failed)
             return
         }
-        preparingNudge = true
+        guard let id = nudgeDraft.begin(nudge, defaults: userDefaults, completion: completion) else {
+            completion(.cancelled)
+            return
+        }
+        let confirmInsertion: @MainActor @Sendable () -> Void = { [userDefaults] in
+            nudge.recordInsertion(in: userDefaults)
+        }
         conversation.insertText(nudge.text) { [weak self, weak conversation] error in
             let inserted = error == nil
             DispatchQueue.main.async {
+                // Persist a late confirmation even if the original controller is gone.
+                if inserted { confirmInsertion() }
                 guard let self else { return }
-                self.preparingNudge = false
-                if inserted { nudge.recordInsertion(in: self.userDefaults) }
-                guard let conversation, self.activeConversation === conversation else { return }
-                completion(inserted)
-                if inserted { self.requestExtensionDismissal() }
+                guard let conversation, self.activeConversation === conversation,
+                      self.waitingNudge == nudge else {
+                    self.nudgeDraft.finish(id, outcome: .cancelled)
+                    return
+                }
+                if self.nudgeDraft.finish(id, outcome: inserted ? .inserted : .failed), inserted {
+                    self.requestExtensionDismissal()
+                }
             }
         }
     }

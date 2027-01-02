@@ -233,6 +233,7 @@ private struct WaitingNudgeButton: View {
     let driver: LobbyDriverViewModel
     @State private var preparing = false
     @State private var failed = false
+    @State private var timedOut = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
@@ -241,9 +242,10 @@ private struct WaitingNudgeButton: View {
             let minutes = Int(ceil(max(remaining, 0) / 60))
             Button {
                 preparing = true
-                driver.prepareNudge(nudge) { inserted in
+                driver.prepareNudge(nudge) { outcome in
                     preparing = false
-                    failed = !inserted
+                    timedOut = outcome == .timedOut
+                    failed = timedOut || outcome == .failed
                 }
             } label: {
                 Label(cooling ? "\(minutes)m" : "Nudge", systemImage: cooling ? "hourglass" : "bell")
@@ -264,10 +266,12 @@ private struct WaitingNudgeButton: View {
             .accessibilityValue(cooling ? "Available in \(minutes) minutes" : "")
             .accessibilityHint("Prepares an editable reminder in this conversation")
         }
-        .alert("Couldn’t prepare reminder", isPresented: $failed) {
+        .alert(timedOut ? "Check your message draft" : "Couldn’t prepare reminder", isPresented: $failed) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("Open the latest game update and try again.")
+            Text(timedOut
+                ? "Messages hasn’t confirmed the reminder. Check the text field before trying again."
+                : "Open the latest game update and try again.")
         }
     }
 }
