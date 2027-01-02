@@ -5812,9 +5812,20 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
         let before = gameplayActionEvidenceValue()
         XCTAssertTrue(waitForHittable(end, timeout: 6))
         let boardFrame = board.frame
+        let canvas = turnElement(identifier: "uls.host.usableCanvas", labels: [])
+        let host = turnElement(identifier: "uls.tabletop.boardHost", labels: [])
+        let mount = boardMountIdentity(of: host)
+        let hostFrame = host.frame
+        let canvasFrame = canvas.frame
+        func assertTableStable(_ phase: String) {
+            XCTAssertEqual(boardMountIdentity(of: host), mount, phase)
+            assertFrame(of: host, matches: hostFrame, message: phase)
+            assertFrame(of: canvas, matches: canvasFrame, message: phase)
+            assertFrame(of: board, matches: boardFrame, message: phase)
+        }
         let endFrame = end.frame
         XCTAssertNotEqual(end.value as? String, "Ready to end turn")
-        func checkRow(_ name: String) {
+        func checkRow(_ name: String, dragFromHand: Bool = false) {
             XCTAssertTrue(waitForHittable(build, timeout: 5))
             let hand = turnElement(identifier: "uls.preview.tableHand", labels: [])
             XCTAssertTrue(hand.exists)
@@ -5855,11 +5866,23 @@ final class MessagesExtensionDesignSliceUITests: XCTestCase {
                 XCTAssertLessThanOrEqual(frame.maxY, cancel.frame.minY + 1)
             }
             XCTAssertTrue(cancel.isHittable)
-            assertFrame(of: board, matches: boardFrame, message: "Opening Build preserves the table")
+            assertTableStable(name)
+            if dragFromHand {
+                let chooserFrame = chooser.frame
+                let start = cards[0].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                let distance = min(90, canvasFrame.maxY - cards[0].frame.midY - 12)
+                XCTAssertGreaterThan(distance, 44)
+                start.press(forDuration: 0.08, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)),
+                            withVelocity: 550, thenHoldForDuration: 0.5)
+                assertTableStable("Dragging on the hand preserves the mounted table and host")
+                assertFrame(of: chooser, matches: chooserFrame, message: "Dragging keeps Build in place")
+                assertFrame(of: hand, matches: handFrame, message: "Dragging keeps the hand in place")
+            }
         }
-        checkRow("Build choices")
+        checkRow("Build choices", dragFromHand: !checkTimedReminder)
         cancel.tap()
         XCTAssertTrue(cancel.waitForNonExistence(timeout: 5))
+        assertTableStable("Cancelling Build preserves the mounted table")
         if checkTimedReminder {
             let cue = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "Ready to end turn"), object: end)
             wait(for: [cue], timeout: 70)

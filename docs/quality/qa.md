@@ -289,7 +289,7 @@ The Beta 1.2 revision preview catalog (`scripts/ui-screenshot-catalog-beta12-rev
 
 Use `scripts/ui-screenshot-catalog-nudge.txt` on a dedicated simulator with an empty Messages composer. Check the waiting header, editable reminder, deletion without sending and cooldown on reopening. Verify unchanged gameplay evidence. This does not test notification delivery.
 
-Use `scripts/ui-screenshot-catalog-compact-build.txt` across phone sizes to check five visible resource cards, stable hand and board, one row of choices, and clearance above Cancel Build before and after a city upgrade. This route skips the timed reminder.
+Use `scripts/ui-screenshot-catalog-compact-build.txt` across phone sizes to check five visible resource cards, stable hand and board, one row of choices, and clearance above Cancel Build before and after a city upgrade. It also checks the live SpriteKit mount, viewport and Messages canvas across Build interactions, including a downward pull from the first resource card. This route skips the timed reminder.
 
 Use `scripts/ui-screenshot-catalog-build-turn-cue.txt` for the post-roll Build row and End Turn reminder at default text. Allow a full minute for the reminder. Check the row before and after a city purchase, the unchanged board, the original End Turn target and cancellation without a handoff.
 
