@@ -95,3 +95,5 @@ Owner authorized upload with the previously supplied exact What to Test message 
 Apple accepted the 1.0 (12) upload from the verified archive. Xcode reported Uploaded UnluckySevens and EXPORT SUCCEEDED. Same nonblocking Mac, Vision Pro and future SDK warnings as build 9. Do not upload again. Live processing, notes, any required beta review and tester notification remain pending verification.
 
 Apple processing finished for build bc660a59-47a0-4878-91aa-b83e7cbf738a. Saved the owner’s exact What to Test text and verified equality after reload and submission. Submitted for beta review with Automatically notify testers checked for First Friends only. Both the build list and group Builds tab show Testing for 1.0 (12). Group has 32 testers, public link disabled, no individual assignments. No manual Notify Testers step remained. Individual notification receipt and installs remain unverified. Build 9 remains available.
+
+Owner subsequently authorized adding 1.0 (12) to Internal Smoke. Verified its single tester now has both builds 12 and 9 in Testing. First Friends unchanged. No separate notification or invitation was sent. Email delivery unverified.
